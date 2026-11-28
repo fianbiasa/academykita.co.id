@@ -56,20 +56,20 @@ export default function BlogIndex({ posts, categories, tags, filters }: Props) {
                                             alt={`Sampul artikel ${post.title}`}
                                             width={640}
                                             height={360}
-                                            className="mb-4 aspect-video w-full rounded-lg object-cover"
+                                            className="mb-4 aspect-video w-full rounded-xl object-cover"
                                         />
                                     )}
 
                                     {post.category && (
                                         <Link
                                             href={index({ query: { kategori: post.category.slug } })}
-                                            className="text-xs font-medium text-kita-sky-600 hover:text-kita-gold-700"
+                                            className="text-xs font-medium text-kita-navy-600 hover:text-kita-green-700"
                                         >
                                             {post.category.name}
                                         </Link>
                                     )}
                                     <h2 className="mt-2 text-base font-semibold text-kita-navy-900">
-                                        <Link href={show(post.slug)} className="hover:text-kita-sky-700">
+                                        <Link href={show(post.slug)} className="hover:text-kita-navy-700">
                                             {post.title}
                                         </Link>
                                     </h2>
@@ -127,8 +127,8 @@ export default function BlogIndex({ posts, categories, tags, filters }: Props) {
                                             href={index({ query: { kategori: category.slug } })}
                                             className={
                                                 filters.kategori === category.slug
-                                                    ? 'text-sm font-medium text-kita-gold-700'
-                                                    : 'text-sm text-kita-navy-500 hover:text-kita-sky-700'
+                                                    ? 'text-sm font-medium text-kita-green-700'
+                                                    : 'text-sm text-kita-navy-500 hover:text-kita-navy-700'
                                             }
                                         >
                                             {category.name}
@@ -147,7 +147,7 @@ export default function BlogIndex({ posts, categories, tags, filters }: Props) {
                                     <Link
                                         key={tag.slug}
                                         href={index({ query: { tag: tag.slug } })}
-                                        className="rounded-full bg-kita-navy-50 px-3 py-1 text-xs text-kita-navy-500 hover:bg-kita-gold-100 hover:text-kita-gold-700"
+                                        className="rounded-full bg-kita-navy-50 px-3 py-1 text-xs text-kita-navy-500 hover:bg-kita-green-100 hover:text-kita-green-700"
                                     >
                                         {tag.name}
                                     </Link>

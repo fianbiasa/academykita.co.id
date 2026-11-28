@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { Clock, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Clock, HardHat, ShieldCheck } from 'lucide-react';
 import { MediaImage } from '@/components/public/media-image';
 import { formatRupiah } from '@/lib/format';
 import { show } from '@/routes/schemes';
@@ -7,67 +7,83 @@ import type { SchemeCard as SchemeCardData } from '@/types/public';
 
 export function SchemeCard({ scheme }: { scheme: SchemeCardData }) {
     return (
-        <Link
-            href={show(scheme.slug)}
-            className="group flex flex-col rounded-xl border border-kita-navy-100 bg-white p-5 transition-shadow hover:shadow-lg"
-        >
-            {scheme.thumbnailPath && (
-                <MediaImage
-                    path={scheme.thumbnailPath}
-                    alt={`Ilustrasi program ${scheme.name}`}
-                    width={640}
-                    height={360}
-                    className="mb-4 aspect-video w-full rounded-lg object-cover"
-                />
-            )}
-
-            {scheme.field && (
-                <span className="text-xs font-medium text-kita-sky-600">
-                    {scheme.field.name}
-                </span>
-            )}
-
-            <h3 className="mt-2 text-base font-semibold text-kita-navy-900 group-hover:text-kita-sky-700">
-                {scheme.name}
-            </h3>
-
-            {scheme.nameEn && (
-                <p className="text-xs text-kita-navy-500 italic">{scheme.nameEn}</p>
-            )}
-
-            {scheme.summary && (
-                <p className="mt-3 line-clamp-2 text-sm text-kita-navy-500">{scheme.summary}</p>
-            )}
-
-            <dl className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-kita-navy-500">
-                <div className="flex items-center gap-1.5">
-                    <ShieldCheck className="size-3.5 text-kita-gold-700" aria-hidden />
-                    <dt className="sr-only">Lembaga sertifikasi</dt>
-                    <dd>{scheme.certificationBody}</dd>
-                </div>
-                {scheme.durationDays && (
-                    <div className="flex items-center gap-1.5">
-                        <Clock className="size-3.5 text-kita-gold-700" aria-hidden />
-                        <dt className="sr-only">Durasi</dt>
-                        <dd>{scheme.durationDays} hari</dd>
+        <article className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-kita-navy-100 transition-shadow hover:shadow-xl">
+            <div className="relative">
+                {scheme.thumbnailPath ? (
+                    <MediaImage
+                        path={scheme.thumbnailPath}
+                        alt={`Ilustrasi program ${scheme.name}`}
+                        width={640}
+                        height={360}
+                        className="aspect-video w-full object-cover"
+                    />
+                ) : (
+                    /* Gambar program belum tersedia. Blok bermerek ini menjaga
+                       kartu tetap utuh, alih-alih menyisakan ruang kosong. */
+                    <div
+                        aria-hidden
+                        className="relative flex aspect-video w-full items-center justify-center overflow-hidden bg-kita-navy-800"
+                    >
+                        <span className="absolute -top-8 -right-6 size-28 rounded-full bg-kita-green-500/25" />
+                        <span className="absolute -bottom-10 -left-4 size-24 rounded-full bg-white/5" />
+                        <HardHat className="relative size-10 text-kita-green-500" />
                     </div>
                 )}
-            </dl>
 
-            <div className="mt-4 flex items-end justify-between border-t border-kita-navy-100 pt-4">
-                <div>
-                    <p className="text-xs text-kita-navy-500">Mulai dari</p>
-                    <p className="text-sm font-semibold text-kita-navy-900">
-                        {formatRupiah(scheme.basePrice)}
-                    </p>
-                </div>
-
-                {scheme.openBatchesCount !== undefined && scheme.openBatchesCount > 0 && (
-                    <span className="rounded-full bg-kita-gold-100 px-2.5 py-1 text-xs font-medium text-kita-gold-700">
-                        {scheme.openBatchesCount} jadwal dibuka
+                {scheme.field && (
+                    <span className="absolute top-3 left-3 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-kita-navy-800 shadow-sm">
+                        {scheme.field.name}
                     </span>
                 )}
             </div>
-        </Link>
+
+            <div className="flex flex-1 flex-col p-5">
+                <h3 className="text-base leading-snug font-bold text-kita-navy-900 group-hover:text-kita-green-700">
+                    <Link href={show(scheme.slug)}>{scheme.name}</Link>
+                </h3>
+
+                {scheme.nameEn && (
+                    <p className="mt-0.5 text-xs text-kita-navy-400 italic">{scheme.nameEn}</p>
+                )}
+
+                <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-kita-navy-500">
+                    <div className="flex items-center gap-1.5">
+                        <ShieldCheck className="size-3.5 text-kita-green-600" aria-hidden />
+                        <dt className="sr-only">Lembaga sertifikasi</dt>
+                        <dd>{scheme.certificationBody}</dd>
+                    </div>
+                    {scheme.durationDays && (
+                        <div className="flex items-center gap-1.5">
+                            <Clock className="size-3.5 text-kita-green-600" aria-hidden />
+                            <dt className="sr-only">Durasi</dt>
+                            <dd>{scheme.durationDays} hari</dd>
+                        </div>
+                    )}
+                </dl>
+
+                <div className="mt-auto flex items-end justify-between gap-3 pt-5">
+                    <div>
+                        <p className="text-[11px] text-kita-navy-400">Mulai dari</p>
+                        <p className="text-lg font-extrabold text-kita-navy-900">
+                            {formatRupiah(scheme.basePrice)}
+                        </p>
+                    </div>
+
+                    <Link
+                        href={show(scheme.slug)}
+                        className="flex items-center gap-1.5 rounded-full bg-kita-green-500 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-kita-green-600"
+                    >
+                        Lihat Detail
+                        <ArrowRight className="size-3.5" aria-hidden />
+                    </Link>
+                </div>
+
+                {scheme.openBatchesCount !== undefined && scheme.openBatchesCount > 0 && (
+                    <p className="mt-3 border-t border-kita-navy-100 pt-3 text-xs font-medium text-kita-green-700">
+                        {scheme.openBatchesCount} jadwal dibuka
+                    </p>
+                )}
+            </div>
+        </article>
     );
 }

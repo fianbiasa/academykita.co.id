@@ -40,7 +40,7 @@ export default function MentorIndex({ mentors }: { mentors: Mentor[] }) {
                                     <h2 className="text-base font-semibold text-kita-navy-900">
                                         <Link
                                             href={show(mentor.id)}
-                                            className="hover:text-kita-sky-700"
+                                            className="hover:text-kita-navy-700"
                                         >
                                             {mentor.name}
                                             {mentor.academicTitle && `, ${mentor.academicTitle}`}
@@ -49,7 +49,7 @@ export default function MentorIndex({ mentors }: { mentors: Mentor[] }) {
                                     {mentor.isAssessor && (
                                         <span
                                             title="Asesor kompetensi berlisensi"
-                                            className="flex shrink-0 items-center gap-1 rounded-full bg-kita-gold-100 px-2 py-0.5 text-xs font-medium text-kita-gold-700"
+                                            className="flex shrink-0 items-center gap-1 rounded-full bg-kita-green-100 px-2 py-0.5 text-xs font-medium text-kita-green-700"
                                         >
                                             <BadgeCheck className="size-3" aria-hidden />
                                             Asesor

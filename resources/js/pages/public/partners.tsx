@@ -51,7 +51,7 @@ export default function Partners({
                             key={scope}
                             className="flex gap-3 rounded-xl border border-kita-navy-100 p-4 text-sm text-kita-navy-700"
                         >
-                            <Check className="mt-0.5 size-4 shrink-0 text-kita-gold-700" aria-hidden />
+                            <Check className="mt-0.5 size-4 shrink-0 text-kita-green-700" aria-hidden />
                             <span>{scope}</span>
                         </li>
                     ))}
@@ -76,7 +76,7 @@ export default function Partners({
                                     />
                                 )}
 
-                                <span className="text-xs font-medium text-kita-sky-600">
+                                <span className="text-xs font-medium text-kita-navy-600">
                                     {TYPE_LABELS[partner.type] ?? partner.type}
                                 </span>
                                 <h3 className="mt-1.5 text-base font-semibold text-kita-navy-900">

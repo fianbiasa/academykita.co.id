@@ -1,5 +1,16 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Menu, MessageCircle, X } from 'lucide-react';
+import {
+    Facebook,
+    Instagram,
+    Linkedin,
+    Mail,
+    Menu,
+    MessageCircle,
+    Phone,
+    Search,
+    Send,
+    X,
+} from 'lucide-react';
 import { type PropsWithChildren, useState } from 'react';
 import { about, faq, home } from '@/routes';
 import { index as batchIndex } from '@/routes/batches';
@@ -9,33 +20,115 @@ import { index as corporateIndex } from '@/routes/corporate';
 import { index as mentorsIndex } from '@/routes/mentors';
 import { index as partnersIndex } from '@/routes/partners';
 import { index as schemesIndex } from '@/routes/schemes';
+import { login, register } from '@/routes';
+import type { Auth } from '@/types/auth';
 import type { CompanyInfo } from '@/types/public';
 
 const NAV_ITEMS = [
-    { label: 'Tentang Kami', href: () => about() },
+    { label: 'Beranda', href: () => home() },
     { label: 'Pelatihan', href: () => schemesIndex() },
     { label: 'Jadwal', href: () => batchIndex() },
     { label: 'Pengajar', href: () => mentorsIndex() },
     { label: 'Mitra', href: () => partnersIndex() },
     { label: 'Blog', href: () => blogIndex() },
-    { label: 'FAQ', href: () => faq() },
+    { label: 'Tentang', href: () => about() },
     { label: 'Kontak', href: () => contactIndex() },
 ];
 
+const FOOTER_LINKS = [
+    {
+        title: 'Tautan Cepat',
+        items: [
+            { label: 'Beranda', href: () => home() },
+            { label: 'Pelatihan', href: () => schemesIndex() },
+            { label: 'Jadwal', href: () => batchIndex() },
+            { label: 'Tentang Kami', href: () => about() },
+            { label: 'Kontak', href: () => contactIndex() },
+        ],
+    },
+    {
+        title: 'Informasi',
+        items: [
+            { label: 'Pelatihan Perusahaan', href: () => corporateIndex() },
+            { label: 'Pengajar & Asesor', href: () => mentorsIndex() },
+            { label: 'Mitra & Kerja Sama', href: () => partnersIndex() },
+            { label: 'Blog', href: () => blogIndex() },
+            { label: 'Pertanyaan Umum', href: () => faq() },
+        ],
+    },
+];
+
 export default function PublicLayout({ children }: PropsWithChildren) {
-    const { company } = usePage<{ company: CompanyInfo }>().props;
+    const { company, auth } = usePage<{ company: CompanyInfo; auth: Auth }>().props;
     const [menuOpen, setMenuOpen] = useState(false);
 
-    const whatsappNumber = (company?.whatsapp ?? '').replace(/\D/g, '');
+    const whatsapp = (company?.whatsapp ?? '').replace(/\D/g, '');
 
     return (
         <div className="flex min-h-screen flex-col bg-white text-kita-navy-900">
-            <header className="sticky top-0 z-50 bg-kita-navy-950/95 backdrop-blur">
-                <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
-                    <Link href={home()} className="shrink-0 text-base font-bold text-white">
-                        {company?.shortName ?? 'KITA'}
-                        <span className="ml-2 hidden text-xs font-normal text-kita-navy-300 sm:inline">
-                            {company?.name}
+            {/* Bilah informasi tipis */}
+            <div className="hidden bg-kita-navy-900 text-white md:block">
+                <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2 text-xs">
+                    <div className="flex items-center gap-5">
+                        <a
+                            href={`mailto:${company?.email}`}
+                            className="flex items-center gap-1.5 hover:text-kita-green-500"
+                        >
+                            <Mail className="size-3.5" aria-hidden />
+                            {company?.email}
+                        </a>
+                        {company?.phones?.[0] && (
+                            <a
+                                href={`https://wa.me/${company.phones[0].phone.replace(/\D/g, '')}`}
+                                className="flex items-center gap-1.5 hover:text-kita-green-500"
+                            >
+                                <Phone className="size-3.5" aria-hidden />
+                                {company.phones[0].phone}
+                            </a>
+                        )}
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                        <span className="text-kita-navy-200">Ikuti kami:</span>
+                        <a
+                            href={`https://instagram.com/${company?.instagram}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Instagram KITA"
+                            className="hover:text-kita-green-500"
+                        >
+                            <Instagram className="size-4" />
+                        </a>
+                        <a
+                            href={`https://wa.me/${whatsapp}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="WhatsApp KITA"
+                            className="hover:text-kita-green-500"
+                        >
+                            <MessageCircle className="size-4" />
+                        </a>
+                        <span aria-hidden className="text-kita-navy-400">
+                            <Facebook className="size-4" />
+                        </span>
+                        <span aria-hidden className="text-kita-navy-400">
+                            <Linkedin className="size-4" />
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            {/* Header utama */}
+            <header className="sticky top-0 z-50 border-b border-kita-navy-100 bg-white">
+                <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+                    <Link href={home()} className="flex shrink-0 items-center gap-2">
+                        <span className="text-xl font-extrabold tracking-tight text-kita-navy-900">
+                            KIT<span className="text-kita-green-600">A</span>
+                        </span>
+                        <span className="hidden text-[11px] leading-tight text-kita-navy-500 lg:block">
+                            Kompetensi Indonesia
+                            <br />
+                            Training Academy
                         </span>
                     </Link>
 
@@ -45,7 +138,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                                 key={item.label}
                                 href={item.href()}
                                 prefetch
-                                className="text-sm text-kita-navy-100 transition-colors hover:text-kita-gold-500"
+                                className="text-sm font-medium text-kita-navy-700 transition-colors hover:text-kita-green-600"
                             >
                                 {item.label}
                             </Link>
@@ -54,16 +147,41 @@ export default function PublicLayout({ children }: PropsWithChildren) {
 
                     <div className="flex items-center gap-2">
                         <Link
-                            href={corporateIndex()}
-                            className="hidden rounded-md bg-kita-gold-500 px-4 py-2 text-sm font-semibold text-kita-navy-950 transition-colors hover:bg-kita-gold-600 sm:block"
+                            href={schemesIndex()}
+                            aria-label="Cari program pelatihan"
+                            className="hidden rounded-full p-2 text-kita-navy-600 hover:bg-kita-navy-50 sm:block"
                         >
-                            Pelatihan Perusahaan
+                            <Search className="size-4" />
                         </Link>
+
+                        {auth?.user ? (
+                            <Link
+                                href="/dashboard"
+                                className="rounded-full bg-kita-green-500 px-5 py-2 text-sm font-bold text-white transition-colors hover:bg-kita-green-600"
+                            >
+                                Dashboard
+                            </Link>
+                        ) : (
+                            <>
+                                <Link
+                                    href={login()}
+                                    className="hidden rounded-full border border-kita-navy-200 px-5 py-2 text-sm font-semibold text-kita-navy-800 transition-colors hover:border-kita-green-500 sm:block"
+                                >
+                                    Masuk
+                                </Link>
+                                <Link
+                                    href={register()}
+                                    className="rounded-full bg-kita-green-500 px-5 py-2 text-sm font-bold text-white transition-colors hover:bg-kita-green-600"
+                                >
+                                    Daftar Sekarang
+                                </Link>
+                            </>
+                        )}
 
                         <button
                             type="button"
                             onClick={() => setMenuOpen((open) => !open)}
-                            className="rounded-md p-2 text-white lg:hidden"
+                            className="rounded-full p-2 text-kita-navy-800 lg:hidden"
                             aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'}
                             aria-expanded={menuOpen}
                         >
@@ -73,14 +191,14 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                 </div>
 
                 {menuOpen && (
-                    <nav className="border-t border-white/10 lg:hidden">
+                    <nav className="border-t border-kita-navy-100 lg:hidden">
                         <div className="mx-auto flex max-w-6xl flex-col px-4 py-2">
                             {NAV_ITEMS.map((item) => (
                                 <Link
                                     key={item.label}
                                     href={item.href()}
                                     onClick={() => setMenuOpen(false)}
-                                    className="py-2.5 text-sm text-kita-navy-100 hover:text-kita-gold-500"
+                                    className="py-2.5 text-sm font-medium text-kita-navy-700 hover:text-kita-green-600"
                                 >
                                     {item.label}
                                 </Link>
@@ -88,7 +206,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                             <Link
                                 href={corporateIndex()}
                                 onClick={() => setMenuOpen(false)}
-                                className="py-2.5 text-sm font-semibold text-kita-gold-500"
+                                className="py-2.5 text-sm font-bold text-kita-green-600"
                             >
                                 Pelatihan Perusahaan
                             </Link>
@@ -99,98 +217,101 @@ export default function PublicLayout({ children }: PropsWithChildren) {
 
             <main className="flex-1">{children}</main>
 
-            <footer className="bg-kita-navy-950 text-kita-navy-100">
+            <footer className="bg-kita-navy-900 text-kita-navy-100">
                 <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-4">
-                    <div className="md:col-span-2">
-                        <p className="text-base font-bold text-white">{company?.legalName}</p>
-                        <p className="mt-2 text-sm text-kita-sky-300">
+                    <div>
+                        <p className="text-xl font-extrabold tracking-tight text-white">
+                            KIT<span className="text-kita-green-500">A</span>
+                        </p>
+                        <p className="mt-3 text-sm leading-relaxed">
                             {company?.operationalStatus}
                         </p>
-                        <p className="mt-4 max-w-md text-sm leading-relaxed">{company?.address}</p>
+                        <p className="mt-4 text-xs leading-relaxed text-kita-navy-200">
+                            {company?.address}
+                        </p>
                     </div>
 
-                    <div>
-                        <p className="text-sm font-semibold text-kita-gold-500">Kontak</p>
-                        <ul className="mt-3 space-y-2 text-sm">
-                            <li>
-                                <a
-                                    href={`mailto:${company?.email}`}
-                                    className="hover:text-kita-gold-500"
-                                >
-                                    {company?.email}
-                                </a>
-                            </li>
-                            {(company?.phones ?? []).map((item) => (
-                                <li key={item.phone}>
-                                    <a
-                                        href={`https://wa.me/${item.phone.replace(/\D/g, '')}`}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="hover:text-kita-gold-500"
-                                    >
-                                        {item.name} — {item.phone}
-                                    </a>
-                                </li>
-                            ))}
-                            <li>
-                                <a
-                                    href={`https://instagram.com/${company?.instagram}`}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="hover:text-kita-gold-500"
-                                >
-                                    @{company?.instagram}
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
+                    {FOOTER_LINKS.map((group) => (
+                        <div key={group.title}>
+                            <p className="text-sm font-bold text-white">{group.title}</p>
+                            <ul className="mt-4 space-y-2.5 text-sm">
+                                {group.items.map((item) => (
+                                    <li key={item.label}>
+                                        <Link
+                                            href={item.href()}
+                                            className="hover:text-kita-green-500"
+                                        >
+                                            {item.label}
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    ))}
 
                     <div>
-                        <p className="text-sm font-semibold text-kita-gold-500">Legalitas</p>
-                        <dl className="mt-3 space-y-2 text-sm">
+                        <p className="text-sm font-bold text-white">Hubungi Kami</p>
+                        <p className="mt-4 text-sm">
+                            Konsultasi gratis seputar program pelatihan dan uji kompetensi.
+                        </p>
+
+                        <a
+                            href={`https://wa.me/${whatsapp}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-4 flex items-center justify-between gap-2 rounded-full bg-white/10 py-1.5 pr-1.5 pl-4 text-sm"
+                        >
+                            <span className="truncate">Chat via WhatsApp</span>
+                            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-kita-green-500 text-white">
+                                <Send className="size-4" aria-hidden />
+                            </span>
+                        </a>
+
+                        <dl className="mt-6 space-y-1.5 text-xs text-kita-navy-200">
                             <div>
-                                <dt className="text-kita-navy-300">SK AHU</dt>
-                                <dd>{company?.ahuNumber}</dd>
+                                <dt className="inline">NIB: </dt>
+                                <dd className="inline">{company?.nib}</dd>
                             </div>
                             <div>
-                                <dt className="text-kita-navy-300">NIB</dt>
-                                <dd>{company?.nib}</dd>
-                            </div>
-                            <div>
-                                <dt className="text-kita-navy-300">NPWP</dt>
-                                <dd>{company?.npwp}</dd>
+                                <dt className="inline">SK AHU: </dt>
+                                <dd className="inline">{company?.ahuNumber}</dd>
                             </div>
                         </dl>
                     </div>
                 </div>
 
                 <div className="border-t border-white/10">
-                    <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-xs text-kita-navy-300 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-kita-navy-200 sm:flex-row sm:items-center sm:justify-between">
                         <p>
                             &copy; {new Date().getFullYear()} {company?.legalName}. Hak cipta
                             dilindungi.
                         </p>
-                        <p>
-                            Dikembangkan oleh{' '}
+                        <div className="flex flex-wrap gap-4">
+                            <Link href="/kebijakan-privasi" className="hover:text-kita-green-500">
+                                Kebijakan Privasi
+                            </Link>
+                            <Link href="/syarat-ketentuan" className="hover:text-kita-green-500">
+                                Syarat & Ketentuan
+                            </Link>
                             <a
                                 href="https://jowtech.my.id"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="font-medium text-kita-sky-300 hover:text-kita-gold-500"
+                                className="hover:text-kita-green-500"
                             >
-                                Jowtech
+                                Dikembangkan oleh Jowtech
                             </a>
-                        </p>
+                        </div>
                     </div>
                 </div>
             </footer>
 
-            {whatsappNumber && (
+            {whatsapp && (
                 <a
-                    href={`https://wa.me/${whatsappNumber}`}
+                    href={`https://wa.me/${whatsapp}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="fixed right-5 bottom-5 z-50 flex size-14 items-center justify-center rounded-full bg-kita-gold-500 text-kita-navy-950 shadow-lg transition-transform hover:scale-105"
+                    className="fixed right-5 bottom-5 z-50 flex size-14 items-center justify-center rounded-full bg-kita-green-500 text-white shadow-lg transition-transform hover:scale-105"
                     aria-label="Hubungi kami lewat WhatsApp"
                 >
                     <MessageCircle className="size-6" />

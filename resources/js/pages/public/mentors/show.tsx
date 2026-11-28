@@ -50,7 +50,7 @@ export default function MentorShow({ mentor, schemes, upcomingBatches }: Props) 
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-4xl px-4">
                     <nav aria-label="Breadcrumb" className="text-xs text-kita-navy-300">
-                        <Link href={mentorsIndex()} className="hover:text-kita-gold-500">
+                        <Link href={mentorsIndex()} className="hover:text-kita-green-500">
                             Pengajar
                         </Link>
                     </nav>
@@ -58,7 +58,7 @@ export default function MentorShow({ mentor, schemes, upcomingBatches }: Props) 
                     <div className="mt-3 flex flex-wrap items-start gap-4">
                         <h1 className="text-3xl font-bold text-white">{fullName}</h1>
                         {mentor.isAssessor && (
-                            <span className="mt-2 flex items-center gap-1.5 rounded-full bg-kita-gold-500 px-3 py-1 text-xs font-semibold text-kita-navy-950">
+                            <span className="mt-2 flex items-center gap-1.5 rounded-full bg-kita-green-500 px-3 py-1 text-xs font-semibold text-kita-navy-950">
                                 <BadgeCheck className="size-3.5" aria-hidden />
                                 Asesor Kompetensi
                             </span>
@@ -66,7 +66,7 @@ export default function MentorShow({ mentor, schemes, upcomingBatches }: Props) 
                     </div>
 
                     {mentor.headline && (
-                        <p className="mt-2 text-sm text-kita-sky-300">{mentor.headline}</p>
+                        <p className="mt-2 text-sm text-kita-navy-300">{mentor.headline}</p>
                     )}
 
                     {mentor.assessorLicenseNumber && (
@@ -80,7 +80,7 @@ export default function MentorShow({ mentor, schemes, upcomingBatches }: Props) 
                             href={mentor.linkedinUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="mt-4 inline-flex items-center gap-1.5 text-sm text-kita-sky-300 hover:text-kita-gold-500"
+                            className="mt-4 inline-flex items-center gap-1.5 text-sm text-kita-navy-300 hover:text-kita-green-500"
                         >
                             <Linkedin className="size-4" aria-hidden />
                             LinkedIn
@@ -152,7 +152,7 @@ export default function MentorShow({ mentor, schemes, upcomingBatches }: Props) 
                                     >
                                         <Link
                                             href={schemeShow(scheme.slug)}
-                                            className="text-sm font-medium text-kita-navy-900 hover:text-kita-sky-700"
+                                            className="text-sm font-medium text-kita-navy-900 hover:text-kita-navy-700"
                                         >
                                             {scheme.name}
                                         </Link>
@@ -186,7 +186,7 @@ export default function MentorShow({ mentor, schemes, upcomingBatches }: Props) 
                                     <li key={batch.code} className="px-4 py-3">
                                         <Link
                                             href={batchShow(batch.code)}
-                                            className="text-sm font-medium text-kita-navy-900 hover:text-kita-sky-700"
+                                            className="text-sm font-medium text-kita-navy-900 hover:text-kita-navy-700"
                                         >
                                             {batch.schemeName}
                                         </Link>

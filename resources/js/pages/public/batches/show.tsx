@@ -58,7 +58,7 @@ export default function BatchShow({ batch }: Props) {
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
                     <nav aria-label="Breadcrumb" className="text-xs text-kita-navy-300">
-                        <Link href={batchIndex()} className="hover:text-kita-gold-500">
+                        <Link href={batchIndex()} className="hover:text-kita-green-500">
                             Jadwal
                         </Link>
                         <span className="mx-2">/</span>
@@ -66,7 +66,7 @@ export default function BatchShow({ batch }: Props) {
                     </nav>
 
                     <h1 className="mt-3 text-3xl font-bold text-white">{batch.scheme.name}</h1>
-                    <p className="mt-2 text-sm text-kita-sky-300">
+                    <p className="mt-2 text-sm text-kita-navy-300">
                         {batch.scheme.certificationBody}
                         {batch.scheme.fieldName && ` · ${batch.scheme.fieldName}`}
                     </p>
@@ -83,7 +83,7 @@ export default function BatchShow({ batch }: Props) {
                         <h2 className="text-xl font-bold text-kita-navy-900">Informasi Pelaksanaan</h2>
                         <dl className="mt-4 grid gap-5 sm:grid-cols-2">
                             <div className="flex gap-3">
-                                <CalendarDays className="mt-0.5 size-5 shrink-0 text-kita-gold-700" aria-hidden />
+                                <CalendarDays className="mt-0.5 size-5 shrink-0 text-kita-green-700" aria-hidden />
                                 <div>
                                     <dt className="text-xs text-kita-navy-500">Tanggal</dt>
                                     <dd className="text-sm font-medium text-kita-navy-900">
@@ -92,7 +92,7 @@ export default function BatchShow({ batch }: Props) {
                                 </div>
                             </div>
                             <div className="flex gap-3">
-                                <MapPin className="mt-0.5 size-5 shrink-0 text-kita-gold-700" aria-hidden />
+                                <MapPin className="mt-0.5 size-5 shrink-0 text-kita-green-700" aria-hidden />
                                 <div>
                                     <dt className="text-xs text-kita-navy-500">Lokasi</dt>
                                     <dd className="text-sm font-medium text-kita-navy-900">
@@ -106,7 +106,7 @@ export default function BatchShow({ batch }: Props) {
                                 </div>
                             </div>
                             <div className="flex gap-3">
-                                <Users className="mt-0.5 size-5 shrink-0 text-kita-gold-700" aria-hidden />
+                                <Users className="mt-0.5 size-5 shrink-0 text-kita-green-700" aria-hidden />
                                 <div>
                                     <dt className="text-xs text-kita-navy-500">Kuota</dt>
                                     <dd className="text-sm font-medium text-kita-navy-900">
@@ -116,7 +116,7 @@ export default function BatchShow({ batch }: Props) {
                             </div>
                             {batch.registrationClosesAt && (
                                 <div className="flex gap-3">
-                                    <CalendarDays className="mt-0.5 size-5 shrink-0 text-kita-gold-700" aria-hidden />
+                                    <CalendarDays className="mt-0.5 size-5 shrink-0 text-kita-green-700" aria-hidden />
                                     <div>
                                         <dt className="text-xs text-kita-navy-500">
                                             Pendaftaran ditutup
@@ -191,7 +191,7 @@ export default function BatchShow({ batch }: Props) {
                             </p>
                         )}
                         {hasDiscount && batch.earlyBirdUntil && (
-                            <p className="mt-2 rounded-md bg-kita-gold-100 px-3 py-2 text-xs text-kita-gold-700">
+                            <p className="mt-2 rounded-md bg-kita-green-100 px-3 py-2 text-xs text-kita-green-700">
                                 Harga early bird berlaku sampai {formatDate(batch.earlyBirdUntil)}
                             </p>
                         )}
@@ -207,14 +207,14 @@ export default function BatchShow({ batch }: Props) {
                                 <button
                                     type="button"
                                     onClick={() => router.post(enroll(batch.code).url)}
-                                    className="mt-5 w-full rounded-full bg-kita-gold-500 px-5 py-3 text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-gold-600"
+                                    className="mt-5 w-full rounded-full bg-kita-green-500 px-5 py-3 text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-600"
                                 >
                                     Daftar Sekarang
                                 </button>
                             ) : (
                                 <Link
                                     href={`/login?redirect=${encodeURIComponent(`/jadwal/${batch.code}`)}`}
-                                    className="mt-5 block w-full rounded-full bg-kita-gold-500 px-5 py-3 text-center text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-gold-600"
+                                    className="mt-5 block w-full rounded-full bg-kita-green-500 px-5 py-3 text-center text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-600"
                                 >
                                     Masuk untuk Mendaftar
                                 </Link>
@@ -229,7 +229,7 @@ export default function BatchShow({ batch }: Props) {
 
                         <Link
                             href={schemeShow(batch.scheme.slug)}
-                            className="mt-3 block text-center text-sm text-kita-sky-700 hover:text-kita-gold-700"
+                            className="mt-3 block text-center text-sm text-kita-navy-700 hover:text-kita-green-700"
                         >
                             Lihat detail program →
                         </Link>

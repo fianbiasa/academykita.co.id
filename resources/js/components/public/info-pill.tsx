@@ -41,7 +41,7 @@ export function InfoPill({ icon: Icon, label, value, caption, tone = 'dark' }: I
                 <p className="text-[11px] font-semibold tracking-wide uppercase opacity-90">
                     {label}
                 </p>
-                <p className="truncate text-lg leading-tight font-bold text-kita-gold-500">
+                <p className="truncate text-lg leading-tight font-bold text-kita-green-500">
                     {value}
                 </p>
                 {caption && <p className="text-[11px] opacity-80">{caption}</p>}

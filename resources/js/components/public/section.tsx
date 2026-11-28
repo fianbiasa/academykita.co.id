@@ -33,7 +33,7 @@ export function Section({
                             {title}
                         </h2>
                         {subtitle && (
-                            <p className="mt-1 text-sm font-medium text-kita-gold-600 italic">
+                            <p className="mt-1 text-sm font-medium text-kita-green-600 italic">
                                 {subtitle}
                             </p>
                         )}

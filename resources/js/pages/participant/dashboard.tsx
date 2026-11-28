@@ -75,7 +75,7 @@ export default function ParticipantDashboard({ stats, actionItems, upcoming, ope
                                 <Link
                                     key={item.registrationNumber}
                                     href={showEnrollment(item.registrationNumber)}
-                                    className="flex flex-wrap items-center gap-3 rounded-xl border border-kita-gold-300 bg-kita-gold-100/50 p-4 transition-colors hover:border-kita-gold-500"
+                                    className="flex flex-wrap items-center gap-3 rounded-xl border border-kita-green-300 bg-kita-green-100/50 p-4 transition-colors hover:border-kita-green-500"
                                 >
                                     <div className="min-w-0 flex-1">
                                         <p className="text-sm font-semibold">{item.schemeName}</p>

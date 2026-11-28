@@ -140,7 +140,7 @@ export default function PaymentShow({ payment, instruction }: Props) {
                                             className="shrink-0 rounded-full p-2 text-white/70 hover:bg-white/10 hover:text-white"
                                         >
                                             {copied === label ? (
-                                                <CheckCircle2 className="size-4 text-kita-gold-500" />
+                                                <CheckCircle2 className="size-4 text-kita-green-500" />
                                             ) : (
                                                 <Copy className="size-4" />
                                             )}
@@ -156,7 +156,7 @@ export default function PaymentShow({ payment, instruction }: Props) {
                             )}
 
                             {payment.expiresAt && (
-                                <p className="mt-2 text-xs text-kita-gold-300">
+                                <p className="mt-2 text-xs text-kita-green-300">
                                     Batas pembayaran: {formatDate(payment.expiresAt)}
                                 </p>
                             )}

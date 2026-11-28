@@ -15,7 +15,7 @@ export const surface = {
     /** Panel sekunder di dalam panel lain. */
     inset: 'rounded-lg border bg-muted/40',
     /** Panel penekanan, dipakai untuk instruksi pembayaran. */
-    highlight: 'rounded-xl border border-kita-gold-300 bg-kita-gold-100/50',
+    highlight: 'rounded-xl border border-kita-green-300 bg-kita-green-100/50',
 } as const;
 
 export const text = {

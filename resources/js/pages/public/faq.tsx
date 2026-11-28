@@ -24,7 +24,7 @@ export default function Faq({ groups, groupLabels }: Props) {
                 {entries.length > 0 ? (
                     entries.map(([group, items]) => (
                         <section key={group}>
-                            <h2 className="text-sm font-semibold tracking-wide text-kita-gold-700 uppercase">
+                            <h2 className="text-sm font-semibold tracking-wide text-kita-green-700 uppercase">
                                 {groupLabels[group] ?? group}
                             </h2>
                             <dl className="mt-4 divide-y divide-kita-navy-100 rounded-xl border border-kita-navy-100">

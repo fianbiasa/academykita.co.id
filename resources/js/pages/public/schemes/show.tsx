@@ -76,7 +76,7 @@ export default function SchemeShow({ scheme, batches, relatedSchemes, testimonia
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
                     <nav aria-label="Breadcrumb" className="text-xs text-kita-navy-300">
-                        <Link href={schemeIndex()} className="hover:text-kita-gold-500">
+                        <Link href={schemeIndex()} className="hover:text-kita-green-500">
                             Pelatihan
                         </Link>
                         {scheme.field && (
@@ -84,7 +84,7 @@ export default function SchemeShow({ scheme, batches, relatedSchemes, testimonia
                                 <span className="mx-2">/</span>
                                 <Link
                                     href={schemeIndex({ query: { bidang: scheme.field.slug } })}
-                                    className="hover:text-kita-gold-500"
+                                    className="hover:text-kita-green-500"
                                 >
                                     {scheme.field.name}
                                 </Link>
@@ -94,7 +94,7 @@ export default function SchemeShow({ scheme, batches, relatedSchemes, testimonia
 
                     <h1 className="mt-3 text-3xl font-bold text-white">{scheme.name}</h1>
                     {scheme.nameEn && (
-                        <p className="mt-1 text-sm text-kita-sky-300 italic">{scheme.nameEn}</p>
+                        <p className="mt-1 text-sm text-kita-navy-300 italic">{scheme.nameEn}</p>
                     )}
                     {scheme.summary && (
                         <p className="mt-4 max-w-2xl text-sm text-kita-navy-100">
@@ -106,7 +106,7 @@ export default function SchemeShow({ scheme, batches, relatedSchemes, testimonia
                         <div>
                             <dt className="text-xs text-kita-navy-300">Lembaga sertifikasi</dt>
                             <dd className="mt-1 flex items-center gap-1.5 font-medium text-white">
-                                <ShieldCheck className="size-4 text-kita-gold-500" aria-hidden />
+                                <ShieldCheck className="size-4 text-kita-green-500" aria-hidden />
                                 {scheme.certificationBody}
                             </dd>
                         </div>
@@ -114,7 +114,7 @@ export default function SchemeShow({ scheme, batches, relatedSchemes, testimonia
                             <div>
                                 <dt className="text-xs text-kita-navy-300">Durasi</dt>
                                 <dd className="mt-1 flex items-center gap-1.5 font-medium text-white">
-                                    <Clock className="size-4 text-kita-gold-500" aria-hidden />
+                                    <Clock className="size-4 text-kita-green-500" aria-hidden />
                                     {scheme.durationDays} hari
                                     {scheme.durationHours && ` · ${scheme.durationHours} JP`}
                                 </dd>
@@ -130,7 +130,7 @@ export default function SchemeShow({ scheme, batches, relatedSchemes, testimonia
                         )}
                         <div>
                             <dt className="text-xs text-kita-navy-300">Biaya</dt>
-                            <dd className="mt-1 font-medium text-kita-gold-500">
+                            <dd className="mt-1 font-medium text-kita-green-500">
                                 {formatRupiah(scheme.basePrice)}
                             </dd>
                         </div>
@@ -195,7 +195,7 @@ export default function SchemeShow({ scheme, batches, relatedSchemes, testimonia
                             <ul className="mt-4 divide-y divide-kita-navy-100 rounded-xl border border-kita-navy-100">
                                 {scheme.units.map((unit) => (
                                     <li key={unit.code} className="px-4 py-3">
-                                        <p className="font-mono text-xs text-kita-sky-600">
+                                        <p className="font-mono text-xs text-kita-navy-600">
                                             {unit.code}
                                         </p>
                                         <p className="mt-0.5 text-sm text-kita-navy-900">
@@ -288,7 +288,7 @@ export default function SchemeShow({ scheme, batches, relatedSchemes, testimonia
 
                         <a
                             href="#jadwal"
-                            className="mt-5 block rounded-md bg-kita-gold-500 px-5 py-3 text-center text-sm font-semibold text-kita-navy-950 transition-colors hover:bg-kita-gold-600"
+                            className="mt-5 block rounded-md bg-kita-green-500 px-5 py-3 text-center text-sm font-semibold text-kita-navy-950 transition-colors hover:bg-kita-green-600"
                         >
                             {batches.length > 0 ? 'Lihat Jadwal & Daftar' : 'Cek Ketersediaan'}
                         </a>
@@ -303,7 +303,7 @@ export default function SchemeShow({ scheme, batches, relatedSchemes, testimonia
                         {scheme.brochurePath && (
                             <a
                                 href={`/storage/${scheme.brochurePath}`}
-                                className="mt-4 flex items-center justify-center gap-2 text-sm text-kita-sky-700 hover:text-kita-gold-700"
+                                className="mt-4 flex items-center justify-center gap-2 text-sm text-kita-navy-700 hover:text-kita-green-700"
                             >
                                 <Download className="size-4" aria-hidden />
                                 Unduh brosur
@@ -328,7 +328,7 @@ export default function SchemeShow({ scheme, batches, relatedSchemes, testimonia
                                     <li key={item.slug}>
                                         <Link
                                             href={schemeShow(item.slug)}
-                                            className="text-sm text-kita-sky-700 hover:text-kita-gold-700"
+                                            className="text-sm text-kita-navy-700 hover:text-kita-green-700"
                                         >
                                             {item.name}
                                         </Link>
@@ -350,7 +350,7 @@ function ListSection({ title, items }: { title: string; items: string[] }) {
             <ul className="mt-4 space-y-2.5">
                 {items.map((item, index) => (
                     <li key={index} className="flex gap-3 text-sm text-kita-navy-700">
-                        <Check className="mt-0.5 size-4 shrink-0 text-kita-gold-700" aria-hidden />
+                        <Check className="mt-0.5 size-4 shrink-0 text-kita-green-700" aria-hidden />
                         <span>{item}</span>
                     </li>
                 ))}

@@ -50,7 +50,7 @@ export default function BlogShow({ post, related }: Props) {
 
             <article className="mx-auto max-w-3xl px-4 py-12">
                 <nav aria-label="Breadcrumb" className="text-xs text-kita-navy-500">
-                    <Link href={index()} className="hover:text-kita-sky-700">
+                    <Link href={index()} className="hover:text-kita-navy-700">
                         Blog
                     </Link>
                     {post.category && (
@@ -58,7 +58,7 @@ export default function BlogShow({ post, related }: Props) {
                             <span className="mx-2">/</span>
                             <Link
                                 href={index({ query: { kategori: post.category.slug } })}
-                                className="hover:text-kita-sky-700"
+                                className="hover:text-kita-navy-700"
                             >
                                 {post.category.name}
                             </Link>
@@ -102,7 +102,7 @@ export default function BlogShow({ post, related }: Props) {
                             <Link
                                 key={tag.slug}
                                 href={index({ query: { tag: tag.slug } })}
-                                className="rounded-full bg-kita-navy-50 px-3 py-1 text-xs text-kita-navy-500 hover:bg-kita-gold-100 hover:text-kita-gold-700"
+                                className="rounded-full bg-kita-navy-50 px-3 py-1 text-xs text-kita-navy-500 hover:bg-kita-green-100 hover:text-kita-green-700"
                             >
                                 {tag.name}
                             </Link>
@@ -120,7 +120,7 @@ export default function BlogShow({ post, related }: Props) {
                                 <li key={item.slug}>
                                     <Link
                                         href={show(item.slug)}
-                                        className="text-sm font-medium text-kita-navy-900 hover:text-kita-sky-700"
+                                        className="text-sm font-medium text-kita-navy-900 hover:text-kita-navy-700"
                                     >
                                         {item.title}
                                     </Link>

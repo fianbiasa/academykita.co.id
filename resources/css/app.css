@@ -64,43 +64,48 @@
 /* ------------------------------------------------------------------
  * Identitas visual KITA
  *
- * Arah desain: navy pekat sebagai warna utama, emas/oranye sebagai aksen
- * untuk nilai penting (harga, tanggal, nomor kontak). Latar putih kebiruan
- * yang sangat terang. Mengikuti referensi desain yang diberikan pemilik
- * proyek, bukan palet lime pada company profile lama.
+ * Diambil langsung dari logo (docs/kita-logo.png):
+ *   navy  #1D2764  — huruf "KIT"
+ *   hijau #8BBC2C  — tanda centang
  *
- * Antarmuka dashboard tetap memakai palet netral bawaan agar kontras
- * teks pada tabel padat tetap aman.
+ * Navy dipakai untuk blok gelap: topbar, hero, banner ajakan, footer.
+ * Hijau dipakai sebagai aksen: tombol utama, kata yang disorot pada judul,
+ * ikon centang, lencana. Keduanya tidak pernah bertukar peran.
  * ------------------------------------------------------------------ */
 @theme {
-    /* Navy — warna utama: judul, pil informasi, header, footer */
-    --color-kita-navy-50: oklch(0.97 0.012 255);
-    --color-kita-navy-100: oklch(0.92 0.028 258);
-    --color-kita-navy-300: oklch(0.72 0.075 262);
-    --color-kita-navy-500: oklch(0.5 0.12 264);
-    --color-kita-navy-600: oklch(0.41 0.128 265);
-    --color-kita-navy-700: oklch(0.34 0.122 265);
-    --color-kita-navy-800: oklch(0.29 0.108 265);
-    --color-kita-navy-900: oklch(0.24 0.092 265);
-    --color-kita-navy-950: oklch(0.19 0.076 265);
+    --color-kita-navy-50: oklch(0.97 0.012 272);
+    --color-kita-navy-100: oklch(0.93 0.03 272);
+    --color-kita-navy-200: oklch(0.86 0.055 272);
+    --color-kita-navy-300: oklch(0.74 0.085 272);
+    --color-kita-navy-400: oklch(0.6 0.115 272);
+    --color-kita-navy-500: oklch(0.48 0.132 272);
+    --color-kita-navy-600: oklch(0.38 0.136 272);
+    --color-kita-navy-700: oklch(0.31 0.126 272);
+    --color-kita-navy-800: oklch(0.262 0.116 272);
+    --color-kita-navy-900: oklch(0.22 0.1 272);
+    --color-kita-navy-950: oklch(0.18 0.085 272);
 
-    /* Emas — aksen: nilai penting, CTA, penyorotan */
-    --color-kita-gold-100: oklch(0.96 0.048 80);
-    --color-kita-gold-300: oklch(0.89 0.105 78);
-    --color-kita-gold-500: oklch(0.79 0.148 72);
-    --color-kita-gold-600: oklch(0.72 0.152 66);
-    --color-kita-gold-700: oklch(0.62 0.142 58);
+    --color-kita-green-50: oklch(0.97 0.032 125);
+    --color-kita-green-100: oklch(0.94 0.062 125);
+    --color-kita-green-200: oklch(0.89 0.1 125);
+    --color-kita-green-300: oklch(0.83 0.132 125);
+    --color-kita-green-400: oklch(0.78 0.15 125);
+    --color-kita-green-500: oklch(0.723 0.163 125);
+    --color-kita-green-600: oklch(0.65 0.156 125);
+    --color-kita-green-700: oklch(0.55 0.136 126);
+    --color-kita-green-800: oklch(0.45 0.112 127);
 
-    /* Baja — aksen sekunder yang tenang: tautan, ikon pendukung */
-    --color-kita-sky-300: oklch(0.82 0.058 248);
-    --color-kita-sky-500: oklch(0.63 0.088 252);
-    --color-kita-sky-600: oklch(0.54 0.095 254);
-    --color-kita-sky-700: oklch(0.44 0.1 256);
+    /* Latar bergantian antar bagian */
+    --color-kita-mist: oklch(0.975 0.006 272);
 
-    /* Latar halaman publik */
-    --color-kita-mist: oklch(0.967 0.008 250);
-}
-:root {
+    /* Tint lembut untuk kartu kategori */
+    --color-tint-mint: oklch(0.955 0.04 160);
+    --color-tint-lemon: oklch(0.955 0.05 100);
+    --color-tint-rose: oklch(0.955 0.035 15);
+    --color-tint-sky: oklch(0.955 0.035 240);
+    --color-tint-lilac: oklch(0.955 0.04 300);
+    --color-tint-sand: oklch(0.955 0.035 70);
+}:root {
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);

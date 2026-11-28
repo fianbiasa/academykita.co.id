@@ -1,53 +1,59 @@
 import { Link } from '@inertiajs/react';
-import { CalendarDays, MapPin } from 'lucide-react';
+import { ArrowRight, CalendarDays, MapPin } from 'lucide-react';
 import { formatDateRange, formatRupiah, seatLabel } from '@/lib/format';
 import { show } from '@/routes/batches';
 import type { BatchCard as BatchCardData } from '@/types/public';
 
 export function BatchCard({ batch }: { batch: BatchCardData }) {
     const urgent = batch.seatsLeft > 0 && batch.seatsLeft <= 3;
+    const full = batch.seatsLeft === 0;
 
     return (
-        <Link
-            href={show(batch.code)}
-            className="group flex flex-col rounded-xl border border-kita-navy-100 bg-white p-5 transition-shadow hover:shadow-lg"
-        >
-            <h3 className="text-base font-semibold text-kita-navy-900 group-hover:text-kita-sky-700">
-                {batch.schemeName}
+        <article className="group flex flex-col rounded-2xl bg-white p-5 shadow-sm ring-1 ring-kita-navy-100 transition-shadow hover:shadow-xl">
+            <span
+                className={
+                    full
+                        ? 'inline-block self-start rounded-full bg-kita-navy-100 px-3 py-1 text-[11px] font-bold text-kita-navy-500'
+                        : urgent
+                          ? 'inline-block self-start rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold text-amber-800'
+                          : 'inline-block self-start rounded-full bg-kita-green-100 px-3 py-1 text-[11px] font-bold text-kita-green-700'
+                }
+            >
+                {seatLabel(batch.seatsLeft, batch.quota)}
+            </span>
+
+            <h3 className="mt-3 text-base leading-snug font-bold text-kita-navy-900 group-hover:text-kita-green-700">
+                <Link href={show(batch.code)}>{batch.schemeName}</Link>
             </h3>
 
-            <dl className="mt-3 space-y-2 text-sm text-kita-navy-500">
+            <dl className="mt-3 space-y-1.5 text-xs text-kita-navy-500">
                 <div className="flex items-center gap-2">
-                    <CalendarDays className="size-4 shrink-0 text-kita-gold-700" aria-hidden />
+                    <CalendarDays className="size-3.5 shrink-0 text-kita-green-600" aria-hidden />
                     <dt className="sr-only">Tanggal</dt>
                     <dd>{formatDateRange(batch.startDate, batch.endDate)}</dd>
                 </div>
                 <div className="flex items-center gap-2">
-                    <MapPin className="size-4 shrink-0 text-kita-gold-700" aria-hidden />
+                    <MapPin className="size-3.5 shrink-0 text-kita-green-600" aria-hidden />
                     <dt className="sr-only">Lokasi</dt>
-                    <dd>
+                    <dd className="truncate">
                         {batch.locationName ?? 'Daring'} · {batch.deliveryMode}
                     </dd>
                 </div>
             </dl>
 
-            <div className="mt-4 flex items-end justify-between border-t border-kita-navy-100 pt-4">
-                <p className="text-sm font-semibold text-kita-navy-900">
+            <div className="mt-auto flex items-end justify-between gap-3 pt-5">
+                <p className="text-base font-extrabold text-kita-navy-900">
                     {formatRupiah(batch.price)}
                 </p>
 
-                <span
-                    className={
-                        batch.seatsLeft === 0
-                            ? 'rounded-full bg-kita-navy-100 px-2.5 py-1 text-xs font-medium text-kita-navy-500'
-                            : urgent
-                              ? 'rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-800'
-                              : 'rounded-full bg-kita-gold-100 px-2.5 py-1 text-xs font-medium text-kita-gold-700'
-                    }
+                <Link
+                    href={show(batch.code)}
+                    className="flex items-center gap-1.5 rounded-full bg-kita-green-500 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-kita-green-600"
                 >
-                    {seatLabel(batch.seatsLeft, batch.quota)}
-                </span>
+                    {batch.acceptsRegistration ? 'Daftar' : 'Detail'}
+                    <ArrowRight className="size-3.5" aria-hidden />
+                </Link>
             </div>
-        </Link>
+        </article>
     );
 }
