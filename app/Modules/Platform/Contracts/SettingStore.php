@@ -26,4 +26,9 @@ interface SettingStore
     public function group(string $group): array;
 
     public function flush(): void;
+
+    /**
+     * Apakah sebuah rahasia sudah terisi, tanpa membaca nilainya.
+     */
+    public function hasSecret(string $key): bool;
 }

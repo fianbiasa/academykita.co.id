@@ -11,6 +11,7 @@ namespace App\Modules\Enrollment\Http\Controllers\Admin;
 
 use App\Modules\Billing\Models\Payment;
 use App\Modules\Enrollment\Enums\EnrollmentStatus;
+use App\Modules\Enrollment\Events\EnrollmentVerified;
 use App\Modules\Enrollment\Models\Enrollment;
 use App\Modules\Enrollment\Models\EnrollmentDocument;
 use App\Modules\Scheduling\Models\Batch;
@@ -179,6 +180,8 @@ class EnrollmentController
             'verified_by' => $request->user()->id,
             'verified_at' => now(),
         ]);
+
+        EnrollmentVerified::dispatch($enrollment);
 
         return back()->with('success', 'Pendaftaran terverifikasi. Peserta dapat mengikuti pelatihan.');
     }

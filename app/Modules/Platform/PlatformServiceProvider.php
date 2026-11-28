@@ -9,12 +9,23 @@
 
 namespace App\Modules\Platform;
 
+use App\Modules\Platform\Contracts\EmailSender;
+use App\Modules\Platform\Contracts\InvoiceIssuer;
 use App\Modules\Platform\Contracts\MediaStorage;
+use App\Modules\Platform\Contracts\OperationalMail;
 use App\Modules\Platform\Contracts\PrivateFileStorage;
+use App\Modules\Platform\Contracts\PushNotifier;
 use App\Modules\Platform\Contracts\SettingStore;
 use App\Modules\Platform\Services\CachedSettingStore;
 use App\Modules\Platform\Services\ImageUploader;
+use App\Modules\Platform\Services\Kirim\KirimEmailSender;
+use App\Modules\Platform\Services\Kirim\KirimInvoiceIssuer;
+use App\Modules\Platform\Services\Kirim\KirimPushNotifier;
+use App\Modules\Platform\Services\Kirim\NullEmailSender;
+use App\Modules\Platform\Services\Kirim\NullInvoiceIssuer;
+use App\Modules\Platform\Services\Kirim\NullPushNotifier;
 use App\Modules\Platform\Services\LocalPrivateFileStorage;
+use App\Modules\Platform\Services\OperationalMailer;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -27,6 +38,36 @@ class PlatformServiceProvider extends ServiceProvider
         $this->app->singleton(SettingStore::class, CachedSettingStore::class);
         $this->app->singleton(MediaStorage::class, ImageUploader::class);
         $this->app->singleton(PrivateFileStorage::class, LocalPrivateFileStorage::class);
+
+        $this->app->singleton(OperationalMail::class, OperationalMailer::class);
+
+        $this->registerNotificationServices();
+    }
+
+    /**
+     * Implementasi kirim.id dipakai hanya bila integrasinya benar-benar
+     * terkonfigurasi. Selama belum, pengganti kosong yang mencatat ke log
+     * dipakai — aplikasi tetap berjalan penuh tanpa kunci API.
+     */
+    protected function registerNotificationServices(): void
+    {
+        $this->app->singleton(EmailSender::class, function ($app): EmailSender {
+            $sender = $app->make(KirimEmailSender::class);
+
+            return $sender->isConfigured() ? $sender : new NullEmailSender;
+        });
+
+        $this->app->singleton(PushNotifier::class, function ($app): PushNotifier {
+            $notifier = $app->make(KirimPushNotifier::class);
+
+            return $notifier->isConfigured() ? $notifier : new NullPushNotifier;
+        });
+
+        $this->app->singleton(InvoiceIssuer::class, function ($app): InvoiceIssuer {
+            $issuer = $app->make(KirimInvoiceIssuer::class);
+
+            return $issuer->isConfigured() ? $issuer : new NullInvoiceIssuer;
+        });
     }
 
     public function boot(): void

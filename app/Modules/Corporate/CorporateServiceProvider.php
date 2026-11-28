@@ -9,6 +9,9 @@
 
 namespace App\Modules\Corporate;
 
+use App\Modules\Corporate\Events\InquiryReceived;
+use App\Modules\Corporate\Listeners\NotifyStaffOfInquiry;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -18,6 +21,8 @@ class CorporateServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        Event::listen(InquiryReceived::class, NotifyStaffOfInquiry::class);
+
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
 
         $this->loadRoutes();

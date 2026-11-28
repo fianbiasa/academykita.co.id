@@ -1,0 +1,108 @@
+<?php
+
+/**
+ * academykita.co.id — PT Kompetensi Indonesia Training Academy (KITA)
+ *
+ * @copyright 2026 Jowtech (https://jowtech.my.id)
+ * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
+ */
+
+namespace App\Modules\Platform\Jobs;
+
+use App\Modules\Platform\Contracts\EmailSender;
+use App\Modules\Platform\Exceptions\KirimRequestFailed;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
+use Throwable;
+
+/**
+ * Mengirim satu email operasional lewat kirim.id.
+ *
+ * Dijalankan di antrean karena melibatkan permintaan HTTP ke layanan luar:
+ * peserta tidak boleh menunggu balasan kirim.id saat menekan tombol.
+ */
+class SendKirimEmail implements ShouldQueue
+{
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+
+    public int $tries = 5;
+
+    /**
+     * Jeda bertambah: masalah sementara di sisi penyedia biasanya pulih
+     * dalam hitungan menit.
+     *
+     * @var list<int>
+     */
+    public array $backoff = [30, 120, 300, 900];
+
+    /**
+     * @param  array<string, scalar|null>  $metadata
+     */
+    public function __construct(
+        private readonly string $to,
+        private readonly string $subject,
+        private readonly string $html,
+        private readonly ?string $idempotencyKey = null,
+        private readonly array $metadata = [],
+    ) {}
+
+    public function handle(EmailSender $sender): void
+    {
+        if (! $sender->isConfigured()) {
+            // Bukan kegagalan: integrasi memang belum diisi. Mengulang tidak
+            // akan mengubah apa pun sampai admin memasukkan kunci API.
+            Log::info('Email dilewati: integrasi kirim.id belum dikonfigurasi.', [
+                'to' => $this->to,
+                'subject' => $this->subject,
+            ]);
+
+            return;
+        }
+
+        try {
+            $sender->send(
+                $this->to,
+                $this->subject,
+                $this->html,
+                $this->idempotencyKey,
+                $this->metadata,
+            );
+        } catch (KirimRequestFailed $exception) {
+            if ($exception->isPermanent()) {
+                // Kunci salah, scope kurang, atau alamat tidak valid —
+                // mengulang hanya menghabiskan kuota tanpa pernah berhasil.
+                Log::warning('Email ditolak kirim.id dan tidak diulang.', [
+                    'to' => $this->to,
+                    'status' => $exception->statusCode,
+                    'message' => $exception->getMessage(),
+                    'errors' => $exception->errors,
+                ]);
+
+                $this->fail($exception);
+
+                return;
+            }
+
+            if ($exception->retryAfterSeconds !== null) {
+                $this->release($exception->retryAfterSeconds);
+
+                return;
+            }
+
+            throw $exception;
+        }
+    }
+
+    public function failed(Throwable $exception): void
+    {
+        Log::error('Pengiriman email operasional gagal permanen.', [
+            'to' => $this->to,
+            'subject' => $this->subject,
+            'reason' => $exception->getMessage(),
+        ]);
+    }
+}

@@ -12,7 +12,11 @@ namespace App\Modules\Enrollment;
 use App\Modules\Billing\Events\PaymentSucceeded;
 use App\Modules\Enrollment\Actions\CreateEnrollment;
 use App\Modules\Enrollment\Contracts\EnrollmentCreator;
+use App\Modules\Enrollment\Events\DocumentReviewed;
+use App\Modules\Enrollment\Events\EnrollmentCreated;
+use App\Modules\Enrollment\Events\EnrollmentVerified;
 use App\Modules\Enrollment\Listeners\MarkEnrollmentPaid;
+use App\Modules\Enrollment\Listeners\SendEnrollmentNotifications;
 use App\Modules\Enrollment\Models\Enrollment;
 use App\Modules\Enrollment\Models\EnrollmentDocument;
 use App\Modules\Enrollment\Policies\EnrollmentDocumentPolicy;
@@ -34,6 +38,11 @@ class EnrollmentServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Event::listen(PaymentSucceeded::class, MarkEnrollmentPaid::class);
+
+        Event::listen(EnrollmentCreated::class, [SendEnrollmentNotifications::class, 'enrollmentCreated']);
+        Event::listen(DocumentReviewed::class, [SendEnrollmentNotifications::class, 'documentReviewed']);
+        Event::listen(EnrollmentVerified::class, [SendEnrollmentNotifications::class, 'enrollmentVerified']);
+        Event::listen(PaymentSucceeded::class, [SendEnrollmentNotifications::class, 'paymentSucceeded']);
 
         Gate::policy(Enrollment::class, EnrollmentPolicy::class);
         Gate::policy(EnrollmentDocument::class, EnrollmentDocumentPolicy::class);

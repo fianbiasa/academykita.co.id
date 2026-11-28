@@ -12,18 +12,30 @@ namespace App\Modules\Platform\Services;
 use App\Modules\Platform\Contracts\SettingStore;
 use App\Modules\Platform\Models\Setting;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Str;
 
 /**
- * Pengaturan dibaca hampir di setiap permintaan (nama lembaga, kontak, footer),
- * sehingga seluruh tabel di-cache sebagai satu entri dan dibuang saat ada perubahan.
+ * Pengaturan dibaca hampir di setiap permintaan (nama lembaga, kontak,
+ * footer), sehingga seluruh tabel di-cache sebagai satu entri.
+ *
+ * Pengaturan rahasia DIKECUALIKAN dari cache. Cache memakai driver database,
+ * jadi menaruh kunci API yang sudah didekripsi di sana sama saja membatalkan
+ * enkripsinya. Rahasia dibaca langsung dari tabel saat dibutuhkan — jarang,
+ * hanya ketika memanggil layanan luar.
  */
 class CachedSettingStore implements SettingStore
 {
     private const CACHE_KEY = 'platform.settings';
 
+    private const SECRET_KEYS_CACHE = 'platform.settings.secret_keys';
+
     public function get(string $key, mixed $default = null): mixed
     {
+        if (in_array($key, $this->secretKeys(), true)) {
+            return $this->readSecret($key) ?? $default;
+        }
+
         return $this->all()[$key] ?? $default;
     }
 
@@ -32,10 +44,18 @@ class CachedSettingStore implements SettingStore
         $setting = Setting::firstOrNew(['key' => $key]);
 
         $setting->group ??= str_contains($key, '.') ? Str::before($key, '.') : 'general';
-        $setting->value = is_array($value)
-            ? json_encode($value, JSON_THROW_ON_ERROR)
-            : (string) $value;
-        $setting->type = is_array($value) ? 'json' : $setting->type;
+
+        if ($setting->is_secret) {
+            $setting->value = ($value === null || $value === '')
+                ? null
+                : Crypt::encryptString((string) $value);
+        } else {
+            $setting->value = is_array($value)
+                ? json_encode($value, JSON_THROW_ON_ERROR)
+                : (string) $value;
+            $setting->type = is_array($value) ? 'json' : $setting->type;
+        }
+
         $setting->save();
 
         $this->flush();
@@ -56,6 +76,33 @@ class CachedSettingStore implements SettingStore
     public function flush(): void
     {
         Cache::forget(self::CACHE_KEY);
+        Cache::forget(self::SECRET_KEYS_CACHE);
+    }
+
+    /**
+     * Apakah sebuah rahasia sudah terisi, tanpa membaca nilainya.
+     */
+    public function hasSecret(string $key): bool
+    {
+        return Setting::where('key', $key)->where('is_secret', true)->value('value') !== null;
+    }
+
+    private function readSecret(string $key): mixed
+    {
+        $setting = Setting::where('key', $key)->first();
+
+        return $setting?->castedValue();
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function secretKeys(): array
+    {
+        return Cache::rememberForever(
+            self::SECRET_KEYS_CACHE,
+            fn (): array => Setting::where('is_secret', true)->pluck('key')->values()->all(),
+        );
     }
 
     /**
@@ -65,7 +112,8 @@ class CachedSettingStore implements SettingStore
     {
         return Cache::rememberForever(
             self::CACHE_KEY,
-            fn (): array => Setting::all()
+            fn (): array => Setting::where('is_secret', false)
+                ->get()
                 ->mapWithKeys(fn (Setting $s): array => [$s->key => $s->castedValue()])
                 ->all(),
         );

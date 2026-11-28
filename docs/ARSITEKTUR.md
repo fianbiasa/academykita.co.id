@@ -523,6 +523,51 @@ BANK_ACCOUNT_NAME="PT. Kompetensi Indonesia Training Academy"
 
 ---
 
+## 5b. Integrasi kirim.id
+
+Email, invoice, dan notifikasi dorong dikirim lewat **kirim.id**. Admin cukup memasukkan kunci API di `/admin/integrasi`; tidak ada kredensial di `.env`.
+
+Sumber: <https://panduan.kirim.id/>
+
+| | |
+|---|---|
+| Base URL | `https://api.kirim.id/v1` (hanya HTTPS, server-to-server) |
+| Autentikasi | Header `Authorization: Bearer api_kirim…` (41 karakter) |
+| Batas | 60 permintaan/menit per kunci |
+
+### Endpoint yang dipakai
+
+| Kemampuan | Endpoint | Catatan |
+|---|---|---|
+| Email | `POST /v1/messages` | Wajib: `to`, `subject`, `html`, `sending_domain_id`. Header `Idempotency-Key` mencegah kiriman ganda. Sukses `201` |
+| Invoice | `POST /v1/invoice/invoices` + `/send`, `/paid` | Status lunas **tidak** otomatis — sistem kita yang memutuskan lalu memberi tahu |
+| Notifikasi | `POST /v1/notif/messages` | Wajib: `site`, `title`, `url`. Sukses `202` |
+| Uji koneksi | `GET /v1/account` | Tidak memotong koin |
+
+### Keputusan desain
+
+**Semua email operasional bertipe `transactional`.** Tipe `marketing` dilacak dan membawa footer berhenti berlangganan, dan tidak terkirim ke peserta yang sudah berhenti berlangganan — tidak dapat diterima untuk pemberitahuan penolakan berkas atau konfirmasi pembayaran.
+
+**Aplikasi berjalan penuh tanpa kunci API.** Ketika integrasi belum dikonfigurasi, container mengikat implementasi kosong yang mencatat ke log. Tanpa ini, pengembangan lokal dan seluruh pengujian akan bergantung pada layanan luar.
+
+**Kunci API dienkripsi dan tidak pernah masuk cache bersama.** Cache memakai driver database; menaruh kunci yang sudah didekripsi di sana membatalkan gunanya enkripsi. Pengaturan bertanda `is_secret` dibaca langsung dari tabel saat dibutuhkan, dan kolom `value` disembunyikan dari serialisasi.
+
+**Mengosongkan kolom rahasia berarti "biarkan".** Tanpa aturan ini, menyimpan perubahan kecil di halaman integrasi akan menghapus kunci API yang sudah terpasang.
+
+**Pengiriman berjalan di antrean.** Peserta tidak menunggu balasan kirim.id. Galat permanen (401, 403, 422) tidak diulang; `429` dihormati lewat header `Retry-After`.
+
+### Webhook notifikasi
+
+`POST /webhook/kirim/notif` — tanpa middleware `web`, tanpa CSRF (pengirimnya bukan peramban).
+
+Tiga lapis pertahanan: verifikasi **HMAC-SHA256** atas body mentah terhadap header `X-Kirim-Signature`, **deduplikasi** berdasarkan field `id` (kirim.id mengulang hingga lima kali dengan `id` yang sama), dan **pencatatan** seluruh payload ke `webhook_events` apa pun hasilnya.
+
+### Yang belum terpakai
+
+Webhook email (`/email/developer/webhook`) belum dibaca maupun dipasang, sehingga status pengiriman per email belum dilacak balik. Penerbitan invoice sudah ada kontraknya tetapi belum dirangkai ke alur pembayaran.
+
+---
+
 ## 6. Penanganan Berkas
 
 Dua disk dengan aturan yang tegas.

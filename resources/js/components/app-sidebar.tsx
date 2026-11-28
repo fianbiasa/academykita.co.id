@@ -8,6 +8,7 @@ import {
     Inbox,
     LayoutGrid,
     Newspaper,
+    Plug,
     CreditCard,
     FileText,
     Globe,
@@ -45,6 +46,7 @@ import { index as adminPartnersIndex } from '@/routes/admin/partners';
 import { index as adminPaymentsIndex } from '@/routes/admin/payments';
 import { index as postsIndex } from '@/routes/admin/posts';
 import { index as schemesIndex } from '@/routes/admin/schemes';
+import { index as integrationsIndex } from '@/routes/admin/integrations';
 import { index as settingsIndex } from '@/routes/admin/settings';
 import { index as taxonomyIndex } from '@/routes/admin/taxonomy';
 import { index as testimonialsIndex } from '@/routes/admin/testimonials';
@@ -79,6 +81,7 @@ const staffNavItems: NavItem[] = [
 
 const ownerNavItems: NavItem[] = [
     { title: 'Manajemen Akun', href: usersIndex(), icon: Users },
+    { title: 'Integrasi', href: integrationsIndex(), icon: Plug },
     { title: 'Pengaturan Sistem', href: settingsIndex(), icon: Settings2 },
 ];
 

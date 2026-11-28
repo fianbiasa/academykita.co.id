@@ -12,6 +12,7 @@ namespace App\Modules\Enrollment\Actions;
 use App\Modules\Enrollment\Contracts\EnrollmentCreator;
 use App\Modules\Enrollment\Enums\EnrollmentSource;
 use App\Modules\Enrollment\Enums\EnrollmentStatus;
+use App\Modules\Enrollment\Events\EnrollmentCreated;
 use App\Modules\Enrollment\Exceptions\AlreadyEnrolled;
 use App\Modules\Enrollment\Exceptions\SeatUnavailable;
 use App\Modules\Enrollment\Models\Enrollment;
@@ -43,7 +44,7 @@ class CreateEnrollment implements EnrollmentCreator
             $price = $this->resolvePrice($locked, $attributes);
             $discount = (float) ($attributes['discount_amount'] ?? 0);
 
-            return Enrollment::create([
+            $enrollment = Enrollment::create([
                 'registration_number' => $this->nextRegistrationNumber(),
                 'batch_id' => $locked->getKey(),
                 'user_id' => $participant->getKey(),
@@ -56,6 +57,10 @@ class CreateEnrollment implements EnrollmentCreator
                 'discount_note' => $attributes['discount_note'] ?? null,
                 'notes' => $attributes['notes'] ?? null,
             ]);
+
+            EnrollmentCreated::dispatch($enrollment);
+
+            return $enrollment;
         });
     }
 

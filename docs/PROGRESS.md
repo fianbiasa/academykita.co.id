@@ -4,7 +4,7 @@
 |---|---|
 | **Versi** | 1.0 |
 | **Terakhir diperbarui** | 29 November 2026 |
-| **Fase aktif** | F2 — Pendaftaran & Pembayaran (F1 selesai) |
+| **Fase aktif** | F2 — Pendaftaran & Pembayaran (24/34) |
 
 **Legenda:** `[ ]` belum · `[~]` sedang dikerjakan · `[x]` selesai · `[!]` terblokir
 
@@ -18,12 +18,12 @@
 |---|---|---|---|---|
 | **F0** | Fondasi | Kerangka modul, peran, layout, pengaturan, seeder data perusahaan & 17 skema | **Selesai** | 26 / 27 |
 | **F1** | Web Publik | Landing, katalog, jadwal, blog, kontak, inquiry korporat, admin dasar | **Selesai** | 42 / 42 |
-| **F2** | Pendaftaran & Pembayaran | Enrollment, berkas, Duitku + manual, invoice, notifikasi | Belum dimulai | 0 / 34 |
+| **F2** | Pendaftaran & Pembayaran | Enrollment, berkas, pembayaran manual, notifikasi kirim.id | Sedang berjalan | 24 / 34 |
 | **F3** | LMS | Course, modul, pelajaran, progres, kuis, presensi | Belum dimulai | 0 / 28 |
 | **F4** | Sertifikat & Asesmen | Asesmen, penerbitan sertifikat, verifikasi publik | Belum dimulai | 0 / 16 |
 | **F5** | Event & Seminar | Event, pendaftaran, tiket QR, check-in | Belum dimulai | 0 / 12 |
 | **F6** | Laporan & Penyempurnaan | Dashboard eksekutif, laporan, audit log, dwibahasa | Belum dimulai | 0 / 15 |
-| | | | **Total** | **68 / 174** |
+| | | | **Total** | **92 / 174** |
 
 ---
 
@@ -213,7 +213,7 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 - [ ] Ekspor daftar peserta & daftar hadir
 
 ### Notifikasi
-- [ ] Notifikasi pendaftaran dibuat, berkas ditinjau, pembayaran diterima
+- [x] Notifikasi pendaftaran dibuat, berkas ditinjau, pembayaran diterima
 - [ ] Pengingat batas pembayaran & jadwal batch (job terjadwal)
 
 ### Pengujian
@@ -354,6 +354,8 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 | # | Butir | Menunggu | Memblokir |
 |---|---|---|---|
 | 1 | Persetujuan pemasangan `duitkupg/duitku-php` | Keputusan pemilik proyek | F2 — integrasi Duitku |
+| 17 | Kunci API kirim.id, ID domain pengirim, dan kode situs notifikasi | Akun kirim.id milik KITA | Email & notifikasi benar-benar terkirim |
+| 18 | Domain pengirim email perlu diverifikasi di kirim.id (status `active`) | Pengaturan DNS academykita.co.id | Email keluar |
 | 2 | Pilihan pustaka PDF (dompdf vs browsershot) | Keputusan pemilik proyek | F4 — pembuatan sertifikat |
 | 3 | Kredensial sandbox Duitku | Pendaftaran merchant | F2 — pengujian pembayaran |
 | 4 | Format resmi nomor sertifikat | Konfirmasi dari LSP mitra | F4 — penomoran |
@@ -379,6 +381,7 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 | 2026-11-29 | Dokumen dibuat. Lingkup Fase 1 disetujui: web publik + katalog + pendaftaran + blog. Diputuskan: Peserta sebagai peran ke-4, pembayaran Duitku/QRIS + transfer manual, LMS penuh. |
 | 2026-11-29 | Struktur kode diubah dari layered menjadi **modular monolith pragmatis** (10 modul di `app/Modules/`). ARSITEKTUR.md §3 ditulis ulang. F0 bertambah 9 tugas kerangka modul. |
 | 2026-11-29 | Path aset build diubah menjadi `{APP_URL}/assets/*`. Terverifikasi. |
+| 2026-11-29 | **Integrasi kirim.id.** Email operasional, kontrak invoice, notifikasi dorong, webhook bertanda tangan HMAC, dan halaman pengaturan integrasi khusus Owner. Kunci API dienkripsi dan dikecualikan dari cache. Aplikasi tetap berjalan penuh tanpa kunci. 257 tes lolos. |
 | 2026-11-29 | **F1 selesai (42/42).** Lima sisa dituntaskan: kalender jadwal, CRUD bidang pelatihan, CRUD testimoni/mitra/FAQ/halaman/kategori/tag, halaman detail pengajar, serta unggahan gambar + komponen MediaImage ber-lazy-load. Platform ditetapkan sebagai modul infrastruktur yang boleh diakses semua modul lewat Contracts. 163 tes lolos. |
 | 2026-11-29 | **F1 — 37/42.** 12 halaman publik, blog + RSS, 4 modul data baru (Scheduling, Corporate, Content), admin: dashboard operasional, CRUD skema & batch & artikel, pipeline korporat, kotak masuk, manajemen akun. SEO: sitemap dinamis, robots, Open Graph, structured data. 130 tes lolos. Aturan batas modul diperlunak: Models boleh lintas modul (relasi Eloquent), Actions/Services tetap lewat Contracts. |
 | 2026-11-29 | **F0 selesai (26/27).** Kerangka 10 modul + 4 architecture test, peran & middleware, profil peserta/mentor (NIK terenkripsi), pengaturan sistem + halaman Owner, seeder 3 bidang & 17 skema & 7 personil, token warna KITA, layout publik. Locale ID + terjemahan validasi. 69 tes lolos, PHPStan bersih. |

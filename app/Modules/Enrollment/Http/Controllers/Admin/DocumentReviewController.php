@@ -9,6 +9,7 @@
 
 namespace App\Modules\Enrollment\Http\Controllers\Admin;
 
+use App\Modules\Enrollment\Events\DocumentReviewed;
 use App\Modules\Enrollment\Models\EnrollmentDocument;
 use App\Modules\Shared\Enums\ReviewStatus;
 use Illuminate\Http\RedirectResponse;
@@ -71,6 +72,8 @@ class DocumentReviewController
             'reviewed_at' => now(),
         ]);
 
+        DocumentReviewed::dispatch($document, approved: true);
+
         return back()->with('success', 'Berkas disetujui.');
     }
 
@@ -86,6 +89,8 @@ class DocumentReviewController
             'reviewed_by' => $request->user()->id,
             'reviewed_at' => now(),
         ]);
+
+        DocumentReviewed::dispatch($document, approved: false);
 
         return back()->with('success', 'Berkas ditolak. Peserta dapat mengunggah ulang.');
     }

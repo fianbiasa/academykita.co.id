@@ -21,12 +21,39 @@ use Illuminate\Database\Seeder;
  */
 class SettingSeeder extends Seeder
 {
+    /**
+     * Pengaturan yang nilainya dienkripsi dan tidak pernah ikut cache.
+     *
+     * @var list<string>
+     */
+    private const SECRET_KEYS = [
+        'integration.kirim.api_key',
+        'integration.kirim.notif_webhook_secret',
+    ];
+
     public function run(): void
     {
         foreach ($this->settings() as [$group, $key, $value, $type, $label]) {
+            $isSecret = in_array($key, self::SECRET_KEYS, true);
+
+            $existing = Setting::where('key', $key)->first();
+
+            // Rahasia yang sudah terisi tidak pernah ditimpa seeder —
+            // menjalankan ulang seeder tidak boleh menghapus kunci API
+            // yang sudah dimasukkan admin.
+            if ($existing !== null && $isSecret && $existing->hasValue()) {
+                continue;
+            }
+
             Setting::updateOrCreate(
                 ['key' => $key],
-                ['group' => $group, 'value' => $value, 'type' => $type, 'label' => $label],
+                [
+                    'group' => $group,
+                    'value' => $isSecret ? null : $value,
+                    'type' => $type,
+                    'is_secret' => $isSecret,
+                    'label' => $label,
+                ],
             );
         }
 
@@ -67,6 +94,17 @@ class SettingSeeder extends Seeder
             ['payment', 'payment.bank_name', 'Bank Rakyat Indonesia (BRI)', 'string', 'Nama bank'],
             ['payment', 'payment.bank_account_number', '663201000013569', 'string', 'Nomor rekening'],
             ['payment', 'payment.bank_account_name', 'PT. Kompetensi Indonesia Training Academy', 'string', 'Atas nama'],
+
+            // Integrasi kirim.id — kunci API diisi lewat halaman pengaturan.
+            // Nilai awal kosong agar aplikasi memakai pengganti kosong.
+            ['integration', 'integration.kirim.api_key', '', 'string', 'Kunci API kirim.id'],
+            ['integration', 'integration.kirim.sending_domain_id', '', 'string', 'ID domain pengirim'],
+            ['integration', 'integration.kirim.from_email', '', 'string', 'Email pengirim'],
+            ['integration', 'integration.kirim.from_name', 'Kompetensi Indonesia Training Academy', 'string', 'Nama pengirim'],
+            ['integration', 'integration.kirim.reply_to', 'kindoacademy@gmail.com', 'string', 'Email balasan'],
+            ['integration', 'integration.kirim.notif_site', '', 'string', 'Kode situs notifikasi'],
+            ['integration', 'integration.kirim.notif_webhook_secret', '', 'string', 'Secret webhook notifikasi'],
+            ['integration', 'integration.kirim.invoice_enabled', '0', 'boolean', 'Terbitkan invoice di kirim.id'],
 
             // SEO
             ['seo', 'seo.title', 'KITA — Pelatihan & Uji Kompetensi K3 Bersertifikat', 'string', 'Judul situs'],

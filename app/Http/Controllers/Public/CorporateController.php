@@ -11,6 +11,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Requests\Public\StoreCorporateInquiryRequest;
 use App\Modules\Catalog\Models\TrainingScheme;
+use App\Modules\Corporate\Events\InquiryReceived;
 use App\Modules\Corporate\Models\Company;
 use App\Modules\Corporate\Models\CorporateInquiry;
 use Illuminate\Http\RedirectResponse;
@@ -39,7 +40,7 @@ class CorporateController
 
     public function store(StoreCorporateInquiryRequest $request): RedirectResponse
     {
-        CorporateInquiry::create($request->validated());
+        InquiryReceived::dispatch(CorporateInquiry::create($request->validated()));
 
         return back()->with(
             'success',
