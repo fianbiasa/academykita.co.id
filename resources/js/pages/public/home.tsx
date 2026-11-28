@@ -178,15 +178,29 @@ export default function Home({
                     </div>
 
                     {/* Area visual: lingkaran hijau + kartu statistik mengambang.
-                        Dirancang tetap rapi walau foto fasilitas belum tersedia. */}
+                        Pada rancangan aslinya lingkaran ini menjadi latar foto.
+                        Selama foto fasilitas belum tersedia, ia dibuat sebagai
+                        cincin agar terbaca sebagai hiasan, bukan blok kosong. */}
                     <div className="relative hidden min-h-[420px] lg:block">
                         <span
                             aria-hidden
-                            className="absolute top-8 right-10 size-80 rounded-full bg-kita-green-500"
+                            className="absolute top-10 right-12 size-72 rounded-full border-[14px] border-kita-green-500/80"
                         />
                         <span
                             aria-hidden
-                            className="absolute top-20 right-24 size-56 rounded-full border-4 border-dashed border-white/20"
+                            className="absolute top-10 right-12 size-72 rounded-full bg-kita-green-500/10"
+                        />
+                        <span
+                            aria-hidden
+                            className="absolute top-24 right-26 size-44 rounded-full border-2 border-dashed border-white/20"
+                        />
+                        <img
+                            src="/images/kita-mark.png"
+                            alt=""
+                            aria-hidden
+                            width={512}
+                            height={512}
+                            className="absolute top-[11.5rem] right-[11.5rem] size-20 opacity-90"
                         />
 
                         <StatCard

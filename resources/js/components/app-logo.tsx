@@ -1,18 +1,24 @@
 import { usePage } from '@inertiajs/react';
-
-import AppLogoIcon from '@/components/app-logo-icon';
+import type { CompanyInfo } from '@/types/public';
 
 export default function AppLogo() {
-    const { name } = usePage().props;
+    const { company } = usePage<{ company?: CompanyInfo }>().props;
 
     return (
         <>
-            <div className="flex aspect-square size-8 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
-                <AppLogoIcon className="size-5 fill-current text-white dark:text-black" />
-            </div>
+            <img
+                src="/images/kita-mark.png"
+                alt=""
+                width={512}
+                height={512}
+                className="size-8 shrink-0 rounded-md bg-kita-navy-900 p-1.5"
+            />
             <div className="ml-1 grid flex-1 text-left text-sm">
                 <span className="mb-0.5 truncate leading-tight font-semibold">
-                    {name}
+                    {company?.shortName ?? 'KITA'}
+                </span>
+                <span className="truncate text-xs leading-tight text-muted-foreground">
+                    Training Academy
                 </span>
             </div>
         </>

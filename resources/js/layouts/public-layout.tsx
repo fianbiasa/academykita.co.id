@@ -121,10 +121,14 @@ export default function PublicLayout({ children }: PropsWithChildren) {
             {/* Header utama */}
             <header className="sticky top-0 z-50 border-b border-kita-navy-100 bg-white">
                 <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-                    <Link href={home()} className="flex shrink-0 items-center gap-2">
-                        <span className="text-xl font-extrabold tracking-tight text-kita-navy-900">
-                            KIT<span className="text-kita-green-600">A</span>
-                        </span>
+                    <Link href={home()} className="flex shrink-0 items-center gap-2.5">
+                        <img
+                            src="/images/kita-logo.png"
+                            alt={company?.legalName ?? 'KITA'}
+                            width={480}
+                            height={234}
+                            className="h-9 w-auto"
+                        />
                         <span className="hidden text-[11px] leading-tight text-kita-navy-500 lg:block">
                             Kompetensi Indonesia
                             <br />
@@ -220,10 +224,15 @@ export default function PublicLayout({ children }: PropsWithChildren) {
             <footer className="bg-kita-navy-900 text-kita-navy-100">
                 <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-4">
                     <div>
-                        <p className="text-xl font-extrabold tracking-tight text-white">
-                            KIT<span className="text-kita-green-500">A</span>
-                        </p>
-                        <p className="mt-3 text-sm leading-relaxed">
+                        <img
+                            src="/images/kita-logo-light.png"
+                            alt={company?.legalName ?? 'KITA'}
+                            width={480}
+                            height={234}
+                            loading="lazy"
+                            className="h-10 w-auto"
+                        />
+                        <p className="mt-4 text-sm leading-relaxed">
                             {company?.operationalStatus}
                         </p>
                         <p className="mt-4 text-xs leading-relaxed text-kita-navy-200">
