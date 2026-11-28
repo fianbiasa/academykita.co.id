@@ -1,0 +1,213 @@
+<?php
+
+/**
+ * academykita.co.id — PT Kompetensi Indonesia Training Academy (KITA)
+ *
+ * @copyright 2026 Jowtech (https://jowtech.my.id)
+ * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
+ */
+
+namespace Tests\Architecture;
+
+use App\Providers\ModuleServiceProvider;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use SplFileInfo;
+
+/**
+ * Menegakkan batas antar modul.
+ *
+ * Tanpa tes ini, "modul" hanya akan menjadi folder. Setiap pelanggaran
+ * batas menggagalkan build, bukan sekadar jadi catatan di dokumen.
+ *
+ * Grafik ketergantungan resmi ada di docs/ARSITEKTUR.md §3.
+ */
+class ModuleBoundaryTest extends TestCase
+{
+    /**
+     * Modul apa saja yang boleh diimpor oleh tiap modul.
+     *
+     * Setiap modul selalu boleh mengimpor dirinya sendiri dan Shared.
+     *
+     * @var array<string, list<string>>
+     */
+    private const ALLOWED_DEPENDENCIES = [
+        'Shared' => [],
+        'Catalog' => [],
+        'Scheduling' => ['Catalog'],
+        'Enrollment' => ['Catalog', 'Scheduling'],
+        'Billing' => [],
+        'Learning' => ['Catalog'],
+        'Certification' => ['Catalog', 'Enrollment'],
+        'Corporate' => ['Catalog'],
+        'Content' => [],
+        'Platform' => [],
+    ];
+
+    #[Test]
+    public function setiap_modul_hanya_mengimpor_modul_yang_diizinkan(): void
+    {
+        $violations = [];
+
+        foreach (self::ALLOWED_DEPENDENCIES as $module => $allowed) {
+            $permitted = [...$allowed, $module, 'Shared'];
+
+            foreach ($this->importsOf($module) as $file => $imported) {
+                foreach ($imported as $target) {
+                    if (! in_array($target, $permitted, true)) {
+                        $violations[] = sprintf(
+                            '%s mengimpor %s (hanya boleh: %s) — %s',
+                            $module,
+                            $target,
+                            implode(', ', $permitted),
+                            $file,
+                        );
+                    }
+                }
+            }
+        }
+
+        $this->assertSame([], $violations, "Pelanggaran batas modul:\n".implode("\n", $violations));
+    }
+
+    #[Test]
+    public function modul_lain_hanya_menyentuh_contracts_bukan_models(): void
+    {
+        $violations = [];
+
+        foreach (array_keys(self::ALLOWED_DEPENDENCIES) as $module) {
+            foreach ($this->sourceFiles($module) as $file) {
+                $contents = file_get_contents($file->getPathname());
+
+                preg_match_all(
+                    '/^use\s+App\\\\Modules\\\\(\w+)\\\\(Models|Actions|Services)\\\\/m',
+                    $contents,
+                    $matches,
+                    PREG_SET_ORDER,
+                );
+
+                foreach ($matches as [$statement, $target, $layer]) {
+                    if ($target === $module || $target === 'Shared') {
+                        continue;
+                    }
+
+                    $violations[] = sprintf(
+                        '%s menyentuh %s\\%s secara langsung — gunakan %s\\Contracts — %s',
+                        $module,
+                        $target,
+                        $layer,
+                        $target,
+                        $this->relative($file),
+                    );
+                }
+            }
+        }
+
+        $this->assertSame(
+            [],
+            $violations,
+            "Modul lain hanya boleh menyentuh Contracts:\n".implode("\n", $violations),
+        );
+    }
+
+    #[Test]
+    public function seluruh_modul_punya_service_provider(): void
+    {
+        foreach (ModuleServiceProvider::MODULES as $module) {
+            $this->assertFileExists(
+                $this->modulePath($module)."/{$module}ServiceProvider.php",
+                "Modul {$module} tidak punya ServiceProvider.",
+            );
+        }
+    }
+
+    #[Test]
+    public function daftar_modul_sinkron_dengan_direktori_di_disk(): void
+    {
+        $onDisk = array_map(
+            'basename',
+            array_filter(glob(base_path_test('app/Modules/*')), 'is_dir'),
+        );
+
+        sort($onDisk);
+        $declared = ModuleServiceProvider::MODULES;
+        sort($declared);
+
+        $this->assertSame(
+            $declared,
+            $onDisk,
+            'Direktori modul di disk tidak cocok dengan ModuleServiceProvider::MODULES.',
+        );
+    }
+
+    /**
+     * Modul apa saja yang diimpor oleh sebuah modul, dikelompokkan per berkas.
+     *
+     * @return array<string, list<string>>
+     */
+    private function importsOf(string $module): array
+    {
+        $result = [];
+
+        foreach ($this->sourceFiles($module) as $file) {
+            preg_match_all(
+                '/^use\s+App\\\\Modules\\\\(\w+)\\\\/m',
+                file_get_contents($file->getPathname()),
+                $matches,
+            );
+
+            $targets = array_values(array_unique(array_filter(
+                $matches[1],
+                fn (string $target): bool => $target !== $module,
+            )));
+
+            if ($targets !== []) {
+                $result[$this->relative($file)] = $targets;
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * @return list<SplFileInfo>
+     */
+    private function sourceFiles(string $module): array
+    {
+        $path = $this->modulePath($module);
+
+        if (! is_dir($path)) {
+            return [];
+        }
+
+        $files = [];
+
+        /** @var SplFileInfo $file */
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path)) as $file) {
+            if ($file->isFile() && $file->getExtension() === 'php' && ! str_contains($file->getPathname(), '/Tests/')) {
+                $files[] = clone $file;
+            }
+        }
+
+        return $files;
+    }
+
+    private function modulePath(string $module): string
+    {
+        return base_path_test("app/Modules/{$module}");
+    }
+
+    private function relative(SplFileInfo $file): string
+    {
+        return str_replace(base_path_test('').'/', '', $file->getPathname());
+    }
+}
+
+if (! function_exists('Tests\Architecture\base_path_test')) {
+    function base_path_test(string $path = ''): string
+    {
+        return rtrim(dirname(__DIR__, 2).'/'.ltrim($path, '/'), '/');
+    }
+}

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * academykita.co.id — PT Kompetensi Indonesia Training Academy (KITA)
  *
@@ -8,7 +9,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
+use App\Modules\Shared\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -22,12 +23,12 @@ class DashboardTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function test_authenticated_users_can_visit_the_dashboard()
+    public function test_authenticated_users_are_redirected_to_their_role_dashboard()
     {
         $user = User::factory()->create();
         $this->actingAs($user);
 
         $response = $this->get(route('dashboard'));
-        $response->assertOk();
+        $response->assertRedirect(route('peserta.dashboard'));
     }
 }

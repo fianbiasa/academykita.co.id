@@ -1,4 +1,5 @@
 <?php
+
 /**
  * academykita.co.id — PT Kompetensi Indonesia Training Academy (KITA)
  *
@@ -8,7 +9,7 @@
 
 namespace App\Concerns;
 
-use App\Models\User;
+use App\Modules\Shared\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Unique;

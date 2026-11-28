@@ -1,4 +1,5 @@
 <?php
+
 /**
  * academykita.co.id — PT Kompetensi Indonesia Training Academy (KITA)
  *
@@ -8,24 +9,25 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Modules\Catalog\Database\Seeders\TrainingCatalogSeeder;
+use App\Modules\Platform\Database\Seeders\SettingSeeder;
+use App\Modules\Shared\Database\Seeders\KitaPersonnelSeeder;
 use Illuminate\Database\Seeder;
 
+/**
+ * Orkestrator. Isi sebenarnya berada di seeder masing-masing modul.
+ *
+ * Urutannya mengikuti arah ketergantungan: pengaturan dan katalog lebih
+ * dulu, baru akun pengguna.
+ */
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            SettingSeeder::class,
+            TrainingCatalogSeeder::class,
+            KitaPersonnelSeeder::class,
         ]);
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * academykita.co.id — PT Kompetensi Indonesia Training Academy (KITA)
  *
@@ -6,9 +7,10 @@
  * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
  */
 
-namespace Database\Factories;
+namespace App\Modules\Shared\Database\Factories;
 
-use App\Models\User;
+use App\Modules\Shared\Enums\UserRole;
+use App\Modules\Shared\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -39,7 +41,44 @@ class UserFactory extends Factory
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
+            'role' => UserRole::Participant,
+            'phone' => fake()->optional()->e164PhoneNumber(),
+            'is_active' => true,
         ];
+    }
+
+    public function owner(): static
+    {
+        return $this->role(UserRole::Owner);
+    }
+
+    public function staff(): static
+    {
+        return $this->role(UserRole::Staff);
+    }
+
+    public function mentor(): static
+    {
+        return $this->role(UserRole::Mentor);
+    }
+
+    public function participant(): static
+    {
+        return $this->role(UserRole::Participant);
+    }
+
+    public function role(UserRole $role): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'role' => $role,
+        ]);
+    }
+
+    public function inactive(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'is_active' => false,
+        ]);
     }
 
     /**

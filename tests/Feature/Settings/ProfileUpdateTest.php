@@ -1,4 +1,5 @@
 <?php
+
 /**
  * academykita.co.id — PT Kompetensi Indonesia Training Academy (KITA)
  *
@@ -8,7 +9,7 @@
 
 namespace Tests\Feature\Settings;
 
-use App\Models\User;
+use App\Modules\Shared\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -125,7 +126,11 @@ class ProfileUpdateTest extends TestCase
             ->assertRedirect(route('home'));
 
         $this->assertGuest();
-        $this->assertNull($user->fresh());
+
+        // Akun di-soft delete, bukan dihapus permanen: pendaftaran, pembayaran,
+        // dan sertifikat merujuk ke user_id dan tidak boleh kehilangan induknya.
+        $this->assertSoftDeleted($user);
+        $this->assertNull(User::find($user->id));
     }
 
     public function test_correct_password_must_be_provided_to_delete_account()

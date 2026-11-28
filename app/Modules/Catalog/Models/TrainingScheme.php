@@ -1,0 +1,101 @@
+<?php
+
+/**
+ * academykita.co.id — PT Kompetensi Indonesia Training Academy (KITA)
+ *
+ * @copyright 2026 Jowtech (https://jowtech.my.id)
+ * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
+ */
+
+namespace App\Modules\Catalog\Models;
+
+use App\Modules\Catalog\Database\Factories\TrainingSchemeFactory;
+use App\Modules\Catalog\Enums\CertificationBody;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+/**
+ * Skema pelatihan & sertifikasi kompetensi. Inti katalog.
+ *
+ * @property int $id
+ * @property string $code
+ * @property string $name
+ * @property string $slug
+ * @property CertificationBody $certification_body
+ * @property array<int, string>|null $requirements
+ * @property bool $is_published
+ */
+#[Fillable([
+    'training_field_id', 'code', 'name', 'name_en', 'slug', 'summary', 'summary_en',
+    'description', 'target_audience', 'requirements', 'learning_outcomes', 'facilities',
+    'duration_days', 'duration_hours', 'delivery_modes', 'certification_body',
+    'certificate_validity_months', 'base_price', 'thumbnail_path', 'brochure_path',
+    'is_featured', 'is_published', 'sort_order', 'meta_title', 'meta_description',
+])]
+class TrainingScheme extends Model
+{
+    /** @use HasFactory<TrainingSchemeFactory> */
+    use HasFactory, SoftDeletes;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'requirements' => 'array',
+            'learning_outcomes' => 'array',
+            'facilities' => 'array',
+            'delivery_modes' => 'array',
+            'certification_body' => CertificationBody::class,
+            'base_price' => 'decimal:2',
+            'is_featured' => 'boolean',
+            'is_published' => 'boolean',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<TrainingField, $this>
+     */
+    public function field(): BelongsTo
+    {
+        return $this->belongsTo(TrainingField::class, 'training_field_id');
+    }
+
+    /**
+     * @return HasMany<SchemeUnit, $this>
+     */
+    public function units(): HasMany
+    {
+        return $this->hasMany(SchemeUnit::class)->orderBy('sort_order');
+    }
+
+    /**
+     * @param  Builder<$this>  $query
+     */
+    #[Scope]
+    protected function published(Builder $query): void
+    {
+        $query->where('is_published', true);
+    }
+
+    /**
+     * @param  Builder<$this>  $query
+     */
+    #[Scope]
+    protected function featured(Builder $query): void
+    {
+        $query->where('is_featured', true);
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+}

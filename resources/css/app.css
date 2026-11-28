@@ -61,6 +61,37 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* ------------------------------------------------------------------
+ * Identitas visual KITA
+ * Diambil dari Company Profile PT Kompetensi Indonesia Training Academy.
+ * Dipakai untuk halaman publik; antarmuka dashboard tetap memakai
+ * palet netral bawaan starter kit agar kontras teks tetap aman.
+ * ------------------------------------------------------------------ */
+@theme {
+    /* Navy — latar hero, header, dan footer */
+    --color-kita-navy-50: oklch(0.96 0.012 250);
+    --color-kita-navy-100: oklch(0.9 0.025 250);
+    --color-kita-navy-300: oklch(0.65 0.05 250);
+    --color-kita-navy-500: oklch(0.42 0.062 250);
+    --color-kita-navy-700: oklch(0.3 0.055 252);
+    --color-kita-navy-800: oklch(0.24 0.048 253);
+    --color-kita-navy-900: oklch(0.19 0.04 254);
+    --color-kita-navy-950: oklch(0.15 0.034 255);
+
+    /* Lime — aksen utama: CTA, penyorotan, judul bagian */
+    --color-kita-lime-100: oklch(0.95 0.07 125);
+    --color-kita-lime-300: oklch(0.87 0.14 126);
+    --color-kita-lime-500: oklch(0.78 0.19 127);
+    --color-kita-lime-600: oklch(0.7 0.18 127);
+    --color-kita-lime-700: oklch(0.6 0.155 128);
+
+    /* Sky — aksen sekunder: tautan, lencana, ikon */
+    --color-kita-sky-300: oklch(0.84 0.1 232);
+    --color-kita-sky-500: oklch(0.72 0.145 234);
+    --color-kita-sky-600: oklch(0.63 0.142 236);
+    --color-kita-sky-700: oklch(0.54 0.125 238);
+}
+
 :root {
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);

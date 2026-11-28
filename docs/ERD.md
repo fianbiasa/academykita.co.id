@@ -76,7 +76,7 @@ Satu tabel untuk keempat peran. Tabel bawaan starter kit, diperluas.
 | id | bigint PK | |
 | name | string(150) | Nama lengkap |
 | email | string(180) unique | |
-| phone | string(25) nullable | Format E.164, mis. `+6281394490990` |
+| phone | string(25) nullable | Format E.164, mis. `+628139449099` |
 | password | string | Hashed |
 | role | enum | `owner` · `staff` · `mentor` · `participant` — default `participant` |
 | job_title | string(120) nullable | Jabatan, untuk staff/mentor (mis. "Kepala Bidang Teknis Pelatihan") |
