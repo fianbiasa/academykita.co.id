@@ -117,7 +117,7 @@ export function BatchCalendar({ entries }: { entries: Record<string, CalendarEnt
                                             title={`${entry.schemeName} — sisa ${entry.seatsLeft} kursi`}
                                             className={
                                                 entry.acceptsRegistration
-                                                    ? 'block truncate rounded bg-kita-lime-100 px-1.5 py-1 text-[11px] leading-tight text-kita-lime-700 hover:bg-kita-lime-300'
+                                                    ? 'block truncate rounded bg-kita-gold-100 px-1.5 py-1 text-[11px] leading-tight text-kita-gold-700 hover:bg-kita-gold-300'
                                                     : 'block truncate rounded bg-kita-navy-50 px-1.5 py-1 text-[11px] leading-tight text-kita-navy-500'
                                             }
                                         >

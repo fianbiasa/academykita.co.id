@@ -49,7 +49,7 @@ export default function MentorIndex({ mentors }: { mentors: Mentor[] }) {
                                     {mentor.isAssessor && (
                                         <span
                                             title="Asesor kompetensi berlisensi"
-                                            className="flex shrink-0 items-center gap-1 rounded-full bg-kita-lime-100 px-2 py-0.5 text-xs font-medium text-kita-lime-700"
+                                            className="flex shrink-0 items-center gap-1 rounded-full bg-kita-gold-100 px-2 py-0.5 text-xs font-medium text-kita-gold-700"
                                         >
                                             <BadgeCheck className="size-3" aria-hidden />
                                             Asesor

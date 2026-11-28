@@ -6,6 +6,7 @@ import {
     Inbox,
     LayoutGrid,
     Newspaper,
+    CreditCard,
     FileText,
     Globe,
     Handshake,
@@ -42,6 +43,8 @@ import { index as settingsIndex } from '@/routes/admin/settings';
 import { index as taxonomyIndex } from '@/routes/admin/taxonomy';
 import { index as testimonialsIndex } from '@/routes/admin/testimonials';
 import { index as usersIndex } from '@/routes/admin/users';
+import { index as enrollmentsIndex } from '@/routes/peserta/enrollments';
+import { index as paymentsIndex } from '@/routes/peserta/payments';
 import { dashboard, home } from '@/routes';
 import type { NavItem } from '@/types';
 import type { Auth } from '@/types/auth';
@@ -72,6 +75,8 @@ const ownerNavItems: NavItem[] = [
 
 const participantNavItems: NavItem[] = [
     { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
+    { title: 'Pelatihan Saya', href: enrollmentsIndex(), icon: GraduationCap },
+    { title: 'Pembayaran', href: paymentsIndex(), icon: CreditCard },
 ];
 
 const footerNavItems: NavItem[] = [

@@ -63,35 +63,43 @@
 
 /* ------------------------------------------------------------------
  * Identitas visual KITA
- * Diambil dari Company Profile PT Kompetensi Indonesia Training Academy.
- * Dipakai untuk halaman publik; antarmuka dashboard tetap memakai
- * palet netral bawaan starter kit agar kontras teks tetap aman.
+ *
+ * Arah desain: navy pekat sebagai warna utama, emas/oranye sebagai aksen
+ * untuk nilai penting (harga, tanggal, nomor kontak). Latar putih kebiruan
+ * yang sangat terang. Mengikuti referensi desain yang diberikan pemilik
+ * proyek, bukan palet lime pada company profile lama.
+ *
+ * Antarmuka dashboard tetap memakai palet netral bawaan agar kontras
+ * teks pada tabel padat tetap aman.
  * ------------------------------------------------------------------ */
 @theme {
-    /* Navy — latar hero, header, dan footer */
-    --color-kita-navy-50: oklch(0.96 0.012 250);
-    --color-kita-navy-100: oklch(0.9 0.025 250);
-    --color-kita-navy-300: oklch(0.65 0.05 250);
-    --color-kita-navy-500: oklch(0.42 0.062 250);
-    --color-kita-navy-700: oklch(0.3 0.055 252);
-    --color-kita-navy-800: oklch(0.24 0.048 253);
-    --color-kita-navy-900: oklch(0.19 0.04 254);
-    --color-kita-navy-950: oklch(0.15 0.034 255);
+    /* Navy — warna utama: judul, pil informasi, header, footer */
+    --color-kita-navy-50: oklch(0.97 0.012 255);
+    --color-kita-navy-100: oklch(0.92 0.028 258);
+    --color-kita-navy-300: oklch(0.72 0.075 262);
+    --color-kita-navy-500: oklch(0.5 0.12 264);
+    --color-kita-navy-600: oklch(0.41 0.128 265);
+    --color-kita-navy-700: oklch(0.34 0.122 265);
+    --color-kita-navy-800: oklch(0.29 0.108 265);
+    --color-kita-navy-900: oklch(0.24 0.092 265);
+    --color-kita-navy-950: oklch(0.19 0.076 265);
 
-    /* Lime — aksen utama: CTA, penyorotan, judul bagian */
-    --color-kita-lime-100: oklch(0.95 0.07 125);
-    --color-kita-lime-300: oklch(0.87 0.14 126);
-    --color-kita-lime-500: oklch(0.78 0.19 127);
-    --color-kita-lime-600: oklch(0.7 0.18 127);
-    --color-kita-lime-700: oklch(0.6 0.155 128);
+    /* Emas — aksen: nilai penting, CTA, penyorotan */
+    --color-kita-gold-100: oklch(0.96 0.048 80);
+    --color-kita-gold-300: oklch(0.89 0.105 78);
+    --color-kita-gold-500: oklch(0.79 0.148 72);
+    --color-kita-gold-600: oklch(0.72 0.152 66);
+    --color-kita-gold-700: oklch(0.62 0.142 58);
 
-    /* Sky — aksen sekunder: tautan, lencana, ikon */
-    --color-kita-sky-300: oklch(0.84 0.1 232);
-    --color-kita-sky-500: oklch(0.72 0.145 234);
-    --color-kita-sky-600: oklch(0.63 0.142 236);
-    --color-kita-sky-700: oklch(0.54 0.125 238);
+    /* Baja — aksen sekunder yang tenang: tautan, ikon pendukung */
+    --color-kita-sky-300: oklch(0.82 0.058 248);
+    --color-kita-sky-500: oklch(0.63 0.088 252);
+    --color-kita-sky-600: oklch(0.54 0.095 254);
+    --color-kita-sky-700: oklch(0.44 0.1 256);
+
+    /* Latar halaman publik */
+    --color-kita-mist: oklch(0.967 0.008 250);
 }
-
 :root {
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);

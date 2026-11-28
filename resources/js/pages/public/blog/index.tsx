@@ -63,7 +63,7 @@ export default function BlogIndex({ posts, categories, tags, filters }: Props) {
                                     {post.category && (
                                         <Link
                                             href={index({ query: { kategori: post.category.slug } })}
-                                            className="text-xs font-medium text-kita-sky-600 hover:text-kita-lime-700"
+                                            className="text-xs font-medium text-kita-sky-600 hover:text-kita-gold-700"
                                         >
                                             {post.category.name}
                                         </Link>
@@ -127,7 +127,7 @@ export default function BlogIndex({ posts, categories, tags, filters }: Props) {
                                             href={index({ query: { kategori: category.slug } })}
                                             className={
                                                 filters.kategori === category.slug
-                                                    ? 'text-sm font-medium text-kita-lime-700'
+                                                    ? 'text-sm font-medium text-kita-gold-700'
                                                     : 'text-sm text-kita-navy-500 hover:text-kita-sky-700'
                                             }
                                         >
@@ -147,7 +147,7 @@ export default function BlogIndex({ posts, categories, tags, filters }: Props) {
                                     <Link
                                         key={tag.slug}
                                         href={index({ query: { tag: tag.slug } })}
-                                        className="rounded-full bg-kita-navy-50 px-3 py-1 text-xs text-kita-navy-500 hover:bg-kita-lime-100 hover:text-kita-lime-700"
+                                        className="rounded-full bg-kita-navy-50 px-3 py-1 text-xs text-kita-navy-500 hover:bg-kita-gold-100 hover:text-kita-gold-700"
                                     >
                                         {tag.name}
                                     </Link>

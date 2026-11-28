@@ -31,7 +31,7 @@ export default function Contact() {
             <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 lg:grid-cols-5">
                 <div className="space-y-8 lg:col-span-2">
                     <div className="flex gap-3">
-                        <MapPin className="mt-0.5 size-5 shrink-0 text-kita-lime-700" aria-hidden />
+                        <MapPin className="mt-0.5 size-5 shrink-0 text-kita-gold-700" aria-hidden />
                         <div>
                             <h2 className="text-sm font-semibold text-kita-navy-900">
                                 Alamat Kantor & Sarana Uji
@@ -41,12 +41,12 @@ export default function Contact() {
                     </div>
 
                     <div className="flex gap-3">
-                        <Mail className="mt-0.5 size-5 shrink-0 text-kita-lime-700" aria-hidden />
+                        <Mail className="mt-0.5 size-5 shrink-0 text-kita-gold-700" aria-hidden />
                         <div>
                             <h2 className="text-sm font-semibold text-kita-navy-900">Email</h2>
                             <a
                                 href={`mailto:${company.email}`}
-                                className="mt-1 block text-sm text-kita-sky-700 hover:text-kita-lime-700"
+                                className="mt-1 block text-sm text-kita-sky-700 hover:text-kita-gold-700"
                             >
                                 {company.email}
                             </a>
@@ -55,7 +55,7 @@ export default function Contact() {
 
                     <div className="flex gap-3">
                         <MessageCircle
-                            className="mt-0.5 size-5 shrink-0 text-kita-lime-700"
+                            className="mt-0.5 size-5 shrink-0 text-kita-gold-700"
                             aria-hidden
                         />
                         <div>
@@ -69,7 +69,7 @@ export default function Contact() {
                                             href={`https://wa.me/${item.phone.replace(/\D/g, '')}`}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="text-sm text-kita-sky-700 hover:text-kita-lime-700"
+                                            className="text-sm text-kita-sky-700 hover:text-kita-gold-700"
                                         >
                                             {item.name} — {item.phone}
                                         </a>
@@ -95,7 +95,7 @@ export default function Contact() {
                         {flash?.success && (
                             <p
                                 role="status"
-                                className="mt-4 rounded-md bg-kita-lime-100 px-4 py-3 text-sm text-kita-lime-700"
+                                className="mt-4 rounded-md bg-kita-gold-100 px-4 py-3 text-sm text-kita-gold-700"
                             >
                                 {flash.success}
                             </p>

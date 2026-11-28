@@ -22,7 +22,7 @@ export default function Corporate({ schemes, benefits }: Props) {
 
             <div className="bg-kita-navy-950 py-16">
                 <div className="mx-auto max-w-6xl px-4">
-                    <p className="text-sm font-medium tracking-wide text-kita-lime-500 uppercase">
+                    <p className="text-sm font-medium tracking-wide text-kita-gold-500 uppercase">
                         In-House Corporate Training
                     </p>
                     <h1 className="mt-3 max-w-3xl text-3xl font-bold text-white md:text-4xl">
@@ -63,7 +63,7 @@ export default function Corporate({ schemes, benefits }: Props) {
                     {flash?.success && (
                         <p
                             role="status"
-                            className="mt-5 rounded-md bg-kita-lime-100 px-4 py-3 text-sm text-kita-lime-700"
+                            className="mt-5 rounded-md bg-kita-gold-100 px-4 py-3 text-sm text-kita-gold-700"
                         >
                             {flash.success}
                         </p>

@@ -1,7 +1,8 @@
 import { Deferred, Link, usePage } from '@inertiajs/react';
-import { Award, GraduationCap, Handshake, Users } from 'lucide-react';
+import { Award, CalendarDays, GraduationCap, Handshake, Layers, Users, Wallet } from 'lucide-react';
 import { BatchCard } from '@/components/public/batch-card';
 import { EmptyState } from '@/components/public/empty-state';
+import { DisplayHeading, FeatureMark, InfoPill } from '@/components/public/info-pill';
 import { Seo } from '@/components/public/seo';
 import { SchemeCard } from '@/components/public/scheme-card';
 import { Section } from '@/components/public/section';
@@ -114,54 +115,57 @@ export default function Home({
 
             <section className="bg-kita-navy-950 text-white">
                 <div className="mx-auto max-w-6xl px-4 py-20 md:py-28">
-                    <p className="text-sm font-medium tracking-wide text-kita-lime-500 uppercase">
+                    <p className="text-sm font-medium tracking-wide text-kita-gold-500 uppercase">
                         Tempat Uji Kompetensi &amp; Lembaga Pelatihan
                     </p>
-                    <h1 className="mt-4 max-w-3xl text-3xl leading-tight font-bold md:text-5xl">
-                        Kompetensi K3 yang diakui industri, dibuktikan sertifikat resmi
-                    </h1>
+                    <DisplayHeading className="mt-4 max-w-3xl text-white">
+                        Kompetensi K3 Diakui Industri
+                    </DisplayHeading>
                     <p className="mt-5 max-w-2xl text-base text-kita-navy-100">
                         Pelatihan dan uji kompetensi untuk perorangan maupun perusahaan. Kurikulum
                         70% praktik, diajar praktisi lapangan, bersertifikat BNSP dan Kemnaker.
                     </p>
 
+                    <div className="mt-10 grid max-w-2xl gap-4 sm:grid-cols-2">
+                        <InfoPill
+                            icon={Layers}
+                            label="Skema Sertifikasi"
+                            value={`${stats.schemes} Program`}
+                            caption="Tiga bidang unggulan"
+                        />
+                        <InfoPill
+                            icon={CalendarDays}
+                            label="Jadwal Mendatang"
+                            value={`${stats.openBatches} Batch`}
+                            caption="Pendaftaran dibuka"
+                        />
+                    </div>
+
                     <div className="mt-8 flex flex-wrap gap-3">
                         <Link
                             href={schemeIndex()}
-                            className="rounded-md bg-kita-lime-500 px-6 py-3 text-sm font-semibold text-kita-navy-950 transition-colors hover:bg-kita-lime-600"
+                            className="rounded-full bg-kita-gold-500 px-7 py-3 text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-gold-600"
                         >
                             Lihat Program Pelatihan
                         </Link>
                         <Link
                             href={batchIndex()}
-                            className="rounded-md border border-white/25 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-kita-lime-500 hover:text-kita-lime-500"
+                            className="rounded-full border-2 border-white/30 px-7 py-3 text-sm font-bold text-white transition-colors hover:border-kita-gold-500 hover:text-kita-gold-500"
                         >
                             Jadwal Terdekat
                         </Link>
                     </div>
 
-                    <dl className="mt-14 grid max-w-2xl grid-cols-3 gap-6 border-t border-white/10 pt-8">
-                        <div>
-                            <dd className="text-3xl font-bold text-kita-lime-500">
-                                {stats.schemes}
-                            </dd>
-                            <dt className="mt-1 text-sm text-kita-navy-100">Skema sertifikasi</dt>
-                        </div>
-                        <div>
-                            <dd className="text-3xl font-bold text-kita-lime-500">
-                                {stats.fields}
-                            </dd>
-                            <dt className="mt-1 text-sm text-kita-navy-100">Bidang unggulan</dt>
-                        </div>
-                        <div>
-                            <dd className="text-3xl font-bold text-kita-lime-500">
-                                {stats.openBatches}
-                            </dd>
-                            <dt className="mt-1 text-sm text-kita-navy-100">Jadwal mendatang</dt>
-                        </div>
-                    </dl>
                 </div>
             </section>
+
+            <div className="border-b border-kita-navy-100 bg-white">
+                <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:grid-cols-3">
+                    <FeatureMark icon={Users} title="Pengajar" subtitle="Berpengalaman" />
+                    <FeatureMark icon={Award} title="Materi" subtitle="Terupdate" />
+                    <FeatureMark icon={GraduationCap} title="Kompetensi" subtitle="Teruji" />
+                </div>
+            </div>
 
             <Section
                 title="Bidang Pelatihan Unggulan"
@@ -183,7 +187,7 @@ export default function Home({
                                     {field.description}
                                 </p>
                             )}
-                            <p className="mt-4 text-sm font-medium text-kita-lime-700">
+                            <p className="mt-4 text-sm font-medium text-kita-gold-700">
                                 {field.schemesCount} skema pelatihan
                             </p>
                         </Link>
@@ -197,7 +201,7 @@ export default function Home({
                 action={
                     <Link
                         href={schemeIndex()}
-                        className="text-sm font-semibold text-kita-sky-700 hover:text-kita-lime-700"
+                        className="text-sm font-semibold text-kita-sky-700 hover:text-kita-gold-700"
                     >
                         Lihat semua program →
                     </Link>
@@ -218,7 +222,7 @@ export default function Home({
                 action={
                     <Link
                         href={batchIndex()}
-                        className="text-sm font-semibold text-kita-sky-700 hover:text-kita-lime-700"
+                        className="text-sm font-semibold text-kita-sky-700 hover:text-kita-gold-700"
                     >
                         Lihat semua jadwal →
                     </Link>
@@ -251,7 +255,7 @@ export default function Home({
                             key={item.title}
                             className="rounded-xl border border-white/10 bg-white/5 p-6"
                         >
-                            <item.icon className="size-7 text-kita-lime-500" aria-hidden />
+                            <item.icon className="size-7 text-kita-gold-500" aria-hidden />
                             <h3 className="mt-4 text-base font-semibold text-white">
                                 {item.title}
                             </h3>
@@ -266,7 +270,7 @@ export default function Home({
                             key={value.letter}
                             className="rounded-xl border border-white/10 p-5 text-center"
                         >
-                            <p className="text-3xl font-bold text-kita-lime-500">{value.letter}</p>
+                            <p className="text-3xl font-bold text-kita-gold-500">{value.letter}</p>
                             <p className="mt-1 text-sm font-semibold text-kita-sky-300 uppercase">
                                 {value.title}
                             </p>
@@ -313,7 +317,7 @@ export default function Home({
                         action={
                             <Link
                                 href={blogIndex()}
-                                className="text-sm font-semibold text-kita-sky-700 hover:text-kita-lime-700"
+                                className="text-sm font-semibold text-kita-sky-700 hover:text-kita-gold-700"
                             >
                                 Lihat semua artikel →
                             </Link>
@@ -357,7 +361,7 @@ export default function Home({
                     </p>
                     <Link
                         href={corporateIndex()}
-                        className="mt-7 inline-block rounded-md bg-kita-lime-500 px-6 py-3 text-sm font-semibold text-kita-navy-950 transition-colors hover:bg-kita-lime-600"
+                        className="mt-7 inline-block rounded-md bg-kita-gold-500 px-6 py-3 text-sm font-semibold text-kita-navy-950 transition-colors hover:bg-kita-gold-600"
                     >
                         Ajukan Permintaan Penawaran
                     </Link>

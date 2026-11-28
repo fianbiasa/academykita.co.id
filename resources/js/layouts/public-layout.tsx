@@ -45,7 +45,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                                 key={item.label}
                                 href={item.href()}
                                 prefetch
-                                className="text-sm text-kita-navy-100 transition-colors hover:text-kita-lime-500"
+                                className="text-sm text-kita-navy-100 transition-colors hover:text-kita-gold-500"
                             >
                                 {item.label}
                             </Link>
@@ -55,7 +55,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                     <div className="flex items-center gap-2">
                         <Link
                             href={corporateIndex()}
-                            className="hidden rounded-md bg-kita-lime-500 px-4 py-2 text-sm font-semibold text-kita-navy-950 transition-colors hover:bg-kita-lime-600 sm:block"
+                            className="hidden rounded-md bg-kita-gold-500 px-4 py-2 text-sm font-semibold text-kita-navy-950 transition-colors hover:bg-kita-gold-600 sm:block"
                         >
                             Pelatihan Perusahaan
                         </Link>
@@ -80,7 +80,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                                     key={item.label}
                                     href={item.href()}
                                     onClick={() => setMenuOpen(false)}
-                                    className="py-2.5 text-sm text-kita-navy-100 hover:text-kita-lime-500"
+                                    className="py-2.5 text-sm text-kita-navy-100 hover:text-kita-gold-500"
                                 >
                                     {item.label}
                                 </Link>
@@ -88,7 +88,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                             <Link
                                 href={corporateIndex()}
                                 onClick={() => setMenuOpen(false)}
-                                className="py-2.5 text-sm font-semibold text-kita-lime-500"
+                                className="py-2.5 text-sm font-semibold text-kita-gold-500"
                             >
                                 Pelatihan Perusahaan
                             </Link>
@@ -110,12 +110,12 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                     </div>
 
                     <div>
-                        <p className="text-sm font-semibold text-kita-lime-500">Kontak</p>
+                        <p className="text-sm font-semibold text-kita-gold-500">Kontak</p>
                         <ul className="mt-3 space-y-2 text-sm">
                             <li>
                                 <a
                                     href={`mailto:${company?.email}`}
-                                    className="hover:text-kita-lime-500"
+                                    className="hover:text-kita-gold-500"
                                 >
                                     {company?.email}
                                 </a>
@@ -126,7 +126,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                                         href={`https://wa.me/${item.phone.replace(/\D/g, '')}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="hover:text-kita-lime-500"
+                                        className="hover:text-kita-gold-500"
                                     >
                                         {item.name} — {item.phone}
                                     </a>
@@ -137,7 +137,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                                     href={`https://instagram.com/${company?.instagram}`}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="hover:text-kita-lime-500"
+                                    className="hover:text-kita-gold-500"
                                 >
                                     @{company?.instagram}
                                 </a>
@@ -146,7 +146,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                     </div>
 
                     <div>
-                        <p className="text-sm font-semibold text-kita-lime-500">Legalitas</p>
+                        <p className="text-sm font-semibold text-kita-gold-500">Legalitas</p>
                         <dl className="mt-3 space-y-2 text-sm">
                             <div>
                                 <dt className="text-kita-navy-300">SK AHU</dt>
@@ -176,7 +176,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                                 href="https://jowtech.my.id"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="font-medium text-kita-sky-300 hover:text-kita-lime-500"
+                                className="font-medium text-kita-sky-300 hover:text-kita-gold-500"
                             >
                                 Jowtech
                             </a>
@@ -190,7 +190,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                     href={`https://wa.me/${whatsappNumber}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="fixed right-5 bottom-5 z-50 flex size-14 items-center justify-center rounded-full bg-kita-lime-500 text-kita-navy-950 shadow-lg transition-transform hover:scale-105"
+                    className="fixed right-5 bottom-5 z-50 flex size-14 items-center justify-center rounded-full bg-kita-gold-500 text-kita-navy-950 shadow-lg transition-transform hover:scale-105"
                     aria-label="Hubungi kami lewat WhatsApp"
                 >
                     <MessageCircle className="size-6" />

@@ -46,7 +46,7 @@ export default function About({ personnel, coreValues }: Props) {
                             key={value.letter}
                             className="rounded-xl border border-kita-navy-100 p-6 text-center"
                         >
-                            <p className="text-4xl font-bold text-kita-lime-600">{value.letter}</p>
+                            <p className="text-4xl font-bold text-kita-gold-600">{value.letter}</p>
                             <p className="mt-2 text-sm font-semibold tracking-wide text-kita-sky-700 uppercase">
                                 {value.title}
                             </p>
@@ -84,7 +84,7 @@ export default function About({ personnel, coreValues }: Props) {
                                 key={person.name}
                                 className="rounded-xl border border-white/10 bg-white/5 p-5"
                             >
-                                <p className="text-xs font-medium text-kita-lime-500">
+                                <p className="text-xs font-medium text-kita-gold-500">
                                     {person.jobTitle}
                                 </p>
                                 <p className="mt-1.5 text-base font-semibold text-white">

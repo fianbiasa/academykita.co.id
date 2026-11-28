@@ -11,9 +11,9 @@ use App\Http\Controllers\Admin\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 /*
- * Dashboard per peran. Isinya diisi modul masing-masing pada fase berikutnya;
- * di F0 ketiganya cukup merender halaman placeholder agar pengalihan setelah
- * login punya tujuan yang valid.
+ * Dashboard admin dan mentor. Dashboard peserta didaftarkan modul Enrollment
+ * karena isinya memang berpusat pada pendaftaran — Shared tidak boleh
+ * bergantung pada modul domain.
  */
 
 Route::middleware(['web', 'auth', 'verified'])->group(function (): void {
@@ -25,7 +25,4 @@ Route::middleware(['web', 'auth', 'verified'])->group(function (): void {
         ->get('mentor', fn () => inertia('mentor/dashboard'))
         ->name('mentor.dashboard');
 
-    Route::middleware('role:participant')
-        ->get('peserta', fn () => inertia('participant/dashboard'))
-        ->name('peserta.dashboard');
 });

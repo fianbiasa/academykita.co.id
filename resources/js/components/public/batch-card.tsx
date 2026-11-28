@@ -18,12 +18,12 @@ export function BatchCard({ batch }: { batch: BatchCardData }) {
 
             <dl className="mt-3 space-y-2 text-sm text-kita-navy-500">
                 <div className="flex items-center gap-2">
-                    <CalendarDays className="size-4 shrink-0 text-kita-lime-700" aria-hidden />
+                    <CalendarDays className="size-4 shrink-0 text-kita-gold-700" aria-hidden />
                     <dt className="sr-only">Tanggal</dt>
                     <dd>{formatDateRange(batch.startDate, batch.endDate)}</dd>
                 </div>
                 <div className="flex items-center gap-2">
-                    <MapPin className="size-4 shrink-0 text-kita-lime-700" aria-hidden />
+                    <MapPin className="size-4 shrink-0 text-kita-gold-700" aria-hidden />
                     <dt className="sr-only">Lokasi</dt>
                     <dd>
                         {batch.locationName ?? 'Daring'} · {batch.deliveryMode}
@@ -42,7 +42,7 @@ export function BatchCard({ batch }: { batch: BatchCardData }) {
                             ? 'rounded-full bg-kita-navy-100 px-2.5 py-1 text-xs font-medium text-kita-navy-500'
                             : urgent
                               ? 'rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-800'
-                              : 'rounded-full bg-kita-lime-100 px-2.5 py-1 text-xs font-medium text-kita-lime-700'
+                              : 'rounded-full bg-kita-gold-100 px-2.5 py-1 text-xs font-medium text-kita-gold-700'
                     }
                 >
                     {seatLabel(batch.seatsLeft, batch.quota)}

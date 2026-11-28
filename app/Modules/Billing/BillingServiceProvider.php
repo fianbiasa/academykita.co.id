@@ -9,6 +9,8 @@
 
 namespace App\Modules\Billing;
 
+use App\Modules\Billing\Actions\CreatePayment;
+use App\Modules\Billing\Contracts\PaymentCreator;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -16,6 +18,11 @@ use Illuminate\Support\ServiceProvider;
  */
 class BillingServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        $this->app->bind(PaymentCreator::class, CreatePayment::class);
+    }
+
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');

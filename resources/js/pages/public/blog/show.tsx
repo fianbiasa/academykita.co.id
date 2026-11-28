@@ -102,7 +102,7 @@ export default function BlogShow({ post, related }: Props) {
                             <Link
                                 key={tag.slug}
                                 href={index({ query: { tag: tag.slug } })}
-                                className="rounded-full bg-kita-navy-50 px-3 py-1 text-xs text-kita-navy-500 hover:bg-kita-lime-100 hover:text-kita-lime-700"
+                                className="rounded-full bg-kita-navy-50 px-3 py-1 text-xs text-kita-navy-500 hover:bg-kita-gold-100 hover:text-kita-gold-700"
                             >
                                 {tag.name}
                             </Link>

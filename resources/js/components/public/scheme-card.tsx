@@ -41,13 +41,13 @@ export function SchemeCard({ scheme }: { scheme: SchemeCardData }) {
 
             <dl className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-kita-navy-500">
                 <div className="flex items-center gap-1.5">
-                    <ShieldCheck className="size-3.5 text-kita-lime-700" aria-hidden />
+                    <ShieldCheck className="size-3.5 text-kita-gold-700" aria-hidden />
                     <dt className="sr-only">Lembaga sertifikasi</dt>
                     <dd>{scheme.certificationBody}</dd>
                 </div>
                 {scheme.durationDays && (
                     <div className="flex items-center gap-1.5">
-                        <Clock className="size-3.5 text-kita-lime-700" aria-hidden />
+                        <Clock className="size-3.5 text-kita-gold-700" aria-hidden />
                         <dt className="sr-only">Durasi</dt>
                         <dd>{scheme.durationDays} hari</dd>
                     </div>
@@ -63,7 +63,7 @@ export function SchemeCard({ scheme }: { scheme: SchemeCardData }) {
                 </div>
 
                 {scheme.openBatchesCount !== undefined && scheme.openBatchesCount > 0 && (
-                    <span className="rounded-full bg-kita-lime-100 px-2.5 py-1 text-xs font-medium text-kita-lime-700">
+                    <span className="rounded-full bg-kita-gold-100 px-2.5 py-1 text-xs font-medium text-kita-gold-700">
                         {scheme.openBatchesCount} jadwal dibuka
                     </span>
                 )}

@@ -9,6 +9,7 @@
 
 namespace App\Modules\Billing\Actions;
 
+use App\Modules\Billing\Contracts\PaymentCreator;
 use App\Modules\Billing\Contracts\PaymentInstruction;
 use App\Modules\Billing\Enums\PaymentProvider;
 use App\Modules\Billing\Enums\PaymentStatus;
@@ -18,7 +19,7 @@ use App\Modules\Shared\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
-class CreatePayment
+class CreatePayment implements PaymentCreator
 {
     public function __construct(private readonly PaymentGatewayManager $gateways) {}
 
