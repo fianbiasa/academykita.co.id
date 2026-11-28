@@ -1,0 +1,18 @@
+/* TIM */
+
+    Developer: Jowtech
+    Situs: https://jowtech.my.id
+    Lokasi: Indonesia
+
+/* KLIEN */
+
+    Lembaga: PT Kompetensi Indonesia Training Academy (KITA)
+    Situs: https://academykita.co.id
+    Bidang: Pelatihan & Uji Kompetensi K3 (Keselamatan & Kesehatan Kerja)
+    Lokasi: Banguntapan, Bantul, Daerah Istimewa Yogyakarta
+
+/* SITUS */
+
+    Bahasa: Indonesia
+    Standar: HTML5, CSS3, ES2022
+    Komponen: Laravel, Inertia, React, Tailwind CSS

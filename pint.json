@@ -1,0 +1,22 @@
+{
+    "preset": "laravel",
+    "exclude": [
+        "config",
+        "bootstrap"
+    ],
+    "notPath": [
+        "public/index.php",
+        "database/migrations/0001_01_01_000000_create_users_table.php",
+        "database/migrations/0001_01_01_000001_create_cache_table.php",
+        "database/migrations/0001_01_01_000002_create_jobs_table.php",
+        "database/migrations/2024_01_01_000000_create_passkeys_table.php"
+    ],
+    "rules": {
+        "header_comment": {
+            "header": "academykita.co.id — PT Kompetensi Indonesia Training Academy (KITA)\n\n@copyright 2026 Jowtech (https://jowtech.my.id)\n@license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy",
+            "comment_type": "PHPDoc",
+            "location": "after_open",
+            "separate": "bottom"
+        }
+    }
+}

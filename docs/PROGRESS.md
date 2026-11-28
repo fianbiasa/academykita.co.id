@@ -1,0 +1,377 @@
+# PROGRESS — academykita.co.id
+
+| | |
+|---|---|
+| **Versi** | 1.0 |
+| **Terakhir diperbarui** | 29 November 2026 |
+| **Fase aktif** | F0 — Fondasi (belum dimulai) |
+
+**Legenda:** `[ ]` belum · `[~]` sedang dikerjakan · `[x]` selesai · `[!]` terblokir
+
+> Perbarui dokumen ini setiap kali sebuah tugas berpindah status. Tanggal "terakhir diperbarui" di atas ikut diubah.
+
+---
+
+## Ringkasan Fase
+
+| Fase | Nama | Keluaran | Status | Progres |
+|---|---|---|---|---|
+| **F0** | Fondasi | Kerangka modul, peran, layout, pengaturan, seeder data perusahaan & 17 skema | Belum dimulai | 0 / 27 |
+| **F1** | Web Publik | Landing, katalog, jadwal, blog, kontak, inquiry korporat, admin dasar | Belum dimulai | 0 / 42 |
+| **F2** | Pendaftaran & Pembayaran | Enrollment, berkas, Duitku + manual, invoice, notifikasi | Belum dimulai | 0 / 34 |
+| **F3** | LMS | Course, modul, pelajaran, progres, kuis, presensi | Belum dimulai | 0 / 28 |
+| **F4** | Sertifikat & Asesmen | Asesmen, penerbitan sertifikat, verifikasi publik | Belum dimulai | 0 / 16 |
+| **F5** | Event & Seminar | Event, pendaftaran, tiket QR, check-in | Belum dimulai | 0 / 12 |
+| **F6** | Laporan & Penyempurnaan | Dashboard eksekutif, laporan, audit log, dwibahasa | Belum dimulai | 0 / 15 |
+| | | | **Total** | **0 / 174** |
+
+---
+
+## Status Awal Proyek
+
+Sudah tersedia dari Laravel React Starter Kit:
+
+- [x] Laravel 13.44.1 + PHP 8.4.28
+- [x] Inertia v3 + React 19 + TypeScript
+- [x] Tailwind CSS 4 + komponen UI Radix
+- [x] Fortify: login, registrasi, verifikasi email, reset kata sandi, 2FA, passkey
+- [x] Wayfinder (route bertipe)
+- [x] Layout dashboard + layout auth + halaman pengaturan
+- [x] Mode gelap
+- [x] Pint, Larastan, PHPUnit terkonfigurasi
+- [x] Model `User` (belum punya kolom peran)
+
+Sudah dikerjakan dalam sesi perencanaan:
+
+- [x] Path aset diubah dari `build/assets/*` menjadi `{APP_URL}/assets/*` — `vite.config.ts`, `AppServiceProvider`, `.gitignore`. Terverifikasi lewat build sungguhan.
+- [x] Spike verifikasi modular monolith: autoload `App\Modules\*`, pendaftaran route lewat ServiceProvider modul, dan kompatibilitas Wayfinder. Ketiganya berjalan. Spike sudah dibersihkan.
+
+- [x] Repo git diinisialisasi, identitas `fianbiasa <fianbiasa@gmail.com>` diset tingkat repo, remote `github.com/fianbiasa/academykita.co.id` (privat) terpasang
+- [x] Atribusi Jowtech: header hak cipta di 35 berkas via Pint, metadata `composer.json`/`package.json`, `public/humans.txt`, `<meta name="author">`
+- [x] Berkas Laravel berlisensi MIT (`config/`, `bootstrap/`, `public/index.php`, migrasi bawaan) dikecualikan dari header — relisensi proprietary atas kode MIT tidak sah
+- [x] 42 tes bawaan tetap lolos setelah seluruh perubahan
+
+Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika bisnis.
+
+---
+
+## F0 — Fondasi
+
+**Tujuan:** kerangka modul, peran, tata letak, dan data acuan siap dipakai fase berikutnya.
+
+### Kerangka Modular Monolith
+- [ ] Buat 10 direktori modul di `app/Modules/` (Shared, Catalog, Scheduling, Enrollment, Billing, Learning, Certification, Corporate, Content, Platform)
+- [ ] `ModuleServiceProvider` yang memuat seluruh ServiceProvider modul
+- [ ] ServiceProvider per modul: `loadMigrationsFrom()`, pemuatan route, pendaftaran policy, binding contract
+- [ ] `phpunit.xml` mendaftarkan `app/Modules/*/Tests` sebagai suite
+- [ ] `routes/web.php` diringkas jadi pemuat + route beranda
+- [ ] **Architecture test:** batas ketergantungan antar modul ditegakkan
+- [ ] **Architecture test:** modul lain hanya menyentuh `Contracts/`, bukan `Models/` tetangga
+- [ ] Dokumentasikan konvensi `php artisan make:* --path=...` di README modul
+- [ ] Pertimbangkan perintah `make:module-model` dkk. bila gesekan generator terasa mengganggu
+
+### Peran & Otorisasi
+- [ ] Enum `UserRole` (owner, staff, mentor, participant)
+- [ ] Migrasi: tambah `role`, `phone`, `job_title`, `avatar_path`, `is_active`, `last_login_at`, `deleted_at` ke `users`
+- [ ] Middleware `EnsureUserHasRole` + alias `role`
+- [ ] Helper peran di model `User` (`isOwner()`, `isStaff()`, `isMentor()`, `isParticipant()`)
+- [ ] Pengalihan dashboard berdasarkan peran setelah login
+- [ ] Tes: setiap peran hanya bisa masuk areanya sendiri
+
+### Profil Peran
+- [ ] Migrasi + model `ParticipantProfile`
+- [ ] Migrasi + model `MentorProfile`
+- [ ] Factory untuk keduanya
+
+### Pengaturan Sistem
+- [ ] Migrasi + model `Setting` dengan cache
+- [ ] Helper `setting('key', $default)`
+- [ ] Halaman pengaturan admin (khusus Owner)
+- [ ] `SettingSeeder` berisi data perusahaan dari company profile (SK AHU, NIB, NPWP, alamat, kontak, rekening BRI)
+
+### Data Acuan
+- [ ] Migrasi + model + seeder `TrainingField` (3 bidang unggulan)
+- [ ] Migrasi + model + seeder `TrainingScheme` (17 skema)
+- [ ] `UserSeeder` — akun untuk 7 personil KITA sesuai company profile
+
+### Tata Letak & Desain
+- [ ] Token warna KITA di `resources/css/app.css` (`@theme`)
+- [ ] `public-layout.tsx` — header navigasi + footer dengan data legalitas
+
+---
+
+## F1 — Web Publik
+
+**Tujuan:** website siap dipakai menjaring calon peserta, plus admin minimal untuk mengelola isinya.
+
+### Halaman Publik
+- [ ] Beranda — hero, statistik, bidang, skema unggulan, jadwal terdekat, keunggulan, nilai KITA, testimoni, mitra, artikel
+- [ ] Tentang Kami — profil, visi misi, nilai, personil, tabel legalitas
+- [ ] Katalog skema + filter + pencarian + pengurutan
+- [ ] Detail skema (lengkap sesuai FITUR §A4)
+- [ ] Jadwal pelatihan (daftar + kalender)
+- [ ] Detail batch
+- [ ] Daftar mentor + detail mentor
+- [ ] Mitra & kerja sama
+- [ ] Pelatihan perusahaan + form inquiry
+- [ ] Kontak + peta + tombol WhatsApp
+- [ ] FAQ
+- [ ] Halaman statis (kebijakan privasi, syarat & ketentuan)
+
+### Blog
+- [ ] Migrasi + model `PostCategory`, `Post`, `Tag`, `post_tag`
+- [ ] Daftar artikel + filter kategori/tag + pencarian
+- [ ] Detail artikel + artikel terkait + penghitung kunjungan
+- [ ] RSS feed
+
+### Model & Migrasi Pendukung
+- [ ] `SchemeUnit`
+- [ ] `Batch` + `BatchSession` + `batch_mentors`
+- [ ] `Company` + `CorporateInquiry`
+- [ ] `Testimonial`
+- [ ] `Partner`
+- [ ] `Faq`
+- [ ] `Page`
+- [ ] `ContactMessage`
+- [ ] Factory + seeder konten demo untuk lingkungan lokal
+
+### Admin Dasar
+- [ ] Dashboard operasional Staff
+- [ ] CRUD bidang pelatihan
+- [ ] CRUD skema pelatihan (termasuk unit kompetensi, unggah thumbnail & brosur)
+- [ ] CRUD batch + penyusun sesi + penugasan mentor
+- [ ] CRUD artikel blog + kategori + tag
+- [ ] CRUD testimoni, mitra, FAQ, halaman statis
+- [ ] Pipeline permintaan korporat
+- [ ] Kotak masuk pesan kontak
+- [ ] Manajemen pengguna (khusus Owner)
+
+### SEO & Performa
+- [ ] Meta tag dinamis per halaman
+- [ ] Open Graph + Twitter Card
+- [ ] `sitemap.xml` dinamis + `robots.txt`
+- [ ] Structured data: `Organization`, `Course`, `Article`, `BreadcrumbList`
+- [ ] Cache katalog + invalidasi saat data berubah
+- [ ] Optimasi gambar & lazy loading
+
+### Pengujian
+- [ ] Tes feature halaman publik (status 200, props benar)
+- [ ] Tes: skema `is_published = false` tidak muncul publik
+- [ ] Tes: batch privat (`company_id` terisi) tidak muncul di jadwal publik
+- [ ] Tes CRUD admin + otorisasi peran
+- [ ] Tes rate limit form kontak & inquiry
+
+---
+
+## F2 — Pendaftaran & Pembayaran
+
+**Tujuan:** peserta bisa mendaftar, mengunggah berkas, dan membayar tanpa campur tangan manual.
+
+### Pendaftaran
+- [ ] Enum `EnrollmentStatus`, `EnrollmentSource`, `DocumentType`, `ReviewStatus`
+- [ ] Migrasi + model `Enrollment`
+- [ ] Migrasi + model `EnrollmentDocument`
+- [ ] Action `CreateEnrollment` dengan penguncian kuota dalam transaksi
+- [ ] Alur pendaftaran 5 langkah di sisi peserta
+- [ ] Penomoran pendaftaran otomatis (`REG-YYYY-NNNNNN`)
+- [ ] Validasi persyaratan skema terhadap berkas yang diunggah
+- [ ] Policy: peserta hanya bisa mengakses pendaftaran miliknya
+
+### Penanganan Berkas
+- [ ] Konfigurasi disk `private`
+- [ ] `PrivateFileService` + controller penyaji berkas dengan URL bertanda tangan
+- [ ] `EnrollmentDocumentPolicy`
+- [ ] Unggah dengan validasi MIME sebenarnya + nama diacak
+- [ ] Antrean verifikasi berkas untuk Staff (setujui/tolak + alasan)
+
+### Pembayaran
+- [ ] Enum `PaymentProvider`, `PaymentStatus`, `CallbackStatus`
+- [ ] Migrasi + model `Payment`, `PaymentProof`, `PaymentCallback`
+- [ ] Interface `PaymentGateway` + `PaymentGatewayManager`
+- [ ] `ManualTransferGateway` — instruksi transfer BRI + unggah bukti
+- [ ] **[!] Persetujuan dependensi:** pasang `duitkupg/duitku-php`
+- [ ] `DuitkuGateway` — createInvoice, transactionStatus
+- [ ] Controller callback Duitku + verifikasi signature
+- [ ] Idempotensi callback lewat `payment_callbacks`
+- [ ] Pencocokan nominal callback terhadap `total_amount`
+- [ ] Job `SyncPaymentStatus` untuk rekonsiliasi pembayaran yang callback-nya gagal
+- [ ] Halaman verifikasi pembayaran untuk Staff
+- [ ] Penomoran invoice + unduh invoice PDF
+- [ ] Kedaluwarsa pembayaran otomatis (job terjadwal)
+
+### Dashboard Peserta
+- [ ] Dashboard peserta (ringkasan tugas & jadwal)
+- [ ] Halaman "Pelatihan Saya"
+- [ ] Halaman "Berkas Saya"
+- [ ] Halaman "Pembayaran & Invoice"
+
+### Admin
+- [ ] Daftar & detail pendaftaran dengan filter
+- [ ] Pendaftaran manual oleh staff
+- [ ] Impor peserta massal via CSV (untuk in-house)
+- [ ] Manajemen perusahaan
+- [ ] Ekspor daftar peserta & daftar hadir
+
+### Notifikasi
+- [ ] Notifikasi pendaftaran dibuat, berkas ditinjau, pembayaran diterima
+- [ ] Pengingat batas pembayaran & jadwal batch (job terjadwal)
+
+### Pengujian
+- [ ] **Tes konkurensi:** dua pendaftaran bersamaan pada kursi terakhir → hanya satu berhasil
+- [ ] **Tes idempotensi:** callback ganda → pendaftaran hanya berubah sekali
+- [ ] **Tes keamanan:** callback dengan nominal tidak cocok ditolak
+- [ ] **Tes keamanan:** peserta A tidak bisa membuka berkas peserta B (403)
+- [ ] **Tes keamanan:** URL berkas tanpa tanda tangan ditolak
+- [ ] Tes transisi status pendaftaran yang tidak sah ditolak
+
+---
+
+## F3 — LMS / Kelas Online
+
+### Struktur Kelas
+- [ ] Enum `CourseAccessType`, `LessonType`, `QuizType`, `QuestionType`
+- [ ] Migrasi + model `Course`, `CourseModule`, `Lesson`
+- [ ] Migrasi + model `CourseEnrollment`, `LessonProgress`
+- [ ] Admin: penyusun course dengan urutan seret-dan-lepas
+- [ ] Penautan course ke skema pelatihan
+- [ ] Pemberian akses otomatis saat pendaftaran diverifikasi
+
+### Pengalaman Belajar
+- [ ] Katalog kelas online publik + pelajaran pratinjau
+- [ ] Pemutar pelajaran (video tersemat, teks, PDF, tautan)
+- [ ] Pelacakan progres + penyimpanan posisi tonton
+- [ ] Mode berurutan (pelajaran terkunci)
+- [ ] Action `RecalculateCourseProgress`
+- [ ] Catatan pribadi per pelajaran
+
+### Kuis
+- [ ] Migrasi + model `Quiz`, `Question`, `QuestionOption`, `QuizAttempt`, `QuizAnswer`
+- [ ] Penyusun kuis untuk mentor (termasuk soal bergambar)
+- [ ] Pengerjaan kuis: pewaktu, pengacakan, batas percobaan
+- [ ] Penilaian otomatis soal objektif
+- [ ] Antrean penilaian esai untuk mentor + umpan balik
+- [ ] Halaman hasil + pembahasan + riwayat percobaan
+
+### Presensi
+- [ ] Enum `AttendanceStatus`
+- [ ] Migrasi + model `Attendance`
+- [ ] Pencatatan presensi oleh mentor (satuan & massal)
+- [ ] Check-in QR
+- [ ] Rekap kehadiran per peserta & per batch
+
+### Area Mentor
+- [ ] Dashboard mentor
+- [ ] Halaman "Batch Saya" (hanya batch yang ditugaskan)
+- [ ] Unggah materi per sesi
+- [ ] `BatchPolicy` — mentor hanya bisa menyentuh batch tugasnya
+
+### Pengujian
+- [ ] **Tes keamanan:** mentor tidak bisa membuka batch yang bukan tugasnya (403)
+- [ ] **Tes keamanan:** peserta tidak bisa mengakses course yang tidak diikutinya
+- [ ] Tes: batas percobaan kuis ditegakkan
+- [ ] Tes: perhitungan nilai & kelulusan benar
+- [ ] Tes: progres course terhitung akurat
+
+---
+
+## F4 — Sertifikat & Asesmen
+
+### Asesmen
+- [ ] Enum `AssessmentResult`, `AssessmentMethod`
+- [ ] Migrasi + model `Assessment`
+- [ ] Form pengisian asesmen untuk asesor
+- [ ] Policy: hanya mentor dengan `is_assessor = true`
+
+### Sertifikat
+- [ ] Enum `CertificateType`, `CertificateStatus`
+- [ ] Migrasi + model `Certificate`
+- [ ] `CertificateNumberGenerator` dengan format yang dapat dikonfigurasi
+- [ ] **[!] Keputusan tertunda:** pustaka PDF — `dompdf` atau `spatie/browsershot` (perlu persetujuan dependensi)
+- [ ] Templat PDF sertifikat + QR verifikasi
+- [ ] Job `GenerateCertificatePdfJob`
+- [ ] Penentuan kelayakan terbit (lulus asesmen + kehadiran + kelas online)
+- [ ] Penerbitan satuan & massal per batch
+- [ ] Pencabutan sertifikat (khusus Owner) + alasan
+- [ ] Penandaan kadaluarsa otomatis (job terjadwal)
+- [ ] Halaman "Sertifikat Saya" untuk peserta
+
+### Verifikasi Publik
+- [ ] Halaman verifikasi + form pencarian nomor
+- [ ] Verifikasi lewat token QR
+- [ ] Rate limit pencarian (10/menit)
+
+### Pengujian
+- [ ] **Tes keamanan:** Staff tidak bisa mencabut sertifikat (403)
+- [ ] Tes: sertifikat dicabut tampil sebagai tidak berlaku di halaman publik
+- [ ] Tes: nomor sertifikat unik dan berurutan
+- [ ] Tes: data pemegang tersalin dan tidak ikut berubah saat profil user diedit
+
+---
+
+## F5 — Event & Seminar
+
+- [ ] Enum `EventType`, `EventRegistrationStatus`
+- [ ] Migrasi + model `Event`, `EventRegistration`
+- [ ] Halaman publik daftar event + detail + arsip
+- [ ] Form pendaftaran event (tamu & pengguna terdaftar)
+- [ ] Event berbayar lewat `Payment` polimorfik
+- [ ] Penerbitan e-tiket + kode QR
+- [ ] Check-in QR di lokasi
+- [ ] Admin CRUD event
+- [ ] Manajemen pendaftar + ekspor
+- [ ] Pengumuman massal ke pendaftar
+- [ ] Structured data schema.org `Event`
+- [ ] Tes: kuota event tidak bisa kelebihan, email tidak bisa daftar dua kali
+
+---
+
+## F6 — Laporan & Penyempurnaan
+
+### Laporan
+- [ ] Dashboard eksekutif Owner (pendapatan, konversi, keterisian batch)
+- [ ] Laporan keuangan per periode/skema/batch/metode
+- [ ] Daftar piutang & riwayat refund
+- [ ] Laporan operasional (kelulusan, kehadiran, beban mengajar mentor)
+- [ ] Ekspor Excel/CSV seluruh laporan
+
+### Audit & Keamanan
+- [ ] Migrasi + model `ActivityLog`
+- [ ] Pencatatan otomatis tindakan sensitif
+- [ ] Halaman audit log dengan filter
+- [ ] Pemaksaan 2FA untuk Owner & Staff
+- [ ] Enkripsi `participant_profiles.nik` saat disimpan
+
+### Penyempurnaan
+- [ ] Pencarian global (publik + admin)
+- [ ] Dwibahasa ID/EN penuh
+- [ ] Audit aksesibilitas WCAG 2.1 AA
+- [ ] Audit performa (target LCP < 2,5 detik)
+
+---
+
+## Hal yang Memblokir
+
+| # | Butir | Menunggu | Memblokir |
+|---|---|---|---|
+| 1 | Persetujuan pemasangan `duitkupg/duitku-php` | Keputusan pemilik proyek | F2 — integrasi Duitku |
+| 2 | Pilihan pustaka PDF (dompdf vs browsershot) | Keputusan pemilik proyek | F4 — pembuatan sertifikat |
+| 3 | Kredensial sandbox Duitku | Pendaftaran merchant | F2 — pengujian pembayaran |
+| 4 | Format resmi nomor sertifikat | Konfirmasi dari LSP mitra | F4 — penomoran |
+| 5 | Keputusan hosting produksi | Keputusan pemilik proyek | Sebelum rilis |
+| 6 | Aset merek (logo resolusi tinggi, foto fasilitas, foto personil) | Materi dari KITA | F1 — konten halaman |
+| 7 | Harga resmi per skema | Data dari KITA | F1 — katalog |
+| 8 | Isi lengkap deskripsi & silabus 17 skema | Materi dari KITA | F1 — detail skema |
+| 9 | `APP_URL` masih `http://localhost:8000`, Herd menyajikan di `academykita.test` | Konfirmasi pemilik proyek | URL aset & tautan email benar |
+| 10 | Berkas LICENSE proprietary belum ada — klaim "dilisensikan kepada KITA" di header belum punya dokumen pendukung | Teks dari kontrak Jowtech–KITA | Sebelum serah terima |
+| 11 | Footer kredit "Dikembangkan oleh Jowtech" + backlink belum disepakati dengan KITA | Persetujuan klien | F1 — `public-layout.tsx` |
+
+---
+
+## Catatan Perubahan
+
+| Tanggal | Perubahan |
+|---|---|
+| 2026-11-29 | Dokumen dibuat. Lingkup Fase 1 disetujui: web publik + katalog + pendaftaran + blog. Diputuskan: Peserta sebagai peran ke-4, pembayaran Duitku/QRIS + transfer manual, LMS penuh. |
+| 2026-11-29 | Struktur kode diubah dari layered menjadi **modular monolith pragmatis** (10 modul di `app/Modules/`). ARSITEKTUR.md §3 ditulis ulang. F0 bertambah 9 tugas kerangka modul. |
+| 2026-11-29 | Path aset build diubah menjadi `{APP_URL}/assets/*`. Terverifikasi. |
+| 2026-11-29 | Repo git dibuat + atribusi Jowtech dipasang (hak cipta dipegang Jowtech, dilisensikan ke KITA). Berkas Laravel MIT dikecualikan dari header. |
