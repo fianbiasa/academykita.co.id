@@ -121,19 +121,16 @@ export default function PublicLayout({ children }: PropsWithChildren) {
             {/* Header utama */}
             <header className="sticky top-0 z-50 border-b border-kita-navy-100 bg-white">
                 <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-                    <Link href={home()} className="flex shrink-0 items-center gap-2.5">
+                    <Link href={home()} className="shrink-0">
+                        {/* Logo resmi sudah memuat nama lembaga, jadi tidak
+                            diulang sebagai teks terpisah di sebelahnya. */}
                         <img
-                            src="/images/kita-logo.png"
-                            alt={company?.legalName ?? 'KITA'}
-                            width={480}
-                            height={234}
-                            className="h-9 w-auto"
+                            src="/images/logo-kita.png"
+                            alt={company?.legalName ?? 'Kompetensi Indonesia Training Academy'}
+                            width={640}
+                            height={144}
+                            className="h-9 w-auto md:h-10"
                         />
-                        <span className="hidden text-[11px] leading-tight text-kita-navy-500 lg:block">
-                            Kompetensi Indonesia
-                            <br />
-                            Training Academy
-                        </span>
                     </Link>
 
                     <nav className="hidden items-center gap-5 lg:flex">
@@ -225,12 +222,12 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                 <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-4">
                     <div>
                         <img
-                            src="/images/kita-logo-light.png"
-                            alt={company?.legalName ?? 'KITA'}
-                            width={480}
-                            height={234}
+                            src="/images/logo-kita-light.png"
+                            alt={company?.legalName ?? 'Kompetensi Indonesia Training Academy'}
+                            width={640}
+                            height={144}
                             loading="lazy"
-                            className="h-10 w-auto"
+                            className="h-11 w-auto"
                         />
                         <p className="mt-4 text-sm leading-relaxed">
                             {company?.operationalStatus}

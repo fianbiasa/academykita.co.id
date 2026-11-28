@@ -195,12 +195,12 @@ export default function Home({
                             className="absolute top-24 right-26 size-44 rounded-full border-2 border-dashed border-white/20"
                         />
                         <img
-                            src="/images/kita-mark.png"
+                            src="/images/kita-check.png"
                             alt=""
                             aria-hidden
-                            width={512}
-                            height={512}
-                            className="absolute top-[11.5rem] right-[11.5rem] size-20 opacity-90"
+                            width={256}
+                            height={256}
+                            className="absolute top-[11.5rem] right-[11.5rem] size-20"
                         />
 
                         <StatCard
