@@ -1,4 +1,6 @@
 import { Form, Head } from '@inertiajs/react';
+import { Flash } from '@/components/admin/flash';
+import AppLayout from '@/layouts/app-layout';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,6 +25,8 @@ export default function Settings({ groups, groupLabels }: SettingsPageProps) {
             <Head title="Pengaturan Sistem" />
 
             <div className="flex h-full flex-1 flex-col gap-6 p-4">
+                <Flash />
+
                 <div>
                     <h1 className="text-xl font-semibold">Pengaturan Sistem</h1>
                     <p className="mt-1 text-sm text-muted-foreground">
@@ -78,3 +82,14 @@ export default function Settings({ groups, groupLabels }: SettingsPageProps) {
         </>
     );
 }
+
+Settings.layout = (page: React.ReactNode) => (
+    <AppLayout
+        breadcrumbs={[
+            { title: 'Dashboard', href: '/admin' },
+            { title: 'Pengaturan Sistem', href: '/admin/pengaturan' },
+        ]}
+    >
+        {page}
+    </AppLayout>
+);

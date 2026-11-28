@@ -7,6 +7,7 @@
  * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
  */
 
+use App\Http\Controllers\Admin\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -17,7 +18,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'verified'])->group(function (): void {
     Route::middleware('role:owner,staff')
-        ->get('admin', fn () => inertia('admin/dashboard'))
+        ->get('admin', DashboardController::class)
         ->name('admin.dashboard');
 
     Route::middleware('role:mentor')

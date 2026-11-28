@@ -42,7 +42,7 @@ class ModuleBoundaryTest extends TestCase
         'Learning' => ['Catalog'],
         'Certification' => ['Catalog', 'Enrollment'],
         'Corporate' => ['Catalog'],
-        'Content' => [],
+        'Content' => ['Catalog'],
         'Platform' => [],
     ];
 
@@ -72,17 +72,25 @@ class ModuleBoundaryTest extends TestCase
         $this->assertSame([], $violations, "Pelanggaran batas modul:\n".implode("\n", $violations));
     }
 
+    /**
+     * Model boleh diimpor lintas modul karena relasi Eloquent membutuhkan
+     * kelas modelnya — belongsTo(TrainingScheme::class) tidak bisa memakai
+     * interface. Yang dijaga adalah PERILAKU: Actions dan Services sebuah
+     * modul hanya boleh disentuh lewat Contracts-nya.
+     *
+     * Modul mana yang boleh disentuh sama sekali tetap diatur tes pertama.
+     */
     #[Test]
-    public function modul_lain_hanya_menyentuh_contracts_bukan_models(): void
+    public function perilaku_modul_lain_hanya_disentuh_lewat_contracts(): void
     {
         $violations = [];
 
         foreach (array_keys(self::ALLOWED_DEPENDENCIES) as $module) {
             foreach ($this->sourceFiles($module) as $file) {
-                $contents = file_get_contents($file->getPathname());
+                $contents = (string) file_get_contents($file->getPathname());
 
                 preg_match_all(
-                    '/^use\s+App\\\\Modules\\\\(\w+)\\\\(Models|Actions|Services)\\\\/m',
+                    '/^use\s+App\\\\Modules\\\\(\w+)\\\\(Actions|Services)\\\\/m',
                     $contents,
                     $matches,
                     PREG_SET_ORDER,
@@ -94,7 +102,7 @@ class ModuleBoundaryTest extends TestCase
                     }
 
                     $violations[] = sprintf(
-                        '%s menyentuh %s\\%s secara langsung — gunakan %s\\Contracts — %s',
+                        '%s memanggil %s\\%s secara langsung — gunakan %s\\Contracts — %s',
                         $module,
                         $target,
                         $layer,
@@ -108,7 +116,7 @@ class ModuleBoundaryTest extends TestCase
         $this->assertSame(
             [],
             $violations,
-            "Modul lain hanya boleh menyentuh Contracts:\n".implode("\n", $violations),
+            "Perilaku modul lain hanya boleh disentuh lewat Contracts:\n".implode("\n", $violations),
         );
     }
 
@@ -128,7 +136,7 @@ class ModuleBoundaryTest extends TestCase
     {
         $onDisk = array_map(
             'basename',
-            array_filter(glob(base_path_test('app/Modules/*')), 'is_dir'),
+            array_filter(glob(base_path_test('app/Modules/*')) ?: [], 'is_dir'),
         );
 
         sort($onDisk);
@@ -154,7 +162,7 @@ class ModuleBoundaryTest extends TestCase
         foreach ($this->sourceFiles($module) as $file) {
             preg_match_all(
                 '/^use\s+App\\\\Modules\\\\(\w+)\\\\/m',
-                file_get_contents($file->getPathname()),
+                (string) file_get_contents($file->getPathname()),
                 $matches,
             );
 

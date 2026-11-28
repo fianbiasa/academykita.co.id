@@ -11,3 +11,18 @@ parameters:
         - routes/
 
     level: 7
+
+    # Properti model disimpulkan dari migrasi, termasuk yang berada di dalam
+    # modul. Tanpa ini setiap kolom harus ditulis ulang sebagai @property.
+    databaseMigrationsPath:
+        - database/migrations
+        - app/Modules/Shared/Database/Migrations
+        - app/Modules/Catalog/Database/Migrations
+        - app/Modules/Scheduling/Database/Migrations
+        - app/Modules/Enrollment/Database/Migrations
+        - app/Modules/Billing/Database/Migrations
+        - app/Modules/Learning/Database/Migrations
+        - app/Modules/Certification/Database/Migrations
+        - app/Modules/Corporate/Database/Migrations
+        - app/Modules/Content/Database/Migrations
+        - app/Modules/Platform/Database/Migrations

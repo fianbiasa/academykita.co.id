@@ -1,0 +1,30 @@
+<?php
+
+/**
+ * academykita.co.id — PT Kompetensi Indonesia Training Academy (KITA)
+ *
+ * @copyright 2026 Jowtech (https://jowtech.my.id)
+ * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
+ */
+
+namespace App\Http\Controllers\Public;
+
+use App\Http\Requests\Public\StoreContactMessageRequest;
+use App\Modules\Content\Models\ContactMessage;
+use Illuminate\Http\RedirectResponse;
+use Inertia\Response;
+
+class ContactController
+{
+    public function index(): Response
+    {
+        return inertia('public/contact');
+    }
+
+    public function store(StoreContactMessageRequest $request): RedirectResponse
+    {
+        ContactMessage::create($request->validated());
+
+        return back()->with('success', 'Pesan Anda sudah kami terima. Tim KITA akan menghubungi Anda.');
+    }
+}

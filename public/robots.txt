@@ -1,2 +1,14 @@
 User-agent: *
-Disallow:
+Allow: /
+
+# Area kerja internal dan endpoint teknis tidak perlu diindeks.
+Disallow: /admin
+Disallow: /mentor
+Disallow: /peserta
+Disallow: /settings
+Disallow: /login
+Disallow: /register
+Disallow: /dashboard
+Disallow: /berkas
+
+Sitemap: https://academykita.co.id/sitemap.xml

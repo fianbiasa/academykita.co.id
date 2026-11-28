@@ -1,4 +1,5 @@
 <?php
+
 /**
  * academykita.co.id — PT Kompetensi Indonesia Training Academy (KITA)
  *
@@ -8,6 +9,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Modules\Platform\Contracts\SettingStore;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -48,6 +50,43 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'company' => fn (): array => $this->company(),
+            'flash' => [
+                'success' => $request->session()->get('success'),
+                'error' => $request->session()->get('error'),
+            ],
+        ];
+    }
+
+    /**
+     * Data lembaga yang dipakai header dan footer di setiap halaman.
+     *
+     * Dibungkus closure agar hanya dievaluasi saat prop benar-benar dikirim,
+     * dan dibaca dari cache pengaturan sehingga tidak menambah query per request.
+     *
+     * @return array<string, mixed>
+     */
+    protected function company(): array
+    {
+        $settings = app(SettingStore::class);
+
+        return [
+            'name' => $settings->get('company.name'),
+            'shortName' => $settings->get('company.short_name'),
+            'legalName' => $settings->get('company.legal_name'),
+            'operationalStatus' => $settings->get('company.operational_status'),
+            'tagline' => $settings->get('company.tagline'),
+            'ahuNumber' => $settings->get('company.ahu_number'),
+            'nib' => $settings->get('company.nib'),
+            'npwp' => $settings->get('company.npwp'),
+            'address' => $settings->get('contact.address'),
+            'email' => $settings->get('contact.email'),
+            'whatsapp' => $settings->get('contact.whatsapp'),
+            'phones' => $settings->get('contact.phones', []),
+            'instagram' => $settings->get('social.instagram'),
+            'bankName' => $settings->get('payment.bank_name'),
+            'bankAccountNumber' => $settings->get('payment.bank_account_number'),
+            'bankAccountName' => $settings->get('payment.bank_account_name'),
         ];
     }
 }

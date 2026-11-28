@@ -1,0 +1,126 @@
+<?php
+
+/**
+ * academykita.co.id — PT Kompetensi Indonesia Training Academy (KITA)
+ *
+ * @copyright 2026 Jowtech (https://jowtech.my.id)
+ * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
+ */
+
+namespace App\Modules\Catalog\Http\Controllers\Admin;
+
+use App\Modules\Catalog\Enums\CertificationBody;
+use App\Modules\Catalog\Enums\DeliveryMode;
+use App\Modules\Catalog\Http\Requests\StoreTrainingSchemeRequest;
+use App\Modules\Catalog\Models\TrainingField;
+use App\Modules\Catalog\Models\TrainingScheme;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Response;
+
+class TrainingSchemeController
+{
+    public function index(Request $request): Response
+    {
+        return inertia('admin/schemes/index', [
+            'schemes' => TrainingScheme::query()
+                ->with('field:id,name')
+                ->when($request->string('cari')->toString(), fn ($q, $term) => $q->where(
+                    fn ($w) => $w->where('name', 'like', "%{$term}%")->orWhere('code', 'like', "%{$term}%"),
+                ))
+                ->orderBy('sort_order')
+                ->orderBy('name')
+                ->paginate(20)
+                ->withQueryString()
+                ->through(fn (TrainingScheme $scheme): array => [
+                    'id' => $scheme->id,
+                    'code' => $scheme->code,
+                    'name' => $scheme->name,
+                    'slug' => $scheme->slug,
+                    'fieldName' => $scheme->field?->name,
+                    'certificationBody' => $scheme->certification_body->label(),
+                    'basePrice' => $scheme->base_price,
+                    'isPublished' => $scheme->is_published,
+                    'isFeatured' => $scheme->is_featured,
+                ]),
+            'filters' => ['cari' => $request->string('cari')->toString()],
+        ]);
+    }
+
+    public function create(): Response
+    {
+        return inertia('admin/schemes/form', $this->formOptions() + ['scheme' => null]);
+    }
+
+    public function store(StoreTrainingSchemeRequest $request): RedirectResponse
+    {
+        TrainingScheme::create($request->validated());
+
+        return to_route('admin.schemes.index')->with('success', 'Skema pelatihan berhasil dibuat.');
+    }
+
+    public function edit(TrainingScheme $scheme): Response
+    {
+        return inertia('admin/schemes/form', $this->formOptions() + [
+            'scheme' => [
+                'id' => $scheme->id,
+                'training_field_id' => $scheme->training_field_id,
+                'code' => $scheme->code,
+                'name' => $scheme->name,
+                'name_en' => $scheme->name_en,
+                'slug' => $scheme->slug,
+                'summary' => $scheme->summary,
+                'description' => $scheme->description,
+                'target_audience' => $scheme->target_audience,
+                'requirements' => $scheme->requirements ?? [],
+                'learning_outcomes' => $scheme->learning_outcomes ?? [],
+                'facilities' => $scheme->facilities ?? [],
+                'duration_days' => $scheme->duration_days,
+                'duration_hours' => $scheme->duration_hours,
+                'delivery_modes' => $scheme->delivery_modes ?? [],
+                'certification_body' => $scheme->certification_body->value,
+                'certificate_validity_months' => $scheme->certificate_validity_months,
+                'base_price' => $scheme->base_price,
+                'is_featured' => $scheme->is_featured,
+                'is_published' => $scheme->is_published,
+                'sort_order' => $scheme->sort_order,
+                'meta_title' => $scheme->meta_title,
+                'meta_description' => $scheme->meta_description,
+            ],
+        ]);
+    }
+
+    public function update(StoreTrainingSchemeRequest $request, TrainingScheme $scheme): RedirectResponse
+    {
+        $scheme->update($request->validated());
+
+        return to_route('admin.schemes.index')->with('success', 'Skema pelatihan berhasil diperbarui.');
+    }
+
+    public function destroy(TrainingScheme $scheme): RedirectResponse
+    {
+        $scheme->delete();
+
+        return back()->with('success', 'Skema pelatihan diarsipkan.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function formOptions(): array
+    {
+        return [
+            'fields' => TrainingField::orderBy('sort_order')->get(['id', 'name'])->all(),
+            'certificationBodies' => collect(CertificationBody::cases())
+                ->map(fn (CertificationBody $body): array => [
+                    'value' => $body->value,
+                    'label' => $body->label(),
+                ])->all(),
+            'deliveryModes' => collect(DeliveryMode::cases())
+                ->map(fn (DeliveryMode $mode): array => [
+                    'value' => $mode->value,
+                    'label' => $mode->label(),
+                ])->all(),
+        ];
+    }
+}

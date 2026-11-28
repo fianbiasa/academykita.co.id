@@ -1,0 +1,133 @@
+<?php
+
+/**
+ * academykita.co.id — PT Kompetensi Indonesia Training Academy (KITA)
+ *
+ * @copyright 2026 Jowtech (https://jowtech.my.id)
+ * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
+ */
+
+namespace App\Http\Controllers\Public;
+
+use App\Modules\Catalog\Models\TrainingField;
+use App\Modules\Catalog\Models\TrainingScheme;
+use App\Modules\Content\Models\Partner;
+use App\Modules\Content\Models\Post;
+use App\Modules\Content\Models\Testimonial;
+use App\Modules\Scheduling\Models\Batch;
+use Illuminate\Support\Facades\Cache;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * Beranda memadukan data dari Catalog, Scheduling, dan Content.
+ *
+ * Controller yang menjangkau lebih dari satu modul tinggal di composition
+ * root ini, bukan di dalam salah satu modul — agar tidak ada modul yang
+ * menjadi bergantung pada modul lain hanya demi kebutuhan tampilan.
+ * Lihat docs/ARSITEKTUR.md §3.
+ */
+class HomeController
+{
+    public function __invoke(): Response
+    {
+        return inertia('public/home', [
+            'fields' => fn () => Cache::remember(
+                'home.fields',
+                now()->addHour(),
+                fn () => TrainingField::published()
+                    ->withCount(['schemes' => fn ($q) => $q->where('is_published', true)])
+                    ->get()
+                    ->map(fn (TrainingField $field): array => [
+                        'name' => $field->name,
+                        'slug' => $field->slug,
+                        'description' => $field->description,
+                        'icon' => $field->icon,
+                        'schemesCount' => $field->schemes_count,
+                    ])
+                    ->all(),
+            ),
+            'featuredSchemes' => Inertia::defer(fn () => TrainingScheme::published()
+                ->featured()
+                ->with('field:id,name,slug')
+                ->orderBy('sort_order')
+                ->limit(6)
+                ->get()
+                ->map($this->schemeCard(...))
+                ->all(), 'utama'),
+            'upcomingBatches' => Inertia::defer(fn () => Batch::publiclyVisible()
+                ->upcoming()
+                ->with('scheme:id,name,slug')
+                ->limit(4)
+                ->get()
+                ->map($this->batchCard(...))
+                ->all(), 'utama'),
+            'testimonials' => Inertia::defer(fn () => Testimonial::published()
+                ->limit(6)
+                ->get(['name', 'job_title', 'company_name', 'content', 'rating', 'photo_path'])
+                ->all(), 'pendukung'),
+            'partners' => Inertia::defer(fn () => Partner::published()
+                ->get(['name', 'type', 'logo_path', 'website'])
+                ->all(), 'pendukung'),
+            'latestPosts' => Inertia::defer(fn () => Post::live()
+                ->with('category:id,name,slug')
+                ->latest('published_at')
+                ->limit(3)
+                ->get()
+                ->map(fn (Post $post): array => [
+                    'title' => $post->title,
+                    'slug' => $post->slug,
+                    'excerpt' => $post->excerpt,
+                    'coverPath' => $post->cover_path,
+                    'publishedAt' => $post->published_at?->toDateString(),
+                    'readingMinutes' => $post->reading_minutes,
+                    'category' => $post->category?->only(['name', 'slug']),
+                ])
+                ->all(), 'pendukung'),
+            'stats' => fn () => Cache::remember('home.stats', now()->addHour(), fn (): array => [
+                'schemes' => TrainingScheme::published()->count(),
+                'fields' => TrainingField::published()->count(),
+                'openBatches' => Batch::publiclyVisible()->upcoming()->count(),
+            ]),
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function schemeCard(TrainingScheme $scheme): array
+    {
+        return [
+            'code' => $scheme->code,
+            'name' => $scheme->name,
+            'nameEn' => $scheme->name_en,
+            'slug' => $scheme->slug,
+            'summary' => $scheme->summary,
+            'thumbnailPath' => $scheme->thumbnail_path,
+            'durationDays' => $scheme->duration_days,
+            'certificationBody' => $scheme->certification_body->label(),
+            'basePrice' => $scheme->base_price,
+            'field' => $scheme->field?->only(['name', 'slug']),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function batchCard(Batch $batch): array
+    {
+        return [
+            'code' => $batch->code,
+            'schemeName' => $batch->scheme->name,
+            'schemeSlug' => $batch->scheme->slug,
+            'startDate' => $batch->start_date->toDateString(),
+            'endDate' => $batch->end_date->toDateString(),
+            'locationName' => $batch->location_name,
+            'deliveryMode' => $batch->delivery_mode->label(),
+            'price' => $batch->effectivePrice(),
+            'seatsLeft' => $batch->seatsLeft(),
+            'quota' => $batch->quota,
+            'acceptsRegistration' => $batch->acceptsRegistration(),
+        ];
+    }
+}

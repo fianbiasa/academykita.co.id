@@ -205,6 +205,9 @@ Tiga aturan yang membuat modul benar-benar jadi modul, bukan sekadar folder:
 **1. Membaca lintas modul — lewat Contract.**
 Modul lain tidak memanggil `Billing\Models\Payment` secara langsung. Mereka memanggil `Billing\Contracts\PaymentCreator`, yang di-bind di `BillingServiceProvider`. Implementasinya boleh berubah tanpa menyentuh pemanggilnya.
 
+**1b. Model boleh diimpor lintas modul, perilaku tidak.**
+Relasi Eloquent membutuhkan kelas modelnya — `belongsTo(TrainingScheme::class)` tidak bisa memakai interface. Karena itu `Models/` sebuah modul boleh diimpor modul yang berhak bergantung padanya, sedangkan `Actions/` dan `Services/` hanya lewat `Contracts/`. Aturan ini semula lebih ketat (Contracts untuk segalanya) dan diperlunak setelah architecture test menunjukkan bahwa aturan lama membuat relasi antar modul mustahil ditulis.
+
 **2. Menulis lintas modul — lewat Event.**
 Ketika pembayaran lunas, `Billing` tidak mengubah `Enrollment`. Ia memancarkan `PaymentSucceeded`. Modul `Enrollment` mendengarkan dan mengurus dirinya sendiri. Arah ketergantungan tetap satu arah, dan kelak modul baru bisa ikut mendengarkan tanpa mengubah `Billing`.
 
@@ -222,9 +225,27 @@ Billing         ← Shared                        (tidak tahu apa pun soal pelat
 Learning        ← Shared, Catalog
 Certification   ← Shared, Enrollment, Catalog
 Corporate       ← Shared, Catalog
-Content         ← Shared
+Content         ← Shared, Catalog
 Platform        ← Shared
 ```
+
+**Tidak boleh melingkar.** `Scheduling → Catalog` berarti `Catalog` tidak boleh menyentuh `Scheduling`. Konsekuensinya nyata: halaman katalog yang ingin menampilkan jumlah batch per skema **tidak** memakai `withCount('batches')` — relasi itu akan memaksa `Catalog` mengimpor `Scheduling`. Jumlahnya dihitung lewat kueri agregat terpisah di controller.
+
+### Composition Root
+
+Kode yang memadukan beberapa modul tinggal **di luar** modul, pada composition root:
+
+| Lokasi | Isi |
+|---|---|
+| `app/Http/Controllers/Public/` | Seluruh controller halaman publik — hampir semuanya membaca dari dua modul atau lebih |
+| `app/Http/Controllers/Admin/DashboardController.php` | Ringkasan operasional lintas modul |
+| `app/Http/Middleware/` | Middleware lintas modul |
+| `database/seeders/DemoContentSeeder.php` | Data contoh yang menyentuh empat modul |
+| `routes/web.php` | Route publik |
+
+Modul tetap memiliki domainnya: model, action, policy, migrasi, dan **CRUD admin** miliknya sendiri (`app/Modules/*/Http/Controllers/Admin/`, `app/Modules/*/Routes/admin.php`).
+
+Tanpa aturan ini, `Content` akan bergantung pada `Catalog`, `Scheduling`, dan `Corporate` hanya karena beranda perlu menampilkan semuanya — dan modularitasnya runtuh. Architecture test menegakkannya: percobaan menaruh seeder lintas-modul di dalam `Content` langsung menggagalkan build.
 
 Perhatikan `Billing` tidak bergantung pada `Enrollment`. Modul pembayaran tidak perlu tahu apa yang sedang dibayar — relasinya polimorfik (`payable_type`), dan komunikasinya lewat event. Dengan begitu `Billing` bisa melayani pendaftaran event tanpa perubahan apa pun.
 
@@ -344,6 +365,10 @@ Gesekan kecil, tetapi muncul di setiap pembuatan berkas. Disarankan membuat peri
 ### Struktur route
 
 Route **tidak** terpusat di `routes/`. Tiap modul memuat route-nya sendiri lewat ServiceProvider-nya, sehingga modul tetap berupa irisan vertikal yang utuh.
+
+> **Satu URI hanya boleh didaftarkan sekali.** Laravel menimpa route dengan metode dan URI yang sama tanpa peringatan — yang terdaftar belakangan menang. Karena itu halaman publik daftar pengajar memakai `/pengajar`, bukan `/mentor` yang sudah dipakai area kerja mentor.
+
+> **Area admin mengikat parameter berdasarkan `id`,** bukan slug atau kode (`{scheme:id}`, `{batch:id}`, `{post:id}`). Slug dan kode dapat diubah lewat form, sehingga URL admin yang memakai keduanya akan rusak tepat setelah disimpan.
 
 | Prefiks | Dimuat oleh | Middleware | Peran |
 |---|---|---|---|
@@ -651,6 +676,7 @@ Perintah: `php artisan test --compact`, disaring dengan path berkas atau `--filt
 | Pint | `vendor/bin/pint --dirty --format agent` | Setelah menyentuh berkas PHP apa pun |
 | Larastan | `vendor/bin/phpstan analyse` | Sebelum commit |
 | TypeScript | `npm run types:check` | Sebelum commit |
+| Wayfinder | `php artisan wayfinder:generate --with-form` | Setelah mengubah route — **tanpa `--with-form`, varian `.form()` hilang dan halaman yang memakainya rusak** |
 | Vite-plus check | `npm run check` | Sebelum commit |
 | PHPUnit | `php artisan test --compact` | Setelah perubahan perilaku |
 

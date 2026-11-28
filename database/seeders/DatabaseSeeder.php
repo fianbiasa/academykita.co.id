@@ -29,5 +29,10 @@ class DatabaseSeeder extends Seeder
             TrainingCatalogSeeder::class,
             KitaPersonnelSeeder::class,
         ]);
+
+        // Konten contoh hanya untuk lingkungan non-produksi.
+        if (! app()->isProduction()) {
+            $this->call(DemoContentSeeder::class);
+        }
     }
 }

@@ -1,0 +1,114 @@
+<?php
+
+/**
+ * academykita.co.id — PT Kompetensi Indonesia Training Academy (KITA)
+ *
+ * @copyright 2026 Jowtech (https://jowtech.my.id)
+ * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
+ */
+
+namespace App\Http\Controllers\Public;
+
+use App\Modules\Catalog\Models\TrainingField;
+use App\Modules\Scheduling\Models\Batch;
+use App\Modules\Scheduling\Models\BatchSession;
+use App\Modules\Shared\Models\User;
+use Illuminate\Http\Request;
+use Inertia\Response;
+
+class BatchController
+{
+    public function index(Request $request): Response
+    {
+        $filters = $request->validate([
+            'bidang' => ['nullable', 'string', 'max:160'],
+            'metode' => ['nullable', 'in:offline,online,hybrid'],
+            'bulan' => ['nullable', 'date_format:Y-m'],
+        ]);
+
+        $batches = Batch::publiclyVisible()
+            ->upcoming()
+            ->with('scheme:id,name,slug,training_field_id', 'scheme.field:id,name,slug')
+            ->when($filters['bidang'] ?? null, fn ($q, $slug) => $q->whereHas(
+                'scheme.field',
+                fn ($f) => $f->where('slug', $slug),
+            ))
+            ->when($filters['metode'] ?? null, fn ($q, $mode) => $q->where('delivery_mode', $mode))
+            ->when($filters['bulan'] ?? null, fn ($q, $month) => $q->whereRaw(
+                "strftime('%Y-%m', start_date) = ?",
+                [$month],
+            ))
+            ->paginate(15)
+            ->withQueryString()
+            ->through(fn (Batch $batch): array => [
+                'code' => $batch->code,
+                'schemeName' => $batch->scheme->name,
+                'schemeSlug' => $batch->scheme->slug,
+                'fieldName' => $batch->scheme->field?->name,
+                'startDate' => $batch->start_date->toDateString(),
+                'endDate' => $batch->end_date->toDateString(),
+                'locationName' => $batch->location_name,
+                'deliveryMode' => $batch->delivery_mode->label(),
+                'price' => $batch->effectivePrice(),
+                'seatsLeft' => $batch->seatsLeft(),
+                'quota' => $batch->quota,
+                'acceptsRegistration' => $batch->acceptsRegistration(),
+            ]);
+
+        return inertia('public/batches/index', [
+            'batches' => $batches,
+            'fields' => TrainingField::published()->get(['name', 'slug'])->all(),
+            'filters' => $filters,
+        ]);
+    }
+
+    public function show(Batch $batch): Response
+    {
+        abort_unless(
+            $batch->status->isPubliclyVisible() && $batch->company_id === null,
+            404,
+        );
+
+        $batch->load(['scheme.field', 'sessions.mentor:id,name', 'mentors']);
+
+        return inertia('public/batches/show', [
+            'batch' => [
+                'code' => $batch->code,
+                'title' => $batch->title,
+                'startDate' => $batch->start_date->toDateString(),
+                'endDate' => $batch->end_date->toDateString(),
+                'registrationClosesAt' => $batch->registration_closes_at?->toDateString(),
+                'locationName' => $batch->location_name,
+                'address' => $batch->address,
+                'mapsUrl' => $batch->maps_url,
+                'deliveryMode' => $batch->delivery_mode->label(),
+                'price' => $batch->effectivePrice(),
+                'basePrice' => $batch->price,
+                'earlyBirdUntil' => $batch->early_bird_until?->toDateString(),
+                'quota' => $batch->quota,
+                'seatsLeft' => $batch->seatsLeft(),
+                'status' => $batch->status->label(),
+                'acceptsRegistration' => $batch->acceptsRegistration(),
+                'scheme' => [
+                    'name' => $batch->scheme->name,
+                    'slug' => $batch->scheme->slug,
+                    'summary' => $batch->scheme->summary,
+                    'certificationBody' => $batch->scheme->certification_body->label(),
+                    'fieldName' => $batch->scheme->field?->name,
+                ],
+                'sessions' => $batch->sessions->map(fn (BatchSession $session): array => [
+                    'title' => $session->title,
+                    'date' => $session->session_date->toDateString(),
+                    'startTime' => $session->start_time,
+                    'endTime' => $session->end_time,
+                    'type' => $session->type->label(),
+                    'mentorName' => $session->mentor?->name,
+                ])->all(),
+                'mentors' => $batch->mentors->map(fn (User $mentor): array => [
+                    'name' => $mentor->name,
+                    'jobTitle' => $mentor->job_title,
+                ])->all(),
+            ],
+        ]);
+    }
+}

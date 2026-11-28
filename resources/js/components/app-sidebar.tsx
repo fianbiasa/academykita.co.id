@@ -1,5 +1,15 @@
-import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import {
+    Building2,
+    CalendarDays,
+    GraduationCap,
+    Inbox,
+    LayoutGrid,
+    Newspaper,
+    Globe,
+    Settings2,
+    Users,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -13,31 +23,58 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
+import { index as batchesIndex } from '@/routes/admin/batches';
+import { index as inquiriesIndex } from '@/routes/admin/inquiries';
+import { index as messagesIndex } from '@/routes/admin/messages';
+import { index as postsIndex } from '@/routes/admin/posts';
+import { index as schemesIndex } from '@/routes/admin/schemes';
+import { index as settingsIndex } from '@/routes/admin/settings';
+import { index as usersIndex } from '@/routes/admin/users';
+import { dashboard, home } from '@/routes';
 import type { NavItem } from '@/types';
+import type { Auth } from '@/types/auth';
 
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
+/**
+ * Navigasi area kerja disusun per peran. Staf menjalankan operasional,
+ * Owner mendapat tambahan manajemen akun dan pengaturan sistem.
+ */
+const staffNavItems: NavItem[] = [
+    { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
+    { title: 'Skema Pelatihan', href: schemesIndex(), icon: GraduationCap },
+    { title: 'Batch & Jadwal', href: batchesIndex(), icon: CalendarDays },
+    { title: 'Permintaan Korporat', href: inquiriesIndex(), icon: Building2 },
+    { title: 'Artikel', href: postsIndex(), icon: Newspaper },
+    { title: 'Pesan Masuk', href: messagesIndex(), icon: Inbox },
+];
+
+const ownerNavItems: NavItem[] = [
+    { title: 'Manajemen Akun', href: usersIndex(), icon: Users },
+    { title: 'Pengaturan Sistem', href: settingsIndex(), icon: Settings2 },
+];
+
+const participantNavItems: NavItem[] = [
+    { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
 ];
 
 const footerNavItems: NavItem[] = [
     {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
+        title: 'Lihat Situs Publik',
+        href: home(),
+        icon: Globe,
     },
 ];
 
 export function AppSidebar() {
+    const { auth } = usePage<{ auth: Auth }>().props;
+    const role = auth?.user?.role;
+
+    const navItems =
+        role === 'owner'
+            ? [...staffNavItems, ...ownerNavItems]
+            : role === 'staff'
+              ? staffNavItems
+              : participantNavItems;
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -53,7 +90,7 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain items={navItems} />
             </SidebarContent>
 
             <SidebarFooter>

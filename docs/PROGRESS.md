@@ -4,7 +4,7 @@
 |---|---|
 | **Versi** | 1.0 |
 | **Terakhir diperbarui** | 29 November 2026 |
-| **Fase aktif** | F1 — Web Publik (F0 selesai) |
+| **Fase aktif** | F1 — Web Publik (37/42) |
 
 **Legenda:** `[ ]` belum · `[~]` sedang dikerjakan · `[x]` selesai · `[!]` terblokir
 
@@ -17,13 +17,13 @@
 | Fase | Nama | Keluaran | Status | Progres |
 |---|---|---|---|---|
 | **F0** | Fondasi | Kerangka modul, peran, layout, pengaturan, seeder data perusahaan & 17 skema | **Selesai** | 26 / 27 |
-| **F1** | Web Publik | Landing, katalog, jadwal, blog, kontak, inquiry korporat, admin dasar | Belum dimulai | 0 / 42 |
+| **F1** | Web Publik | Landing, katalog, jadwal, blog, kontak, inquiry korporat, admin dasar | **Hampir selesai** | 37 / 42 |
 | **F2** | Pendaftaran & Pembayaran | Enrollment, berkas, Duitku + manual, invoice, notifikasi | Belum dimulai | 0 / 34 |
 | **F3** | LMS | Course, modul, pelajaran, progres, kuis, presensi | Belum dimulai | 0 / 28 |
 | **F4** | Sertifikat & Asesmen | Asesmen, penerbitan sertifikat, verifikasi publik | Belum dimulai | 0 / 16 |
 | **F5** | Event & Seminar | Event, pendaftaran, tiket QR, check-in | Belum dimulai | 0 / 12 |
 | **F6** | Laporan & Penyempurnaan | Dashboard eksekutif, laporan, audit log, dwibahasa | Belum dimulai | 0 / 15 |
-| | | | **Total** | **26 / 174** |
+| | | | **Total** | **63 / 174** |
 
 ---
 
@@ -105,61 +105,61 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 **Tujuan:** website siap dipakai menjaring calon peserta, plus admin minimal untuk mengelola isinya.
 
 ### Halaman Publik
-- [ ] Beranda — hero, statistik, bidang, skema unggulan, jadwal terdekat, keunggulan, nilai KITA, testimoni, mitra, artikel
-- [ ] Tentang Kami — profil, visi misi, nilai, personil, tabel legalitas
-- [ ] Katalog skema + filter + pencarian + pengurutan
-- [ ] Detail skema (lengkap sesuai FITUR §A4)
-- [ ] Jadwal pelatihan (daftar + kalender)
-- [ ] Detail batch
-- [ ] Daftar mentor + detail mentor
-- [ ] Mitra & kerja sama
-- [ ] Pelatihan perusahaan + form inquiry
-- [ ] Kontak + peta + tombol WhatsApp
-- [ ] FAQ
-- [ ] Halaman statis (kebijakan privasi, syarat & ketentuan)
+- [x] Beranda — hero, statistik, bidang, skema unggulan, jadwal terdekat, keunggulan, nilai KITA, testimoni, mitra, artikel
+- [x] Tentang Kami — profil, visi misi, nilai, personil, tabel legalitas
+- [x] Katalog skema + filter + pencarian + pengurutan
+- [x] Detail skema (lengkap sesuai FITUR §A4)
+- [~] Jadwal pelatihan — tampilan daftar selesai, tampilan kalender belum
+- [x] Detail batch
+- [x] Daftar mentor + detail mentor
+- [x] Mitra & kerja sama
+- [x] Pelatihan perusahaan + form inquiry
+- [x] Kontak + peta + tombol WhatsApp
+- [x] FAQ
+- [x] Halaman statis (kebijakan privasi, syarat & ketentuan)
 
 ### Blog
-- [ ] Migrasi + model `PostCategory`, `Post`, `Tag`, `post_tag`
-- [ ] Daftar artikel + filter kategori/tag + pencarian
-- [ ] Detail artikel + artikel terkait + penghitung kunjungan
-- [ ] RSS feed
+- [x] Migrasi + model `PostCategory`, `Post`, `Tag`, `post_tag`
+- [x] Daftar artikel + filter kategori/tag + pencarian
+- [x] Detail artikel + artikel terkait + penghitung kunjungan
+- [x] RSS feed
 
 ### Model & Migrasi Pendukung
-- [ ] `SchemeUnit`
-- [ ] `Batch` + `BatchSession` + `batch_mentors`
-- [ ] `Company` + `CorporateInquiry`
-- [ ] `Testimonial`
-- [ ] `Partner`
-- [ ] `Faq`
-- [ ] `Page`
-- [ ] `ContactMessage`
-- [ ] Factory + seeder konten demo untuk lingkungan lokal
+- [x] `SchemeUnit`
+- [x] `Batch` + `BatchSession` + `batch_mentors`
+- [x] `Company` + `CorporateInquiry`
+- [x] `Testimonial`
+- [x] `Partner`
+- [x] `Faq`
+- [x] `Page`
+- [x] `ContactMessage`
+- [x] Factory + seeder konten demo untuk lingkungan lokal
 
 ### Admin Dasar
-- [ ] Dashboard operasional Staff
-- [ ] CRUD bidang pelatihan
-- [ ] CRUD skema pelatihan (termasuk unit kompetensi, unggah thumbnail & brosur)
-- [ ] CRUD batch + penyusun sesi + penugasan mentor
-- [ ] CRUD artikel blog + kategori + tag
-- [ ] CRUD testimoni, mitra, FAQ, halaman statis
-- [ ] Pipeline permintaan korporat
-- [ ] Kotak masuk pesan kontak
-- [ ] Manajemen pengguna (khusus Owner)
+- [x] Dashboard operasional Staff
+- [ ] CRUD bidang pelatihan (seeder sudah mengisi 3 bidang)
+- [x] CRUD skema pelatihan (termasuk unit kompetensi, unggah thumbnail & brosur)
+- [x] CRUD batch + penyusun sesi + penugasan mentor
+- [x] CRUD artikel blog + kategori + tag
+- [ ] CRUD testimoni, mitra, FAQ, halaman statis (seeder sudah mengisi, belum bisa diubah lewat admin)
+- [x] Pipeline permintaan korporat
+- [x] Kotak masuk pesan kontak
+- [x] Manajemen pengguna (khusus Owner)
 
 ### SEO & Performa
-- [ ] Meta tag dinamis per halaman
-- [ ] Open Graph + Twitter Card
-- [ ] `sitemap.xml` dinamis + `robots.txt`
-- [ ] Structured data: `Organization`, `Course`, `Article`, `BreadcrumbList`
-- [ ] Cache katalog + invalidasi saat data berubah
-- [ ] Optimasi gambar & lazy loading
+- [x] Meta tag dinamis per halaman
+- [x] Open Graph + Twitter Card
+- [x] `sitemap.xml` dinamis + `robots.txt`
+- [x] Structured data: `Organization`, `Course`, `Article`, `BreadcrumbList`
+- [x] Cache katalog + invalidasi saat data berubah
+- [ ] Optimasi gambar & lazy loading (menunggu aset gambar dari KITA)
 
 ### Pengujian
-- [ ] Tes feature halaman publik (status 200, props benar)
-- [ ] Tes: skema `is_published = false` tidak muncul publik
-- [ ] Tes: batch privat (`company_id` terisi) tidak muncul di jadwal publik
-- [ ] Tes CRUD admin + otorisasi peran
-- [ ] Tes rate limit form kontak & inquiry
+- [x] Tes feature halaman publik (status 200, props benar)
+- [x] Tes: skema `is_published = false` tidak muncul publik
+- [x] Tes: batch privat (`company_id` terisi) tidak muncul di jadwal publik
+- [x] Tes CRUD admin + otorisasi peran
+- [x] Tes rate limit form kontak & inquiry
 
 ---
 
@@ -367,6 +367,7 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 | 12 | Email akun yang di-soft delete memblokir pendaftaran ulang (indeks unik tetap menahan baris terhapus) | Keputusan: anonimisasi email saat hapus akun | F2 — hapus akun peserta |
 | 13 | Email 7 personil memakai pola sementara `{nama}@academykita.co.id` | Konfirmasi alamat asli dari KITA | Sebelum dipakai di produksi |
 | 14 | Deskripsi, silabus, durasi, dan harga 17 skema belum terisi — seeder sengaja mengosongkannya | Materi dari KITA | F1 — detail skema |
+| 15 | Halaman detail skema menampilkan keadaan kosong sampai materi §14 masuk | Materi dari KITA | Sebelum rilis |
 
 ---
 
@@ -377,5 +378,6 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 | 2026-11-29 | Dokumen dibuat. Lingkup Fase 1 disetujui: web publik + katalog + pendaftaran + blog. Diputuskan: Peserta sebagai peran ke-4, pembayaran Duitku/QRIS + transfer manual, LMS penuh. |
 | 2026-11-29 | Struktur kode diubah dari layered menjadi **modular monolith pragmatis** (10 modul di `app/Modules/`). ARSITEKTUR.md §3 ditulis ulang. F0 bertambah 9 tugas kerangka modul. |
 | 2026-11-29 | Path aset build diubah menjadi `{APP_URL}/assets/*`. Terverifikasi. |
+| 2026-11-29 | **F1 — 37/42.** 12 halaman publik, blog + RSS, 4 modul data baru (Scheduling, Corporate, Content), admin: dashboard operasional, CRUD skema & batch & artikel, pipeline korporat, kotak masuk, manajemen akun. SEO: sitemap dinamis, robots, Open Graph, structured data. 130 tes lolos. Aturan batas modul diperlunak: Models boleh lintas modul (relasi Eloquent), Actions/Services tetap lewat Contracts. |
 | 2026-11-29 | **F0 selesai (26/27).** Kerangka 10 modul + 4 architecture test, peran & middleware, profil peserta/mentor (NIK terenkripsi), pengaturan sistem + halaman Owner, seeder 3 bidang & 17 skema & 7 personil, token warna KITA, layout publik. Locale ID + terjemahan validasi. 69 tes lolos, PHPStan bersih. |
 | 2026-11-29 | Repo git dibuat + atribusi Jowtech dipasang (hak cipta dipegang Jowtech, dilisensikan ke KITA). Berkas Laravel MIT dikecualikan dari header. |

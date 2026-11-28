@@ -7,18 +7,61 @@
  * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
  */
 
+use App\Http\Controllers\Public\AboutController;
+use App\Http\Controllers\Public\BatchController;
+use App\Http\Controllers\Public\BlogController;
+use App\Http\Controllers\Public\ContactController;
+use App\Http\Controllers\Public\CorporateController;
+use App\Http\Controllers\Public\FaqController;
+use App\Http\Controllers\Public\FeedController;
+use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\MentorController;
+use App\Http\Controllers\Public\PartnerController;
+use App\Http\Controllers\Public\SitemapController;
+use App\Http\Controllers\Public\TrainingSchemeController;
 use App\Modules\Shared\Http\Controllers\DashboardRedirectController;
 use Illuminate\Support\Facades\Route;
 
 /*
- * Route publik, peserta, mentor, dan admin dimuat oleh masing-masing modul
- * lewat ServiceProvider-nya. Berkas ini hanya memuat beranda, pengalihan
- * dashboard, dan route pengaturan bawaan starter kit.
+ * Halaman publik. Controller-nya berada di composition root
+ * (app/Http/Controllers/Public) karena sebagian besar memadukan data dari
+ * beberapa modul sekaligus; menaruhnya di dalam modul akan memaksa modul
+ * saling bergantung hanya demi kebutuhan tampilan.
  *
- * Lihat docs/ARSITEKTUR.md §4.
+ * Route area kerja (admin, mentor, peserta) dimuat oleh modul
+ * masing-masing. Lihat docs/ARSITEKTUR.md §4.
  */
 
-Route::inertia('/', 'welcome')->name('home');
+Route::get('/', HomeController::class)->name('home');
+Route::get('tentang-kami', AboutController::class)->name('about');
+
+Route::get('pelatihan', [TrainingSchemeController::class, 'index'])->name('schemes.index');
+Route::get('pelatihan/{scheme}', [TrainingSchemeController::class, 'show'])->name('schemes.show');
+
+Route::get('jadwal', [BatchController::class, 'index'])->name('batches.index');
+Route::get('jadwal/{batch}', [BatchController::class, 'show'])->name('batches.show');
+
+Route::get('blog', [BlogController::class, 'index'])->name('blog.index');
+Route::get('blog/feed', FeedController::class)->name('blog.feed');
+Route::get('blog/{post}', [BlogController::class, 'show'])->name('blog.show');
+
+// URL publik memakai 'pengajar' karena '/mentor' sudah dipakai area kerja
+// mentor di modul Shared. Dua route dengan URI sama akan saling menimpa
+// tanpa peringatan — yang terdaftar belakangan menang.
+Route::get('pengajar', [MentorController::class, 'index'])->name('mentors.index');
+Route::get('mitra', PartnerController::class)->name('partners.index');
+Route::get('faq', FaqController::class)->name('faq');
+Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
+
+Route::get('pelatihan-perusahaan', [CorporateController::class, 'index'])->name('corporate.index');
+Route::post('pelatihan-perusahaan', [CorporateController::class, 'store'])
+    ->middleware('throttle:6,1')
+    ->name('corporate.store');
+
+Route::get('kontak', [ContactController::class, 'index'])->name('contact.index');
+Route::post('kontak', [ContactController::class, 'store'])
+    ->middleware('throttle:6,1')
+    ->name('contact.store');
 
 Route::middleware(['auth', 'verified'])
     ->get('dashboard', DashboardRedirectController::class)
