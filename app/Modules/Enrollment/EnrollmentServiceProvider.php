@@ -9,6 +9,16 @@
 
 namespace App\Modules\Enrollment;
 
+use App\Modules\Billing\Events\PaymentSucceeded;
+use App\Modules\Enrollment\Actions\CreateEnrollment;
+use App\Modules\Enrollment\Contracts\EnrollmentCreator;
+use App\Modules\Enrollment\Listeners\MarkEnrollmentPaid;
+use App\Modules\Enrollment\Models\Enrollment;
+use App\Modules\Enrollment\Models\EnrollmentDocument;
+use App\Modules\Enrollment\Policies\EnrollmentDocumentPolicy;
+use App\Modules\Enrollment\Policies\EnrollmentPolicy;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -16,8 +26,18 @@ use Illuminate\Support\ServiceProvider;
  */
 class EnrollmentServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        $this->app->bind(EnrollmentCreator::class, CreateEnrollment::class);
+    }
+
     public function boot(): void
     {
+        Event::listen(PaymentSucceeded::class, MarkEnrollmentPaid::class);
+
+        Gate::policy(Enrollment::class, EnrollmentPolicy::class);
+        Gate::policy(EnrollmentDocument::class, EnrollmentDocumentPolicy::class);
+
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
 
         $this->loadRoutes();

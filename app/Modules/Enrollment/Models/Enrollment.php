@@ -1,0 +1,171 @@
+<?php
+
+/**
+ * academykita.co.id — PT Kompetensi Indonesia Training Academy (KITA)
+ *
+ * @copyright 2026 Jowtech (https://jowtech.my.id)
+ * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
+ */
+
+namespace App\Modules\Enrollment\Models;
+
+use App\Modules\Corporate\Models\Company;
+use App\Modules\Enrollment\Database\Factories\EnrollmentFactory;
+use App\Modules\Enrollment\Enums\DocumentType;
+use App\Modules\Enrollment\Enums\EnrollmentSource;
+use App\Modules\Enrollment\Enums\EnrollmentStatus;
+use App\Modules\Scheduling\Models\Batch;
+use App\Modules\Shared\Enums\ReviewStatus;
+use App\Modules\Shared\Models\User;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+use LogicException;
+
+/**
+ * @property int $id
+ * @property string $registration_number
+ * @property EnrollmentStatus $status
+ * @property EnrollmentSource $source
+ * @property string $total_amount
+ * @property Carbon|null $verified_at
+ */
+#[Fillable([
+    'registration_number', 'batch_id', 'user_id', 'company_id', 'source', 'status',
+    'price', 'discount_amount', 'total_amount', 'discount_note', 'notes',
+    'verified_by', 'verified_at', 'cancelled_at', 'cancellation_reason', 'completed_at',
+])]
+class Enrollment extends Model
+{
+    /** @use HasFactory<EnrollmentFactory> */
+    use HasFactory;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'status' => EnrollmentStatus::class,
+            'source' => EnrollmentSource::class,
+            'price' => 'decimal:2',
+            'discount_amount' => 'decimal:2',
+            'total_amount' => 'decimal:2',
+            'verified_at' => 'datetime',
+            'cancelled_at' => 'datetime',
+            'completed_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<Batch, $this>
+     */
+    public function batch(): BelongsTo
+    {
+        return $this->belongsTo(Batch::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function participant(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * @return BelongsTo<Company, $this>
+     */
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function verifier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by');
+    }
+
+    /**
+     * @return HasMany<EnrollmentDocument, $this>
+     */
+    public function documents(): HasMany
+    {
+        return $this->hasMany(EnrollmentDocument::class);
+    }
+
+    /**
+     * @param  Builder<$this>  $query
+     */
+    #[Scope]
+    protected function occupyingSeat(Builder $query): void
+    {
+        $query->whereIn('status', EnrollmentStatus::occupyingSeat());
+    }
+
+    /**
+     * Memindahkan status, menolak transisi yang tidak sah.
+     *
+     * Tanpa penjagaan ini, bug di satu alur bisa diam-diam membawa
+     * pendaftaran ke status yang mustahil — misalnya "selesai" tanpa
+     * pernah dibayar.
+     */
+    public function transitionTo(EnrollmentStatus $target): void
+    {
+        if (! $this->status->canTransitionTo($target)) {
+            throw new LogicException(sprintf(
+                'Transisi status pendaftaran %s dari "%s" ke "%s" tidak diizinkan.',
+                $this->registration_number,
+                $this->status->value,
+                $target->value,
+            ));
+        }
+
+        $this->status = $target;
+        $this->save();
+    }
+
+    /**
+     * Jenis berkas wajib yang belum diunggah atau masih ditolak.
+     *
+     * @return list<DocumentType>
+     */
+    public function missingRequiredDocuments(): array
+    {
+        $accepted = $this->documents
+            ->reject(fn (EnrollmentDocument $doc): bool => $doc->status === ReviewStatus::Rejected)
+            ->map(fn (EnrollmentDocument $doc): DocumentType => $doc->type)
+            ->all();
+
+        return array_values(array_filter(
+            DocumentType::required(),
+            fn (DocumentType $type): bool => ! in_array($type, $accepted, true),
+        ));
+    }
+
+    public function hasCompleteDocuments(): bool
+    {
+        return $this->missingRequiredDocuments() === [];
+    }
+
+    public function allDocumentsApproved(): bool
+    {
+        return $this->hasCompleteDocuments()
+            && $this->documents
+                ->whereIn('type', DocumentType::required())
+                ->every(fn (EnrollmentDocument $doc): bool => $doc->status === ReviewStatus::Approved);
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'registration_number';
+    }
+}

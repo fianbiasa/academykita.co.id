@@ -42,7 +42,7 @@ class ModuleBoundaryTest extends TestCase
         'Shared' => [],
         'Catalog' => [],
         'Scheduling' => ['Catalog'],
-        'Enrollment' => ['Catalog', 'Scheduling'],
+        'Enrollment' => ['Catalog', 'Scheduling', 'Corporate', 'Billing'],
         'Billing' => [],
         'Learning' => ['Catalog'],
         'Certification' => ['Catalog', 'Enrollment'],

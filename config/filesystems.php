@@ -38,6 +38,20 @@ return [
             'report' => false,
         ],
 
+        /*
+         * Berkas pribadi peserta: pindaian KTP, ijazah, pas foto, bukti
+         * transfer. Tidak pernah disajikan lewat URL publik. 'serve' sengaja
+         * dimatikan — satu-satunya jalan keluar adalah controller yang
+         * memeriksa Policy dan memakai URL bertanda tangan.
+         */
+        'private' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private'),
+            'serve' => false,
+            'throw' => true,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

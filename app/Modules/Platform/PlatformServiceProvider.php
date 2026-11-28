@@ -10,9 +10,11 @@
 namespace App\Modules\Platform;
 
 use App\Modules\Platform\Contracts\MediaStorage;
+use App\Modules\Platform\Contracts\PrivateFileStorage;
 use App\Modules\Platform\Contracts\SettingStore;
 use App\Modules\Platform\Services\CachedSettingStore;
 use App\Modules\Platform\Services\ImageUploader;
+use App\Modules\Platform\Services\LocalPrivateFileStorage;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -24,6 +26,7 @@ class PlatformServiceProvider extends ServiceProvider
     {
         $this->app->singleton(SettingStore::class, CachedSettingStore::class);
         $this->app->singleton(MediaStorage::class, ImageUploader::class);
+        $this->app->singleton(PrivateFileStorage::class, LocalPrivateFileStorage::class);
     }
 
     public function boot(): void
