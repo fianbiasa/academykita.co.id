@@ -2,6 +2,8 @@ import { Link, usePage } from '@inertiajs/react';
 import {
     Building2,
     CalendarDays,
+    ClipboardList,
+    FileCheck2,
     GraduationCap,
     Inbox,
     LayoutGrid,
@@ -13,6 +15,7 @@ import {
     HelpCircle,
     Layers,
     Quote,
+    Receipt,
     Settings2,
     Tags,
     Users,
@@ -31,12 +34,15 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { index as batchesIndex } from '@/routes/admin/batches';
+import { index as adminDocumentsIndex } from '@/routes/admin/documents';
+import { index as adminEnrollmentsIndex } from '@/routes/admin/enrollments';
 import { index as faqsIndex } from '@/routes/admin/faqs';
 import { index as fieldsIndex } from '@/routes/admin/fields';
 import { index as inquiriesIndex } from '@/routes/admin/inquiries';
 import { index as messagesIndex } from '@/routes/admin/messages';
 import { index as pagesIndex } from '@/routes/admin/pages';
 import { index as adminPartnersIndex } from '@/routes/admin/partners';
+import { index as adminPaymentsIndex } from '@/routes/admin/payments';
 import { index as postsIndex } from '@/routes/admin/posts';
 import { index as schemesIndex } from '@/routes/admin/schemes';
 import { index as settingsIndex } from '@/routes/admin/settings';
@@ -58,6 +64,9 @@ const staffNavItems: NavItem[] = [
     { title: 'Bidang Pelatihan', href: fieldsIndex(), icon: Layers },
     { title: 'Skema Pelatihan', href: schemesIndex(), icon: GraduationCap },
     { title: 'Batch & Jadwal', href: batchesIndex(), icon: CalendarDays },
+    { title: 'Pendaftaran', href: adminEnrollmentsIndex(), icon: ClipboardList },
+    { title: 'Verifikasi Berkas', href: adminDocumentsIndex(), icon: FileCheck2 },
+    { title: 'Verifikasi Pembayaran', href: adminPaymentsIndex(), icon: Receipt },
     { title: 'Permintaan Korporat', href: inquiriesIndex(), icon: Building2 },
     { title: 'Artikel', href: postsIndex(), icon: Newspaper },
     { title: 'Kategori & Tag', href: taxonomyIndex(), icon: Tags },
