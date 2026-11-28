@@ -37,7 +37,9 @@ export default function SchemeAdminIndex({
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold">Skema Pelatihan</h1>
+                        <h1 className="text-xl font-semibold">
+                            Skema Pelatihan
+                        </h1>
                         <p className="mt-1 text-sm text-muted-foreground">
                             {schemes.total} skema terdaftar
                         </p>
@@ -50,12 +52,22 @@ export default function SchemeAdminIndex({
                 <form
                     onSubmit={(event) => {
                         event.preventDefault();
-                        const value = new FormData(event.currentTarget).get('cari');
-                        router.get(index().url, { cari: value || undefined }, { preserveState: true });
+                        const value = new FormData(event.currentTarget).get(
+                            'cari',
+                        );
+                        router.get(
+                            index().url,
+                            { cari: value || undefined },
+                            { preserveState: true },
+                        );
                     }}
                     className="max-w-sm"
                 >
-                    <Input name="cari" defaultValue={filters.cari} placeholder="Cari nama atau kode" />
+                    <Input
+                        name="cari"
+                        defaultValue={filters.cari}
+                        placeholder="Cari nama atau kode"
+                    />
                 </form>
 
                 <DataTable
@@ -63,27 +75,57 @@ export default function SchemeAdminIndex({
                     rowKey={(row) => row.id}
                     empty="Belum ada skema pelatihan."
                     columns={[
-                        { header: 'Kode', cell: (row) => <span className="font-mono text-xs">{row.code}</span> },
+                        {
+                            header: 'Kode',
+                            cell: (row) => (
+                                <span className="font-mono text-xs">
+                                    {row.code}
+                                </span>
+                            ),
+                        },
                         {
                             header: 'Nama',
                             cell: (row) => (
-                                <Link href={edit(row.id)} className="font-medium hover:underline">
+                                <Link
+                                    href={edit(row.id)}
+                                    className="font-medium hover:underline"
+                                >
                                     {row.name}
                                 </Link>
                             ),
                         },
-                        { header: 'Bidang', cell: (row) => row.fieldName ?? '-' },
-                        { header: 'Sertifikasi', cell: (row) => row.certificationBody },
-                        { header: 'Harga', cell: (row) => formatRupiah(row.basePrice) },
+                        {
+                            header: 'Bidang',
+                            cell: (row) => row.fieldName ?? '-',
+                        },
+                        {
+                            header: 'Sertifikasi',
+                            cell: (row) => row.certificationBody,
+                        },
+                        {
+                            header: 'Harga',
+                            cell: (row) => formatRupiah(row.basePrice),
+                        },
                         {
                             header: 'Status',
                             cell: (row) => (
                                 <div className="flex gap-1.5">
                                     <StatusBadge
-                                        label={row.isPublished ? 'Terbit' : 'Draf'}
-                                        tone={row.isPublished ? 'success' : 'neutral'}
+                                        label={
+                                            row.isPublished ? 'Terbit' : 'Draf'
+                                        }
+                                        tone={
+                                            row.isPublished
+                                                ? 'success'
+                                                : 'neutral'
+                                        }
                                     />
-                                    {row.isFeatured && <StatusBadge label="Unggulan" tone="warning" />}
+                                    {row.isFeatured && (
+                                        <StatusBadge
+                                            label="Unggulan"
+                                            tone="warning"
+                                        />
+                                    )}
                                 </div>
                             ),
                         },
@@ -92,14 +134,23 @@ export default function SchemeAdminIndex({
                             className: 'text-right',
                             cell: (row) => (
                                 <div className="flex justify-end gap-2">
-                                    <Link href={edit(row.id)} className="text-sm hover:underline">
+                                    <Link
+                                        href={edit(row.id)}
+                                        className="text-sm hover:underline"
+                                    >
                                         Ubah
                                     </Link>
                                     <button
                                         type="button"
                                         onClick={() => {
-                                            if (confirm(`Arsipkan skema "${row.name}"?`)) {
-                                                router.delete(destroy(row.id).url);
+                                            if (
+                                                confirm(
+                                                    `Arsipkan skema "${row.name}"?`,
+                                                )
+                                            ) {
+                                                router.delete(
+                                                    destroy(row.id).url,
+                                                );
                                             }
                                         }}
                                         className="text-sm text-rose-600 hover:underline"

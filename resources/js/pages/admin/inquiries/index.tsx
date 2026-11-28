@@ -56,7 +56,9 @@ export default function InquiryIndex({
                 <Flash />
 
                 <div>
-                    <h1 className="text-xl font-semibold">Permintaan Korporat</h1>
+                    <h1 className="text-xl font-semibold">
+                        Permintaan Korporat
+                    </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
                         {inquiries.total} permintaan in-house training
                     </p>
@@ -65,7 +67,11 @@ export default function InquiryIndex({
                 <select
                     value={filters.status}
                     onChange={(event) =>
-                        router.get(index().url, { status: event.target.value || undefined }, { preserveState: true })
+                        router.get(
+                            index().url,
+                            { status: event.target.value || undefined },
+                            { preserveState: true },
+                        )
                     }
                     aria-label="Saring berdasarkan status"
                     className="h-9 max-w-xs rounded-md border border-input bg-transparent px-3 text-sm"
@@ -87,26 +93,42 @@ export default function InquiryIndex({
                             header: 'Perusahaan',
                             cell: (row) => (
                                 <div>
-                                    <p className="font-medium">{row.companyName}</p>
+                                    <p className="font-medium">
+                                        {row.companyName}
+                                    </p>
                                     <p className="text-xs text-muted-foreground">
                                         {row.contactName} · {row.contactEmail}
                                     </p>
                                 </div>
                             ),
                         },
-                        { header: 'Skema', cell: (row) => row.schemeName ?? 'Belum ditentukan' },
-                        { header: 'Peserta', cell: (row) => row.participantCount ?? '-' },
+                        {
+                            header: 'Skema',
+                            cell: (row) => row.schemeName ?? 'Belum ditentukan',
+                        },
+                        {
+                            header: 'Peserta',
+                            cell: (row) => row.participantCount ?? '-',
+                        },
                         {
                             header: 'Tanggal diinginkan',
                             cell: (row) => formatDate(row.preferredStartDate),
                         },
                         {
                             header: 'Penawaran',
-                            cell: (row) => (row.quotedAmount ? formatRupiah(row.quotedAmount) : '-'),
+                            cell: (row) =>
+                                row.quotedAmount
+                                    ? formatRupiah(row.quotedAmount)
+                                    : '-',
                         },
                         {
                             header: 'Status',
-                            cell: (row) => <StatusBadge label={row.statusLabel} tone={TONE[row.status]} />,
+                            cell: (row) => (
+                                <StatusBadge
+                                    label={row.statusLabel}
+                                    tone={TONE[row.status]}
+                                />
+                            ),
                         },
                         {
                             header: 'Aksi',
@@ -137,12 +159,17 @@ export default function InquiryIndex({
                             </p>
                         )}
 
-                        <Form {...update.form(editing.id)} className="mt-4 space-y-4">
+                        <Form
+                            {...update.form(editing.id)}
+                            className="mt-4 space-y-4"
+                        >
                             {({ processing, errors }) => (
                                 <>
                                     <div className="grid gap-4 sm:grid-cols-2">
                                         <div className="grid gap-1.5">
-                                            <Label htmlFor="status">Status</Label>
+                                            <Label htmlFor="status">
+                                                Status
+                                            </Label>
                                             <select
                                                 id="status"
                                                 name="status"
@@ -150,34 +177,55 @@ export default function InquiryIndex({
                                                 className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
                                             >
                                                 {statuses.map((status) => (
-                                                    <option key={status.value} value={status.value}>
+                                                    <option
+                                                        key={status.value}
+                                                        value={status.value}
+                                                    >
                                                         {status.label}
                                                     </option>
                                                 ))}
                                             </select>
-                                            <InputErrorText message={errors.status} />
+                                            <InputErrorText
+                                                message={errors.status}
+                                            />
                                         </div>
                                         <div className="grid gap-1.5">
-                                            <Label htmlFor="quoted_amount">Nilai penawaran</Label>
+                                            <Label htmlFor="quoted_amount">
+                                                Nilai penawaran
+                                            </Label>
                                             <Input
                                                 id="quoted_amount"
                                                 name="quoted_amount"
                                                 type="number"
                                                 min={0}
-                                                defaultValue={editing.quotedAmount ?? ''}
+                                                defaultValue={
+                                                    editing.quotedAmount ?? ''
+                                                }
                                             />
-                                            <InputErrorText message={errors.quoted_amount} />
+                                            <InputErrorText
+                                                message={errors.quoted_amount}
+                                            />
                                         </div>
                                     </div>
 
                                     <div className="grid gap-1.5">
-                                        <Label htmlFor="lost_reason">Alasan batal (bila status Batal)</Label>
-                                        <Input id="lost_reason" name="lost_reason" />
-                                        <InputErrorText message={errors.lost_reason} />
+                                        <Label htmlFor="lost_reason">
+                                            Alasan batal (bila status Batal)
+                                        </Label>
+                                        <Input
+                                            id="lost_reason"
+                                            name="lost_reason"
+                                        />
+                                        <InputErrorText
+                                            message={errors.lost_reason}
+                                        />
                                     </div>
 
                                     <div className="flex gap-3">
-                                        <Button type="submit" disabled={processing}>
+                                        <Button
+                                            type="submit"
+                                            disabled={processing}
+                                        >
                                             Simpan
                                         </Button>
                                         <Button

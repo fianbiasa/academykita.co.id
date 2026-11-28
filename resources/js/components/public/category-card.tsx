@@ -36,8 +36,12 @@ export function CategoryCard({
             className={`${style.bg} flex flex-col items-center gap-3 rounded-2xl px-4 py-7 text-center transition-transform hover:-translate-y-1`}
         >
             <Icon className={`size-8 ${style.icon}`} aria-hidden />
-            <span className="text-sm leading-tight font-bold text-kita-navy-900">{title}</span>
-            {caption && <span className="text-xs text-kita-navy-500">{caption}</span>}
+            <span className="text-sm leading-tight font-bold text-kita-navy-900">
+                {title}
+            </span>
+            {caption && (
+                <span className="text-xs text-kita-navy-500">{caption}</span>
+            )}
         </Link>
     );
 }

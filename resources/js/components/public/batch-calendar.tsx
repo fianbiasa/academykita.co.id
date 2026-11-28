@@ -26,9 +26,15 @@ function toKey(date: Date): string {
  * Minggu dimulai hari Senin mengikuti kebiasaan kalender kerja di Indonesia,
  * bukan Minggu seperti bawaan JavaScript.
  */
-export function BatchCalendar({ entries }: { entries: Record<string, CalendarEntry[]> }) {
+export function BatchCalendar({
+    entries,
+}: {
+    entries: Record<string, CalendarEntry[]>;
+}) {
     const today = new Date();
-    const [cursor, setCursor] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
+    const [cursor, setCursor] = useState(
+        new Date(today.getFullYear(), today.getMonth(), 1),
+    );
 
     const monthLabel = new Intl.DateTimeFormat('id-ID', {
         month: 'long',
@@ -38,18 +44,25 @@ export function BatchCalendar({ entries }: { entries: Record<string, CalendarEnt
     const firstOfMonth = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
     // getDay(): 0 = Minggu. Digeser agar 0 = Senin.
     const leadingBlanks = (firstOfMonth.getDay() + 6) % 7;
-    const daysInMonth = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0).getDate();
+    const daysInMonth = new Date(
+        cursor.getFullYear(),
+        cursor.getMonth() + 1,
+        0,
+    ).getDate();
 
     const cells: (Date | null)[] = [
         ...Array.from({ length: leadingBlanks }, () => null),
         ...Array.from(
             { length: daysInMonth },
-            (_, index) => new Date(cursor.getFullYear(), cursor.getMonth(), index + 1),
+            (_, index) =>
+                new Date(cursor.getFullYear(), cursor.getMonth(), index + 1),
         ),
     ];
 
     const shiftMonth = (offset: number) =>
-        setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + offset, 1));
+        setCursor(
+            new Date(cursor.getFullYear(), cursor.getMonth() + offset, 1),
+        );
 
     const monthHasEntries = cells.some(
         (date) => date !== null && (entries[toKey(date)]?.length ?? 0) > 0,
@@ -66,7 +79,9 @@ export function BatchCalendar({ entries }: { entries: Record<string, CalendarEnt
                 >
                     <ChevronLeft className="size-4" />
                 </button>
-                <p className="text-sm font-semibold text-kita-navy-900">{monthLabel}</p>
+                <p className="text-sm font-semibold text-kita-navy-900">
+                    {monthLabel}
+                </p>
                 <button
                     type="button"
                     onClick={() => shiftMonth(1)}
@@ -79,7 +94,10 @@ export function BatchCalendar({ entries }: { entries: Record<string, CalendarEnt
 
             <div className="grid grid-cols-7 border-b border-kita-navy-100 text-center">
                 {DAY_LABELS.map((label) => (
-                    <div key={label} className="py-2 text-xs font-medium text-kita-navy-500">
+                    <div
+                        key={label}
+                        className="py-2 text-xs font-medium text-kita-navy-500"
+                    >
                         {label}
                     </div>
                 ))}
@@ -88,7 +106,12 @@ export function BatchCalendar({ entries }: { entries: Record<string, CalendarEnt
             <div className="grid grid-cols-7">
                 {cells.map((date, index) => {
                     if (date === null) {
-                        return <div key={`blank-${index}`} className="min-h-24 border-b border-r border-kita-navy-100/60" />;
+                        return (
+                            <div
+                                key={`blank-${index}`}
+                                className="min-h-24 border-r border-b border-kita-navy-100/60"
+                            />
+                        );
                     }
 
                     const dayEntries = entries[toKey(date)] ?? [];
@@ -97,7 +120,7 @@ export function BatchCalendar({ entries }: { entries: Record<string, CalendarEnt
                     return (
                         <div
                             key={toKey(date)}
-                            className="min-h-24 border-b border-r border-kita-navy-100/60 p-1.5"
+                            className="min-h-24 border-r border-b border-kita-navy-100/60 p-1.5"
                         >
                             <span
                                 className={

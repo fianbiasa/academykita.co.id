@@ -1,7 +1,8 @@
 import { usePage } from '@inertiajs/react';
 
 export function Flash() {
-    const { flash } = usePage<{ flash: { success?: string; error?: string } }>().props;
+    const { flash } = usePage<{ flash: { success?: string; error?: string } }>()
+        .props;
 
     if (!flash?.success && !flash?.error) {
         return null;

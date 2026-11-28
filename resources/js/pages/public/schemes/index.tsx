@@ -63,10 +63,13 @@ export default function SchemeIndex({ schemes, fields, filters }: Props) {
 
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
-                    <h1 className="text-3xl font-bold text-white">Program Pelatihan</h1>
+                    <h1 className="text-3xl font-bold text-white">
+                        Program Pelatihan
+                    </h1>
                     <p className="mt-2 max-w-2xl text-sm text-kita-navy-100">
-                        Skema pelatihan dan sertifikasi kompetensi yang diselenggarakan KITA.
-                        Seluruhnya berbasis praktik dan diakhiri uji kompetensi.
+                        Skema pelatihan dan sertifikasi kompetensi yang
+                        diselenggarakan KITA. Seluruhnya berbasis praktik dan
+                        diakhiri uji kompetensi.
                     </p>
                 </div>
             </div>
@@ -80,7 +83,10 @@ export default function SchemeIndex({ schemes, fields, filters }: Props) {
                     className="grid gap-4 rounded-xl border border-kita-navy-100 bg-white p-5 md:grid-cols-5"
                 >
                     <div className="md:col-span-2">
-                        <Label htmlFor="cari" className="text-xs text-kita-navy-500">
+                        <Label
+                            htmlFor="cari"
+                            className="text-xs text-kita-navy-500"
+                        >
                             Cari program
                         </Label>
                         <div className="relative mt-1.5">
@@ -91,7 +97,9 @@ export default function SchemeIndex({ schemes, fields, filters }: Props) {
                             <Input
                                 id="cari"
                                 value={search}
-                                onChange={(event) => setSearch(event.target.value)}
+                                onChange={(event) =>
+                                    setSearch(event.target.value)
+                                }
                                 placeholder="Nama atau kode skema"
                                 className="pl-9"
                             />
@@ -105,7 +113,10 @@ export default function SchemeIndex({ schemes, fields, filters }: Props) {
                         onChange={(value) => applyFilter('bidang', value)}
                         options={[
                             { value: '', label: 'Semua bidang' },
-                            ...fields.map((f) => ({ value: f.slug, label: f.name })),
+                            ...fields.map((f) => ({
+                                value: f.slug,
+                                label: f.name,
+                            })),
                         ]}
                     />
 
@@ -137,7 +148,8 @@ export default function SchemeIndex({ schemes, fields, filters }: Props) {
                 </form>
 
                 <p className="mt-6 text-sm text-kita-navy-500">
-                    Menampilkan {schemes.from ?? 0}–{schemes.to ?? 0} dari {schemes.total} program
+                    Menampilkan {schemes.from ?? 0}–{schemes.to ?? 0} dari{' '}
+                    {schemes.total} program
                 </p>
 
                 {schemes.data.length > 0 ? (
@@ -195,4 +207,6 @@ function FilterSelect({
     );
 }
 
-SchemeIndex.layout = (page: React.ReactNode) => <PublicLayout>{page}</PublicLayout>;
+SchemeIndex.layout = (page: React.ReactNode) => (
+    <PublicLayout>{page}</PublicLayout>
+);

@@ -1,5 +1,5 @@
 import { Head, router } from '@inertiajs/react';
-import { ExternalLink, FileText, Inbox } from 'lucide-react';
+import { ExternalLink, FileText } from 'lucide-react';
 import { StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
 import { ReviewActions } from '@/components/admin/review-actions';
@@ -57,7 +57,11 @@ export default function DocumentReview({
                     <select
                         value={filters.status}
                         onChange={(event) =>
-                            router.get(index().url, { status: event.target.value }, { preserveState: true })
+                            router.get(
+                                index().url,
+                                { status: event.target.value },
+                                { preserveState: true },
+                            )
                         }
                         aria-label="Saring berdasarkan status"
                         className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
@@ -77,7 +81,9 @@ export default function DocumentReview({
                                 <div className="flex flex-wrap items-start justify-between gap-4">
                                     <div className="min-w-0">
                                         <div className="flex flex-wrap items-center gap-2">
-                                            <span className={text.mono}>{doc.registrationNumber}</span>
+                                            <span className={text.mono}>
+                                                {doc.registrationNumber}
+                                            </span>
                                             <StatusBadge
                                                 label={doc.statusLabel}
                                                 tone={REVIEW_TONE[doc.status]}
@@ -87,7 +93,8 @@ export default function DocumentReview({
                                             {doc.participantName}
                                         </p>
                                         <p className="text-xs text-muted-foreground">
-                                            {doc.batchCode} · diunggah {doc.uploadedAt}
+                                            {doc.batchCode} · diunggah{' '}
+                                            {doc.uploadedAt}
                                         </p>
                                     </div>
 
@@ -97,16 +104,26 @@ export default function DocumentReview({
                                         rel="noopener noreferrer"
                                         className="flex items-center gap-2 rounded-md border px-3 py-2 text-sm hover:border-foreground/25"
                                     >
-                                        <FileText className="size-4" aria-hidden />
+                                        <FileText
+                                            className="size-4"
+                                            aria-hidden
+                                        />
                                         {doc.label ?? doc.typeLabel}
-                                        <ExternalLink className="size-3.5 text-muted-foreground" aria-hidden />
+                                        <ExternalLink
+                                            className="size-3.5 text-muted-foreground"
+                                            aria-hidden
+                                        />
                                     </a>
                                 </div>
 
                                 {doc.isImage && (
                                     /* Pratinjau gambar langsung di antrean agar staf
                                        tidak perlu membuka tab baru untuk tiap berkas. */
-                                    <a href={doc.url} target="_blank" rel="noopener noreferrer">
+                                    <a
+                                        href={doc.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
                                         <img
                                             src={doc.url}
                                             alt={`Pratinjau ${doc.typeLabel}`}
@@ -119,7 +136,8 @@ export default function DocumentReview({
                                 {doc.rejectionReason && (
                                     <p className="mt-3 rounded-md bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:bg-rose-950 dark:text-rose-300">
                                         Ditolak: {doc.rejectionReason}
-                                        {doc.reviewerName && ` — ${doc.reviewerName}`}
+                                        {doc.reviewerName &&
+                                            ` — ${doc.reviewerName}`}
                                     </p>
                                 )}
 

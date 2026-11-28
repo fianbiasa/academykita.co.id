@@ -45,7 +45,9 @@ export default function UserIndex({
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold">Manajemen Akun</h1>
+                        <h1 className="text-xl font-semibold">
+                            Manajemen Akun
+                        </h1>
                         <p className="mt-1 text-sm text-muted-foreground">
                             {users.total} akun terdaftar
                         </p>
@@ -66,7 +68,10 @@ export default function UserIndex({
                         onChange={(event) =>
                             router.get(
                                 index().url,
-                                { ...filters, peran: event.target.value || undefined },
+                                {
+                                    ...filters,
+                                    peran: event.target.value || undefined,
+                                },
                                 { preserveState: true },
                             )
                         }
@@ -84,11 +89,21 @@ export default function UserIndex({
                     <form
                         onSubmit={(event) => {
                             event.preventDefault();
-                            const value = new FormData(event.currentTarget).get('cari');
-                            router.get(index().url, { ...filters, cari: value || undefined }, { preserveState: true });
+                            const value = new FormData(event.currentTarget).get(
+                                'cari',
+                            );
+                            router.get(
+                                index().url,
+                                { ...filters, cari: value || undefined },
+                                { preserveState: true },
+                            );
                         }}
                     >
-                        <Input name="cari" defaultValue={filters.cari} placeholder="Cari nama atau email" />
+                        <Input
+                            name="cari"
+                            defaultValue={filters.cari}
+                            placeholder="Cari nama atau email"
+                        />
                     </form>
                 </div>
 
@@ -102,12 +117,22 @@ export default function UserIndex({
                             cell: (row) => (
                                 <div>
                                     <p className="font-medium">{row.name}</p>
-                                    <p className="text-xs text-muted-foreground">{row.email}</p>
+                                    <p className="text-xs text-muted-foreground">
+                                        {row.email}
+                                    </p>
                                 </div>
                             ),
                         },
-                        { header: 'Jabatan', cell: (row) => row.jobTitle ?? '-' },
-                        { header: 'Peran', cell: (row) => <StatusBadge label={row.roleLabel} /> },
+                        {
+                            header: 'Jabatan',
+                            cell: (row) => row.jobTitle ?? '-',
+                        },
+                        {
+                            header: 'Peran',
+                            cell: (row) => (
+                                <StatusBadge label={row.roleLabel} />
+                            ),
+                        },
                         {
                             header: 'Status',
                             cell: (row) => (
@@ -117,7 +142,10 @@ export default function UserIndex({
                                 />
                             ),
                         },
-                        { header: 'Login terakhir', cell: (row) => row.lastLoginAt ?? 'Belum pernah' },
+                        {
+                            header: 'Login terakhir',
+                            cell: (row) => row.lastLoginAt ?? 'Belum pernah',
+                        },
                         {
                             header: 'Aksi',
                             className: 'text-right',
@@ -142,11 +170,20 @@ export default function UserIndex({
                 {creating && (
                     <section className="rounded-xl border p-5">
                         <h2 className="text-base font-semibold">Tambah Akun</h2>
-                        <Form {...store.form()} resetOnSuccess className="mt-4 space-y-4">
+                        <Form
+                            {...store.form()}
+                            resetOnSuccess
+                            className="mt-4 space-y-4"
+                        >
                             {({ processing, errors }) => (
                                 <>
                                     <div className="grid gap-4 sm:grid-cols-2">
-                                        <Field label="Nama" name="name" error={errors.name} required />
+                                        <Field
+                                            label="Nama"
+                                            name="name"
+                                            error={errors.name}
+                                            required
+                                        />
                                         <Field
                                             label="Email"
                                             name="email"
@@ -156,17 +193,30 @@ export default function UserIndex({
                                         />
                                     </div>
                                     <div className="grid gap-4 sm:grid-cols-3">
-                                        <Field label="Nomor telepon" name="phone" error={errors.phone} />
-                                        <Field label="Jabatan" name="job_title" error={errors.job_title} />
+                                        <Field
+                                            label="Nomor telepon"
+                                            name="phone"
+                                            error={errors.phone}
+                                        />
+                                        <Field
+                                            label="Jabatan"
+                                            name="job_title"
+                                            error={errors.job_title}
+                                        />
                                         <div className="grid gap-1.5">
-                                            <Label htmlFor="role-new">Peran</Label>
+                                            <Label htmlFor="role-new">
+                                                Peran
+                                            </Label>
                                             <select
                                                 id="role-new"
                                                 name="role"
                                                 className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
                                             >
                                                 {roles.map((role) => (
-                                                    <option key={role.value} value={role.value}>
+                                                    <option
+                                                        key={role.value}
+                                                        value={role.value}
+                                                    >
                                                         {role.label}
                                                     </option>
                                                 ))}
@@ -182,10 +232,17 @@ export default function UserIndex({
                                         required
                                     />
                                     <div className="flex gap-3">
-                                        <Button type="submit" disabled={processing}>
+                                        <Button
+                                            type="submit"
+                                            disabled={processing}
+                                        >
                                             Buat Akun
                                         </Button>
-                                        <Button type="button" variant="outline" onClick={() => setCreating(false)}>
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            onClick={() => setCreating(false)}
+                                        >
                                             Batal
                                         </Button>
                                     </div>
@@ -197,8 +254,13 @@ export default function UserIndex({
 
                 {editing && (
                     <section className="rounded-xl border p-5">
-                        <h2 className="text-base font-semibold">Ubah Akun: {editing.name}</h2>
-                        <Form {...update.form(editing.id)} className="mt-4 space-y-4">
+                        <h2 className="text-base font-semibold">
+                            Ubah Akun: {editing.name}
+                        </h2>
+                        <Form
+                            {...update.form(editing.id)}
+                            className="mt-4 space-y-4"
+                        >
                             {({ processing, errors }) => (
                                 <>
                                     <div className="grid gap-4 sm:grid-cols-2">
@@ -228,11 +290,15 @@ export default function UserIndex({
                                         <Field
                                             label="Jabatan"
                                             name="job_title"
-                                            defaultValue={editing.jobTitle ?? ''}
+                                            defaultValue={
+                                                editing.jobTitle ?? ''
+                                            }
                                             error={errors.job_title}
                                         />
                                         <div className="grid gap-1.5">
-                                            <Label htmlFor="role-edit">Peran</Label>
+                                            <Label htmlFor="role-edit">
+                                                Peran
+                                            </Label>
                                             <select
                                                 id="role-edit"
                                                 name="role"
@@ -240,7 +306,10 @@ export default function UserIndex({
                                                 className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
                                             >
                                                 {roles.map((role) => (
-                                                    <option key={role.value} value={role.value}>
+                                                    <option
+                                                        key={role.value}
+                                                        value={role.value}
+                                                    >
                                                         {role.label}
                                                     </option>
                                                 ))}
@@ -249,14 +318,25 @@ export default function UserIndex({
                                         </div>
                                     </div>
                                     <label className="flex items-center gap-2 text-sm">
-                                        <Checkbox name="is_active" defaultChecked={editing.isActive} value="1" />
+                                        <Checkbox
+                                            name="is_active"
+                                            defaultChecked={editing.isActive}
+                                            value="1"
+                                        />
                                         Akun aktif
                                     </label>
                                     <div className="flex gap-3">
-                                        <Button type="submit" disabled={processing}>
+                                        <Button
+                                            type="submit"
+                                            disabled={processing}
+                                        >
                                             Simpan
                                         </Button>
-                                        <Button type="button" variant="outline" onClick={() => setEditing(null)}>
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            onClick={() => setEditing(null)}
+                                        >
                                             Tutup
                                         </Button>
                                     </div>
@@ -288,7 +368,13 @@ function Field({
     return (
         <div className="grid gap-1.5">
             <Label htmlFor={name}>{label}</Label>
-            <Input id={name} name={name} type={type} defaultValue={defaultValue} required={required} />
+            <Input
+                id={name}
+                name={name}
+                type={type}
+                defaultValue={defaultValue}
+                required={required}
+            />
             <InputError message={error} />
         </div>
     );

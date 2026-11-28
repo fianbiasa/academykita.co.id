@@ -53,7 +53,11 @@ export function TextAreaField({
     rows = 4,
     className,
     mono,
-}: BaseProps & { defaultValue?: string | null; rows?: number; mono?: boolean }) {
+}: BaseProps & {
+    defaultValue?: string | null;
+    rows?: number;
+    mono?: boolean;
+}) {
     return (
         <div className={`grid gap-1.5 ${className ?? ''}`}>
             <Label htmlFor={name}>{label}</Label>

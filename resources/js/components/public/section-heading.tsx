@@ -43,7 +43,9 @@ export function SectionHeading({
                     }`}
                 >
                     {title}
-                    {accent && <span className="text-kita-green-600"> {accent}</span>}
+                    {accent && (
+                        <span className="text-kita-green-600"> {accent}</span>
+                    )}
                 </h2>
 
                 {subtitle && (

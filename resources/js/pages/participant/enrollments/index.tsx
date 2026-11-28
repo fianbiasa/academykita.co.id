@@ -22,7 +22,11 @@ interface Row {
     totalAmount: string;
 }
 
-export default function EnrollmentIndex({ enrollments }: { enrollments: Row[] }) {
+export default function EnrollmentIndex({
+    enrollments,
+}: {
+    enrollments: Row[];
+}) {
     return (
         <>
             <Head title="Pelatihan Saya" />
@@ -55,7 +59,9 @@ export default function EnrollmentIndex({ enrollments }: { enrollments: Row[] })
                             >
                                 <div className="flex flex-wrap items-start justify-between gap-3">
                                     <div>
-                                        <p className={text.mono}>{item.registrationNumber}</p>
+                                        <p className={text.mono}>
+                                            {item.registrationNumber}
+                                        </p>
                                         <h2 className="mt-1 text-base font-semibold">
                                             {item.schemeName}
                                         </h2>
@@ -68,19 +74,35 @@ export default function EnrollmentIndex({ enrollments }: { enrollments: Row[] })
 
                                 <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
                                     <div className="flex items-center gap-1.5">
-                                        <CalendarDays className="size-4" aria-hidden />
+                                        <CalendarDays
+                                            className="size-4"
+                                            aria-hidden
+                                        />
                                         <dt className="sr-only">Tanggal</dt>
-                                        <dd>{formatDateRange(item.startDate, item.endDate)}</dd>
+                                        <dd>
+                                            {formatDateRange(
+                                                item.startDate,
+                                                item.endDate,
+                                            )}
+                                        </dd>
                                     </div>
                                     <div className="flex items-center gap-1.5">
-                                        <MapPin className="size-4" aria-hidden />
+                                        <MapPin
+                                            className="size-4"
+                                            aria-hidden
+                                        />
                                         <dt className="sr-only">Lokasi</dt>
                                         <dd>{item.locationName ?? 'Daring'}</dd>
                                     </div>
                                     <div className="flex items-center gap-1.5">
-                                        <FileText className="size-4" aria-hidden />
+                                        <FileText
+                                            className="size-4"
+                                            aria-hidden
+                                        />
                                         <dt className="sr-only">Biaya</dt>
-                                        <dd>{formatRupiah(item.totalAmount)}</dd>
+                                        <dd>
+                                            {formatRupiah(item.totalAmount)}
+                                        </dd>
                                     </div>
                                 </dl>
                             </Link>
@@ -92,7 +114,9 @@ export default function EnrollmentIndex({ enrollments }: { enrollments: Row[] })
                         description="Pilih program pelatihan dan jadwal yang sesuai untuk memulai."
                         action={
                             <Button asChild>
-                                <Link href={schemesIndex()}>Lihat Program Pelatihan</Link>
+                                <Link href={schemesIndex()}>
+                                    Lihat Program Pelatihan
+                                </Link>
                             </Button>
                         }
                     />

@@ -1,10 +1,10 @@
 # PROGRESS — academykita.co.id
 
-| | |
-|---|---|
-| **Versi** | 1.0 |
-| **Terakhir diperbarui** | 29 November 2026 |
-| **Fase aktif** | F2 — Pendaftaran & Pembayaran (24/34) |
+|                         |                                       |
+| ----------------------- | ------------------------------------- |
+| **Versi**               | 1.0                                   |
+| **Terakhir diperbarui** | 29 November 2026                      |
+| **Fase aktif**          | F2 — Pendaftaran & Pembayaran (24/34) |
 
 **Legenda:** `[ ]` belum · `[~]` sedang dikerjakan · `[x]` selesai · `[!]` terblokir
 
@@ -14,16 +14,16 @@
 
 ## Ringkasan Fase
 
-| Fase | Nama | Keluaran | Status | Progres |
-|---|---|---|---|---|
-| **F0** | Fondasi | Kerangka modul, peran, layout, pengaturan, seeder data perusahaan & 17 skema | **Selesai** | 26 / 27 |
-| **F1** | Web Publik | Landing, katalog, jadwal, blog, kontak, inquiry korporat, admin dasar | **Selesai** | 42 / 42 |
-| **F2** | Pendaftaran & Pembayaran | Enrollment, berkas, pembayaran manual, notifikasi kirim.id | Sedang berjalan | 24 / 34 |
-| **F3** | LMS | Course, modul, pelajaran, progres, kuis, presensi | Belum dimulai | 0 / 28 |
-| **F4** | Sertifikat & Asesmen | Asesmen, penerbitan sertifikat, verifikasi publik | Belum dimulai | 0 / 16 |
-| **F5** | Event & Seminar | Event, pendaftaran, tiket QR, check-in | Belum dimulai | 0 / 12 |
-| **F6** | Laporan & Penyempurnaan | Dashboard eksekutif, laporan, audit log, dwibahasa | Belum dimulai | 0 / 15 |
-| | | | **Total** | **92 / 174** |
+| Fase   | Nama                     | Keluaran                                                                     | Status          | Progres      |
+| ------ | ------------------------ | ---------------------------------------------------------------------------- | --------------- | ------------ |
+| **F0** | Fondasi                  | Kerangka modul, peran, layout, pengaturan, seeder data perusahaan & 17 skema | **Selesai**     | 26 / 27      |
+| **F1** | Web Publik               | Landing, katalog, jadwal, blog, kontak, inquiry korporat, admin dasar        | **Selesai**     | 42 / 42      |
+| **F2** | Pendaftaran & Pembayaran | Enrollment, berkas, pembayaran manual, notifikasi kirim.id                   | Sedang berjalan | 24 / 34      |
+| **F3** | LMS                      | Course, modul, pelajaran, progres, kuis, presensi                            | Belum dimulai   | 0 / 28       |
+| **F4** | Sertifikat & Asesmen     | Asesmen, penerbitan sertifikat, verifikasi publik                            | Belum dimulai   | 0 / 16       |
+| **F5** | Event & Seminar          | Event, pendaftaran, tiket QR, check-in                                       | Belum dimulai   | 0 / 12       |
+| **F6** | Laporan & Penyempurnaan  | Dashboard eksekutif, laporan, audit log, dwibahasa                           | Belum dimulai   | 0 / 15       |
+|        |                          |                                                                              | **Total**       | **92 / 174** |
 
 ---
 
@@ -60,6 +60,7 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 **Tujuan:** kerangka modul, peran, tata letak, dan data acuan siap dipakai fase berikutnya.
 
 ### Kerangka Modular Monolith
+
 - [x] Buat 10 direktori modul di `app/Modules/` (Shared, Catalog, Scheduling, Enrollment, Billing, Learning, Certification, Corporate, Content, Platform)
 - [x] `ModuleServiceProvider` yang memuat seluruh ServiceProvider modul
 - [x] ServiceProvider per modul: `loadMigrationsFrom()`, pemuatan route, pendaftaran policy, binding contract
@@ -71,6 +72,7 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 - [ ] Pertimbangkan perintah `make:module-model` dkk. bila gesekan generator terasa mengganggu
 
 ### Peran & Otorisasi
+
 - [x] Enum `UserRole` (owner, staff, mentor, participant)
 - [x] Migrasi: tambah `role`, `phone`, `job_title`, `avatar_path`, `is_active`, `last_login_at`, `deleted_at` ke `users`
 - [x] Middleware `EnsureUserHasRole` + alias `role`
@@ -79,22 +81,26 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 - [x] Tes: setiap peran hanya bisa masuk areanya sendiri
 
 ### Profil Peran
+
 - [x] Migrasi + model `ParticipantProfile`
 - [x] Migrasi + model `MentorProfile`
 - [x] Factory untuk keduanya
 
 ### Pengaturan Sistem
+
 - [x] Migrasi + model `Setting` dengan cache
 - [x] Helper `setting('key', $default)`
 - [x] Halaman pengaturan admin (khusus Owner)
 - [x] `SettingSeeder` berisi data perusahaan dari company profile (SK AHU, NIB, NPWP, alamat, kontak, rekening BRI)
 
 ### Data Acuan
+
 - [x] Migrasi + model + seeder `TrainingField` (3 bidang unggulan)
 - [x] Migrasi + model + seeder `TrainingScheme` (17 skema)
 - [x] `UserSeeder` — akun untuk 7 personil KITA sesuai company profile
 
 ### Tata Letak & Desain
+
 - [x] Token warna KITA di `resources/css/app.css` (`@theme`)
 - [x] `public-layout.tsx` — header navigasi + footer dengan data legalitas
 
@@ -105,6 +111,7 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 **Tujuan:** website siap dipakai menjaring calon peserta, plus admin minimal untuk mengelola isinya.
 
 ### Halaman Publik
+
 - [x] Beranda — hero, statistik, bidang, skema unggulan, jadwal terdekat, keunggulan, nilai KITA, testimoni, mitra, artikel
 - [x] Tentang Kami — profil, visi misi, nilai, personil, tabel legalitas
 - [x] Katalog skema + filter + pencarian + pengurutan
@@ -119,12 +126,14 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 - [x] Halaman statis (kebijakan privasi, syarat & ketentuan)
 
 ### Blog
+
 - [x] Migrasi + model `PostCategory`, `Post`, `Tag`, `post_tag`
 - [x] Daftar artikel + filter kategori/tag + pencarian
 - [x] Detail artikel + artikel terkait + penghitung kunjungan
 - [x] RSS feed
 
 ### Model & Migrasi Pendukung
+
 - [x] `SchemeUnit`
 - [x] `Batch` + `BatchSession` + `batch_mentors`
 - [x] `Company` + `CorporateInquiry`
@@ -136,6 +145,7 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 - [x] Factory + seeder konten demo untuk lingkungan lokal
 
 ### Admin Dasar
+
 - [x] Dashboard operasional Staff
 - [x] CRUD bidang pelatihan
 - [x] CRUD skema pelatihan (termasuk unit kompetensi, unggah thumbnail & brosur)
@@ -147,6 +157,7 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 - [x] Manajemen pengguna (khusus Owner)
 
 ### SEO & Performa
+
 - [x] Meta tag dinamis per halaman
 - [x] Open Graph + Twitter Card
 - [x] `sitemap.xml` dinamis + `robots.txt`
@@ -155,6 +166,7 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 - [x] Optimasi gambar & lazy loading (unggahan + komponen MediaImage)
 
 ### Pengujian
+
 - [x] Tes feature halaman publik (status 200, props benar)
 - [x] Tes: skema `is_published = false` tidak muncul publik
 - [x] Tes: batch privat (`company_id` terisi) tidak muncul di jadwal publik
@@ -168,6 +180,7 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 **Tujuan:** peserta bisa mendaftar, mengunggah berkas, dan membayar tanpa campur tangan manual.
 
 ### Pendaftaran
+
 - [ ] Enum `EnrollmentStatus`, `EnrollmentSource`, `DocumentType`, `ReviewStatus`
 - [ ] Migrasi + model `Enrollment`
 - [ ] Migrasi + model `EnrollmentDocument`
@@ -178,6 +191,7 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 - [ ] Policy: peserta hanya bisa mengakses pendaftaran miliknya
 
 ### Penanganan Berkas
+
 - [ ] Konfigurasi disk `private`
 - [ ] `PrivateFileService` + controller penyaji berkas dengan URL bertanda tangan
 - [ ] `EnrollmentDocumentPolicy`
@@ -185,6 +199,7 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 - [ ] Antrean verifikasi berkas untuk Staff (setujui/tolak + alasan)
 
 ### Pembayaran
+
 - [ ] Enum `PaymentProvider`, `PaymentStatus`, `CallbackStatus`
 - [ ] Migrasi + model `Payment`, `PaymentProof`, `PaymentCallback`
 - [ ] Interface `PaymentGateway` + `PaymentGatewayManager`
@@ -200,12 +215,14 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 - [ ] Kedaluwarsa pembayaran otomatis (job terjadwal)
 
 ### Dashboard Peserta
+
 - [ ] Dashboard peserta (ringkasan tugas & jadwal)
 - [ ] Halaman "Pelatihan Saya"
 - [ ] Halaman "Berkas Saya"
 - [ ] Halaman "Pembayaran & Invoice"
 
 ### Admin
+
 - [ ] Daftar & detail pendaftaran dengan filter
 - [ ] Pendaftaran manual oleh staff
 - [ ] Impor peserta massal via CSV (untuk in-house)
@@ -213,10 +230,12 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 - [ ] Ekspor daftar peserta & daftar hadir
 
 ### Notifikasi
+
 - [x] Notifikasi pendaftaran dibuat, berkas ditinjau, pembayaran diterima
 - [ ] Pengingat batas pembayaran & jadwal batch (job terjadwal)
 
 ### Pengujian
+
 - [ ] **Tes konkurensi:** dua pendaftaran bersamaan pada kursi terakhir → hanya satu berhasil
 - [ ] **Tes idempotensi:** callback ganda → pendaftaran hanya berubah sekali
 - [ ] **Tes keamanan:** callback dengan nominal tidak cocok ditolak
@@ -229,6 +248,7 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 ## F3 — LMS / Kelas Online
 
 ### Struktur Kelas
+
 - [ ] Enum `CourseAccessType`, `LessonType`, `QuizType`, `QuestionType`
 - [ ] Migrasi + model `Course`, `CourseModule`, `Lesson`
 - [ ] Migrasi + model `CourseEnrollment`, `LessonProgress`
@@ -237,6 +257,7 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 - [ ] Pemberian akses otomatis saat pendaftaran diverifikasi
 
 ### Pengalaman Belajar
+
 - [ ] Katalog kelas online publik + pelajaran pratinjau
 - [ ] Pemutar pelajaran (video tersemat, teks, PDF, tautan)
 - [ ] Pelacakan progres + penyimpanan posisi tonton
@@ -245,6 +266,7 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 - [ ] Catatan pribadi per pelajaran
 
 ### Kuis
+
 - [ ] Migrasi + model `Quiz`, `Question`, `QuestionOption`, `QuizAttempt`, `QuizAnswer`
 - [ ] Penyusun kuis untuk mentor (termasuk soal bergambar)
 - [ ] Pengerjaan kuis: pewaktu, pengacakan, batas percobaan
@@ -253,6 +275,7 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 - [ ] Halaman hasil + pembahasan + riwayat percobaan
 
 ### Presensi
+
 - [ ] Enum `AttendanceStatus`
 - [ ] Migrasi + model `Attendance`
 - [ ] Pencatatan presensi oleh mentor (satuan & massal)
@@ -260,12 +283,14 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 - [ ] Rekap kehadiran per peserta & per batch
 
 ### Area Mentor
+
 - [ ] Dashboard mentor
 - [ ] Halaman "Batch Saya" (hanya batch yang ditugaskan)
 - [ ] Unggah materi per sesi
 - [ ] `BatchPolicy` — mentor hanya bisa menyentuh batch tugasnya
 
 ### Pengujian
+
 - [ ] **Tes keamanan:** mentor tidak bisa membuka batch yang bukan tugasnya (403)
 - [ ] **Tes keamanan:** peserta tidak bisa mengakses course yang tidak diikutinya
 - [ ] Tes: batas percobaan kuis ditegakkan
@@ -277,12 +302,14 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 ## F4 — Sertifikat & Asesmen
 
 ### Asesmen
+
 - [ ] Enum `AssessmentResult`, `AssessmentMethod`
 - [ ] Migrasi + model `Assessment`
 - [ ] Form pengisian asesmen untuk asesor
 - [ ] Policy: hanya mentor dengan `is_assessor = true`
 
 ### Sertifikat
+
 - [ ] Enum `CertificateType`, `CertificateStatus`
 - [ ] Migrasi + model `Certificate`
 - [ ] `CertificateNumberGenerator` dengan format yang dapat dikonfigurasi
@@ -296,11 +323,13 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 - [ ] Halaman "Sertifikat Saya" untuk peserta
 
 ### Verifikasi Publik
+
 - [ ] Halaman verifikasi + form pencarian nomor
 - [ ] Verifikasi lewat token QR
 - [ ] Rate limit pencarian (10/menit)
 
 ### Pengujian
+
 - [ ] **Tes keamanan:** Staff tidak bisa mencabut sertifikat (403)
 - [ ] Tes: sertifikat dicabut tampil sebagai tidak berlaku di halaman publik
 - [ ] Tes: nomor sertifikat unik dan berurutan
@@ -328,6 +357,7 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 ## F6 — Laporan & Penyempurnaan
 
 ### Laporan
+
 - [ ] Dashboard eksekutif Owner (pendapatan, konversi, keterisian batch)
 - [ ] Laporan keuangan per periode/skema/batch/metode
 - [ ] Daftar piutang & riwayat refund
@@ -335,6 +365,7 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 - [ ] Ekspor Excel/CSV seluruh laporan
 
 ### Audit & Keamanan
+
 - [ ] Migrasi + model `ActivityLog`
 - [ ] Pencatatan otomatis tindakan sensitif
 - [ ] Halaman audit log dengan filter
@@ -342,6 +373,7 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 - [ ] Enkripsi `participant_profiles.nik` saat disimpan
 
 ### Penyempurnaan
+
 - [ ] Pencarian global (publik + admin)
 - [ ] Dwibahasa ID/EN penuh
 - [ ] Audit aksesibilitas WCAG 2.1 AA
@@ -351,38 +383,38 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 
 ## Hal yang Memblokir
 
-| # | Butir | Menunggu | Memblokir |
-|---|---|---|---|
-| 1 | Persetujuan pemasangan `duitkupg/duitku-php` | Keputusan pemilik proyek | F2 — integrasi Duitku |
-| 17 | Kunci API kirim.id, ID domain pengirim, dan kode situs notifikasi | Akun kirim.id milik KITA | Email & notifikasi benar-benar terkirim |
-| 18 | Domain pengirim email perlu diverifikasi di kirim.id (status `active`) | Pengaturan DNS academykita.co.id | Email keluar |
-| 2 | Pilihan pustaka PDF (dompdf vs browsershot) | Keputusan pemilik proyek | F4 — pembuatan sertifikat |
-| 3 | Kredensial sandbox Duitku | Pendaftaran merchant | F2 — pengujian pembayaran |
-| 4 | Format resmi nomor sertifikat | Konfirmasi dari LSP mitra | F4 — penomoran |
-| 5 | Keputusan hosting produksi | Keputusan pemilik proyek | Sebelum rilis |
-| 6 | Aset merek (logo resolusi tinggi, foto fasilitas, foto personil) | Materi dari KITA | F1 — konten halaman |
-| 7 | Harga resmi per skema | Data dari KITA | F1 — katalog |
-| 8 | Isi lengkap deskripsi & silabus 17 skema | Materi dari KITA | F1 — detail skema |
-| 9 | `APP_LOCALE`/`APP_FAKER_LOCALE` masih `en`/`en_US`, PRD menetapkan Bahasa Indonesia | Konfirmasi pemilik proyek | F1 — pesan validasi & data demo |
-| 10 | Berkas LICENSE proprietary belum ada — klaim "dilisensikan kepada KITA" di header belum punya dokumen pendukung | Teks dari kontrak Jowtech–KITA | Sebelum serah terima |
-| 11 | Footer kredit "Dikembangkan oleh Jowtech" + backlink belum disepakati dengan KITA | Persetujuan klien | F1 — `public-layout.tsx` |
-| 12 | Email akun yang di-soft delete memblokir pendaftaran ulang (indeks unik tetap menahan baris terhapus) | Keputusan: anonimisasi email saat hapus akun | F2 — hapus akun peserta |
-| 13 | Email 7 personil memakai pola sementara `{nama}@academykita.co.id` | Konfirmasi alamat asli dari KITA | Sebelum dipakai di produksi |
-| 14 | Deskripsi, silabus, durasi, dan harga 17 skema belum terisi — seeder sengaja mengosongkannya | Materi dari KITA | F1 — detail skema |
-| 15 | Halaman detail skema menampilkan keadaan kosong sampai materi §14 masuk | Materi dari KITA | Sebelum rilis |
-| 16 | Gambar sampul skema, artikel, dan logo mitra belum ada — mekanisme unggahnya sudah siap | Aset dari KITA | Sebelum rilis |
+| #   | Butir                                                                                                           | Menunggu                                     | Memblokir                               |
+| --- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | --------------------------------------- |
+| 1   | Persetujuan pemasangan `duitkupg/duitku-php`                                                                    | Keputusan pemilik proyek                     | F2 — integrasi Duitku                   |
+| 17  | Kunci API kirim.id, ID domain pengirim, dan kode situs notifikasi                                               | Akun kirim.id milik KITA                     | Email & notifikasi benar-benar terkirim |
+| 18  | Domain pengirim email perlu diverifikasi di kirim.id (status `active`)                                          | Pengaturan DNS academykita.co.id             | Email keluar                            |
+| 2   | Pilihan pustaka PDF (dompdf vs browsershot)                                                                     | Keputusan pemilik proyek                     | F4 — pembuatan sertifikat               |
+| 3   | Kredensial sandbox Duitku                                                                                       | Pendaftaran merchant                         | F2 — pengujian pembayaran               |
+| 4   | Format resmi nomor sertifikat                                                                                   | Konfirmasi dari LSP mitra                    | F4 — penomoran                          |
+| 5   | Keputusan hosting produksi                                                                                      | Keputusan pemilik proyek                     | Sebelum rilis                           |
+| 6   | Aset merek (logo resolusi tinggi, foto fasilitas, foto personil)                                                | Materi dari KITA                             | F1 — konten halaman                     |
+| 7   | Harga resmi per skema                                                                                           | Data dari KITA                               | F1 — katalog                            |
+| 8   | Isi lengkap deskripsi & silabus 17 skema                                                                        | Materi dari KITA                             | F1 — detail skema                       |
+| 9   | `APP_LOCALE`/`APP_FAKER_LOCALE` masih `en`/`en_US`, PRD menetapkan Bahasa Indonesia                             | Konfirmasi pemilik proyek                    | F1 — pesan validasi & data demo         |
+| 10  | Berkas LICENSE proprietary belum ada — klaim "dilisensikan kepada KITA" di header belum punya dokumen pendukung | Teks dari kontrak Jowtech–KITA               | Sebelum serah terima                    |
+| 11  | Footer kredit "Dikembangkan oleh Jowtech" + backlink belum disepakati dengan KITA                               | Persetujuan klien                            | F1 — `public-layout.tsx`                |
+| 12  | Email akun yang di-soft delete memblokir pendaftaran ulang (indeks unik tetap menahan baris terhapus)           | Keputusan: anonimisasi email saat hapus akun | F2 — hapus akun peserta                 |
+| 13  | Email 7 personil memakai pola sementara `{nama}@academykita.co.id`                                              | Konfirmasi alamat asli dari KITA             | Sebelum dipakai di produksi             |
+| 14  | Deskripsi, silabus, durasi, dan harga 17 skema belum terisi — seeder sengaja mengosongkannya                    | Materi dari KITA                             | F1 — detail skema                       |
+| 15  | Halaman detail skema menampilkan keadaan kosong sampai materi §14 masuk                                         | Materi dari KITA                             | Sebelum rilis                           |
+| 16  | Gambar sampul skema, artikel, dan logo mitra belum ada — mekanisme unggahnya sudah siap                         | Aset dari KITA                               | Sebelum rilis                           |
 
 ---
 
 ## Catatan Perubahan
 
-| Tanggal | Perubahan |
-|---|---|
-| 2026-11-29 | Dokumen dibuat. Lingkup Fase 1 disetujui: web publik + katalog + pendaftaran + blog. Diputuskan: Peserta sebagai peran ke-4, pembayaran Duitku/QRIS + transfer manual, LMS penuh. |
-| 2026-11-29 | Struktur kode diubah dari layered menjadi **modular monolith pragmatis** (10 modul di `app/Modules/`). ARSITEKTUR.md §3 ditulis ulang. F0 bertambah 9 tugas kerangka modul. |
-| 2026-11-29 | Path aset build diubah menjadi `{APP_URL}/assets/*`. Terverifikasi. |
-| 2026-11-29 | **Integrasi kirim.id.** Email operasional, kontrak invoice, notifikasi dorong, webhook bertanda tangan HMAC, dan halaman pengaturan integrasi khusus Owner. Kunci API dienkripsi dan dikecualikan dari cache. Aplikasi tetap berjalan penuh tanpa kunci. 257 tes lolos. |
-| 2026-11-29 | **F1 selesai (42/42).** Lima sisa dituntaskan: kalender jadwal, CRUD bidang pelatihan, CRUD testimoni/mitra/FAQ/halaman/kategori/tag, halaman detail pengajar, serta unggahan gambar + komponen MediaImage ber-lazy-load. Platform ditetapkan sebagai modul infrastruktur yang boleh diakses semua modul lewat Contracts. 163 tes lolos. |
+| Tanggal    | Perubahan                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-11-29 | Dokumen dibuat. Lingkup Fase 1 disetujui: web publik + katalog + pendaftaran + blog. Diputuskan: Peserta sebagai peran ke-4, pembayaran Duitku/QRIS + transfer manual, LMS penuh.                                                                                                                                                                                                                            |
+| 2026-11-29 | Struktur kode diubah dari layered menjadi **modular monolith pragmatis** (10 modul di `app/Modules/`). ARSITEKTUR.md §3 ditulis ulang. F0 bertambah 9 tugas kerangka modul.                                                                                                                                                                                                                                  |
+| 2026-11-29 | Path aset build diubah menjadi `{APP_URL}/assets/*`. Terverifikasi.                                                                                                                                                                                                                                                                                                                                          |
+| 2026-11-29 | **Integrasi kirim.id.** Email operasional, kontrak invoice, notifikasi dorong, webhook bertanda tangan HMAC, dan halaman pengaturan integrasi khusus Owner. Kunci API dienkripsi dan dikecualikan dari cache. Aplikasi tetap berjalan penuh tanpa kunci. 257 tes lolos.                                                                                                                                      |
+| 2026-11-29 | **F1 selesai (42/42).** Lima sisa dituntaskan: kalender jadwal, CRUD bidang pelatihan, CRUD testimoni/mitra/FAQ/halaman/kategori/tag, halaman detail pengajar, serta unggahan gambar + komponen MediaImage ber-lazy-load. Platform ditetapkan sebagai modul infrastruktur yang boleh diakses semua modul lewat Contracts. 163 tes lolos.                                                                     |
 | 2026-11-29 | **F1 — 37/42.** 12 halaman publik, blog + RSS, 4 modul data baru (Scheduling, Corporate, Content), admin: dashboard operasional, CRUD skema & batch & artikel, pipeline korporat, kotak masuk, manajemen akun. SEO: sitemap dinamis, robots, Open Graph, structured data. 130 tes lolos. Aturan batas modul diperlunak: Models boleh lintas modul (relasi Eloquent), Actions/Services tetap lewat Contracts. |
-| 2026-11-29 | **F0 selesai (26/27).** Kerangka 10 modul + 4 architecture test, peran & middleware, profil peserta/mentor (NIK terenkripsi), pengaturan sistem + halaman Owner, seeder 3 bidang & 17 skema & 7 personil, token warna KITA, layout publik. Locale ID + terjemahan validasi. 69 tes lolos, PHPStan bersih. |
-| 2026-11-29 | Repo git dibuat + atribusi Jowtech dipasang (hak cipta dipegang Jowtech, dilisensikan ke KITA). Berkas Laravel MIT dikecualikan dari header. |
+| 2026-11-29 | **F0 selesai (26/27).** Kerangka 10 modul + 4 architecture test, peran & middleware, profil peserta/mentor (NIK terenkripsi), pengaturan sistem + halaman Owner, seeder 3 bidang & 17 skema & 7 personil, token warna KITA, layout publik. Locale ID + terjemahan validasi. 69 tes lolos, PHPStan bersih.                                                                                                    |
+| 2026-11-29 | Repo git dibuat + atribusi Jowtech dipasang (hak cipta dipegang Jowtech, dilisensikan ke KITA). Berkas Laravel MIT dikecualikan dari header.                                                                                                                                                                                                                                                                 |

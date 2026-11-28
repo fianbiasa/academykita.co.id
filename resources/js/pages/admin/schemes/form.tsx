@@ -45,19 +45,30 @@ interface Props {
     deliveryModes: Option[];
 }
 
-export default function SchemeForm({ scheme, fields, certificationBodies, deliveryModes }: Props) {
+export default function SchemeForm({
+    scheme,
+    fields,
+    certificationBodies,
+    deliveryModes,
+}: Props) {
     const editing = scheme !== null;
 
     return (
         <>
-            <Head title={editing ? `Ubah ${scheme.name}` : 'Tambah Skema Pelatihan'} />
+            <Head
+                title={
+                    editing ? `Ubah ${scheme.name}` : 'Tambah Skema Pelatihan'
+                }
+            />
 
             <div className="flex flex-col gap-6 p-4">
                 <Flash />
 
                 <div>
                     <h1 className="text-xl font-semibold">
-                        {editing ? 'Ubah Skema Pelatihan' : 'Tambah Skema Pelatihan'}
+                        {editing
+                            ? 'Ubah Skema Pelatihan'
+                            : 'Tambah Skema Pelatihan'}
                     </h1>
                 </div>
 
@@ -68,65 +79,109 @@ export default function SchemeForm({ scheme, fields, certificationBodies, delive
                     {({ processing, errors }) => (
                         <>
                             <section className="space-y-4 rounded-xl border p-5">
-                                <h2 className="text-sm font-semibold">Identitas</h2>
+                                <h2 className="text-sm font-semibold">
+                                    Identitas
+                                </h2>
 
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="code">Kode skema</Label>
-                                        <Input id="code" name="code" defaultValue={scheme?.code ?? ''} required />
+                                        <Input
+                                            id="code"
+                                            name="code"
+                                            defaultValue={scheme?.code ?? ''}
+                                            required
+                                        />
                                         <InputError message={errors.code} />
                                     </div>
                                     <div className="grid gap-1.5">
-                                        <Label htmlFor="training_field_id">Bidang pelatihan</Label>
+                                        <Label htmlFor="training_field_id">
+                                            Bidang pelatihan
+                                        </Label>
                                         <select
                                             id="training_field_id"
                                             name="training_field_id"
-                                            defaultValue={scheme?.training_field_id ?? ''}
+                                            defaultValue={
+                                                scheme?.training_field_id ?? ''
+                                            }
                                             className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
                                             required
                                         >
-                                            <option value="">Pilih bidang</option>
+                                            <option value="">
+                                                Pilih bidang
+                                            </option>
                                             {fields.map((field) => (
-                                                <option key={field.id} value={field.id}>
+                                                <option
+                                                    key={field.id}
+                                                    value={field.id}
+                                                >
                                                     {field.name}
                                                 </option>
                                             ))}
                                         </select>
-                                        <InputError message={errors.training_field_id} />
+                                        <InputError
+                                            message={errors.training_field_id}
+                                        />
                                     </div>
                                 </div>
 
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <div className="grid gap-1.5">
-                                        <Label htmlFor="name">Nama (Indonesia)</Label>
-                                        <Input id="name" name="name" defaultValue={scheme?.name ?? ''} required />
+                                        <Label htmlFor="name">
+                                            Nama (Indonesia)
+                                        </Label>
+                                        <Input
+                                            id="name"
+                                            name="name"
+                                            defaultValue={scheme?.name ?? ''}
+                                            required
+                                        />
                                         <InputError message={errors.name} />
                                     </div>
                                     <div className="grid gap-1.5">
-                                        <Label htmlFor="name_en">Nama (Inggris)</Label>
-                                        <Input id="name_en" name="name_en" defaultValue={scheme?.name_en ?? ''} />
+                                        <Label htmlFor="name_en">
+                                            Nama (Inggris)
+                                        </Label>
+                                        <Input
+                                            id="name_en"
+                                            name="name_en"
+                                            defaultValue={scheme?.name_en ?? ''}
+                                        />
                                         <InputError message={errors.name_en} />
                                     </div>
                                 </div>
 
                                 <div className="grid gap-1.5">
                                     <Label htmlFor="slug">Slug URL</Label>
-                                    <Input id="slug" name="slug" defaultValue={scheme?.slug ?? ''} required />
+                                    <Input
+                                        id="slug"
+                                        name="slug"
+                                        defaultValue={scheme?.slug ?? ''}
+                                        required
+                                    />
                                     <InputError message={errors.slug} />
                                 </div>
 
                                 <div className="grid gap-1.5">
                                     <Label htmlFor="summary">Ringkasan</Label>
-                                    <Input id="summary" name="summary" defaultValue={scheme?.summary ?? ''} />
+                                    <Input
+                                        id="summary"
+                                        name="summary"
+                                        defaultValue={scheme?.summary ?? ''}
+                                    />
                                     <InputError message={errors.summary} />
                                 </div>
                             </section>
 
                             <section className="space-y-4 rounded-xl border p-5">
-                                <h2 className="text-sm font-semibold">Isi Program</h2>
+                                <h2 className="text-sm font-semibold">
+                                    Isi Program
+                                </h2>
 
                                 <div className="grid gap-1.5">
-                                    <Label htmlFor="description">Deskripsi lengkap (HTML)</Label>
+                                    <Label htmlFor="description">
+                                        Deskripsi lengkap (HTML)
+                                    </Label>
                                     <textarea
                                         id="description"
                                         name="description"
@@ -138,73 +193,111 @@ export default function SchemeForm({ scheme, fields, certificationBodies, delive
                                 </div>
 
                                 <div className="grid gap-1.5">
-                                    <Label htmlFor="target_audience">Sasaran peserta</Label>
+                                    <Label htmlFor="target_audience">
+                                        Sasaran peserta
+                                    </Label>
                                     <textarea
                                         id="target_audience"
                                         name="target_audience"
                                         rows={3}
-                                        defaultValue={scheme?.target_audience ?? ''}
+                                        defaultValue={
+                                            scheme?.target_audience ?? ''
+                                        }
                                         className="rounded-md border border-input bg-transparent px-3 py-2 text-sm"
                                     />
-                                    <InputError message={errors.target_audience} />
+                                    <InputError
+                                        message={errors.target_audience}
+                                    />
                                 </div>
                             </section>
 
                             <section className="space-y-4 rounded-xl border p-5">
-                                <h2 className="text-sm font-semibold">Pelaksanaan & Sertifikasi</h2>
+                                <h2 className="text-sm font-semibold">
+                                    Pelaksanaan & Sertifikasi
+                                </h2>
 
                                 <div className="grid gap-4 sm:grid-cols-3">
                                     <div className="grid gap-1.5">
-                                        <Label htmlFor="duration_days">Durasi (hari)</Label>
+                                        <Label htmlFor="duration_days">
+                                            Durasi (hari)
+                                        </Label>
                                         <Input
                                             id="duration_days"
                                             name="duration_days"
                                             type="number"
                                             min={1}
-                                            defaultValue={scheme?.duration_days ?? ''}
+                                            defaultValue={
+                                                scheme?.duration_days ?? ''
+                                            }
                                         />
-                                        <InputError message={errors.duration_days} />
+                                        <InputError
+                                            message={errors.duration_days}
+                                        />
                                     </div>
                                     <div className="grid gap-1.5">
-                                        <Label htmlFor="duration_hours">Jam pelajaran</Label>
+                                        <Label htmlFor="duration_hours">
+                                            Jam pelajaran
+                                        </Label>
                                         <Input
                                             id="duration_hours"
                                             name="duration_hours"
                                             type="number"
                                             min={1}
-                                            defaultValue={scheme?.duration_hours ?? ''}
+                                            defaultValue={
+                                                scheme?.duration_hours ?? ''
+                                            }
                                         />
-                                        <InputError message={errors.duration_hours} />
+                                        <InputError
+                                            message={errors.duration_hours}
+                                        />
                                     </div>
                                     <div className="grid gap-1.5">
-                                        <Label htmlFor="base_price">Harga acuan</Label>
+                                        <Label htmlFor="base_price">
+                                            Harga acuan
+                                        </Label>
                                         <Input
                                             id="base_price"
                                             name="base_price"
                                             type="number"
                                             min={0}
-                                            defaultValue={scheme?.base_price ?? ''}
+                                            defaultValue={
+                                                scheme?.base_price ?? ''
+                                            }
                                         />
-                                        <InputError message={errors.base_price} />
+                                        <InputError
+                                            message={errors.base_price}
+                                        />
                                     </div>
                                 </div>
 
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <div className="grid gap-1.5">
-                                        <Label htmlFor="certification_body">Lembaga sertifikasi</Label>
+                                        <Label htmlFor="certification_body">
+                                            Lembaga sertifikasi
+                                        </Label>
                                         <select
                                             id="certification_body"
                                             name="certification_body"
-                                            defaultValue={scheme?.certification_body ?? 'bnsp'}
+                                            defaultValue={
+                                                scheme?.certification_body ??
+                                                'bnsp'
+                                            }
                                             className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
                                         >
-                                            {certificationBodies.map((option) => (
-                                                <option key={option.value} value={option.value}>
-                                                    {option.label}
-                                                </option>
-                                            ))}
+                                            {certificationBodies.map(
+                                                (option) => (
+                                                    <option
+                                                        key={option.value}
+                                                        value={option.value}
+                                                    >
+                                                        {option.label}
+                                                    </option>
+                                                ),
+                                            )}
                                         </select>
-                                        <InputError message={errors.certification_body} />
+                                        <InputError
+                                            message={errors.certification_body}
+                                        />
                                     </div>
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="certificate_validity_months">
@@ -215,36 +308,56 @@ export default function SchemeForm({ scheme, fields, certificationBodies, delive
                                             name="certificate_validity_months"
                                             type="number"
                                             min={1}
-                                            defaultValue={scheme?.certificate_validity_months ?? ''}
+                                            defaultValue={
+                                                scheme?.certificate_validity_months ??
+                                                ''
+                                            }
                                         />
-                                        <InputError message={errors.certificate_validity_months} />
+                                        <InputError
+                                            message={
+                                                errors.certificate_validity_months
+                                            }
+                                        />
                                     </div>
                                 </div>
 
                                 <fieldset className="grid gap-2">
-                                    <legend className="text-sm font-medium">Metode pelaksanaan</legend>
+                                    <legend className="text-sm font-medium">
+                                        Metode pelaksanaan
+                                    </legend>
                                     {deliveryModes.map((mode) => (
-                                        <label key={mode.value} className="flex items-center gap-2 text-sm">
+                                        <label
+                                            key={mode.value}
+                                            className="flex items-center gap-2 text-sm"
+                                        >
                                             <input
                                                 type="checkbox"
                                                 name="delivery_modes[]"
                                                 value={mode.value}
-                                                defaultChecked={scheme?.delivery_modes?.includes(mode.value)}
+                                                defaultChecked={scheme?.delivery_modes?.includes(
+                                                    mode.value,
+                                                )}
                                                 className="size-4 rounded border-input"
                                             />
                                             {mode.label}
                                         </label>
                                     ))}
-                                    <InputError message={errors.delivery_modes} />
+                                    <InputError
+                                        message={errors.delivery_modes}
+                                    />
                                 </fieldset>
                             </section>
 
                             <section className="space-y-4 rounded-xl border p-5">
-                                <h2 className="text-sm font-semibold">Berkas</h2>
+                                <h2 className="text-sm font-semibold">
+                                    Berkas
+                                </h2>
 
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <div className="grid gap-1.5">
-                                        <Label htmlFor="thumbnail">Gambar sampul</Label>
+                                        <Label htmlFor="thumbnail">
+                                            Gambar sampul
+                                        </Label>
                                         {scheme?.thumbnail_path && (
                                             <img
                                                 src={`/storage/${scheme.thumbnail_path}`}
@@ -264,10 +377,14 @@ export default function SchemeForm({ scheme, fields, certificationBodies, delive
                                         <p className="text-xs text-muted-foreground">
                                             JPG, PNG, atau WebP. Maksimal 3 MB.
                                         </p>
-                                        <InputError message={errors.thumbnail} />
+                                        <InputError
+                                            message={errors.thumbnail}
+                                        />
                                     </div>
                                     <div className="grid gap-1.5">
-                                        <Label htmlFor="brochure">Brosur PDF</Label>
+                                        <Label htmlFor="brochure">
+                                            Brosur PDF
+                                        </Label>
                                         {scheme?.brochure_path && (
                                             <a
                                                 href={`/storage/${scheme.brochure_path}`}
@@ -291,41 +408,67 @@ export default function SchemeForm({ scheme, fields, certificationBodies, delive
                             </section>
 
                             <section className="space-y-4 rounded-xl border p-5">
-                                <h2 className="text-sm font-semibold">Publikasi & SEO</h2>
+                                <h2 className="text-sm font-semibold">
+                                    Publikasi & SEO
+                                </h2>
 
                                 <div className="flex flex-wrap gap-6">
                                     <label className="flex items-center gap-2 text-sm">
-                                        <Checkbox name="is_published" defaultChecked={scheme?.is_published} value="1" />
+                                        <Checkbox
+                                            name="is_published"
+                                            defaultChecked={
+                                                scheme?.is_published
+                                            }
+                                            value="1"
+                                        />
                                         Terbitkan di situs publik
                                     </label>
                                     <label className="flex items-center gap-2 text-sm">
-                                        <Checkbox name="is_featured" defaultChecked={scheme?.is_featured} value="1" />
+                                        <Checkbox
+                                            name="is_featured"
+                                            defaultChecked={scheme?.is_featured}
+                                            value="1"
+                                        />
                                         Tampilkan sebagai unggulan
                                     </label>
                                 </div>
 
                                 <div className="grid gap-1.5">
-                                    <Label htmlFor="meta_title">Meta title</Label>
-                                    <Input id="meta_title" name="meta_title" defaultValue={scheme?.meta_title ?? ''} />
+                                    <Label htmlFor="meta_title">
+                                        Meta title
+                                    </Label>
+                                    <Input
+                                        id="meta_title"
+                                        name="meta_title"
+                                        defaultValue={scheme?.meta_title ?? ''}
+                                    />
                                     <InputError message={errors.meta_title} />
                                 </div>
 
                                 <div className="grid gap-1.5">
-                                    <Label htmlFor="meta_description">Meta description</Label>
+                                    <Label htmlFor="meta_description">
+                                        Meta description
+                                    </Label>
                                     <textarea
                                         id="meta_description"
                                         name="meta_description"
                                         rows={2}
-                                        defaultValue={scheme?.meta_description ?? ''}
+                                        defaultValue={
+                                            scheme?.meta_description ?? ''
+                                        }
                                         className="rounded-md border border-input bg-transparent px-3 py-2 text-sm"
                                     />
-                                    <InputError message={errors.meta_description} />
+                                    <InputError
+                                        message={errors.meta_description}
+                                    />
                                 </div>
                             </section>
 
                             <div className="flex gap-3">
                                 <Button type="submit" disabled={processing}>
-                                    {editing ? 'Simpan Perubahan' : 'Buat Skema'}
+                                    {editing
+                                        ? 'Simpan Perubahan'
+                                        : 'Buat Skema'}
                                 </Button>
                                 <Button variant="outline" asChild>
                                     <Link href={index()}>Batal</Link>

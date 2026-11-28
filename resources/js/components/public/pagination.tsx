@@ -7,7 +7,10 @@ export function Pagination<T>({ meta }: { meta: Paginated<T> }) {
     }
 
     return (
-        <nav className="mt-10 flex flex-wrap items-center justify-center gap-1" aria-label="Paginasi">
+        <nav
+            className="mt-10 flex flex-wrap items-center justify-center gap-1"
+            aria-label="Paginasi"
+        >
             {meta.links.map((link, index) =>
                 link.url ? (
                     <Link

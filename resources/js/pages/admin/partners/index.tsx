@@ -2,7 +2,12 @@ import { Form, Head, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { DataTable, StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
-import { CheckboxField, SelectField, TextAreaField, TextField } from '@/components/admin/resource-field';
+import {
+    CheckboxField,
+    SelectField,
+    TextAreaField,
+    TextField,
+} from '@/components/admin/resource-field';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { formatDate } from '@/lib/format';
@@ -32,7 +37,8 @@ export default function PartnerIndex({
 }) {
     const [editing, setEditing] = useState<Partner | null>(null);
     const [creating, setCreating] = useState(false);
-    const typeLabel = (value: string) => types.find((t) => t.value === value)?.label ?? value;
+    const typeLabel = (value: string) =>
+        types.find((t) => t.value === value)?.label ?? value;
 
     const closeAll = () => {
         setEditing(null);
@@ -48,8 +54,12 @@ export default function PartnerIndex({
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold">Mitra & Kerja Sama</h1>
-                        <p className="mt-1 text-sm text-muted-foreground">{partners.length} mitra</p>
+                        <h1 className="text-xl font-semibold">
+                            Mitra & Kerja Sama
+                        </h1>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                            {partners.length} mitra
+                        </p>
                     </div>
                     <Button
                         onClick={() => {
@@ -77,12 +87,21 @@ export default function PartnerIndex({
                                 </div>
                             ),
                         },
-                        { header: 'Nomor MoU', cell: (row) => row.mou_number ?? '-' },
+                        {
+                            header: 'Nomor MoU',
+                            cell: (row) => row.mou_number ?? '-',
+                        },
                         {
                             header: 'Masa berlaku MoU',
                             cell: (row) =>
                                 row.mou_expires_at ? (
-                                    <span className={row.mouIsExpired ? 'text-rose-600' : undefined}>
+                                    <span
+                                        className={
+                                            row.mouIsExpired
+                                                ? 'text-rose-600'
+                                                : undefined
+                                        }
+                                    >
                                         {formatDate(row.mou_expires_at)}
                                         {row.mouIsExpired && ' (kedaluwarsa)'}
                                     </span>
@@ -94,8 +113,14 @@ export default function PartnerIndex({
                             header: 'Status',
                             cell: (row) => (
                                 <StatusBadge
-                                    label={row.is_published ? 'Terbit' : 'Tersembunyi'}
-                                    tone={row.is_published ? 'success' : 'neutral'}
+                                    label={
+                                        row.is_published
+                                            ? 'Terbit'
+                                            : 'Tersembunyi'
+                                    }
+                                    tone={
+                                        row.is_published ? 'success' : 'neutral'
+                                    }
                                 />
                             ),
                         },
@@ -117,8 +142,14 @@ export default function PartnerIndex({
                                     <button
                                         type="button"
                                         onClick={() => {
-                                            if (confirm(`Hapus mitra "${row.name}"?`)) {
-                                                router.delete(destroy(row.id).url);
+                                            if (
+                                                confirm(
+                                                    `Hapus mitra "${row.name}"?`,
+                                                )
+                                            ) {
+                                                router.delete(
+                                                    destroy(row.id).url,
+                                                );
                                             }
                                         }}
                                         className="text-sm text-rose-600 hover:underline"
@@ -138,7 +169,9 @@ export default function PartnerIndex({
                         </h2>
 
                         <Form
-                            {...(editing ? update.form(editing.id) : store.form())}
+                            {...(editing
+                                ? update.form(editing.id)
+                                : store.form())}
                             resetOnSuccess={!editing}
                             onSuccess={closeAll}
                             className="mt-4 space-y-4"
@@ -157,7 +190,9 @@ export default function PartnerIndex({
                                         <SelectField
                                             name="type"
                                             label="Jenis mitra"
-                                            defaultValue={editing?.type ?? 'lsp'}
+                                            defaultValue={
+                                                editing?.type ?? 'lsp'
+                                            }
                                             options={types}
                                             error={errors.type}
                                         />
@@ -187,14 +222,18 @@ export default function PartnerIndex({
                                             name="mou_signed_at"
                                             label="Tanggal MoU"
                                             type="date"
-                                            defaultValue={editing?.mou_signed_at}
+                                            defaultValue={
+                                                editing?.mou_signed_at
+                                            }
                                             error={errors.mou_signed_at}
                                         />
                                         <TextField
                                             name="mou_expires_at"
                                             label="Berlaku sampai"
                                             type="date"
-                                            defaultValue={editing?.mou_expires_at}
+                                            defaultValue={
+                                                editing?.mou_expires_at
+                                            }
                                             error={errors.mou_expires_at}
                                         />
                                     </div>
@@ -211,20 +250,31 @@ export default function PartnerIndex({
                                             label="Urutan"
                                             type="number"
                                             min={0}
-                                            defaultValue={editing?.sort_order ?? 0}
+                                            defaultValue={
+                                                editing?.sort_order ?? 0
+                                            }
                                             error={errors.sort_order}
                                         />
                                         <CheckboxField
                                             name="is_published"
                                             label="Tampilkan di halaman mitra"
-                                            defaultChecked={editing?.is_published ?? true}
+                                            defaultChecked={
+                                                editing?.is_published ?? true
+                                            }
                                         />
                                     </div>
                                     <div className="flex gap-3">
-                                        <Button type="submit" disabled={processing}>
+                                        <Button
+                                            type="submit"
+                                            disabled={processing}
+                                        >
                                             {editing ? 'Simpan' : 'Tambah'}
                                         </Button>
-                                        <Button type="button" variant="outline" onClick={closeAll}>
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            onClick={closeAll}
+                                        >
                                             Batal
                                         </Button>
                                     </div>

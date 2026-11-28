@@ -17,9 +17,19 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { formatDateRange, formatRupiah } from '@/lib/format';
-import { ENROLLMENT_TONE, PAYMENT_TONE, REVIEW_TONE, layout, surface, text } from '@/lib/theme';
+import {
+    ENROLLMENT_TONE,
+    PAYMENT_TONE,
+    REVIEW_TONE,
+    layout,
+    surface,
+    text,
+} from '@/lib/theme';
 import { cancel, proceed } from '@/routes/peserta/enrollments';
-import { destroy as destroyDocument, store as storeDocument } from '@/routes/peserta/documents';
+import {
+    destroy as destroyDocument,
+    store as storeDocument,
+} from '@/routes/peserta/documents';
 import { show as showPayment } from '@/routes/peserta/payments';
 
 interface Document {
@@ -103,7 +113,9 @@ export default function EnrollmentShow({ enrollment, documentTypes }: Props) {
 
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                        <p className={text.mono}>{enrollment.registrationNumber}</p>
+                        <p className={text.mono}>
+                            {enrollment.registrationNumber}
+                        </p>
                         <h1 className={`mt-1 ${text.pageTitle}`}>
                             {enrollment.batch.schemeName}
                         </h1>
@@ -127,7 +139,9 @@ export default function EnrollmentShow({ enrollment, documentTypes }: Props) {
                                           : 'flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground'
                                 }
                             >
-                                {index < step && <Check className="size-3" aria-hidden />}
+                                {index < step && (
+                                    <Check className="size-3" aria-hidden />
+                                )}
                                 {index + 1}. {item.label}
                             </li>
                         ))}
@@ -137,24 +151,36 @@ export default function EnrollmentShow({ enrollment, documentTypes }: Props) {
                 <div className="grid gap-6 lg:grid-cols-3">
                     <div className="space-y-6 lg:col-span-2">
                         <section className={`${surface.card} p-5`}>
-                            <h2 className={text.sectionTitle}>Berkas Persyaratan</h2>
+                            <h2 className={text.sectionTitle}>
+                                Berkas Persyaratan
+                            </h2>
                             <p className={`mt-1 ${text.muted}`}>
-                                KTP, ijazah terakhir, dan pas foto wajib diunggah. Berkas disimpan
-                                terenkripsi dan hanya dapat dibuka oleh Anda serta staf KITA.
+                                KTP, ijazah terakhir, dan pas foto wajib
+                                diunggah. Berkas disimpan terenkripsi dan hanya
+                                dapat dibuka oleh Anda serta staf KITA.
                             </p>
 
                             {enrollment.documents.length > 0 && (
                                 <ul className="mt-4 divide-y rounded-lg border">
                                     {enrollment.documents.map((doc) => (
-                                        <li key={doc.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                                            <FileText className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                                        <li
+                                            key={doc.id}
+                                            className="flex flex-wrap items-center gap-3 px-4 py-3"
+                                        >
+                                            <FileText
+                                                className="size-4 shrink-0 text-muted-foreground"
+                                                aria-hidden
+                                            />
                                             <div className="min-w-0 flex-1">
                                                 <p className="text-sm font-medium">
                                                     {doc.label ?? doc.typeLabel}
                                                 </p>
                                                 <p className="truncate text-xs text-muted-foreground">
                                                     {doc.originalName} ·{' '}
-                                                    {Math.round(doc.sizeBytes / 1024)} KB
+                                                    {Math.round(
+                                                        doc.sizeBytes / 1024,
+                                                    )}{' '}
+                                                    KB
                                                 </p>
                                                 {doc.rejectionReason && (
                                                     <p className="mt-1 text-xs text-rose-600">
@@ -180,8 +206,16 @@ export default function EnrollmentShow({ enrollment, documentTypes }: Props) {
                                                     type="button"
                                                     aria-label={`Hapus ${doc.typeLabel}`}
                                                     onClick={() => {
-                                                        if (confirm(`Hapus ${doc.typeLabel}?`)) {
-                                                            router.delete(destroyDocument(doc.id).url);
+                                                        if (
+                                                            confirm(
+                                                                `Hapus ${doc.typeLabel}?`,
+                                                            )
+                                                        ) {
+                                                            router.delete(
+                                                                destroyDocument(
+                                                                    doc.id,
+                                                                ).url,
+                                                            );
                                                         }
                                                     }}
                                                     className="text-muted-foreground hover:text-rose-600"
@@ -197,74 +231,124 @@ export default function EnrollmentShow({ enrollment, documentTypes }: Props) {
                             {enrollment.missingDocuments.length > 0 && (
                                 <p className="mt-4 rounded-md bg-amber-100 px-4 py-3 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-300">
                                     Belum diunggah:{' '}
-                                    {enrollment.missingDocuments.map((d) => d.label).join(', ')}
+                                    {enrollment.missingDocuments
+                                        .map((d) => d.label)
+                                        .join(', ')}
                                 </p>
                             )}
 
-                            {!isCancelled && enrollment.status !== 'verified' && (
-                                <Form
-                                    {...storeDocument.form(enrollment.registrationNumber)}
-                                    resetOnSuccess
-                                    className="mt-5 space-y-4 border-t pt-5"
-                                >
-                                    {({ processing, errors }) => (
-                                        <>
-                                            <div className={layout.formGrid}>
-                                                <div className="grid gap-1.5">
-                                                    <Label htmlFor="type">Jenis berkas</Label>
-                                                    <select
-                                                        id="type"
-                                                        name="type"
-                                                        className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
-                                                    >
-                                                        {documentTypes.map((type) => (
-                                                            <option key={type.value} value={type.value}>
-                                                                {type.label}
-                                                                {type.required ? ' (wajib)' : ''}
-                                                            </option>
-                                                        ))}
-                                                    </select>
-                                                    <InputError message={errors.type} />
+                            {!isCancelled &&
+                                enrollment.status !== 'verified' && (
+                                    <Form
+                                        {...storeDocument.form(
+                                            enrollment.registrationNumber,
+                                        )}
+                                        resetOnSuccess
+                                        className="mt-5 space-y-4 border-t pt-5"
+                                    >
+                                        {({ processing, errors }) => (
+                                            <>
+                                                <div
+                                                    className={layout.formGrid}
+                                                >
+                                                    <div className="grid gap-1.5">
+                                                        <Label htmlFor="type">
+                                                            Jenis berkas
+                                                        </Label>
+                                                        <select
+                                                            id="type"
+                                                            name="type"
+                                                            className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+                                                        >
+                                                            {documentTypes.map(
+                                                                (type) => (
+                                                                    <option
+                                                                        key={
+                                                                            type.value
+                                                                        }
+                                                                        value={
+                                                                            type.value
+                                                                        }
+                                                                    >
+                                                                        {
+                                                                            type.label
+                                                                        }
+                                                                        {type.required
+                                                                            ? ' (wajib)'
+                                                                            : ''}
+                                                                    </option>
+                                                                ),
+                                                            )}
+                                                        </select>
+                                                        <InputError
+                                                            message={
+                                                                errors.type
+                                                            }
+                                                        />
+                                                    </div>
+                                                    <div className="grid gap-1.5">
+                                                        <Label htmlFor="label">
+                                                            Nama berkas (untuk
+                                                            jenis Lainnya)
+                                                        </Label>
+                                                        <Input
+                                                            id="label"
+                                                            name="label"
+                                                        />
+                                                        <InputError
+                                                            message={
+                                                                errors.label
+                                                            }
+                                                        />
+                                                    </div>
                                                 </div>
+
                                                 <div className="grid gap-1.5">
-                                                    <Label htmlFor="label">
-                                                        Nama berkas (untuk jenis Lainnya)
+                                                    <Label htmlFor="file">
+                                                        Berkas
                                                     </Label>
-                                                    <Input id="label" name="label" />
-                                                    <InputError message={errors.label} />
+                                                    <Input
+                                                        id="file"
+                                                        name="file"
+                                                        type="file"
+                                                        accept="application/pdf,image/jpeg,image/png"
+                                                        required
+                                                    />
+                                                    <p className="text-xs text-muted-foreground">
+                                                        PDF, JPG, atau PNG.
+                                                        Maksimal 5 MB.
+                                                    </p>
+                                                    <InputError
+                                                        message={errors.file}
+                                                    />
                                                 </div>
-                                            </div>
 
-                                            <div className="grid gap-1.5">
-                                                <Label htmlFor="file">Berkas</Label>
-                                                <Input
-                                                    id="file"
-                                                    name="file"
-                                                    type="file"
-                                                    accept="application/pdf,image/jpeg,image/png"
-                                                    required
-                                                />
-                                                <p className="text-xs text-muted-foreground">
-                                                    PDF, JPG, atau PNG. Maksimal 5 MB.
-                                                </p>
-                                                <InputError message={errors.file} />
-                                            </div>
-
-                                            <Button type="submit" disabled={processing}>
-                                                <Upload className="size-4" aria-hidden />
-                                                Unggah Berkas
-                                            </Button>
-                                        </>
-                                    )}
-                                </Form>
-                            )}
+                                                <Button
+                                                    type="submit"
+                                                    disabled={processing}
+                                                >
+                                                    <Upload
+                                                        className="size-4"
+                                                        aria-hidden
+                                                    />
+                                                    Unggah Berkas
+                                                </Button>
+                                            </>
+                                        )}
+                                    </Form>
+                                )}
                         </section>
 
                         <section className={`${surface.card} p-5`}>
-                            <h2 className={text.sectionTitle}>Informasi Pelaksanaan</h2>
+                            <h2 className={text.sectionTitle}>
+                                Informasi Pelaksanaan
+                            </h2>
                             <dl className="mt-4 grid gap-4 sm:grid-cols-2">
                                 <div className="flex gap-3">
-                                    <CalendarDays className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+                                    <CalendarDays
+                                        className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                                        aria-hidden
+                                    />
                                     <div>
                                         <dt className={text.label}>Tanggal</dt>
                                         <dd className="text-sm">
@@ -276,11 +360,15 @@ export default function EnrollmentShow({ enrollment, documentTypes }: Props) {
                                     </div>
                                 </div>
                                 <div className="flex gap-3">
-                                    <MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+                                    <MapPin
+                                        className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                                        aria-hidden
+                                    />
                                     <div>
                                         <dt className={text.label}>Lokasi</dt>
                                         <dd className="text-sm">
-                                            {enrollment.batch.locationName ?? 'Daring'}
+                                            {enrollment.batch.locationName ??
+                                                'Daring'}
                                         </dd>
                                         {enrollment.batch.address && (
                                             <dd className="mt-0.5 text-xs text-muted-foreground">
@@ -298,20 +386,30 @@ export default function EnrollmentShow({ enrollment, documentTypes }: Props) {
                             <h2 className={text.sectionTitle}>Rincian Biaya</h2>
                             <dl className="mt-4 space-y-2 text-sm">
                                 <div className="flex justify-between">
-                                    <dt className="text-muted-foreground">Biaya pelatihan</dt>
+                                    <dt className="text-muted-foreground">
+                                        Biaya pelatihan
+                                    </dt>
                                     <dd>{formatRupiah(enrollment.price)}</dd>
                                 </div>
                                 {Number(enrollment.discountAmount) > 0 && (
                                     <div className="flex justify-between">
                                         <dt className="text-muted-foreground">
-                                            {enrollment.discountNote ?? 'Diskon'}
+                                            {enrollment.discountNote ??
+                                                'Diskon'}
                                         </dt>
-                                        <dd>-{formatRupiah(enrollment.discountAmount)}</dd>
+                                        <dd>
+                                            -
+                                            {formatRupiah(
+                                                enrollment.discountAmount,
+                                            )}
+                                        </dd>
                                     </div>
                                 )}
                                 <div className="flex justify-between border-t pt-2 font-semibold">
                                     <dt>Total</dt>
-                                    <dd>{formatRupiah(enrollment.totalAmount)}</dd>
+                                    <dd>
+                                        {formatRupiah(enrollment.totalAmount)}
+                                    </dd>
                                 </div>
                             </dl>
 
@@ -322,13 +420,27 @@ export default function EnrollmentShow({ enrollment, documentTypes }: Props) {
                                             {enrollment.payment.invoiceNumber}
                                         </span>
                                         <StatusBadge
-                                            label={enrollment.payment.statusLabel}
-                                            tone={PAYMENT_TONE[enrollment.payment.status]}
+                                            label={
+                                                enrollment.payment.statusLabel
+                                            }
+                                            tone={
+                                                PAYMENT_TONE[
+                                                    enrollment.payment.status
+                                                ]
+                                            }
                                         />
                                     </div>
                                     <Button asChild className="w-full">
-                                        <Link href={showPayment(enrollment.payment.invoiceNumber)}>
-                                            <CreditCard className="size-4" aria-hidden />
+                                        <Link
+                                            href={showPayment(
+                                                enrollment.payment
+                                                    .invoiceNumber,
+                                            )}
+                                        >
+                                            <CreditCard
+                                                className="size-4"
+                                                aria-hidden
+                                            />
                                             Lihat Tagihan
                                         </Link>
                                     </Button>
@@ -338,19 +450,27 @@ export default function EnrollmentShow({ enrollment, documentTypes }: Props) {
                                     <div className="mt-5">
                                         <Button
                                             className="w-full"
-                                            disabled={!enrollment.documentsComplete}
+                                            disabled={
+                                                !enrollment.documentsComplete
+                                            }
                                             onClick={() =>
                                                 router.post(
-                                                    proceed(enrollment.registrationNumber).url,
+                                                    proceed(
+                                                        enrollment.registrationNumber,
+                                                    ).url,
                                                 )
                                             }
                                         >
-                                            <CreditCard className="size-4" aria-hidden />
+                                            <CreditCard
+                                                className="size-4"
+                                                aria-hidden
+                                            />
                                             Lanjut ke Pembayaran
                                         </Button>
                                         {!enrollment.documentsComplete && (
                                             <p className="mt-2 text-xs text-muted-foreground">
-                                                Lengkapi berkas wajib terlebih dahulu.
+                                                Lengkapi berkas wajib terlebih
+                                                dahulu.
                                             </p>
                                         )}
                                     </div>
@@ -362,8 +482,16 @@ export default function EnrollmentShow({ enrollment, documentTypes }: Props) {
                             <button
                                 type="button"
                                 onClick={() => {
-                                    if (confirm('Batalkan pendaftaran ini? Kursi Anda akan dilepaskan.')) {
-                                        router.delete(cancel(enrollment.registrationNumber).url);
+                                    if (
+                                        confirm(
+                                            'Batalkan pendaftaran ini? Kursi Anda akan dilepaskan.',
+                                        )
+                                    ) {
+                                        router.delete(
+                                            cancel(
+                                                enrollment.registrationNumber,
+                                            ).url,
+                                        );
                                     }
                                 }}
                                 className="w-full text-center text-sm text-rose-600 hover:underline"

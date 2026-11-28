@@ -1,5 +1,11 @@
 import { Link, usePage } from '@inertiajs/react';
-import { CalendarDays, Check, Clock, Download, ShieldCheck } from 'lucide-react';
+import {
+    CalendarDays,
+    Check,
+    Clock,
+    Download,
+    ShieldCheck,
+} from 'lucide-react';
 import { BatchCard } from '@/components/public/batch-card';
 import { EmptyState } from '@/components/public/empty-state';
 import { Seo } from '@/components/public/seo';
@@ -36,20 +42,35 @@ interface Props {
     scheme: Scheme;
     batches: BatchCardData[];
     relatedSchemes: { name: string; slug: string; summary: string | null }[];
-    testimonials: { name: string; job_title: string | null; company_name: string | null; content: string }[];
+    testimonials: {
+        name: string;
+        job_title: string | null;
+        company_name: string | null;
+        content: string;
+    }[];
     faqs: { question: string; answer: string }[];
 }
 
-export default function SchemeShow({ scheme, batches, relatedSchemes, testimonials, faqs }: Props) {
+export default function SchemeShow({
+    scheme,
+    batches,
+    relatedSchemes,
+    testimonials,
+    faqs,
+}: Props) {
     const hasDetail =
-        scheme.description || scheme.requirements.length > 0 || scheme.learningOutcomes.length > 0;
+        scheme.description ||
+        scheme.requirements.length > 0 ||
+        scheme.learningOutcomes.length > 0;
 
     const { company } = usePage<{ company: CompanyInfo }>().props;
 
     return (
         <>
             <Seo
-                title={scheme.metaTitle ?? `${scheme.name} — ${company.shortName}`}
+                title={
+                    scheme.metaTitle ?? `${scheme.name} — ${company.shortName}`
+                }
                 description={scheme.metaDescription ?? scheme.summary}
                 schema={{
                     '@context': 'https://schema.org',
@@ -75,15 +96,23 @@ export default function SchemeShow({ scheme, batches, relatedSchemes, testimonia
 
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
-                    <nav aria-label="Breadcrumb" className="text-xs text-kita-navy-300">
-                        <Link href={schemeIndex()} className="hover:text-kita-green-500">
+                    <nav
+                        aria-label="Breadcrumb"
+                        className="text-xs text-kita-navy-300"
+                    >
+                        <Link
+                            href={schemeIndex()}
+                            className="hover:text-kita-green-500"
+                        >
                             Pelatihan
                         </Link>
                         {scheme.field && (
                             <>
                                 <span className="mx-2">/</span>
                                 <Link
-                                    href={schemeIndex({ query: { bidang: scheme.field.slug } })}
+                                    href={schemeIndex({
+                                        query: { bidang: scheme.field.slug },
+                                    })}
                                     className="hover:text-kita-green-500"
                                 >
                                     {scheme.field.name}
@@ -92,9 +121,13 @@ export default function SchemeShow({ scheme, batches, relatedSchemes, testimonia
                         )}
                     </nav>
 
-                    <h1 className="mt-3 text-3xl font-bold text-white">{scheme.name}</h1>
+                    <h1 className="mt-3 text-3xl font-bold text-white">
+                        {scheme.name}
+                    </h1>
                     {scheme.nameEn && (
-                        <p className="mt-1 text-sm text-kita-navy-300 italic">{scheme.nameEn}</p>
+                        <p className="mt-1 text-sm text-kita-navy-300 italic">
+                            {scheme.nameEn}
+                        </p>
                     )}
                     {scheme.summary && (
                         <p className="mt-4 max-w-2xl text-sm text-kita-navy-100">
@@ -104,32 +137,48 @@ export default function SchemeShow({ scheme, batches, relatedSchemes, testimonia
 
                     <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4 text-sm">
                         <div>
-                            <dt className="text-xs text-kita-navy-300">Lembaga sertifikasi</dt>
+                            <dt className="text-xs text-kita-navy-300">
+                                Lembaga sertifikasi
+                            </dt>
                             <dd className="mt-1 flex items-center gap-1.5 font-medium text-white">
-                                <ShieldCheck className="size-4 text-kita-green-500" aria-hidden />
+                                <ShieldCheck
+                                    className="size-4 text-kita-green-500"
+                                    aria-hidden
+                                />
                                 {scheme.certificationBody}
                             </dd>
                         </div>
                         {scheme.durationDays && (
                             <div>
-                                <dt className="text-xs text-kita-navy-300">Durasi</dt>
+                                <dt className="text-xs text-kita-navy-300">
+                                    Durasi
+                                </dt>
                                 <dd className="mt-1 flex items-center gap-1.5 font-medium text-white">
-                                    <Clock className="size-4 text-kita-green-500" aria-hidden />
+                                    <Clock
+                                        className="size-4 text-kita-green-500"
+                                        aria-hidden
+                                    />
                                     {scheme.durationDays} hari
-                                    {scheme.durationHours && ` · ${scheme.durationHours} JP`}
+                                    {scheme.durationHours &&
+                                        ` · ${scheme.durationHours} JP`}
                                 </dd>
                             </div>
                         )}
                         {scheme.certificateValidityMonths && (
                             <div>
-                                <dt className="text-xs text-kita-navy-300">Masa berlaku</dt>
+                                <dt className="text-xs text-kita-navy-300">
+                                    Masa berlaku
+                                </dt>
                                 <dd className="mt-1 font-medium text-white">
-                                    {scheme.certificateValidityMonths / 12} tahun
+                                    {scheme.certificateValidityMonths / 12}{' '}
+                                    tahun
                                 </dd>
                             </div>
                         )}
                         <div>
-                            <dt className="text-xs text-kita-navy-300">Biaya</dt>
+                            <dt className="text-xs text-kita-navy-300">
+                                Biaya
+                            </dt>
                             <dd className="mt-1 font-medium text-kita-green-500">
                                 {formatRupiah(scheme.basePrice)}
                             </dd>
@@ -149,7 +198,9 @@ export default function SchemeShow({ scheme, batches, relatedSchemes, testimonia
                                     </h2>
                                     <div
                                         className="prose prose-sm mt-4 max-w-none text-kita-navy-700"
-                                        dangerouslySetInnerHTML={{ __html: scheme.description }}
+                                        dangerouslySetInnerHTML={{
+                                            __html: scheme.description,
+                                        }}
                                     />
                                 </section>
                             )}
@@ -166,7 +217,10 @@ export default function SchemeShow({ scheme, batches, relatedSchemes, testimonia
                             )}
 
                             {scheme.requirements.length > 0 && (
-                                <ListSection title="Persyaratan" items={scheme.requirements} />
+                                <ListSection
+                                    title="Persyaratan"
+                                    items={scheme.requirements}
+                                />
                             )}
 
                             {scheme.learningOutcomes.length > 0 && (
@@ -177,7 +231,10 @@ export default function SchemeShow({ scheme, batches, relatedSchemes, testimonia
                             )}
 
                             {scheme.facilities.length > 0 && (
-                                <ListSection title="Fasilitas" items={scheme.facilities} />
+                                <ListSection
+                                    title="Fasilitas"
+                                    items={scheme.facilities}
+                                />
                             )}
                         </>
                     ) : (
@@ -208,13 +265,19 @@ export default function SchemeShow({ scheme, batches, relatedSchemes, testimonia
                     )}
 
                     <section id="jadwal">
-                        <h2 className="text-xl font-bold text-kita-navy-900">Jadwal Tersedia</h2>
+                        <h2 className="text-xl font-bold text-kita-navy-900">
+                            Jadwal Tersedia
+                        </h2>
                         {batches.length > 0 ? (
                             <div className="mt-4 grid gap-4 sm:grid-cols-2">
                                 {batches.map((batch) => (
                                     <BatchCard
                                         key={batch.code}
-                                        batch={{ ...batch, schemeName: scheme.name, schemeSlug: scheme.slug }}
+                                        batch={{
+                                            ...batch,
+                                            schemeName: scheme.name,
+                                            schemeSlug: scheme.slug,
+                                        }}
                                     />
                                 ))}
                             </div>
@@ -238,7 +301,9 @@ export default function SchemeShow({ scheme, batches, relatedSchemes, testimonia
 
                     {testimonials.length > 0 && (
                         <section>
-                            <h2 className="text-xl font-bold text-kita-navy-900">Kata Alumni</h2>
+                            <h2 className="text-xl font-bold text-kita-navy-900">
+                                Kata Alumni
+                            </h2>
                             <div className="mt-4 space-y-4">
                                 {testimonials.map((item, index) => (
                                     <figure
@@ -250,7 +315,8 @@ export default function SchemeShow({ scheme, batches, relatedSchemes, testimonia
                                         </blockquote>
                                         <figcaption className="mt-3 text-xs text-kita-navy-500">
                                             {item.name}
-                                            {item.company_name && ` · ${item.company_name}`}
+                                            {item.company_name &&
+                                                ` · ${item.company_name}`}
                                         </figcaption>
                                     </figure>
                                 ))}
@@ -281,7 +347,9 @@ export default function SchemeShow({ scheme, batches, relatedSchemes, testimonia
 
                 <aside className="space-y-6">
                     <div className="sticky top-24 rounded-xl border border-kita-navy-100 bg-white p-6">
-                        <p className="text-xs text-kita-navy-500">Biaya mulai dari</p>
+                        <p className="text-xs text-kita-navy-500">
+                            Biaya mulai dari
+                        </p>
                         <p className="mt-1 text-2xl font-bold text-kita-navy-900">
                             {formatRupiah(scheme.basePrice)}
                         </p>
@@ -290,7 +358,9 @@ export default function SchemeShow({ scheme, batches, relatedSchemes, testimonia
                             href="#jadwal"
                             className="mt-5 block rounded-md bg-kita-green-500 px-5 py-3 text-center text-sm font-semibold text-kita-navy-950 transition-colors hover:bg-kita-green-600"
                         >
-                            {batches.length > 0 ? 'Lihat Jadwal & Daftar' : 'Cek Ketersediaan'}
+                            {batches.length > 0
+                                ? 'Lihat Jadwal & Daftar'
+                                : 'Cek Ketersediaan'}
                         </a>
 
                         <Link
@@ -312,7 +382,10 @@ export default function SchemeShow({ scheme, batches, relatedSchemes, testimonia
 
                         {batches.length > 0 && (
                             <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-kita-navy-500">
-                                <CalendarDays className="size-3.5" aria-hidden />
+                                <CalendarDays
+                                    className="size-3.5"
+                                    aria-hidden
+                                />
                                 {batches.length} jadwal tersedia
                             </p>
                         )}
@@ -349,8 +422,14 @@ function ListSection({ title, items }: { title: string; items: string[] }) {
             <h2 className="text-xl font-bold text-kita-navy-900">{title}</h2>
             <ul className="mt-4 space-y-2.5">
                 {items.map((item, index) => (
-                    <li key={index} className="flex gap-3 text-sm text-kita-navy-700">
-                        <Check className="mt-0.5 size-4 shrink-0 text-kita-green-700" aria-hidden />
+                    <li
+                        key={index}
+                        className="flex gap-3 text-sm text-kita-navy-700"
+                    >
+                        <Check
+                            className="mt-0.5 size-4 shrink-0 text-kita-green-700"
+                            aria-hidden
+                        />
                         <span>{item}</span>
                     </li>
                 ))}
@@ -359,4 +438,6 @@ function ListSection({ title, items }: { title: string; items: string[] }) {
     );
 }
 
-SchemeShow.layout = (page: React.ReactNode) => <PublicLayout>{page}</PublicLayout>;
+SchemeShow.layout = (page: React.ReactNode) => (
+    <PublicLayout>{page}</PublicLayout>
+);

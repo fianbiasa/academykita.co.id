@@ -49,7 +49,10 @@ export default function BlogShow({ post, related }: Props) {
             />
 
             <article className="mx-auto max-w-3xl px-4 py-12">
-                <nav aria-label="Breadcrumb" className="text-xs text-kita-navy-500">
+                <nav
+                    aria-label="Breadcrumb"
+                    className="text-xs text-kita-navy-500"
+                >
                     <Link href={index()} className="hover:text-kita-navy-700">
                         Blog
                     </Link>
@@ -57,7 +60,9 @@ export default function BlogShow({ post, related }: Props) {
                         <>
                             <span className="mx-2">/</span>
                             <Link
-                                href={index({ query: { kategori: post.category.slug } })}
+                                href={index({
+                                    query: { kategori: post.category.slug },
+                                })}
                                 className="hover:text-kita-navy-700"
                             >
                                 {post.category.name}
@@ -66,12 +71,16 @@ export default function BlogShow({ post, related }: Props) {
                     )}
                 </nav>
 
-                <h1 className="mt-4 text-3xl font-bold text-kita-navy-900">{post.title}</h1>
+                <h1 className="mt-4 text-3xl font-bold text-kita-navy-900">
+                    {post.title}
+                </h1>
 
                 <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-kita-navy-500">
                     <span>{post.author.name}</span>
                     <span aria-hidden>·</span>
-                    <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+                    <time dateTime={post.publishedAt}>
+                        {formatDate(post.publishedAt)}
+                    </time>
                     {post.readingMinutes && (
                         <>
                             <span aria-hidden>·</span>
@@ -114,7 +123,9 @@ export default function BlogShow({ post, related }: Props) {
             {related.length > 0 && (
                 <section className="border-t border-kita-navy-100 bg-kita-navy-50/40 py-12">
                     <div className="mx-auto max-w-3xl px-4">
-                        <h2 className="text-lg font-bold text-kita-navy-900">Artikel Terkait</h2>
+                        <h2 className="text-lg font-bold text-kita-navy-900">
+                            Artikel Terkait
+                        </h2>
                         <ul className="mt-5 space-y-4">
                             {related.map((item) => (
                                 <li key={item.slug}>
@@ -137,4 +148,6 @@ export default function BlogShow({ post, related }: Props) {
     );
 }
 
-BlogShow.layout = (page: React.ReactNode) => <PublicLayout>{page}</PublicLayout>;
+BlogShow.layout = (page: React.ReactNode) => (
+    <PublicLayout>{page}</PublicLayout>
+);

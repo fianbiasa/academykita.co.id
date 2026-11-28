@@ -105,7 +105,8 @@
     --color-tint-sky: oklch(0.955 0.035 240);
     --color-tint-lilac: oklch(0.955 0.04 300);
     --color-tint-sand: oklch(0.955 0.035 70);
-}:root {
+}
+:root {
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);

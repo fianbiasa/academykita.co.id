@@ -36,7 +36,8 @@ export default function BlogIndex({ posts, categories, tags, filters }: Props) {
                 <div className="mx-auto max-w-6xl px-4">
                     <h1 className="text-3xl font-bold text-white">Blog</h1>
                     <p className="mt-2 max-w-2xl text-sm text-kita-navy-100">
-                        Wawasan seputar keselamatan kerja, regulasi, dan sertifikasi kompetensi.
+                        Wawasan seputar keselamatan kerja, regulasi, dan
+                        sertifikasi kompetensi.
                     </p>
                 </div>
             </div>
@@ -62,14 +63,22 @@ export default function BlogIndex({ posts, categories, tags, filters }: Props) {
 
                                     {post.category && (
                                         <Link
-                                            href={index({ query: { kategori: post.category.slug } })}
+                                            href={index({
+                                                query: {
+                                                    kategori:
+                                                        post.category.slug,
+                                                },
+                                            })}
                                             className="text-xs font-medium text-kita-navy-600 hover:text-kita-green-700"
                                         >
                                             {post.category.name}
                                         </Link>
                                     )}
                                     <h2 className="mt-2 text-base font-semibold text-kita-navy-900">
-                                        <Link href={show(post.slug)} className="hover:text-kita-navy-700">
+                                        <Link
+                                            href={show(post.slug)}
+                                            className="hover:text-kita-navy-700"
+                                        >
                                             {post.title}
                                         </Link>
                                     </h2>
@@ -80,7 +89,8 @@ export default function BlogIndex({ posts, categories, tags, filters }: Props) {
                                     )}
                                     <p className="mt-4 text-xs text-kita-navy-500">
                                         {formatDate(post.publishedAt)}
-                                        {post.readingMinutes && ` · ${post.readingMinutes} menit baca`}
+                                        {post.readingMinutes &&
+                                            ` · ${post.readingMinutes} menit baca`}
                                     </p>
                                 </article>
                             ))}
@@ -109,7 +119,9 @@ export default function BlogIndex({ posts, categories, tags, filters }: Props) {
                             />
                             <Input
                                 value={search}
-                                onChange={(event) => setSearch(event.target.value)}
+                                onChange={(event) =>
+                                    setSearch(event.target.value)
+                                }
                                 placeholder="Cari artikel"
                                 aria-label="Cari artikel"
                                 className="pl-9"
@@ -119,14 +131,21 @@ export default function BlogIndex({ posts, categories, tags, filters }: Props) {
 
                     {categories.length > 0 && (
                         <div>
-                            <h2 className="text-sm font-semibold text-kita-navy-900">Kategori</h2>
+                            <h2 className="text-sm font-semibold text-kita-navy-900">
+                                Kategori
+                            </h2>
                             <ul className="mt-3 space-y-2">
                                 {categories.map((category) => (
                                     <li key={category.slug}>
                                         <Link
-                                            href={index({ query: { kategori: category.slug } })}
+                                            href={index({
+                                                query: {
+                                                    kategori: category.slug,
+                                                },
+                                            })}
                                             className={
-                                                filters.kategori === category.slug
+                                                filters.kategori ===
+                                                category.slug
                                                     ? 'text-sm font-medium text-kita-green-700'
                                                     : 'text-sm text-kita-navy-500 hover:text-kita-navy-700'
                                             }
@@ -141,12 +160,16 @@ export default function BlogIndex({ posts, categories, tags, filters }: Props) {
 
                     {tags.length > 0 && (
                         <div>
-                            <h2 className="text-sm font-semibold text-kita-navy-900">Tag</h2>
+                            <h2 className="text-sm font-semibold text-kita-navy-900">
+                                Tag
+                            </h2>
                             <div className="mt-3 flex flex-wrap gap-2">
                                 {tags.map((tag) => (
                                     <Link
                                         key={tag.slug}
-                                        href={index({ query: { tag: tag.slug } })}
+                                        href={index({
+                                            query: { tag: tag.slug },
+                                        })}
                                         className="rounded-full bg-kita-navy-50 px-3 py-1 text-xs text-kita-navy-500 hover:bg-kita-green-100 hover:text-kita-green-700"
                                     >
                                         {tag.name}
@@ -161,4 +184,6 @@ export default function BlogIndex({ posts, categories, tags, filters }: Props) {
     );
 }
 
-BlogIndex.layout = (page: React.ReactNode) => <PublicLayout>{page}</PublicLayout>;
+BlogIndex.layout = (page: React.ReactNode) => (
+    <PublicLayout>{page}</PublicLayout>
+);

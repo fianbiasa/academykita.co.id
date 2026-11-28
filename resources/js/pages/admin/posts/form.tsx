@@ -32,7 +32,12 @@ interface Props {
     statuses: { value: string; label: string }[];
 }
 
-export default function PostForm({ post, categories, availableTags, statuses }: Props) {
+export default function PostForm({
+    post,
+    categories,
+    availableTags,
+    statuses,
+}: Props) {
     const editing = post !== null;
 
     return (
@@ -42,7 +47,9 @@ export default function PostForm({ post, categories, availableTags, statuses }: 
             <div className="flex flex-col gap-6 p-4">
                 <Flash />
 
-                <h1 className="text-xl font-semibold">{editing ? 'Ubah Artikel' : 'Tulis Artikel'}</h1>
+                <h1 className="text-xl font-semibold">
+                    {editing ? 'Ubah Artikel' : 'Tulis Artikel'}
+                </h1>
 
                 <Form
                     {...(editing ? update.form(post.id) : store.form())}
@@ -53,13 +60,23 @@ export default function PostForm({ post, categories, availableTags, statuses }: 
                             <section className="space-y-4 rounded-xl border p-5">
                                 <div className="grid gap-1.5">
                                     <Label htmlFor="title">Judul</Label>
-                                    <Input id="title" name="title" defaultValue={post?.title ?? ''} required />
+                                    <Input
+                                        id="title"
+                                        name="title"
+                                        defaultValue={post?.title ?? ''}
+                                        required
+                                    />
                                     <InputError message={errors.title} />
                                 </div>
 
                                 <div className="grid gap-1.5">
                                     <Label htmlFor="slug">Slug URL</Label>
-                                    <Input id="slug" name="slug" defaultValue={post?.slug ?? ''} required />
+                                    <Input
+                                        id="slug"
+                                        name="slug"
+                                        defaultValue={post?.slug ?? ''}
+                                        required
+                                    />
                                     <InputError message={errors.slug} />
                                 </div>
 
@@ -76,7 +93,9 @@ export default function PostForm({ post, categories, availableTags, statuses }: 
                                 </div>
 
                                 <div className="grid gap-1.5">
-                                    <Label htmlFor="content">Isi artikel (HTML)</Label>
+                                    <Label htmlFor="content">
+                                        Isi artikel (HTML)
+                                    </Label>
                                     <textarea
                                         id="content"
                                         name="content"
@@ -90,36 +109,54 @@ export default function PostForm({ post, categories, availableTags, statuses }: 
                             </section>
 
                             <section className="space-y-4 rounded-xl border p-5">
-                                <h2 className="text-sm font-semibold">Publikasi</h2>
+                                <h2 className="text-sm font-semibold">
+                                    Publikasi
+                                </h2>
 
                                 <div className="grid gap-4 sm:grid-cols-3">
                                     <div className="grid gap-1.5">
-                                        <Label htmlFor="post_category_id">Kategori</Label>
+                                        <Label htmlFor="post_category_id">
+                                            Kategori
+                                        </Label>
                                         <select
                                             id="post_category_id"
                                             name="post_category_id"
-                                            defaultValue={post?.post_category_id ?? ''}
+                                            defaultValue={
+                                                post?.post_category_id ?? ''
+                                            }
                                             className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
                                         >
-                                            <option value="">Tanpa kategori</option>
+                                            <option value="">
+                                                Tanpa kategori
+                                            </option>
                                             {categories.map((category) => (
-                                                <option key={category.id} value={category.id}>
+                                                <option
+                                                    key={category.id}
+                                                    value={category.id}
+                                                >
                                                     {category.name}
                                                 </option>
                                             ))}
                                         </select>
-                                        <InputError message={errors.post_category_id} />
+                                        <InputError
+                                            message={errors.post_category_id}
+                                        />
                                     </div>
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="status">Status</Label>
                                         <select
                                             id="status"
                                             name="status"
-                                            defaultValue={post?.status ?? 'draft'}
+                                            defaultValue={
+                                                post?.status ?? 'draft'
+                                            }
                                             className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
                                         >
                                             {statuses.map((status) => (
-                                                <option key={status.value} value={status.value}>
+                                                <option
+                                                    key={status.value}
+                                                    value={status.value}
+                                                >
                                                     {status.label}
                                                 </option>
                                             ))}
@@ -127,20 +164,28 @@ export default function PostForm({ post, categories, availableTags, statuses }: 
                                         <InputError message={errors.status} />
                                     </div>
                                     <div className="grid gap-1.5">
-                                        <Label htmlFor="published_at">Tanggal tayang</Label>
+                                        <Label htmlFor="published_at">
+                                            Tanggal tayang
+                                        </Label>
                                         <Input
                                             id="published_at"
                                             name="published_at"
                                             type="datetime-local"
-                                            defaultValue={post?.published_at ?? ''}
+                                            defaultValue={
+                                                post?.published_at ?? ''
+                                            }
                                         />
-                                        <InputError message={errors.published_at} />
+                                        <InputError
+                                            message={errors.published_at}
+                                        />
                                     </div>
                                 </div>
 
                                 {availableTags.length > 0 && (
                                     <fieldset className="grid gap-2">
-                                        <legend className="text-sm font-medium">Tag</legend>
+                                        <legend className="text-sm font-medium">
+                                            Tag
+                                        </legend>
                                         <div className="flex flex-wrap gap-3">
                                             {availableTags.map((tag) => (
                                                 <label
@@ -151,7 +196,9 @@ export default function PostForm({ post, categories, availableTags, statuses }: 
                                                         type="checkbox"
                                                         name="tags[]"
                                                         value={tag.id}
-                                                        defaultChecked={post?.tags?.includes(tag.id)}
+                                                        defaultChecked={post?.tags?.includes(
+                                                            tag.id,
+                                                        )}
                                                         className="size-4 rounded border-input"
                                                     />
                                                     {tag.name}
@@ -186,14 +233,20 @@ export default function PostForm({ post, categories, availableTags, statuses }: 
                                 </div>
 
                                 <label className="flex items-center gap-2 text-sm">
-                                    <Checkbox name="is_featured" defaultChecked={post?.is_featured} value="1" />
+                                    <Checkbox
+                                        name="is_featured"
+                                        defaultChecked={post?.is_featured}
+                                        value="1"
+                                    />
                                     Tampilkan sebagai artikel unggulan
                                 </label>
                             </section>
 
                             <div className="flex gap-3">
                                 <Button type="submit" disabled={processing}>
-                                    {editing ? 'Simpan Perubahan' : 'Simpan Artikel'}
+                                    {editing
+                                        ? 'Simpan Perubahan'
+                                        : 'Simpan Artikel'}
                                 </Button>
                                 <Button variant="outline" asChild>
                                     <Link href={index()}>Batal</Link>

@@ -36,22 +36,31 @@ export default function Partners({
 
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
-                    <h1 className="text-3xl font-bold text-white">Mitra & Kerja Sama</h1>
+                    <h1 className="text-3xl font-bold text-white">
+                        Mitra & Kerja Sama
+                    </h1>
                     <p className="mt-2 max-w-3xl text-sm text-kita-navy-100">
-                        KITA membangun sinergi dan kemitraan resmi melalui Nota Kesepahaman (MoU)
-                        bersama lembaga sertifikasi dan pelatihan terpercaya.
+                        KITA membangun sinergi dan kemitraan resmi melalui Nota
+                        Kesepahaman (MoU) bersama lembaga sertifikasi dan
+                        pelatihan terpercaya.
                     </p>
                 </div>
             </div>
 
-            <Section title="Ruang Lingkup Kerja Sama" subtitle="Cooperation Scope">
+            <Section
+                title="Ruang Lingkup Kerja Sama"
+                subtitle="Cooperation Scope"
+            >
                 <ul className="grid gap-3 sm:grid-cols-2">
                     {cooperationScopes.map((scope) => (
                         <li
                             key={scope}
                             className="flex gap-3 rounded-xl border border-kita-navy-100 p-4 text-sm text-kita-navy-700"
                         >
-                            <Check className="mt-0.5 size-4 shrink-0 text-kita-green-700" aria-hidden />
+                            <Check
+                                className="mt-0.5 size-4 shrink-0 text-kita-green-700"
+                                aria-hidden
+                            />
                             <span>{scope}</span>
                         </li>
                     ))}
@@ -89,7 +98,8 @@ export default function Partners({
                                 )}
                                 {partner.mouSignedAt && (
                                     <p className="mt-3 text-xs text-kita-navy-500">
-                                        MoU sejak {formatDate(partner.mouSignedAt)}
+                                        MoU sejak{' '}
+                                        {formatDate(partner.mouSignedAt)}
                                     </p>
                                 )}
                             </div>
@@ -106,4 +116,6 @@ export default function Partners({
     );
 }
 
-Partners.layout = (page: React.ReactNode) => <PublicLayout>{page}</PublicLayout>;
+Partners.layout = (page: React.ReactNode) => (
+    <PublicLayout>{page}</PublicLayout>
+);

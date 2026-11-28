@@ -9,7 +9,6 @@ import { formatDate, formatRupiah } from '@/lib/format';
 import { ENROLLMENT_TONE, layout, surface, text } from '@/lib/theme';
 import { index, show } from '@/routes/admin/enrollments';
 import { index as documentsIndex } from '@/routes/admin/documents';
-import { index as paymentsIndex } from '@/routes/admin/payments';
 import type { Paginated } from '@/types/public';
 
 interface Row {
@@ -31,7 +30,11 @@ interface Props {
     statuses: { value: string; label: string }[];
     batches: string[];
     filters: { status?: string; batch?: string; cari?: string };
-    counts: { pendingDocuments: number; pendingPayment: number; readyToVerify: number };
+    counts: {
+        pendingDocuments: number;
+        pendingPayment: number;
+        readyToVerify: number;
+    };
 }
 
 export default function EnrollmentAdminIndex({
@@ -78,7 +81,9 @@ export default function EnrollmentAdminIndex({
 
                 <div>
                     <h1 className={text.pageTitle}>Pendaftaran Peserta</h1>
-                    <p className={`mt-1 ${text.muted}`}>{enrollments.total} pendaftaran</p>
+                    <p className={`mt-1 ${text.muted}`}>
+                        {enrollments.total} pendaftaran
+                    </p>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-3">
@@ -88,8 +93,13 @@ export default function EnrollmentAdminIndex({
                             href={queue.href}
                             className={`${surface.card} p-5 transition-colors hover:border-foreground/25`}
                         >
-                            <queue.icon className="size-5 text-muted-foreground" aria-hidden />
-                            <p className="mt-3 text-3xl font-bold">{queue.value}</p>
+                            <queue.icon
+                                className="size-5 text-muted-foreground"
+                                aria-hidden
+                            />
+                            <p className="mt-3 text-3xl font-bold">
+                                {queue.value}
+                            </p>
                             <p className={text.muted}>{queue.label}</p>
                         </Link>
                     ))}
@@ -98,7 +108,9 @@ export default function EnrollmentAdminIndex({
                 <div className="flex flex-wrap gap-3">
                     <select
                         value={filters.status ?? ''}
-                        onChange={(event) => apply({ status: event.target.value || undefined })}
+                        onChange={(event) =>
+                            apply({ status: event.target.value || undefined })
+                        }
                         aria-label="Saring berdasarkan status"
                         className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
                     >
@@ -112,7 +124,9 @@ export default function EnrollmentAdminIndex({
 
                     <select
                         value={filters.batch ?? ''}
-                        onChange={(event) => apply({ batch: event.target.value || undefined })}
+                        onChange={(event) =>
+                            apply({ batch: event.target.value || undefined })
+                        }
                         aria-label="Saring berdasarkan batch"
                         className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
                     >
@@ -127,7 +141,9 @@ export default function EnrollmentAdminIndex({
                     <form
                         onSubmit={(event) => {
                             event.preventDefault();
-                            const value = new FormData(event.currentTarget).get('cari');
+                            const value = new FormData(event.currentTarget).get(
+                                'cari',
+                            );
                             apply({ cari: (value as string) || undefined });
                         }}
                     >
@@ -160,7 +176,9 @@ export default function EnrollmentAdminIndex({
                             header: 'Peserta',
                             cell: (row) => (
                                 <div>
-                                    <p className="font-medium">{row.participantName}</p>
+                                    <p className="font-medium">
+                                        {row.participantName}
+                                    </p>
                                     <p className="text-xs text-muted-foreground">
                                         {row.participantEmail}
                                     </p>
@@ -173,13 +191,17 @@ export default function EnrollmentAdminIndex({
                                 <div>
                                     <p>{row.schemeName}</p>
                                     <p className="text-xs text-muted-foreground">
-                                        {row.batchCode} · {formatDate(row.startDate)}
+                                        {row.batchCode} ·{' '}
+                                        {formatDate(row.startDate)}
                                     </p>
                                 </div>
                             ),
                         },
                         { header: 'Sumber', cell: (row) => row.sourceLabel },
-                        { header: 'Tagihan', cell: (row) => formatRupiah(row.totalAmount) },
+                        {
+                            header: 'Tagihan',
+                            cell: (row) => formatRupiah(row.totalAmount),
+                        },
                         {
                             header: 'Status',
                             cell: (row) => (

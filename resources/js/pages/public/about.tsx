@@ -28,13 +28,17 @@ export default function About({ personnel, coreValues }: Props) {
 
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
-                    <h1 className="text-3xl font-bold text-white">Tentang KITA</h1>
+                    <h1 className="text-3xl font-bold text-white">
+                        Tentang KITA
+                    </h1>
                     <p className="mt-4 max-w-3xl text-sm leading-relaxed text-kita-navy-100">
-                        {company.name} adalah lembaga pelatihan profesional yang berdedikasi untuk
-                        mencetak talenta-talenta unggul di Indonesia. Kami hadir sebagai solusi atas
-                        kesenjangan antara dunia pendidikan dan kebutuhan industri nyata. Dengan
-                        kurikulum yang adaptif dan berbasis praktik, KITA membantu individu serta
-                        organisasi mencapai standar kompetensi tertinggi di bidangnya.
+                        {company.name} adalah lembaga pelatihan profesional yang
+                        berdedikasi untuk mencetak talenta-talenta unggul di
+                        Indonesia. Kami hadir sebagai solusi atas kesenjangan
+                        antara dunia pendidikan dan kebutuhan industri nyata.
+                        Dengan kurikulum yang adaptif dan berbasis praktik, KITA
+                        membantu individu serta organisasi mencapai standar
+                        kompetensi tertinggi di bidangnya.
                     </p>
                 </div>
             </div>
@@ -46,11 +50,15 @@ export default function About({ personnel, coreValues }: Props) {
                             key={value.letter}
                             className="rounded-xl border border-kita-navy-100 p-6 text-center"
                         >
-                            <p className="text-4xl font-bold text-kita-green-600">{value.letter}</p>
+                            <p className="text-4xl font-bold text-kita-green-600">
+                                {value.letter}
+                            </p>
                             <p className="mt-2 text-sm font-semibold tracking-wide text-kita-navy-700 uppercase">
                                 {value.title}
                             </p>
-                            <p className="mt-2 text-xs text-kita-navy-500">{value.description}</p>
+                            <p className="mt-2 text-xs text-kita-navy-500">
+                                {value.description}
+                            </p>
                         </div>
                     ))}
                 </div>
@@ -63,9 +71,16 @@ export default function About({ personnel, coreValues }: Props) {
             >
                 <dl className="divide-y divide-kita-navy-100 overflow-hidden rounded-xl border border-kita-navy-100">
                     {legality.map(([label, value]) => (
-                        <div key={label} className="grid gap-1 px-5 py-4 sm:grid-cols-3 sm:gap-4">
-                            <dt className="text-sm font-medium text-kita-navy-500">{label}</dt>
-                            <dd className="text-sm text-kita-navy-900 sm:col-span-2">{value}</dd>
+                        <div
+                            key={label}
+                            className="grid gap-1 px-5 py-4 sm:grid-cols-3 sm:gap-4"
+                        >
+                            <dt className="text-sm font-medium text-kita-navy-500">
+                                {label}
+                            </dt>
+                            <dd className="text-sm text-kita-navy-900 sm:col-span-2">
+                                {value}
+                            </dd>
                         </div>
                     ))}
                 </dl>

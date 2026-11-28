@@ -2,7 +2,10 @@ import { Deferred, Head, router } from '@inertiajs/react';
 import { CalendarDays, List } from 'lucide-react';
 import { useState } from 'react';
 import { BatchCard } from '@/components/public/batch-card';
-import { BatchCalendar, type CalendarEntry } from '@/components/public/batch-calendar';
+import {
+    BatchCalendar,
+    type CalendarEntry,
+} from '@/components/public/batch-calendar';
 import { EmptyState } from '@/components/public/empty-state';
 import { Pagination } from '@/components/public/pagination';
 import { Label } from '@/components/ui/label';
@@ -17,7 +20,12 @@ interface Props {
     calendar?: Record<string, CalendarEntry[]>;
 }
 
-export default function BatchIndex({ batches, fields, filters, calendar }: Props) {
+export default function BatchIndex({
+    batches,
+    fields,
+    filters,
+    calendar,
+}: Props) {
     const [view, setView] = useState<'daftar' | 'kalender'>('daftar');
     const apply = (key: string, value: string) => {
         router.get(
@@ -34,7 +42,10 @@ export default function BatchIndex({ batches, fields, filters, calendar }: Props
 
         return {
             value: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`,
-            label: new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(date),
+            label: new Intl.DateTimeFormat('id-ID', {
+                month: 'long',
+                year: 'numeric',
+            }).format(date),
         };
     });
 
@@ -44,10 +55,12 @@ export default function BatchIndex({ batches, fields, filters, calendar }: Props
 
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
-                    <h1 className="text-3xl font-bold text-white">Jadwal Pelatihan</h1>
+                    <h1 className="text-3xl font-bold text-white">
+                        Jadwal Pelatihan
+                    </h1>
                     <p className="mt-2 max-w-2xl text-sm text-kita-navy-100">
-                        Seluruh batch yang dibuka. Kuota terbatas dan pendaftaran ditutup beberapa
-                        hari sebelum pelaksanaan.
+                        Seluruh batch yang dibuka. Kuota terbatas dan
+                        pendaftaran ditutup beberapa hari sebelum pelaksanaan.
                     </p>
                 </div>
             </div>
@@ -61,7 +74,10 @@ export default function BatchIndex({ batches, fields, filters, calendar }: Props
                         onChange={(value) => apply('bidang', value)}
                         options={[
                             { value: '', label: 'Semua bidang' },
-                            ...fields.map((f) => ({ value: f.slug, label: f.name })),
+                            ...fields.map((f) => ({
+                                value: f.slug,
+                                label: f.name,
+                            })),
                         ]}
                     />
                     <Select
@@ -81,12 +97,17 @@ export default function BatchIndex({ batches, fields, filters, calendar }: Props
                         label="Bulan"
                         value={filters.bulan ?? ''}
                         onChange={(value) => apply('bulan', value)}
-                        options={[{ value: '', label: 'Semua bulan' }, ...months]}
+                        options={[
+                            { value: '', label: 'Semua bulan' },
+                            ...months,
+                        ]}
                     />
                 </div>
 
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-sm text-kita-navy-500">{batches.total} jadwal ditemukan</p>
+                    <p className="text-sm text-kita-navy-500">
+                        {batches.total} jadwal ditemukan
+                    </p>
 
                     <div
                         role="group"
@@ -188,4 +209,6 @@ function Select({
     );
 }
 
-BatchIndex.layout = (page: React.ReactNode) => <PublicLayout>{page}</PublicLayout>;
+BatchIndex.layout = (page: React.ReactNode) => (
+    <PublicLayout>{page}</PublicLayout>
+);

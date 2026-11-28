@@ -52,7 +52,11 @@ export default function MessageIndex({
                 <select
                     value={filters.status}
                     onChange={(event) =>
-                        router.get(index().url, { status: event.target.value || undefined }, { preserveState: true })
+                        router.get(
+                            index().url,
+                            { status: event.target.value || undefined },
+                            { preserveState: true },
+                        )
                     }
                     aria-label="Saring berdasarkan status"
                     className="h-9 max-w-xs rounded-md border border-input bg-transparent px-3 text-sm"
@@ -75,7 +79,9 @@ export default function MessageIndex({
                             cell: (row) => (
                                 <div>
                                     <p className="font-medium">{row.name}</p>
-                                    <p className="text-xs text-muted-foreground">{row.email}</p>
+                                    <p className="text-xs text-muted-foreground">
+                                        {row.email}
+                                    </p>
                                 </div>
                             ),
                         },
@@ -83,17 +89,29 @@ export default function MessageIndex({
                             header: 'Pesan',
                             cell: (row) => (
                                 <div className="max-w-md">
-                                    {row.subject && <p className="font-medium">{row.subject}</p>}
+                                    {row.subject && (
+                                        <p className="font-medium">
+                                            {row.subject}
+                                        </p>
+                                    )}
                                     <p className="line-clamp-2 text-xs text-muted-foreground">
                                         {row.message}
                                     </p>
                                 </div>
                             ),
                         },
-                        { header: 'Ditangani', cell: (row) => row.handlerName ?? '-' },
+                        {
+                            header: 'Ditangani',
+                            cell: (row) => row.handlerName ?? '-',
+                        },
                         {
                             header: 'Status',
-                            cell: (row) => <StatusBadge label={row.statusLabel} tone={TONE[row.status]} />,
+                            cell: (row) => (
+                                <StatusBadge
+                                    label={row.statusLabel}
+                                    tone={TONE[row.status]}
+                                />
+                            ),
                         },
                         {
                             header: 'Ubah status',
@@ -102,13 +120,18 @@ export default function MessageIndex({
                                 <select
                                     value={row.status}
                                     onChange={(event) =>
-                                        router.put(update(row.id).url, { status: event.target.value })
+                                        router.put(update(row.id).url, {
+                                            status: event.target.value,
+                                        })
                                     }
                                     aria-label={`Ubah status pesan dari ${row.name}`}
                                     className="h-8 rounded-md border border-input bg-transparent px-2 text-xs"
                                 >
                                     {statuses.map((status) => (
-                                        <option key={status.value} value={status.value}>
+                                        <option
+                                            key={status.value}
+                                            value={status.value}
+                                        >
                                             {status.label}
                                         </option>
                                     ))}

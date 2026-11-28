@@ -28,12 +28,18 @@ export function BatchCard({ batch }: { batch: BatchCardData }) {
 
             <dl className="mt-3 space-y-1.5 text-xs text-kita-navy-500">
                 <div className="flex items-center gap-2">
-                    <CalendarDays className="size-3.5 shrink-0 text-kita-green-600" aria-hidden />
+                    <CalendarDays
+                        className="size-3.5 shrink-0 text-kita-green-600"
+                        aria-hidden
+                    />
                     <dt className="sr-only">Tanggal</dt>
                     <dd>{formatDateRange(batch.startDate, batch.endDate)}</dd>
                 </div>
                 <div className="flex items-center gap-2">
-                    <MapPin className="size-3.5 shrink-0 text-kita-green-600" aria-hidden />
+                    <MapPin
+                        className="size-3.5 shrink-0 text-kita-green-600"
+                        aria-hidden
+                    />
                     <dt className="sr-only">Lokasi</dt>
                     <dd className="truncate">
                         {batch.locationName ?? 'Daring'} · {batch.deliveryMode}

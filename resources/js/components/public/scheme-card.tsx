@@ -43,18 +43,26 @@ export function SchemeCard({ scheme }: { scheme: SchemeCardData }) {
                 </h3>
 
                 {scheme.nameEn && (
-                    <p className="mt-0.5 text-xs text-kita-navy-400 italic">{scheme.nameEn}</p>
+                    <p className="mt-0.5 text-xs text-kita-navy-400 italic">
+                        {scheme.nameEn}
+                    </p>
                 )}
 
                 <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-kita-navy-500">
                     <div className="flex items-center gap-1.5">
-                        <ShieldCheck className="size-3.5 text-kita-green-600" aria-hidden />
+                        <ShieldCheck
+                            className="size-3.5 text-kita-green-600"
+                            aria-hidden
+                        />
                         <dt className="sr-only">Lembaga sertifikasi</dt>
                         <dd>{scheme.certificationBody}</dd>
                     </div>
                     {scheme.durationDays && (
                         <div className="flex items-center gap-1.5">
-                            <Clock className="size-3.5 text-kita-green-600" aria-hidden />
+                            <Clock
+                                className="size-3.5 text-kita-green-600"
+                                aria-hidden
+                            />
                             <dt className="sr-only">Durasi</dt>
                             <dd>{scheme.durationDays} hari</dd>
                         </div>
@@ -63,7 +71,9 @@ export function SchemeCard({ scheme }: { scheme: SchemeCardData }) {
 
                 <div className="mt-auto flex items-end justify-between gap-3 pt-5">
                     <div>
-                        <p className="text-[11px] text-kita-navy-400">Mulai dari</p>
+                        <p className="text-[11px] text-kita-navy-400">
+                            Mulai dari
+                        </p>
                         <p className="text-lg font-extrabold text-kita-navy-900">
                             {formatRupiah(scheme.basePrice)}
                         </p>
@@ -78,11 +88,12 @@ export function SchemeCard({ scheme }: { scheme: SchemeCardData }) {
                     </Link>
                 </div>
 
-                {scheme.openBatchesCount !== undefined && scheme.openBatchesCount > 0 && (
-                    <p className="mt-3 border-t border-kita-navy-100 pt-3 text-xs font-medium text-kita-green-700">
-                        {scheme.openBatchesCount} jadwal dibuka
-                    </p>
-                )}
+                {scheme.openBatchesCount !== undefined &&
+                    scheme.openBatchesCount > 0 && (
+                        <p className="mt-3 border-t border-kita-navy-100 pt-3 text-xs font-medium text-kita-green-700">
+                            {scheme.openBatchesCount} jadwal dibuka
+                        </p>
+                    )}
             </div>
         </article>
     );

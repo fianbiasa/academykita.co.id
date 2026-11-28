@@ -2,7 +2,12 @@ import { Form, Head, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { DataTable, StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
-import { CheckboxField, SelectField, TextAreaField, TextField } from '@/components/admin/resource-field';
+import {
+    CheckboxField,
+    SelectField,
+    TextAreaField,
+    TextField,
+} from '@/components/admin/resource-field';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { destroy, store, update } from '@/routes/admin/testimonials';
@@ -70,7 +75,9 @@ export default function TestimonialIndex({
                                 <div>
                                     <p className="font-medium">{row.name}</p>
                                     <p className="text-xs text-muted-foreground">
-                                        {[row.job_title, row.company_name].filter(Boolean).join(' · ')}
+                                        {[row.job_title, row.company_name]
+                                            .filter(Boolean)
+                                            .join(' · ')}
                                     </p>
                                 </div>
                             ),
@@ -83,14 +90,27 @@ export default function TestimonialIndex({
                                 </p>
                             ),
                         },
-                        { header: 'Skema', cell: (row) => row.schemeName ?? 'Umum' },
-                        { header: 'Rating', cell: (row) => (row.rating ? `${row.rating}/5` : '-') },
+                        {
+                            header: 'Skema',
+                            cell: (row) => row.schemeName ?? 'Umum',
+                        },
+                        {
+                            header: 'Rating',
+                            cell: (row) =>
+                                row.rating ? `${row.rating}/5` : '-',
+                        },
                         {
                             header: 'Status',
                             cell: (row) => (
                                 <StatusBadge
-                                    label={row.is_published ? 'Terbit' : 'Tersembunyi'}
-                                    tone={row.is_published ? 'success' : 'neutral'}
+                                    label={
+                                        row.is_published
+                                            ? 'Terbit'
+                                            : 'Tersembunyi'
+                                    }
+                                    tone={
+                                        row.is_published ? 'success' : 'neutral'
+                                    }
                                 />
                             ),
                         },
@@ -112,8 +132,14 @@ export default function TestimonialIndex({
                                     <button
                                         type="button"
                                         onClick={() => {
-                                            if (confirm(`Hapus testimoni dari ${row.name}?`)) {
-                                                router.delete(destroy(row.id).url);
+                                            if (
+                                                confirm(
+                                                    `Hapus testimoni dari ${row.name}?`,
+                                                )
+                                            ) {
+                                                router.delete(
+                                                    destroy(row.id).url,
+                                                );
                                             }
                                         }}
                                         className="text-sm text-rose-600 hover:underline"
@@ -129,11 +155,15 @@ export default function TestimonialIndex({
                 {(creating || editing) && (
                     <section className="rounded-xl border p-5">
                         <h2 className="text-base font-semibold">
-                            {editing ? `Ubah testimoni: ${editing.name}` : 'Tambah Testimoni'}
+                            {editing
+                                ? `Ubah testimoni: ${editing.name}`
+                                : 'Tambah Testimoni'}
                         </h2>
 
                         <Form
-                            {...(editing ? update.form(editing.id) : store.form())}
+                            {...(editing
+                                ? update.form(editing.id)
+                                : store.form())}
                             resetOnSuccess={!editing}
                             onSuccess={closeAll}
                             className="mt-4 space-y-4"
@@ -173,9 +203,14 @@ export default function TestimonialIndex({
                                         <SelectField
                                             name="training_scheme_id"
                                             label="Skema pelatihan"
-                                            defaultValue={editing?.training_scheme_id}
+                                            defaultValue={
+                                                editing?.training_scheme_id
+                                            }
                                             placeholder="Umum (tanpa skema)"
-                                            options={schemes.map((s) => ({ value: s.id, label: s.name }))}
+                                            options={schemes.map((s) => ({
+                                                value: s.id,
+                                                label: s.name,
+                                            }))}
                                             error={errors.training_scheme_id}
                                         />
                                         <TextField
@@ -192,20 +227,31 @@ export default function TestimonialIndex({
                                             label="Urutan"
                                             type="number"
                                             min={0}
-                                            defaultValue={editing?.sort_order ?? 0}
+                                            defaultValue={
+                                                editing?.sort_order ?? 0
+                                            }
                                             error={errors.sort_order}
                                         />
                                     </div>
                                     <CheckboxField
                                         name="is_published"
                                         label="Tampilkan di situs publik"
-                                        defaultChecked={editing?.is_published ?? false}
+                                        defaultChecked={
+                                            editing?.is_published ?? false
+                                        }
                                     />
                                     <div className="flex gap-3">
-                                        <Button type="submit" disabled={processing}>
+                                        <Button
+                                            type="submit"
+                                            disabled={processing}
+                                        >
                                             {editing ? 'Simpan' : 'Tambah'}
                                         </Button>
-                                        <Button type="button" variant="outline" onClick={closeAll}>
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            onClick={closeAll}
+                                        >
                                             Batal
                                         </Button>
                                     </div>

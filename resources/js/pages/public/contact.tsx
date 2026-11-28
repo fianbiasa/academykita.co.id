@@ -20,10 +20,12 @@ export default function Contact() {
 
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
-                    <h1 className="text-3xl font-bold text-white">Hubungi Kami</h1>
+                    <h1 className="text-3xl font-bold text-white">
+                        Hubungi Kami
+                    </h1>
                     <p className="mt-2 max-w-2xl text-sm text-kita-navy-100">
-                        Tim helpdesk KITA siap membantu pertanyaan seputar program, jadwal, dan
-                        persyaratan sertifikasi.
+                        Tim helpdesk KITA siap membantu pertanyaan seputar
+                        program, jadwal, dan persyaratan sertifikasi.
                     </p>
                 </div>
             </div>
@@ -31,19 +33,29 @@ export default function Contact() {
             <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 lg:grid-cols-5">
                 <div className="space-y-8 lg:col-span-2">
                     <div className="flex gap-3">
-                        <MapPin className="mt-0.5 size-5 shrink-0 text-kita-green-700" aria-hidden />
+                        <MapPin
+                            className="mt-0.5 size-5 shrink-0 text-kita-green-700"
+                            aria-hidden
+                        />
                         <div>
                             <h2 className="text-sm font-semibold text-kita-navy-900">
                                 Alamat Kantor & Sarana Uji
                             </h2>
-                            <p className="mt-1 text-sm text-kita-navy-500">{company.address}</p>
+                            <p className="mt-1 text-sm text-kita-navy-500">
+                                {company.address}
+                            </p>
                         </div>
                     </div>
 
                     <div className="flex gap-3">
-                        <Mail className="mt-0.5 size-5 shrink-0 text-kita-green-700" aria-hidden />
+                        <Mail
+                            className="mt-0.5 size-5 shrink-0 text-kita-green-700"
+                            aria-hidden
+                        />
                         <div>
-                            <h2 className="text-sm font-semibold text-kita-navy-900">Email</h2>
+                            <h2 className="text-sm font-semibold text-kita-navy-900">
+                                Email
+                            </h2>
                             <a
                                 href={`mailto:${company.email}`}
                                 className="mt-1 block text-sm text-kita-navy-700 hover:text-kita-green-700"
@@ -80,17 +92,22 @@ export default function Contact() {
                     </div>
 
                     <div className="rounded-xl border border-kita-navy-100 bg-kita-navy-50/50 p-5">
-                        <h2 className="text-sm font-semibold text-kita-navy-900">Layanan</h2>
+                        <h2 className="text-sm font-semibold text-kita-navy-900">
+                            Layanan
+                        </h2>
                         <p className="mt-1.5 text-sm text-kita-navy-500">
-                            Melayani Pelatihan &amp; Uji Kompetensi perorangan (Public Class) maupun
-                            perusahaan (In-House Corporate Training).
+                            Melayani Pelatihan &amp; Uji Kompetensi perorangan
+                            (Public Class) maupun perusahaan (In-House Corporate
+                            Training).
                         </p>
                     </div>
                 </div>
 
                 <div className="lg:col-span-3">
                     <div className="rounded-xl border border-kita-navy-100 bg-white p-6">
-                        <h2 className="text-lg font-bold text-kita-navy-900">Kirim Pesan</h2>
+                        <h2 className="text-lg font-bold text-kita-navy-900">
+                            Kirim Pesan
+                        </h2>
 
                         {flash?.success && (
                             <p
@@ -101,32 +118,60 @@ export default function Contact() {
                             </p>
                         )}
 
-                        <Form {...store.form()} resetOnSuccess className="mt-5 space-y-4">
+                        <Form
+                            {...store.form()}
+                            resetOnSuccess
+                            className="mt-5 space-y-4"
+                        >
                             {({ processing, errors }) => (
                                 <>
                                     <div className="grid gap-4 sm:grid-cols-2">
                                         <div className="grid gap-1.5">
-                                            <Label htmlFor="name">Nama lengkap</Label>
-                                            <Input id="name" name="name" required />
+                                            <Label htmlFor="name">
+                                                Nama lengkap
+                                            </Label>
+                                            <Input
+                                                id="name"
+                                                name="name"
+                                                required
+                                            />
                                             <InputError message={errors.name} />
                                         </div>
                                         <div className="grid gap-1.5">
                                             <Label htmlFor="email">Email</Label>
-                                            <Input id="email" name="email" type="email" required />
-                                            <InputError message={errors.email} />
+                                            <Input
+                                                id="email"
+                                                name="email"
+                                                type="email"
+                                                required
+                                            />
+                                            <InputError
+                                                message={errors.email}
+                                            />
                                         </div>
                                     </div>
 
                                     <div className="grid gap-4 sm:grid-cols-2">
                                         <div className="grid gap-1.5">
-                                            <Label htmlFor="phone">Nomor telepon</Label>
+                                            <Label htmlFor="phone">
+                                                Nomor telepon
+                                            </Label>
                                             <Input id="phone" name="phone" />
-                                            <InputError message={errors.phone} />
+                                            <InputError
+                                                message={errors.phone}
+                                            />
                                         </div>
                                         <div className="grid gap-1.5">
-                                            <Label htmlFor="subject">Subjek</Label>
-                                            <Input id="subject" name="subject" />
-                                            <InputError message={errors.subject} />
+                                            <Label htmlFor="subject">
+                                                Subjek
+                                            </Label>
+                                            <Input
+                                                id="subject"
+                                                name="subject"
+                                            />
+                                            <InputError
+                                                message={errors.subject}
+                                            />
                                         </div>
                                     </div>
 

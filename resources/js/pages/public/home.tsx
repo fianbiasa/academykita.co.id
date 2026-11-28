@@ -15,7 +15,10 @@ import {
     Zap,
 } from 'lucide-react';
 import { BatchCard } from '@/components/public/batch-card';
-import { CategoryCard, type CategoryTint } from '@/components/public/category-card';
+import {
+    CategoryCard,
+    type CategoryTint,
+} from '@/components/public/category-card';
 import { EmptyState } from '@/components/public/empty-state';
 import { SchemeCard } from '@/components/public/scheme-card';
 import { SectionHeading } from '@/components/public/section-heading';
@@ -62,13 +65,23 @@ interface HomeProps {
 }
 
 /** Ikon dan tint kartu kategori, dipetakan dari slug bidang. */
-const FIELD_STYLE: Record<string, { icon: typeof HardHat; tint: CategoryTint }> = {
+const FIELD_STYLE: Record<
+    string,
+    { icon: typeof HardHat; tint: CategoryTint }
+> = {
     'k3-umum-migas': { icon: HardHat, tint: 'mint' },
     'k3-kelistrikan-pertambangan': { icon: Zap, tint: 'lemon' },
     'alat-berat-lifting-scaffolding': { icon: Construction, tint: 'sky' },
 };
 
-const FALLBACK_TINTS: CategoryTint[] = ['mint', 'lemon', 'rose', 'sky', 'lilac', 'sand'];
+const FALLBACK_TINTS: CategoryTint[] = [
+    'mint',
+    'lemon',
+    'rose',
+    'sky',
+    'lilac',
+    'sand',
+];
 
 const ADVANTAGES = [
     'Kurikulum 70% berbasis praktik lapangan nyata',
@@ -124,7 +137,10 @@ export default function Home({
                     <div>
                         <span className="inline-flex items-center gap-2 rounded-full bg-white/10 py-1.5 pr-4 pl-1.5 text-xs font-semibold text-white">
                             <span className="flex size-6 items-center justify-center rounded-full bg-kita-green-500">
-                                <ShieldCheck className="size-3.5 text-white" aria-hidden />
+                                <ShieldCheck
+                                    className="size-3.5 text-white"
+                                    aria-hidden
+                                />
                             </span>
                             Tempat Uji Kompetensi & Lembaga Pelatihan
                         </span>
@@ -135,9 +151,10 @@ export default function Home({
                         </h1>
 
                         <p className="mt-5 max-w-xl text-sm leading-relaxed text-kita-navy-100 md:text-base">
-                            Lembaga pelatihan profesional dan Tempat Uji Kompetensi bidang K3.
-                            Kurikulum berbasis praktik, diajar praktisi lapangan, diakhiri uji
-                            kompetensi bersertifikat nasional.
+                            Lembaga pelatihan profesional dan Tempat Uji
+                            Kompetensi bidang K3. Kurikulum berbasis praktik,
+                            diajar praktisi lapangan, diakhiri uji kompetensi
+                            bersertifikat nasional.
                         </p>
 
                         <div className="mt-8 flex flex-wrap gap-3">
@@ -152,7 +169,10 @@ export default function Home({
                                 className="flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-kita-navy-900 transition-colors hover:bg-kita-navy-50"
                             >
                                 <span className="flex size-6 items-center justify-center rounded-full bg-kita-green-500">
-                                    <Play className="size-3 fill-white text-white" aria-hidden />
+                                    <Play
+                                        className="size-3 fill-white text-white"
+                                        aria-hidden
+                                    />
                                 </span>
                                 Lihat Jadwal
                             </Link>
@@ -247,8 +267,17 @@ export default function Home({
                                     icon={style?.icon ?? HardHat}
                                     title={field.name}
                                     caption={`${field.schemesCount} skema pelatihan`}
-                                    href={schemeIndex({ query: { bidang: field.slug } }).url}
-                                    tint={style?.tint ?? FALLBACK_TINTS[index % FALLBACK_TINTS.length]}
+                                    href={
+                                        schemeIndex({
+                                            query: { bidang: field.slug },
+                                        }).url
+                                    }
+                                    tint={
+                                        style?.tint ??
+                                        FALLBACK_TINTS[
+                                            index % FALLBACK_TINTS.length
+                                        ]
+                                    }
                                 />
                             );
                         })}
@@ -303,9 +332,14 @@ export default function Home({
                             {ADVANTAGES.map((item) => (
                                 <li key={item} className="flex gap-3">
                                     <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-kita-green-500">
-                                        <Check className="size-3 text-white" aria-hidden />
+                                        <Check
+                                            className="size-3 text-white"
+                                            aria-hidden
+                                        />
                                     </span>
-                                    <span className="text-sm text-kita-navy-700">{item}</span>
+                                    <span className="text-sm text-kita-navy-700">
+                                        {item}
+                                    </span>
                                 </li>
                             ))}
                         </ul>
@@ -339,10 +373,16 @@ export default function Home({
                     />
 
                     <div className="mt-8">
-                        <Deferred data="featuredSchemes" fallback={<SkeletonGrid count={6} />}>
+                        <Deferred
+                            data="featuredSchemes"
+                            fallback={<SkeletonGrid count={6} />}
+                        >
                             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                                 {(featuredSchemes ?? []).map((scheme) => (
-                                    <SchemeCard key={scheme.code} scheme={scheme} />
+                                    <SchemeCard
+                                        key={scheme.code}
+                                        scheme={scheme}
+                                    />
                                 ))}
                             </div>
                         </Deferred>
@@ -369,11 +409,17 @@ export default function Home({
                     />
 
                     <div className="mt-8">
-                        <Deferred data="upcomingBatches" fallback={<SkeletonGrid count={4} />}>
+                        <Deferred
+                            data="upcomingBatches"
+                            fallback={<SkeletonGrid count={4} />}
+                        >
                             {(upcomingBatches ?? []).length > 0 ? (
                                 <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                                     {(upcomingBatches ?? []).map((batch) => (
-                                        <BatchCard key={batch.code} batch={batch} />
+                                        <BatchCard
+                                            key={batch.code}
+                                            batch={batch}
+                                        />
                                     ))}
                                 </div>
                             ) : (
@@ -412,7 +458,10 @@ export default function Home({
                                                     {item.name}
                                                 </span>
                                                 <span className="block text-xs text-kita-navy-500">
-                                                    {[item.job_title, item.company_name]
+                                                    {[
+                                                        item.job_title,
+                                                        item.company_name,
+                                                    ]
                                                         .filter(Boolean)
                                                         .join(' · ')}
                                                 </span>
@@ -483,7 +532,10 @@ export default function Home({
                 <div className="mx-auto max-w-6xl px-4">
                     <div className="flex flex-wrap items-center gap-6 rounded-3xl bg-kita-navy-900 px-8 py-10">
                         <span className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-kita-green-500">
-                            <GraduationCap className="size-8 text-white" aria-hidden />
+                            <GraduationCap
+                                className="size-8 text-white"
+                                aria-hidden
+                            />
                         </span>
 
                         <div className="min-w-0 flex-1">
@@ -491,8 +543,8 @@ export default function Home({
                                 Mulai Tingkatkan Kompetensi Anda Hari Ini
                             </h2>
                             <p className="mt-1.5 text-sm text-kita-navy-100">
-                                Buat akun gratis, pilih jadwal, dan lengkapi berkas pendaftaran
-                                secara daring.
+                                Buat akun gratis, pilih jadwal, dan lengkapi
+                                berkas pendaftaran secara daring.
                             </p>
                         </div>
 

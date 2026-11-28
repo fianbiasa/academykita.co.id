@@ -5,7 +5,13 @@ import { Pagination } from '@/components/public/pagination';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { formatDateRange, formatRupiah } from '@/lib/format';
-import { create, destroy, duplicate, edit, index } from '@/routes/admin/batches';
+import {
+    create,
+    destroy,
+    duplicate,
+    edit,
+    index,
+} from '@/routes/admin/batches';
 import type { Paginated } from '@/types/public';
 
 interface Row {
@@ -21,7 +27,10 @@ interface Row {
     isPrivate: boolean;
 }
 
-const STATUS_TONE: Record<string, 'neutral' | 'success' | 'warning' | 'danger'> = {
+const STATUS_TONE: Record<
+    string,
+    'neutral' | 'success' | 'warning' | 'danger'
+> = {
     draft: 'neutral',
     open: 'success',
     closed: 'warning',
@@ -48,7 +57,9 @@ export default function BatchAdminIndex({
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold">Batch & Jadwal</h1>
+                        <h1 className="text-xl font-semibold">
+                            Batch & Jadwal
+                        </h1>
                         <p className="mt-1 text-sm text-muted-foreground">
                             {batches.total} batch terdaftar
                         </p>
@@ -99,18 +110,31 @@ export default function BatchAdminIndex({
                         {
                             header: 'Skema',
                             cell: (row) => (
-                                <Link href={edit(row.id)} className="font-medium hover:underline">
+                                <Link
+                                    href={edit(row.id)}
+                                    className="font-medium hover:underline"
+                                >
                                     {row.schemeName}
                                 </Link>
                             ),
                         },
-                        { header: 'Tanggal', cell: (row) => formatDateRange(row.startDate, row.endDate) },
+                        {
+                            header: 'Tanggal',
+                            cell: (row) =>
+                                formatDateRange(row.startDate, row.endDate),
+                        },
                         { header: 'Kuota', cell: (row) => row.quota },
-                        { header: 'Harga', cell: (row) => formatRupiah(row.price) },
+                        {
+                            header: 'Harga',
+                            cell: (row) => formatRupiah(row.price),
+                        },
                         {
                             header: 'Status',
                             cell: (row) => (
-                                <StatusBadge label={row.statusLabel} tone={STATUS_TONE[row.status]} />
+                                <StatusBadge
+                                    label={row.statusLabel}
+                                    tone={STATUS_TONE[row.status]}
+                                />
                             ),
                         },
                         {
@@ -118,12 +142,17 @@ export default function BatchAdminIndex({
                             className: 'text-right',
                             cell: (row) => (
                                 <div className="flex justify-end gap-2">
-                                    <Link href={edit(row.id)} className="text-sm hover:underline">
+                                    <Link
+                                        href={edit(row.id)}
+                                        className="text-sm hover:underline"
+                                    >
                                         Ubah
                                     </Link>
                                     <button
                                         type="button"
-                                        onClick={() => router.post(duplicate(row.id).url)}
+                                        onClick={() =>
+                                            router.post(duplicate(row.id).url)
+                                        }
                                         className="text-sm hover:underline"
                                     >
                                         Salin
@@ -131,8 +160,14 @@ export default function BatchAdminIndex({
                                     <button
                                         type="button"
                                         onClick={() => {
-                                            if (confirm(`Arsipkan batch ${row.code}?`)) {
-                                                router.delete(destroy(row.id).url);
+                                            if (
+                                                confirm(
+                                                    `Arsipkan batch ${row.code}?`,
+                                                )
+                                            ) {
+                                                router.delete(
+                                                    destroy(row.id).url,
+                                                );
                                             }
                                         }}
                                         className="text-sm text-rose-600 hover:underline"

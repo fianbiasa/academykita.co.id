@@ -2,7 +2,11 @@ import { Form, Head, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { DataTable, StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
-import { SelectField, TextAreaField, TextField } from '@/components/admin/resource-field';
+import {
+    SelectField,
+    TextAreaField,
+    TextField,
+} from '@/components/admin/resource-field';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { formatDate } from '@/lib/format';
@@ -38,9 +42,12 @@ export default function PageIndex({ pages }: { pages: Page[] }) {
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold">Halaman Statis</h1>
+                        <h1 className="text-xl font-semibold">
+                            Halaman Statis
+                        </h1>
                         <p className="mt-1 text-sm text-muted-foreground">
-                            Kebijakan privasi, syarat &amp; ketentuan, dan halaman lain
+                            Kebijakan privasi, syarat &amp; ketentuan, dan
+                            halaman lain
                         </p>
                     </div>
                     <Button
@@ -58,21 +65,37 @@ export default function PageIndex({ pages }: { pages: Page[] }) {
                     rowKey={(row) => row.id}
                     empty="Belum ada halaman statis."
                     columns={[
-                        { header: 'Judul', cell: (row) => <span className="font-medium">{row.title}</span> },
+                        {
+                            header: 'Judul',
+                            cell: (row) => (
+                                <span className="font-medium">{row.title}</span>
+                            ),
+                        },
                         {
                             header: 'URL',
-                            cell: (row) => <span className="font-mono text-xs">/{row.slug}</span>,
+                            cell: (row) => (
+                                <span className="font-mono text-xs">
+                                    /{row.slug}
+                                </span>
+                            ),
                         },
                         {
                             header: 'Status',
                             cell: (row) => (
                                 <StatusBadge
                                     label={row.statusLabel}
-                                    tone={row.status === 'published' ? 'success' : 'neutral'}
+                                    tone={
+                                        row.status === 'published'
+                                            ? 'success'
+                                            : 'neutral'
+                                    }
                                 />
                             ),
                         },
-                        { header: 'Diperbarui', cell: (row) => formatDate(row.updatedAt) },
+                        {
+                            header: 'Diperbarui',
+                            cell: (row) => formatDate(row.updatedAt),
+                        },
                         {
                             header: 'Aksi',
                             className: 'text-right',
@@ -91,8 +114,14 @@ export default function PageIndex({ pages }: { pages: Page[] }) {
                                     <button
                                         type="button"
                                         onClick={() => {
-                                            if (confirm(`Hapus halaman "${row.title}"?`)) {
-                                                router.delete(destroy(row.id).url);
+                                            if (
+                                                confirm(
+                                                    `Hapus halaman "${row.title}"?`,
+                                                )
+                                            ) {
+                                                router.delete(
+                                                    destroy(row.id).url,
+                                                );
                                             }
                                         }}
                                         className="text-sm text-rose-600 hover:underline"
@@ -108,11 +137,15 @@ export default function PageIndex({ pages }: { pages: Page[] }) {
                 {(creating || editing) && (
                     <section className="rounded-xl border p-5">
                         <h2 className="text-base font-semibold">
-                            {editing ? `Ubah: ${editing.title}` : 'Tambah Halaman'}
+                            {editing
+                                ? `Ubah: ${editing.title}`
+                                : 'Tambah Halaman'}
                         </h2>
 
                         <Form
-                            {...(editing ? update.form(editing.id) : store.form())}
+                            {...(editing
+                                ? update.form(editing.id)
+                                : store.form())}
                             resetOnSuccess={!editing}
                             onSuccess={closeAll}
                             className="mt-4 space-y-4"
@@ -137,10 +170,18 @@ export default function PageIndex({ pages }: { pages: Page[] }) {
                                         <SelectField
                                             name="status"
                                             label="Status"
-                                            defaultValue={editing?.status ?? 'draft'}
+                                            defaultValue={
+                                                editing?.status ?? 'draft'
+                                            }
                                             options={[
-                                                { value: 'draft', label: 'Draf' },
-                                                { value: 'published', label: 'Terbit' },
+                                                {
+                                                    value: 'draft',
+                                                    label: 'Draf',
+                                                },
+                                                {
+                                                    value: 'published',
+                                                    label: 'Terbit',
+                                                },
                                             ]}
                                             error={errors.status}
                                         />
@@ -164,15 +205,24 @@ export default function PageIndex({ pages }: { pages: Page[] }) {
                                         <TextField
                                             name="meta_description"
                                             label="Meta description"
-                                            defaultValue={editing?.meta_description}
+                                            defaultValue={
+                                                editing?.meta_description
+                                            }
                                             error={errors.meta_description}
                                         />
                                     </div>
                                     <div className="flex gap-3">
-                                        <Button type="submit" disabled={processing}>
+                                        <Button
+                                            type="submit"
+                                            disabled={processing}
+                                        >
                                             {editing ? 'Simpan' : 'Tambah'}
                                         </Button>
-                                        <Button type="button" variant="outline" onClick={closeAll}>
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            onClick={closeAll}
+                                        >
                                             Batal
                                         </Button>
                                     </div>

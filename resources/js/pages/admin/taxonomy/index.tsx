@@ -31,7 +31,9 @@ export default function TaxonomyIndex({
     categories: Category[];
     tags: Tag[];
 }) {
-    const [editingCategory, setEditingCategory] = useState<Category | null>(null);
+    const [editingCategory, setEditingCategory] = useState<Category | null>(
+        null,
+    );
     const { errors } = usePage<{ errors: Record<string, string> }>().props;
 
     return (
@@ -48,7 +50,9 @@ export default function TaxonomyIndex({
                 )}
 
                 <div>
-                    <h1 className="text-xl font-semibold">Kategori & Tag Artikel</h1>
+                    <h1 className="text-xl font-semibold">
+                        Kategori & Tag Artikel
+                    </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
                         Pengelompokan artikel blog
                     </p>
@@ -63,12 +67,26 @@ export default function TaxonomyIndex({
                         empty="Belum ada kategori."
                         columns={[
                             { header: 'Urutan', cell: (row) => row.sort_order },
-                            { header: 'Nama', cell: (row) => <span className="font-medium">{row.name}</span> },
+                            {
+                                header: 'Nama',
+                                cell: (row) => (
+                                    <span className="font-medium">
+                                        {row.name}
+                                    </span>
+                                ),
+                            },
                             {
                                 header: 'Slug',
-                                cell: (row) => <span className="font-mono text-xs">{row.slug}</span>,
+                                cell: (row) => (
+                                    <span className="font-mono text-xs">
+                                        {row.slug}
+                                    </span>
+                                ),
                             },
-                            { header: 'Artikel', cell: (row) => row.postsCount },
+                            {
+                                header: 'Artikel',
+                                cell: (row) => row.postsCount,
+                            },
                             {
                                 header: 'Aksi',
                                 className: 'text-right',
@@ -76,7 +94,9 @@ export default function TaxonomyIndex({
                                     <div className="flex justify-end gap-2">
                                         <button
                                             type="button"
-                                            onClick={() => setEditingCategory(row)}
+                                            onClick={() =>
+                                                setEditingCategory(row)
+                                            }
                                             className="text-sm hover:underline"
                                         >
                                             Ubah
@@ -84,8 +104,16 @@ export default function TaxonomyIndex({
                                         <button
                                             type="button"
                                             onClick={() => {
-                                                if (confirm(`Hapus kategori "${row.name}"?`)) {
-                                                    router.delete(categoryRoutes.destroy(row.id).url);
+                                                if (
+                                                    confirm(
+                                                        `Hapus kategori "${row.name}"?`,
+                                                    )
+                                                ) {
+                                                    router.delete(
+                                                        categoryRoutes.destroy(
+                                                            row.id,
+                                                        ).url,
+                                                    );
                                                 }
                                             }}
                                             className="text-sm text-rose-600 hover:underline"
@@ -100,7 +128,9 @@ export default function TaxonomyIndex({
 
                     <div className="rounded-xl border p-5">
                         <h3 className="text-sm font-semibold">
-                            {editingCategory ? `Ubah kategori: ${editingCategory.name}` : 'Tambah kategori'}
+                            {editingCategory
+                                ? `Ubah kategori: ${editingCategory.name}`
+                                : 'Tambah kategori'}
                         </h3>
 
                         <Form
@@ -133,7 +163,9 @@ export default function TaxonomyIndex({
                                             label="Urutan"
                                             type="number"
                                             min={0}
-                                            defaultValue={editingCategory?.sort_order ?? 0}
+                                            defaultValue={
+                                                editingCategory?.sort_order ?? 0
+                                            }
                                             error={formErrors.sort_order}
                                         />
                                     </div>
@@ -141,19 +173,29 @@ export default function TaxonomyIndex({
                                         name="description"
                                         label="Deskripsi"
                                         rows={2}
-                                        defaultValue={editingCategory?.description}
+                                        defaultValue={
+                                            editingCategory?.description
+                                        }
                                         error={formErrors.description}
                                     />
                                     <div className="flex gap-3">
-                                        <Button type="submit" size="sm" disabled={processing}>
-                                            {editingCategory ? 'Simpan' : 'Tambah'}
+                                        <Button
+                                            type="submit"
+                                            size="sm"
+                                            disabled={processing}
+                                        >
+                                            {editingCategory
+                                                ? 'Simpan'
+                                                : 'Tambah'}
                                         </Button>
                                         {editingCategory && (
                                             <Button
                                                 type="button"
                                                 size="sm"
                                                 variant="outline"
-                                                onClick={() => setEditingCategory(null)}
+                                                onClick={() =>
+                                                    setEditingCategory(null)
+                                                }
                                             >
                                                 Batal
                                             </Button>
@@ -182,8 +224,15 @@ export default function TaxonomyIndex({
                                     <button
                                         type="button"
                                         onClick={() => {
-                                            if (confirm(`Hapus tag "${tag.name}"?`)) {
-                                                router.delete(tagRoutes.destroy(tag.id).url);
+                                            if (
+                                                confirm(
+                                                    `Hapus tag "${tag.name}"?`,
+                                                )
+                                            ) {
+                                                router.delete(
+                                                    tagRoutes.destroy(tag.id)
+                                                        .url,
+                                                );
                                             }
                                         }}
                                         aria-label={`Hapus tag ${tag.name}`}
@@ -194,13 +243,19 @@ export default function TaxonomyIndex({
                                 </span>
                             ))
                         ) : (
-                            <p className="text-sm text-muted-foreground">Belum ada tag.</p>
+                            <p className="text-sm text-muted-foreground">
+                                Belum ada tag.
+                            </p>
                         )}
                     </div>
 
                     <div className="rounded-xl border p-5">
                         <h3 className="text-sm font-semibold">Tambah tag</h3>
-                        <Form {...tagRoutes.store.form()} resetOnSuccess className="mt-3 space-y-4">
+                        <Form
+                            {...tagRoutes.store.form()}
+                            resetOnSuccess
+                            className="mt-3 space-y-4"
+                        >
                             {({ processing, errors: formErrors }) => (
                                 <>
                                     <div className="grid gap-4 sm:grid-cols-2">
@@ -217,7 +272,11 @@ export default function TaxonomyIndex({
                                             required
                                         />
                                     </div>
-                                    <Button type="submit" size="sm" disabled={processing}>
+                                    <Button
+                                        type="submit"
+                                        size="sm"
+                                        disabled={processing}
+                                    >
                                         Tambah Tag
                                     </Button>
                                 </>

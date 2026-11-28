@@ -59,7 +59,8 @@ const FOOTER_LINKS = [
 ];
 
 export default function PublicLayout({ children }: PropsWithChildren) {
-    const { company, auth } = usePage<{ company: CompanyInfo; auth: Auth }>().props;
+    const { company, auth } = usePage<{ company: CompanyInfo; auth: Auth }>()
+        .props;
     const [menuOpen, setMenuOpen] = useState(false);
 
     const whatsapp = (company?.whatsapp ?? '').replace(/\D/g, '');
@@ -126,7 +127,10 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                             diulang sebagai teks terpisah di sebelahnya. */}
                         <img
                             src="/images/logo-kita.png"
-                            alt={company?.legalName ?? 'Kompetensi Indonesia Training Academy'}
+                            alt={
+                                company?.legalName ??
+                                'Kompetensi Indonesia Training Academy'
+                            }
                             width={640}
                             height={144}
                             className="h-9 w-auto md:h-10"
@@ -186,7 +190,11 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                             aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'}
                             aria-expanded={menuOpen}
                         >
-                            {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+                            {menuOpen ? (
+                                <X className="size-5" />
+                            ) : (
+                                <Menu className="size-5" />
+                            )}
                         </button>
                     </div>
                 </div>
@@ -223,7 +231,10 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                     <div>
                         <img
                             src="/images/logo-kita-light.png"
-                            alt={company?.legalName ?? 'Kompetensi Indonesia Training Academy'}
+                            alt={
+                                company?.legalName ??
+                                'Kompetensi Indonesia Training Academy'
+                            }
                             width={640}
                             height={144}
                             loading="lazy"
@@ -239,7 +250,9 @@ export default function PublicLayout({ children }: PropsWithChildren) {
 
                     {FOOTER_LINKS.map((group) => (
                         <div key={group.title}>
-                            <p className="text-sm font-bold text-white">{group.title}</p>
+                            <p className="text-sm font-bold text-white">
+                                {group.title}
+                            </p>
                             <ul className="mt-4 space-y-2.5 text-sm">
                                 {group.items.map((item) => (
                                     <li key={item.label}>
@@ -256,9 +269,12 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                     ))}
 
                     <div>
-                        <p className="text-sm font-bold text-white">Hubungi Kami</p>
+                        <p className="text-sm font-bold text-white">
+                            Hubungi Kami
+                        </p>
                         <p className="mt-4 text-sm">
-                            Konsultasi gratis seputar program pelatihan dan uji kompetensi.
+                            Konsultasi gratis seputar program pelatihan dan uji
+                            kompetensi.
                         </p>
 
                         <a
@@ -289,14 +305,20 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                 <div className="border-t border-white/10">
                     <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-kita-navy-200 sm:flex-row sm:items-center sm:justify-between">
                         <p>
-                            &copy; {new Date().getFullYear()} {company?.legalName}. Hak cipta
-                            dilindungi.
+                            &copy; {new Date().getFullYear()}{' '}
+                            {company?.legalName}. Hak cipta dilindungi.
                         </p>
                         <div className="flex flex-wrap gap-4">
-                            <Link href="/kebijakan-privasi" className="hover:text-kita-green-500">
+                            <Link
+                                href="/kebijakan-privasi"
+                                className="hover:text-kita-green-500"
+                            >
                                 Kebijakan Privasi
                             </Link>
-                            <Link href="/syarat-ketentuan" className="hover:text-kita-green-500">
+                            <Link
+                                href="/syarat-ketentuan"
+                                className="hover:text-kita-green-500"
+                            >
                                 Syarat & Ketentuan
                             </Link>
                             <a

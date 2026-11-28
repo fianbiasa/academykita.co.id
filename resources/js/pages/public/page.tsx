@@ -23,7 +23,9 @@ export default function StaticPage({ page }: Props) {
             </Head>
 
             <div className="mx-auto max-w-3xl px-4 py-12">
-                <h1 className="text-3xl font-bold text-kita-navy-900">{page.title}</h1>
+                <h1 className="text-3xl font-bold text-kita-navy-900">
+                    {page.title}
+                </h1>
                 {page.updatedAt && (
                     <p className="mt-2 text-xs text-kita-navy-500">
                         Terakhir diperbarui {formatDate(page.updatedAt)}
@@ -38,4 +40,6 @@ export default function StaticPage({ page }: Props) {
     );
 }
 
-StaticPage.layout = (page: React.ReactNode) => <PublicLayout>{page}</PublicLayout>;
+StaticPage.layout = (page: React.ReactNode) => (
+    <PublicLayout>{page}</PublicLayout>
+);

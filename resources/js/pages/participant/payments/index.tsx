@@ -29,7 +29,9 @@ export default function PaymentIndex({ payments }: { payments: Row[] }) {
 
                 <div>
                     <h1 className={text.pageTitle}>Pembayaran & Invoice</h1>
-                    <p className={`mt-1 ${text.muted}`}>{payments.length} tagihan</p>
+                    <p className={`mt-1 ${text.muted}`}>
+                        {payments.length} tagihan
+                    </p>
                 </div>
 
                 {payments.length > 0 ? (
@@ -40,9 +42,14 @@ export default function PaymentIndex({ payments }: { payments: Row[] }) {
                                 href={show(payment.invoiceNumber)}
                                 className={`${surface.card} flex flex-wrap items-center gap-4 p-5 transition-colors hover:border-foreground/25`}
                             >
-                                <Receipt className="size-5 text-muted-foreground" aria-hidden />
+                                <Receipt
+                                    className="size-5 text-muted-foreground"
+                                    aria-hidden
+                                />
                                 <div className="min-w-0 flex-1">
-                                    <p className={text.mono}>{payment.invoiceNumber}</p>
+                                    <p className={text.mono}>
+                                        {payment.invoiceNumber}
+                                    </p>
                                     <p className="mt-0.5 text-sm text-muted-foreground">
                                         {payment.providerLabel} · dibuat{' '}
                                         {formatDate(payment.createdAt)}

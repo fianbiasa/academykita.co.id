@@ -2,7 +2,11 @@ import { Form, Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { DataTable, StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
-import { CheckboxField, TextAreaField, TextField } from '@/components/admin/resource-field';
+import {
+    CheckboxField,
+    TextAreaField,
+    TextField,
+} from '@/components/admin/resource-field';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { destroy, store, update } from '@/routes/admin/fields';
@@ -44,9 +48,12 @@ export default function FieldIndex({ fields }: { fields: Field[] }) {
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold">Bidang Pelatihan</h1>
+                        <h1 className="text-xl font-semibold">
+                            Bidang Pelatihan
+                        </h1>
                         <p className="mt-1 text-sm text-muted-foreground">
-                            Pengelompokan tingkat atas katalog · {fields.length} bidang
+                            Pengelompokan tingkat atas katalog · {fields.length}{' '}
+                            bidang
                         </p>
                     </div>
                     <Button
@@ -80,15 +87,28 @@ export default function FieldIndex({ fields }: { fields: Field[] }) {
                         },
                         {
                             header: 'Slug',
-                            cell: (row) => <span className="font-mono text-xs">{row.slug}</span>,
+                            cell: (row) => (
+                                <span className="font-mono text-xs">
+                                    {row.slug}
+                                </span>
+                            ),
                         },
-                        { header: 'Skema', cell: (row) => `${row.schemesCount} skema` },
+                        {
+                            header: 'Skema',
+                            cell: (row) => `${row.schemesCount} skema`,
+                        },
                         {
                             header: 'Status',
                             cell: (row) => (
                                 <StatusBadge
-                                    label={row.is_published ? 'Terbit' : 'Tersembunyi'}
-                                    tone={row.is_published ? 'success' : 'neutral'}
+                                    label={
+                                        row.is_published
+                                            ? 'Terbit'
+                                            : 'Tersembunyi'
+                                    }
+                                    tone={
+                                        row.is_published ? 'success' : 'neutral'
+                                    }
                                 />
                             ),
                         },
@@ -110,8 +130,14 @@ export default function FieldIndex({ fields }: { fields: Field[] }) {
                                     <button
                                         type="button"
                                         onClick={() => {
-                                            if (confirm(`Hapus bidang "${row.name}"?`)) {
-                                                router.delete(destroy(row.id).url);
+                                            if (
+                                                confirm(
+                                                    `Hapus bidang "${row.name}"?`,
+                                                )
+                                            ) {
+                                                router.delete(
+                                                    destroy(row.id).url,
+                                                );
                                             }
                                         }}
                                         className="text-sm text-rose-600 hover:underline"
@@ -127,11 +153,15 @@ export default function FieldIndex({ fields }: { fields: Field[] }) {
                 {(creating || editing) && (
                     <section className="rounded-xl border p-5">
                         <h2 className="text-base font-semibold">
-                            {editing ? `Ubah: ${editing.name}` : 'Tambah Bidang'}
+                            {editing
+                                ? `Ubah: ${editing.name}`
+                                : 'Tambah Bidang'}
                         </h2>
 
                         <Form
-                            {...(editing ? update.form(editing.id) : store.form())}
+                            {...(editing
+                                ? update.form(editing.id)
+                                : store.form())}
                             resetOnSuccess={!editing}
                             onSuccess={closeAll}
                             className="mt-4 space-y-4"
@@ -172,7 +202,9 @@ export default function FieldIndex({ fields }: { fields: Field[] }) {
                                             label="Urutan"
                                             type="number"
                                             min={0}
-                                            defaultValue={editing?.sort_order ?? 0}
+                                            defaultValue={
+                                                editing?.sort_order ?? 0
+                                            }
                                             error={formErrors.sort_order}
                                         />
                                     </div>
@@ -186,13 +218,22 @@ export default function FieldIndex({ fields }: { fields: Field[] }) {
                                     <CheckboxField
                                         name="is_published"
                                         label="Tampilkan di situs publik"
-                                        defaultChecked={editing?.is_published ?? true}
+                                        defaultChecked={
+                                            editing?.is_published ?? true
+                                        }
                                     />
                                     <div className="flex gap-3">
-                                        <Button type="submit" disabled={processing}>
+                                        <Button
+                                            type="submit"
+                                            disabled={processing}
+                                        >
                                             {editing ? 'Simpan' : 'Tambah'}
                                         </Button>
-                                        <Button type="button" variant="outline" onClick={closeAll}>
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            onClick={closeAll}
+                                        >
                                             Batal
                                         </Button>
                                     </div>

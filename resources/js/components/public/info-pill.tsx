@@ -16,7 +16,13 @@ interface InfoPillProps {
  * nomor kontak — selalu ditulis dengan warna emas agar menjadi hal pertama
  * yang dibaca mata.
  */
-export function InfoPill({ icon: Icon, label, value, caption, tone = 'dark' }: InfoPillProps) {
+export function InfoPill({
+    icon: Icon,
+    label,
+    value,
+    caption,
+    tone = 'dark',
+}: InfoPillProps) {
     const dark = tone === 'dark';
 
     return (
@@ -34,8 +40,8 @@ export function InfoPill({ icon: Icon, label, value, caption, tone = 'dark' }: I
             <div
                 className={
                     dark
-                        ? '-ml-7 flex min-w-0 flex-1 flex-col justify-center rounded-r-full rounded-l-2xl bg-kita-navy-700 py-2.5 pr-6 pl-10 text-white'
-                        : '-ml-7 flex min-w-0 flex-1 flex-col justify-center rounded-r-full rounded-l-2xl bg-white/10 py-2.5 pr-6 pl-10 text-white'
+                        ? '-ml-7 flex min-w-0 flex-1 flex-col justify-center rounded-l-2xl rounded-r-full bg-kita-navy-700 py-2.5 pr-6 pl-10 text-white'
+                        : '-ml-7 flex min-w-0 flex-1 flex-col justify-center rounded-l-2xl rounded-r-full bg-white/10 py-2.5 pr-6 pl-10 text-white'
                 }
             >
                 <p className="text-[11px] font-semibold tracking-wide uppercase opacity-90">
@@ -67,9 +73,13 @@ export function FeatureMark({ icon: Icon, title, subtitle }: FeatureMarkProps) {
                 <Icon className="size-5" aria-hidden />
             </span>
             <div>
-                <p className="text-sm leading-tight font-semibold text-kita-navy-900">{title}</p>
+                <p className="text-sm leading-tight font-semibold text-kita-navy-900">
+                    {title}
+                </p>
                 {subtitle && (
-                    <p className="text-sm leading-tight text-kita-navy-900">{subtitle}</p>
+                    <p className="text-sm leading-tight text-kita-navy-900">
+                        {subtitle}
+                    </p>
                 )}
             </div>
         </div>

@@ -29,8 +29,9 @@ export default function Corporate({ schemes, benefits }: Props) {
                         Pelatihan K3 untuk tim Anda, di lokasi dan jadwal Anda
                     </h1>
                     <p className="mt-4 max-w-2xl text-sm text-kita-navy-100">
-                        Materi disusun mengikuti risiko dan proses kerja nyata di perusahaan Anda,
-                        diakhiri uji kompetensi bersama LSP mitra.
+                        Materi disusun mengikuti risiko dan proses kerja nyata
+                        di perusahaan Anda, diakhiri uji kompetensi bersama LSP
+                        mitra.
                     </p>
                 </div>
             </div>
@@ -45,7 +46,9 @@ export default function Corporate({ schemes, benefits }: Props) {
                             <h3 className="text-base font-semibold text-kita-navy-900">
                                 {benefit.title}
                             </h3>
-                            <p className="mt-2 text-sm text-kita-navy-500">{benefit.description}</p>
+                            <p className="mt-2 text-sm text-kita-navy-500">
+                                {benefit.description}
+                            </p>
                         </div>
                     ))}
                 </div>
@@ -77,39 +80,72 @@ export default function Corporate({ schemes, benefits }: Props) {
                         {({ processing, errors }) => (
                             <>
                                 <div className="grid gap-1.5">
-                                    <Label htmlFor="company_name">Nama perusahaan</Label>
-                                    <Input id="company_name" name="company_name" required />
+                                    <Label htmlFor="company_name">
+                                        Nama perusahaan
+                                    </Label>
+                                    <Input
+                                        id="company_name"
+                                        name="company_name"
+                                        required
+                                    />
                                     <InputError message={errors.company_name} />
                                 </div>
 
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <div className="grid gap-1.5">
-                                        <Label htmlFor="contact_name">Nama penanggung jawab</Label>
-                                        <Input id="contact_name" name="contact_name" required />
-                                        <InputError message={errors.contact_name} />
+                                        <Label htmlFor="contact_name">
+                                            Nama penanggung jawab
+                                        </Label>
+                                        <Input
+                                            id="contact_name"
+                                            name="contact_name"
+                                            required
+                                        />
+                                        <InputError
+                                            message={errors.contact_name}
+                                        />
                                     </div>
                                     <div className="grid gap-1.5">
-                                        <Label htmlFor="contact_position">Jabatan</Label>
-                                        <Input id="contact_position" name="contact_position" />
-                                        <InputError message={errors.contact_position} />
+                                        <Label htmlFor="contact_position">
+                                            Jabatan
+                                        </Label>
+                                        <Input
+                                            id="contact_position"
+                                            name="contact_position"
+                                        />
+                                        <InputError
+                                            message={errors.contact_position}
+                                        />
                                     </div>
                                 </div>
 
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <div className="grid gap-1.5">
-                                        <Label htmlFor="contact_email">Email</Label>
+                                        <Label htmlFor="contact_email">
+                                            Email
+                                        </Label>
                                         <Input
                                             id="contact_email"
                                             name="contact_email"
                                             type="email"
                                             required
                                         />
-                                        <InputError message={errors.contact_email} />
+                                        <InputError
+                                            message={errors.contact_email}
+                                        />
                                     </div>
                                     <div className="grid gap-1.5">
-                                        <Label htmlFor="contact_phone">Nomor telepon</Label>
-                                        <Input id="contact_phone" name="contact_phone" required />
-                                        <InputError message={errors.contact_phone} />
+                                        <Label htmlFor="contact_phone">
+                                            Nomor telepon
+                                        </Label>
+                                        <Input
+                                            id="contact_phone"
+                                            name="contact_phone"
+                                            required
+                                        />
+                                        <InputError
+                                            message={errors.contact_phone}
+                                        />
                                     </div>
                                 </div>
 
@@ -123,17 +159,26 @@ export default function Corporate({ schemes, benefits }: Props) {
                                             name="training_scheme_id"
                                             className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs"
                                         >
-                                            <option value="">Belum menentukan</option>
+                                            <option value="">
+                                                Belum menentukan
+                                            </option>
                                             {schemes.map((scheme) => (
-                                                <option key={scheme.id} value={scheme.id}>
+                                                <option
+                                                    key={scheme.id}
+                                                    value={scheme.id}
+                                                >
                                                     {scheme.name}
                                                 </option>
                                             ))}
                                         </select>
-                                        <InputError message={errors.training_scheme_id} />
+                                        <InputError
+                                            message={errors.training_scheme_id}
+                                        />
                                     </div>
                                     <div className="grid gap-1.5">
-                                        <Label htmlFor="participant_count">Jumlah peserta</Label>
+                                        <Label htmlFor="participant_count">
+                                            Jumlah peserta
+                                        </Label>
                                         <Input
                                             id="participant_count"
                                             name="participant_count"
@@ -141,7 +186,9 @@ export default function Corporate({ schemes, benefits }: Props) {
                                             min={1}
                                             max={500}
                                         />
-                                        <InputError message={errors.participant_count} />
+                                        <InputError
+                                            message={errors.participant_count}
+                                        />
                                     </div>
                                 </div>
 
@@ -155,32 +202,57 @@ export default function Corporate({ schemes, benefits }: Props) {
                                             name="preferred_start_date"
                                             type="date"
                                         />
-                                        <InputError message={errors.preferred_start_date} />
+                                        <InputError
+                                            message={
+                                                errors.preferred_start_date
+                                            }
+                                        />
                                     </div>
                                     <div className="grid gap-1.5">
-                                        <Label htmlFor="delivery_mode">Metode pelaksanaan</Label>
+                                        <Label htmlFor="delivery_mode">
+                                            Metode pelaksanaan
+                                        </Label>
                                         <select
                                             id="delivery_mode"
                                             name="delivery_mode"
                                             className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs"
                                         >
-                                            <option value="">Belum menentukan</option>
-                                            <option value="offline">Tatap muka</option>
-                                            <option value="online">Daring</option>
-                                            <option value="hybrid">Hibrida</option>
+                                            <option value="">
+                                                Belum menentukan
+                                            </option>
+                                            <option value="offline">
+                                                Tatap muka
+                                            </option>
+                                            <option value="online">
+                                                Daring
+                                            </option>
+                                            <option value="hybrid">
+                                                Hibrida
+                                            </option>
                                         </select>
-                                        <InputError message={errors.delivery_mode} />
+                                        <InputError
+                                            message={errors.delivery_mode}
+                                        />
                                     </div>
                                 </div>
 
                                 <div className="grid gap-1.5">
-                                    <Label htmlFor="preferred_location">Lokasi pelaksanaan</Label>
-                                    <Input id="preferred_location" name="preferred_location" />
-                                    <InputError message={errors.preferred_location} />
+                                    <Label htmlFor="preferred_location">
+                                        Lokasi pelaksanaan
+                                    </Label>
+                                    <Input
+                                        id="preferred_location"
+                                        name="preferred_location"
+                                    />
+                                    <InputError
+                                        message={errors.preferred_location}
+                                    />
                                 </div>
 
                                 <div className="grid gap-1.5">
-                                    <Label htmlFor="message">Kebutuhan tambahan</Label>
+                                    <Label htmlFor="message">
+                                        Kebutuhan tambahan
+                                    </Label>
                                     <textarea
                                         id="message"
                                         name="message"
@@ -202,4 +274,6 @@ export default function Corporate({ schemes, benefits }: Props) {
     );
 }
 
-Corporate.layout = (page: React.ReactNode) => <PublicLayout>{page}</PublicLayout>;
+Corporate.layout = (page: React.ReactNode) => (
+    <PublicLayout>{page}</PublicLayout>
+);

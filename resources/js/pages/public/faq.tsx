@@ -16,7 +16,9 @@ export default function Faq({ groups, groupLabels }: Props) {
 
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
-                    <h1 className="text-3xl font-bold text-white">Pertanyaan Umum</h1>
+                    <h1 className="text-3xl font-bold text-white">
+                        Pertanyaan Umum
+                    </h1>
                 </div>
             </div>
 

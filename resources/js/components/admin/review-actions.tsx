@@ -29,11 +29,17 @@ export function ReviewActions({
 
     if (rejecting) {
         return (
-            <Form {...rejectForm} onSuccess={() => setRejecting(false)} className="space-y-2">
+            <Form
+                {...rejectForm}
+                onSuccess={() => setRejecting(false)}
+                className="space-y-2"
+            >
                 {({ processing, errors }) => (
                     <>
                         {rejectHint && (
-                            <p className="text-xs text-muted-foreground">{rejectHint}</p>
+                            <p className="text-xs text-muted-foreground">
+                                {rejectHint}
+                            </p>
                         )}
                         <textarea
                             name="reason"
@@ -44,10 +50,17 @@ export function ReviewActions({
                             className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
                         />
                         {errors.reason && (
-                            <p className="text-xs text-rose-600">{errors.reason}</p>
+                            <p className="text-xs text-rose-600">
+                                {errors.reason}
+                            </p>
                         )}
                         <div className="flex gap-2">
-                            <Button type="submit" size="sm" variant="destructive" disabled={processing}>
+                            <Button
+                                type="submit"
+                                size="sm"
+                                variant="destructive"
+                                disabled={processing}
+                            >
                                 Kirim Penolakan
                             </Button>
                             <Button
@@ -69,7 +82,11 @@ export function ReviewActions({
         <div className="flex gap-2">
             <Form {...approveForm}>
                 {({ processing }) => (
-                    <Button type="submit" size="sm" disabled={processing || disabled}>
+                    <Button
+                        type="submit"
+                        size="sm"
+                        disabled={processing || disabled}
+                    >
                         <Check className="size-3.5" aria-hidden />
                         Setujui
                     </Button>

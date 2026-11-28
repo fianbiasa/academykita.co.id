@@ -39,12 +39,33 @@ interface Props {
     }[];
 }
 
-export default function AdminDashboard({ stats, startingSoon, underMinimum, recentInquiries }: Props) {
+export default function AdminDashboard({
+    stats,
+    startingSoon,
+    underMinimum,
+    recentInquiries,
+}: Props) {
     const cards = [
-        { label: 'Batch dibuka', value: stats.openBatches, href: batchesIndex({ query: { status: 'open' } }) },
-        { label: 'Batch berjalan', value: stats.runningBatches, href: batchesIndex({ query: { status: 'running' } }) },
-        { label: 'Permintaan korporat baru', value: stats.newInquiries, href: inquiriesIndex({ query: { status: 'new' } }) },
-        { label: 'Pesan belum dibaca', value: stats.newMessages, href: messagesIndex({ query: { status: 'new' } }) },
+        {
+            label: 'Batch dibuka',
+            value: stats.openBatches,
+            href: batchesIndex({ query: { status: 'open' } }),
+        },
+        {
+            label: 'Batch berjalan',
+            value: stats.runningBatches,
+            href: batchesIndex({ query: { status: 'running' } }),
+        },
+        {
+            label: 'Permintaan korporat baru',
+            value: stats.newInquiries,
+            href: inquiriesIndex({ query: { status: 'new' } }),
+        },
+        {
+            label: 'Pesan belum dibaca',
+            value: stats.newMessages,
+            href: messagesIndex({ query: { status: 'new' } }),
+        },
     ];
 
     return (
@@ -55,7 +76,9 @@ export default function AdminDashboard({ stats, startingSoon, underMinimum, rece
                 <Flash />
 
                 <div>
-                    <h1 className="text-xl font-semibold">Dashboard Operasional</h1>
+                    <h1 className="text-xl font-semibold">
+                        Dashboard Operasional
+                    </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
                         Ringkasan yang perlu ditindaklanjuti hari ini.
                     </p>
@@ -68,24 +91,45 @@ export default function AdminDashboard({ stats, startingSoon, underMinimum, rece
                             href={card.href}
                             className="rounded-xl border p-5 transition-colors hover:border-foreground/20"
                         >
-                            <p className="text-sm text-muted-foreground">{card.label}</p>
-                            <p className="mt-2 text-3xl font-bold">{card.value}</p>
+                            <p className="text-sm text-muted-foreground">
+                                {card.label}
+                            </p>
+                            <p className="mt-2 text-3xl font-bold">
+                                {card.value}
+                            </p>
                         </Link>
                     ))}
                 </div>
 
                 <section>
-                    <h2 className="mb-3 text-base font-semibold">Batch dimulai dalam 7 hari</h2>
+                    <h2 className="mb-3 text-base font-semibold">
+                        Batch dimulai dalam 7 hari
+                    </h2>
                     <DataTable
                         rows={startingSoon}
                         rowKey={(row) => row.code}
                         empty="Tidak ada batch yang dimulai minggu ini."
                         columns={[
-                            { header: 'Kode', cell: (row) => <span className="font-mono text-xs">{row.code}</span> },
+                            {
+                                header: 'Kode',
+                                cell: (row) => (
+                                    <span className="font-mono text-xs">
+                                        {row.code}
+                                    </span>
+                                ),
+                            },
                             { header: 'Skema', cell: (row) => row.schemeName },
-                            { header: 'Mulai', cell: (row) => formatDate(row.startDate) },
+                            {
+                                header: 'Mulai',
+                                cell: (row) => formatDate(row.startDate),
+                            },
                             { header: 'Kuota', cell: (row) => row.quota },
-                            { header: 'Status', cell: (row) => <StatusBadge label={row.status} /> },
+                            {
+                                header: 'Status',
+                                cell: (row) => (
+                                    <StatusBadge label={row.status} />
+                                ),
+                            },
                         ]}
                     />
                 </section>
@@ -93,34 +137,71 @@ export default function AdminDashboard({ stats, startingSoon, underMinimum, rece
                 {underMinimum.length > 0 && (
                     <section>
                         <h2 className="mb-3 text-base font-semibold">
-                            Perlu perhatian: belum tentu memenuhi peserta minimum
+                            Perlu perhatian: belum tentu memenuhi peserta
+                            minimum
                         </h2>
                         <DataTable
                             rows={underMinimum}
                             rowKey={(row) => row.code}
                             empty=""
                             columns={[
-                                { header: 'Kode', cell: (row) => <span className="font-mono text-xs">{row.code}</span> },
-                                { header: 'Skema', cell: (row) => row.schemeName },
-                                { header: 'Mulai', cell: (row) => formatDate(row.startDate) },
-                                { header: 'Minimum', cell: (row) => `${row.minParticipants} peserta` },
+                                {
+                                    header: 'Kode',
+                                    cell: (row) => (
+                                        <span className="font-mono text-xs">
+                                            {row.code}
+                                        </span>
+                                    ),
+                                },
+                                {
+                                    header: 'Skema',
+                                    cell: (row) => row.schemeName,
+                                },
+                                {
+                                    header: 'Mulai',
+                                    cell: (row) => formatDate(row.startDate),
+                                },
+                                {
+                                    header: 'Minimum',
+                                    cell: (row) =>
+                                        `${row.minParticipants} peserta`,
+                                },
                             ]}
                         />
                     </section>
                 )}
 
                 <section>
-                    <h2 className="mb-3 text-base font-semibold">Permintaan korporat terbaru</h2>
+                    <h2 className="mb-3 text-base font-semibold">
+                        Permintaan korporat terbaru
+                    </h2>
                     <DataTable
                         rows={recentInquiries}
                         rowKey={(row) => row.id}
                         empty="Belum ada permintaan korporat yang menunggu."
                         columns={[
-                            { header: 'Perusahaan', cell: (row) => row.companyName },
+                            {
+                                header: 'Perusahaan',
+                                cell: (row) => row.companyName,
+                            },
                             { header: 'PIC', cell: (row) => row.contactName },
-                            { header: 'Peserta', cell: (row) => row.participantCount ?? '-' },
-                            { header: 'Status', cell: (row) => <StatusBadge label={row.status} tone="warning" /> },
-                            { header: 'Masuk', cell: (row) => formatDate(row.createdAt) },
+                            {
+                                header: 'Peserta',
+                                cell: (row) => row.participantCount ?? '-',
+                            },
+                            {
+                                header: 'Status',
+                                cell: (row) => (
+                                    <StatusBadge
+                                        label={row.status}
+                                        tone="warning"
+                                    />
+                                ),
+                            },
+                            {
+                                header: 'Masuk',
+                                cell: (row) => formatDate(row.createdAt),
+                            },
                         ]}
                     />
                 </section>
@@ -130,5 +211,7 @@ export default function AdminDashboard({ stats, startingSoon, underMinimum, rece
 }
 
 AdminDashboard.layout = (page: React.ReactNode) => (
-    <AppLayout breadcrumbs={[{ title: 'Dashboard', href: '/admin' }]}>{page}</AppLayout>
+    <AppLayout breadcrumbs={[{ title: 'Dashboard', href: '/admin' }]}>
+        {page}
+    </AppLayout>
 );

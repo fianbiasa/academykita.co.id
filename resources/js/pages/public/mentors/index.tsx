@@ -20,10 +20,13 @@ export default function MentorIndex({ mentors }: { mentors: Mentor[] }) {
 
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
-                    <h1 className="text-3xl font-bold text-white">Pengajar & Asesor</h1>
+                    <h1 className="text-3xl font-bold text-white">
+                        Pengajar & Asesor
+                    </h1>
                     <p className="mt-2 max-w-2xl text-sm text-kita-navy-100">
-                        Pelatihan diajar langsung oleh praktisi yang sudah bertahun-tahun bekerja di
-                        bidangnya, termasuk asesor kompetensi berlisensi.
+                        Pelatihan diajar langsung oleh praktisi yang sudah
+                        bertahun-tahun bekerja di bidangnya, termasuk asesor
+                        kompetensi berlisensi.
                     </p>
                 </div>
             </div>
@@ -43,7 +46,8 @@ export default function MentorIndex({ mentors }: { mentors: Mentor[] }) {
                                             className="hover:text-kita-navy-700"
                                         >
                                             {mentor.name}
-                                            {mentor.academicTitle && `, ${mentor.academicTitle}`}
+                                            {mentor.academicTitle &&
+                                                `, ${mentor.academicTitle}`}
                                         </Link>
                                     </h2>
                                     {mentor.isAssessor && (
@@ -51,7 +55,10 @@ export default function MentorIndex({ mentors }: { mentors: Mentor[] }) {
                                             title="Asesor kompetensi berlisensi"
                                             className="flex shrink-0 items-center gap-1 rounded-full bg-kita-green-100 px-2 py-0.5 text-xs font-medium text-kita-green-700"
                                         >
-                                            <BadgeCheck className="size-3" aria-hidden />
+                                            <BadgeCheck
+                                                className="size-3"
+                                                aria-hidden
+                                            />
                                             Asesor
                                         </span>
                                     )}
@@ -89,4 +96,6 @@ export default function MentorIndex({ mentors }: { mentors: Mentor[] }) {
     );
 }
 
-MentorIndex.layout = (page: React.ReactNode) => <PublicLayout>{page}</PublicLayout>;
+MentorIndex.layout = (page: React.ReactNode) => (
+    <PublicLayout>{page}</PublicLayout>
+);

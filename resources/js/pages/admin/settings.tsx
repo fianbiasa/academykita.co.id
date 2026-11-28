@@ -30,7 +30,8 @@ export default function Settings({ groups, groupLabels }: SettingsPageProps) {
                 <div>
                     <h1 className="text-xl font-semibold">Pengaturan Sistem</h1>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        Data lembaga yang tampil di situs publik, invoice, dan sertifikat.
+                        Data lembaga yang tampil di situs publik, invoice, dan
+                        sertifikat.
                     </p>
                 </div>
 
@@ -45,20 +46,29 @@ export default function Settings({ groups, groupLabels }: SettingsPageProps) {
 
                                     <div className="grid gap-4 md:grid-cols-2">
                                         {items.map((item) => (
-                                            <div key={item.key} className="grid gap-2">
+                                            <div
+                                                key={item.key}
+                                                className="grid gap-2"
+                                            >
                                                 <Label htmlFor={item.key}>
                                                     {item.label ?? item.key}
                                                 </Label>
                                                 <Input
                                                     id={item.key}
                                                     name={`settings[${item.key}]`}
-                                                    defaultValue={item.value ?? ''}
+                                                    defaultValue={
+                                                        item.value ?? ''
+                                                    }
                                                 />
                                                 <p className="text-xs text-muted-foreground">
                                                     {item.key}
                                                 </p>
                                                 <InputError
-                                                    message={errors[`settings.${item.key}`]}
+                                                    message={
+                                                        errors[
+                                                            `settings.${item.key}`
+                                                        ]
+                                                    }
                                                 />
                                             </div>
                                         ))}
@@ -72,7 +82,9 @@ export default function Settings({ groups, groupLabels }: SettingsPageProps) {
                                 </Button>
 
                                 {recentlySuccessful && (
-                                    <p className="text-sm text-muted-foreground">Tersimpan.</p>
+                                    <p className="text-sm text-muted-foreground">
+                                        Tersimpan.
+                                    </p>
                                 )}
                             </div>
                         </>

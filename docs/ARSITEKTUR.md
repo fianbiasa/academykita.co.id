@@ -1,9 +1,9 @@
 # ARSITEKTUR — academykita.co.id
 
-| | |
-|---|---|
-| **Versi** | 1.0 |
-| **Tanggal** | 29 November 2026 |
+|                    |                                                  |
+| ------------------ | ------------------------------------------------ |
+| **Versi**          | 1.0                                              |
+| **Tanggal**        | 29 November 2026                                 |
 | **Lingkungan dev** | Laravel Herd (macOS) — `http://academykita.test` |
 
 ---
@@ -14,43 +14,43 @@ Versi berikut **terverifikasi** dari instalasi yang ada, bukan asumsi.
 
 ### Backend
 
-| Komponen | Versi | Catatan |
-|---|---|---|
-| PHP | 8.4.28 | Memakai property promotion, backed enum, readonly |
-| Laravel Framework | 13.44.1 | |
-| Inertia Laravel | ^3.0 | Adapter sisi server |
-| Laravel Fortify | ^1.37 | Autentikasi, 2FA, passkey |
-| Laravel Wayfinder | ^0.1.14 | Membuat fungsi TypeScript dari route Laravel |
-| Laravel Chisel | ^0.1.0 | |
-| Laravel Boost | ^2.2 (dev) | MCP server untuk bantuan pengembangan |
-| Larastan | ^3.9 (dev) | Analisis statis |
-| Laravel Pint | ^1.27 (dev) | Formatter kode |
-| PHPUnit | ^12.5 (dev) | Kerangka pengujian |
+| Komponen          | Versi       | Catatan                                           |
+| ----------------- | ----------- | ------------------------------------------------- |
+| PHP               | 8.4.28      | Memakai property promotion, backed enum, readonly |
+| Laravel Framework | 13.44.1     |                                                   |
+| Inertia Laravel   | ^3.0        | Adapter sisi server                               |
+| Laravel Fortify   | ^1.37       | Autentikasi, 2FA, passkey                         |
+| Laravel Wayfinder | ^0.1.14     | Membuat fungsi TypeScript dari route Laravel      |
+| Laravel Chisel    | ^0.1.0      |                                                   |
+| Laravel Boost     | ^2.2 (dev)  | MCP server untuk bantuan pengembangan             |
+| Larastan          | ^3.9 (dev)  | Analisis statis                                   |
+| Laravel Pint      | ^1.27 (dev) | Formatter kode                                    |
+| PHPUnit           | ^12.5 (dev) | Kerangka pengujian                                |
 
 ### Frontend
 
-| Komponen | Versi | Catatan |
-|---|---|---|
-| React | 19.2 | |
-| TypeScript | 5.7+ | |
-| Inertia React | ^3.0 | |
-| Tailwind CSS | 4.x | Konfigurasi CSS-first lewat `@theme` |
-| Radix UI | berbagai | Primitif aksesibel (dialog, select, dropdown, dsb.) |
-| Lucide React | ^0.475 | Ikon |
-| Sonner | ^2.0 | Notifikasi toast |
-| Vite | vite-plus 8.3 | Bundler |
-| class-variance-authority + tailwind-merge | | Varian komponen |
+| Komponen                                  | Versi         | Catatan                                             |
+| ----------------------------------------- | ------------- | --------------------------------------------------- |
+| React                                     | 19.2          |                                                     |
+| TypeScript                                | 5.7+          |                                                     |
+| Inertia React                             | ^3.0          |                                                     |
+| Tailwind CSS                              | 4.x           | Konfigurasi CSS-first lewat `@theme`                |
+| Radix UI                                  | berbagai      | Primitif aksesibel (dialog, select, dropdown, dsb.) |
+| Lucide React                              | ^0.475        | Ikon                                                |
+| Sonner                                    | ^2.0          | Notifikasi toast                                    |
+| Vite                                      | vite-plus 8.3 | Bundler                                             |
+| class-variance-authority + tailwind-merge |               | Varian komponen                                     |
 
 ### Basis Data & Infrastruktur
 
-| | Pengembangan | Produksi (usulan) |
-|---|---|---|
-| Basis data | SQLite | MySQL 8 |
-| Antrean | `database` | `database` → Redis bila beban naik |
-| Cache | `database` | Redis |
-| Sesi | `database` | Redis |
+|                    | Pengembangan       | Produksi (usulan)                  |
+| ------------------ | ------------------ | ---------------------------------- |
+| Basis data         | SQLite             | MySQL 8                            |
+| Antrean            | `database`         | `database` → Redis bila beban naik |
+| Cache              | `database`         | Redis                              |
+| Sesi               | `database`         | Redis                              |
 | Penyimpanan berkas | `local` + `public` | `local` (privat) + `public` (aset) |
-| Email | `log` | SMTP (usulan: Mailtrap/Resend/SES) |
+| Email              | `log`              | SMTP (usulan: Mailtrap/Resend/SES) |
 
 > **Keputusan tertunda:** platform hosting produksi (Laravel Cloud / VPS / shared hosting) — lihat PRD §7. Pilihan ini memengaruhi strategi antrean dan penyimpanan berkas, jadi tidak diputuskan sepihak di sini.
 
@@ -107,13 +107,13 @@ Kode dikelompokkan menurut **domain bisnis**, bukan lapisan teknis. Tiap modul m
 
 Ini **modular monolith pragmatis**, bukan kumpulan paket terpisah:
 
-| Dipakai | Tidak dipakai |
-|---|---|
-| Satu `composer.json` | Paket Composer per modul |
-| Satu basis data | Basis data per modul |
-| Foreign key lintas modul diperbolehkan | Komunikasi antar modul lewat HTTP |
-| Migrasi berjalan bersama dalam satu urutan | Versi & rilis terpisah per modul |
-| Modul = batas namespace + folder + ServiceProvider | Isolasi runtime |
+| Dipakai                                            | Tidak dipakai                     |
+| -------------------------------------------------- | --------------------------------- |
+| Satu `composer.json`                               | Paket Composer per modul          |
+| Satu basis data                                    | Basis data per modul              |
+| Foreign key lintas modul diperbolehkan             | Komunikasi antar modul lewat HTTP |
+| Migrasi berjalan bersama dalam satu urutan         | Versi & rilis terpisah per modul  |
+| Modul = batas namespace + folder + ServiceProvider | Isolasi runtime                   |
 
 Alasannya: aplikasi ini satu deployment, satu tim, satu basis data. Isolasi yang lebih keras dari ini menambah ongkos pemeliharaan tanpa manfaat yang sepadan.
 
@@ -121,11 +121,11 @@ Alasannya: aplikasi ini satu deployment, satu tim, satu basis data. Isolasi yang
 
 Tiga asumsi berisiko sudah diuji langsung pada proyek ini, bukan diperkirakan:
 
-| Yang diuji | Hasil |
-|---|---|
-| Autoload `App\Modules\*` | ✅ Berjalan tanpa mengubah `composer.json` — PSR-4 `App\` → `app/` sudah mencakupnya |
-| Pendaftaran route lewat ServiceProvider modul | ✅ `php artisan route:list` menampilkan route modul dengan benar |
-| Wayfinder terhadap namespace modul | ✅ Berjalan. Bentuk *action* mengikuti namespace (`@/actions/App/Modules/Catalog/Http/Controllers/...`), tetapi bentuk **named route tetap datar**: `@/routes/schemes` |
+| Yang diuji                                    | Hasil                                                                                                                                                                  |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Autoload `App\Modules\*`                      | ✅ Berjalan tanpa mengubah `composer.json` — PSR-4 `App\` → `app/` sudah mencakupnya                                                                                   |
+| Pendaftaran route lewat ServiceProvider modul | ✅ `php artisan route:list` menampilkan route modul dengan benar                                                                                                       |
+| Wayfinder terhadap namespace modul            | ✅ Berjalan. Bentuk _action_ mengikuti namespace (`@/actions/App/Modules/Catalog/Http/Controllers/...`), tetapi bentuk **named route tetap datar**: `@/routes/schemes` |
 
 > **Konvensi yang mengikat:** di sisi React, **selalu impor bentuk named route** (`@/routes/*`), bukan bentuk action (`@/actions/*`). Bentuk named route tidak ikut bersarang mengikuti kedalaman modul, sehingga memindahkan sebuah controller antar modul tidak merusak satu pun impor di frontend.
 
@@ -236,13 +236,13 @@ Platform        ← Shared
 
 Kode yang memadukan beberapa modul tinggal **di luar** modul, pada composition root:
 
-| Lokasi | Isi |
-|---|---|
-| `app/Http/Controllers/Public/` | Seluruh controller halaman publik — hampir semuanya membaca dari dua modul atau lebih |
-| `app/Http/Controllers/Admin/DashboardController.php` | Ringkasan operasional lintas modul |
-| `app/Http/Middleware/` | Middleware lintas modul |
-| `database/seeders/DemoContentSeeder.php` | Data contoh yang menyentuh empat modul |
-| `routes/web.php` | Route publik |
+| Lokasi                                               | Isi                                                                                   |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `app/Http/Controllers/Public/`                       | Seluruh controller halaman publik — hampir semuanya membaca dari dua modul atau lebih |
+| `app/Http/Controllers/Admin/DashboardController.php` | Ringkasan operasional lintas modul                                                    |
+| `app/Http/Middleware/`                               | Middleware lintas modul                                                               |
+| `database/seeders/DemoContentSeeder.php`             | Data contoh yang menyentuh empat modul                                                |
+| `routes/web.php`                                     | Route publik                                                                          |
 
 Modul tetap memiliki domainnya: model, action, policy, migrasi, dan **CRUD admin** miliknya sendiri (`app/Modules/*/Http/Controllers/Admin/`, `app/Modules/*/Routes/admin.php`).
 
@@ -371,19 +371,19 @@ Route **tidak** terpusat di `routes/`. Tiap modul memuat route-nya sendiri lewat
 
 > **Area admin mengikat parameter berdasarkan `id`,** bukan slug atau kode (`{scheme:id}`, `{batch:id}`, `{post:id}`). Slug dan kode dapat diubah lewat form, sehingga URL admin yang memakai keduanya akan rusak tepat setelah disimpan.
 
-| Prefiks | Dimuat oleh | Middleware | Peran |
-|---|---|---|---|
-| `/` | `routes/web.php` (beranda saja) | `web` | Siapa saja |
-| `/login`, `/register`, … | Fortify | `web`, `guest` | Tamu |
-| `/dashboard` | `Shared` | `auth`, `verified` | Semua yang login — dialihkan per peran |
-| `/pelatihan/*` | `Catalog/Routes/web.php` | `web` | Siapa saja |
-| `/jadwal/*` | `Scheduling/Routes/web.php` | `web` | Siapa saja |
-| `/blog/*`, `/seminar/*` | `Content/Routes/web.php` | `web` | Siapa saja |
-| `/verifikasi-sertifikat/*` | `Certification/Routes/web.php` | `web`, `throttle:10,1` | Siapa saja |
-| `/peserta/*` | `Routes/participant.php` tiap modul | `auth`, `verified`, `role:participant` | Peserta |
-| `/mentor/*` | `Routes/mentor.php` tiap modul | `auth`, `verified`, `role:mentor` | Mentor |
-| `/admin/*` | `Routes/admin.php` tiap modul | `auth`, `verified`, `role:owner,staff` | Owner + Staff |
-| `/webhook/*` | `Billing/Routes/webhook.php` | *tanpa* CSRF, rate-limited | Gateway |
+| Prefiks                    | Dimuat oleh                         | Middleware                             | Peran                                  |
+| -------------------------- | ----------------------------------- | -------------------------------------- | -------------------------------------- |
+| `/`                        | `routes/web.php` (beranda saja)     | `web`                                  | Siapa saja                             |
+| `/login`, `/register`, …   | Fortify                             | `web`, `guest`                         | Tamu                                   |
+| `/dashboard`               | `Shared`                            | `auth`, `verified`                     | Semua yang login — dialihkan per peran |
+| `/pelatihan/*`             | `Catalog/Routes/web.php`            | `web`                                  | Siapa saja                             |
+| `/jadwal/*`                | `Scheduling/Routes/web.php`         | `web`                                  | Siapa saja                             |
+| `/blog/*`, `/seminar/*`    | `Content/Routes/web.php`            | `web`                                  | Siapa saja                             |
+| `/verifikasi-sertifikat/*` | `Certification/Routes/web.php`      | `web`, `throttle:10,1`                 | Siapa saja                             |
+| `/peserta/*`               | `Routes/participant.php` tiap modul | `auth`, `verified`, `role:participant` | Peserta                                |
+| `/mentor/*`                | `Routes/mentor.php` tiap modul      | `auth`, `verified`, `role:mentor`      | Mentor                                 |
+| `/admin/*`                 | `Routes/admin.php` tiap modul       | `auth`, `verified`, `role:owner,staff` | Owner + Staff                          |
+| `/webhook/*`               | `Billing/Routes/webhook.php`        | _tanpa_ CSRF, rate-limited             | Gateway                                |
 
 Nama route tetap datar dan tidak menyebut modul — `schemes.index`, bukan `catalog.schemes.index`. Dengan begitu memindahkan controller antar modul tidak mengubah satu pun impor di frontend.
 
@@ -427,30 +427,30 @@ Middleware hanya menjaga **pintu masuk area**. Otorisasi tingkat baris — "ment
 
 ### Matriks otorisasi
 
-| Kemampuan | Owner | Staff | Mentor | Peserta |
-|---|:---:|:---:|:---:|:---:|
-| Kelola skema & bidang pelatihan | ✅ | ✅ | — | — |
-| Buat & jadwalkan batch | ✅ | ✅ | — | — |
-| Lihat seluruh pendaftaran | ✅ | ✅ | — | — |
-| Lihat pendaftaran di batch yang ditugaskan | ✅ | ✅ | ✅ | — |
-| Verifikasi berkas peserta | ✅ | ✅ | — | — |
-| Verifikasi pembayaran manual | ✅ | ✅ | — | — |
-| Refund pembayaran | ✅ | — | — | — |
-| Unggah materi sesi | ✅ | ✅ | ✅ | — |
-| Catat kehadiran | ✅ | ✅ | ✅ | — |
-| Buat & nilai kuis | ✅ | ✅ | ✅ | — |
-| Isi hasil asesmen | ✅ | — | ✅ (asesor) | — |
-| Terbitkan sertifikat | ✅ | ✅ | — | — |
-| Cabut sertifikat | ✅ | — | — | — |
-| Kelola blog & event | ✅ | ✅ | — | — |
-| Tangani permintaan korporat | ✅ | ✅ | — | — |
-| Kelola akun pengguna | ✅ | — | — | — |
-| Ubah pengaturan sistem | ✅ | — | — | — |
-| Lihat laporan keuangan | ✅ | — | — | — |
-| Lihat audit log | ✅ | — | — | — |
-| Daftar pelatihan & bayar | — | — | — | ✅ |
-| Akses kelas online yang diikuti | — | — | — | ✅ |
-| Unduh sertifikat sendiri | — | — | — | ✅ |
+| Kemampuan                                  | Owner | Staff |   Mentor    | Peserta |
+| ------------------------------------------ | :---: | :---: | :---------: | :-----: |
+| Kelola skema & bidang pelatihan            |  ✅   |  ✅   |      —      |    —    |
+| Buat & jadwalkan batch                     |  ✅   |  ✅   |      —      |    —    |
+| Lihat seluruh pendaftaran                  |  ✅   |  ✅   |      —      |    —    |
+| Lihat pendaftaran di batch yang ditugaskan |  ✅   |  ✅   |     ✅      |    —    |
+| Verifikasi berkas peserta                  |  ✅   |  ✅   |      —      |    —    |
+| Verifikasi pembayaran manual               |  ✅   |  ✅   |      —      |    —    |
+| Refund pembayaran                          |  ✅   |   —   |      —      |    —    |
+| Unggah materi sesi                         |  ✅   |  ✅   |     ✅      |    —    |
+| Catat kehadiran                            |  ✅   |  ✅   |     ✅      |    —    |
+| Buat & nilai kuis                          |  ✅   |  ✅   |     ✅      |    —    |
+| Isi hasil asesmen                          |  ✅   |   —   | ✅ (asesor) |    —    |
+| Terbitkan sertifikat                       |  ✅   |  ✅   |      —      |    —    |
+| Cabut sertifikat                           |  ✅   |   —   |      —      |    —    |
+| Kelola blog & event                        |  ✅   |  ✅   |      —      |    —    |
+| Tangani permintaan korporat                |  ✅   |  ✅   |      —      |    —    |
+| Kelola akun pengguna                       |  ✅   |   —   |      —      |    —    |
+| Ubah pengaturan sistem                     |  ✅   |   —   |      —      |    —    |
+| Lihat laporan keuangan                     |  ✅   |   —   |      —      |    —    |
+| Lihat audit log                            |  ✅   |   —   |      —      |    —    |
+| Daftar pelatihan & bayar                   |   —   |   —   |      —      |   ✅    |
+| Akses kelas online yang diikuti            |   —   |   —   |      —      |   ✅    |
+| Unduh sertifikat sendiri                   |   —   |   —   |      —      |   ✅    |
 
 ---
 
@@ -480,13 +480,13 @@ Memakai SDK resmi `duitkupg/duitku-php` (**penambahan dependensi ini perlu perse
 
 Alur Duitku POP:
 
-| Langkah | Operasi SDK | Yang kita lakukan |
-|---|---|---|
-| 1. Buat tagihan | `\Duitku\Pop::createInvoice($params, $config)` | Kirim `paymentAmount`, `merchantOrderId`, `productDetails`, `email`, `phoneNumber`, `customerDetail`, `itemDetails`, `callbackUrl`, `returnUrl`, `expiryPeriod`. Simpan `paymentUrl` & `reference` ke `payments` |
-| 2. Peserta membayar | — | Diarahkan ke `paymentUrl` (QRIS / VA / e-wallet) |
-| 3. Callback | `\Duitku\Pop::callback($config)` | Duitku memanggil `callbackUrl` kita secara server-to-server |
-| 4. Kembali ke situs | — | Peserta diarahkan ke `returnUrl`; **jangan** jadikan ini sumber kebenaran status |
-| 5. Rekonsiliasi | `\Duitku\Pop::transactionStatus($merchantOrderId, $config)` | Job terjadwal memeriksa pembayaran `pending` yang belum menerima callback |
+| Langkah             | Operasi SDK                                                 | Yang kita lakukan                                                                                                                                                                                                |
+| ------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Buat tagihan     | `\Duitku\Pop::createInvoice($params, $config)`              | Kirim `paymentAmount`, `merchantOrderId`, `productDetails`, `email`, `phoneNumber`, `customerDetail`, `itemDetails`, `callbackUrl`, `returnUrl`, `expiryPeriod`. Simpan `paymentUrl` & `reference` ke `payments` |
+| 2. Peserta membayar | —                                                           | Diarahkan ke `paymentUrl` (QRIS / VA / e-wallet)                                                                                                                                                                 |
+| 3. Callback         | `\Duitku\Pop::callback($config)`                            | Duitku memanggil `callbackUrl` kita secara server-to-server                                                                                                                                                      |
+| 4. Kembali ke situs | —                                                           | Peserta diarahkan ke `returnUrl`; **jangan** jadikan ini sumber kebenaran status                                                                                                                                 |
+| 5. Rekonsiliasi     | `\Duitku\Pop::transactionStatus($merchantOrderId, $config)` | Job terjadwal memeriksa pembayaran `pending` yang belum menerima callback                                                                                                                                        |
 
 `statusCode` dari Duitku: `00` sukses · `01` pending · selainnya gagal/kedaluwarsa.
 
@@ -529,20 +529,20 @@ Email, invoice, dan notifikasi dorong dikirim lewat **kirim.id**. Admin cukup me
 
 Sumber: <https://panduan.kirim.id/>
 
-| | |
-|---|---|
-| Base URL | `https://api.kirim.id/v1` (hanya HTTPS, server-to-server) |
-| Autentikasi | Header `Authorization: Bearer api_kirim…` (41 karakter) |
-| Batas | 60 permintaan/menit per kunci |
+|             |                                                           |
+| ----------- | --------------------------------------------------------- |
+| Base URL    | `https://api.kirim.id/v1` (hanya HTTPS, server-to-server) |
+| Autentikasi | Header `Authorization: Bearer api_kirim…` (41 karakter)   |
+| Batas       | 60 permintaan/menit per kunci                             |
 
 ### Endpoint yang dipakai
 
-| Kemampuan | Endpoint | Catatan |
-|---|---|---|
-| Email | `POST /v1/messages` | Wajib: `to`, `subject`, `html`, `sending_domain_id`. Header `Idempotency-Key` mencegah kiriman ganda. Sukses `201` |
-| Invoice | `POST /v1/invoice/invoices` + `/send`, `/paid` | Status lunas **tidak** otomatis — sistem kita yang memutuskan lalu memberi tahu |
-| Notifikasi | `POST /v1/notif/messages` | Wajib: `site`, `title`, `url`. Sukses `202` |
-| Uji koneksi | `GET /v1/account` | Tidak memotong koin |
+| Kemampuan   | Endpoint                                       | Catatan                                                                                                            |
+| ----------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Email       | `POST /v1/messages`                            | Wajib: `to`, `subject`, `html`, `sending_domain_id`. Header `Idempotency-Key` mencegah kiriman ganda. Sukses `201` |
+| Invoice     | `POST /v1/invoice/invoices` + `/send`, `/paid` | Status lunas **tidak** otomatis — sistem kita yang memutuskan lalu memberi tahu                                    |
+| Notifikasi  | `POST /v1/notif/messages`                      | Wajib: `site`, `title`, `url`. Sukses `202`                                                                        |
+| Uji koneksi | `GET /v1/account`                              | Tidak memotong koin                                                                                                |
 
 ### Keputusan desain
 
@@ -572,10 +572,10 @@ Webhook email (`/email/developer/webhook`) belum dibaca maupun dipasang, sehingg
 
 Dua disk dengan aturan yang tegas.
 
-| Disk | Lokasi | Isi | Akses |
-|---|---|---|---|
-| `public` | `storage/app/public` → symlink ke `public/storage` | Thumbnail, sampul artikel, logo mitra, foto mentor, brosur | Terbuka |
-| `private` | `storage/app/private` | **Berkas KTP, ijazah, pas foto, surat pengalaman, bukti transfer, PDF sertifikat** | Hanya lewat controller + Policy |
+| Disk      | Lokasi                                             | Isi                                                                                | Akses                           |
+| --------- | -------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------- |
+| `public`  | `storage/app/public` → symlink ke `public/storage` | Thumbnail, sampul artikel, logo mitra, foto mentor, brosur                         | Terbuka                         |
+| `private` | `storage/app/private`                              | **Berkas KTP, ijazah, pas foto, surat pengalaman, bukti transfer, PDF sertifikat** | Hanya lewat controller + Policy |
 
 ### Penyajian berkas privat
 
@@ -589,15 +589,15 @@ Controller memanggil `Gate::authorize('view', $document)` lalu mengembalikan `St
 
 ### Aturan unggah
 
-| Jenis | Format diizinkan | Ukuran maks |
-|---|---|---|
-| Gambar sampul skema & artikel | `jpg`, `jpeg`, `png`, `webp` | 3 MB |
-| Brosur skema | `pdf` | 10 MB |
-| Berkas persyaratan | `pdf`, `jpg`, `jpeg`, `png` | 5 MB |
-| Bukti transfer | `jpg`, `jpeg`, `png`, `pdf` | 3 MB |
-| Foto profil | `jpg`, `jpeg`, `png`, `webp` | 2 MB |
-| Sampul artikel | `jpg`, `jpeg`, `png`, `webp` | 3 MB |
-| Materi pelatihan | `pdf`, `pptx`, `docx`, `zip` | 25 MB |
+| Jenis                         | Format diizinkan             | Ukuran maks |
+| ----------------------------- | ---------------------------- | ----------- |
+| Gambar sampul skema & artikel | `jpg`, `jpeg`, `png`, `webp` | 3 MB        |
+| Brosur skema                  | `pdf`                        | 10 MB       |
+| Berkas persyaratan            | `pdf`, `jpg`, `jpeg`, `png`  | 5 MB        |
+| Bukti transfer                | `jpg`, `jpeg`, `png`, `pdf`  | 3 MB        |
+| Foto profil                   | `jpg`, `jpeg`, `png`, `webp` | 2 MB        |
+| Sampul artikel                | `jpg`, `jpeg`, `png`, `webp` | 3 MB        |
+| Materi pelatihan              | `pdf`, `pptx`, `docx`, `zip` | 25 MB       |
 
 Validasi memakai aturan `File::image()`/`File::types()` Laravel (memeriksa MIME sebenarnya, bukan sekadar ekstensi), dan nama berkas selalu diacak ulang — nama asli hanya disimpan sebagai metadata.
 
@@ -626,7 +626,7 @@ Route diimpor sebagai fungsi TypeScript bertipe, bukan string. Wayfinder menghas
 // ✅ PAKAI INI — bentuk named route, datar, tidak terpengaruh kedalaman modul
 import { show } from '@/routes/schemes';
 
-<Link href={show(scheme.slug)}>Lihat detail</Link>
+<Link href={show(scheme.slug)}>Lihat detail</Link>;
 ```
 
 ```tsx
@@ -640,21 +640,21 @@ Berkas di `resources/js/actions/`, `resources/js/routes/`, dan `resources/js/way
 
 ### Dua kerangka tata letak
 
-| Layout | Dipakai oleh | Karakter |
-|---|---|---|
-| `public-layout.tsx` | Seluruh halaman `/pages/public` | Header navigasi, footer lengkap dengan data legalitas, lebar penuh, dioptimalkan untuk SEO & konversi |
-| `app/*` (bawaan starter kit) | Peserta, Mentor, Admin | Sidebar, breadcrumb, berorientasi aplikasi |
+| Layout                       | Dipakai oleh                    | Karakter                                                                                              |
+| ---------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `public-layout.tsx`          | Seluruh halaman `/pages/public` | Header navigasi, footer lengkap dengan data legalitas, lebar penuh, dioptimalkan untuk SEO & konversi |
+| `app/*` (bawaan starter kit) | Peserta, Mentor, Admin          | Sidebar, breadcrumb, berorientasi aplikasi                                                            |
 
 ### Arah desain
 
 Mengacu pada identitas visual company profile:
 
-| Peran warna | Nilai | Penggunaan |
-|---|---|---|
-| Latar gelap | `#0D1B2A` – `#152A45` | Hero, header, footer |
-| Aksen utama | `#8DC63F` (hijau lime) | CTA, penyorotan, judul bagian |
-| Aksen sekunder | `#29ABE2` (biru cerah) | Tautan, lencana, ikon |
-| Netral | abu-abu Tailwind | Teks isi, pembatas |
+| Peran warna    | Nilai                  | Penggunaan                    |
+| -------------- | ---------------------- | ----------------------------- |
+| Latar gelap    | `#0D1B2A` – `#152A45`  | Hero, header, footer          |
+| Aksen utama    | `#8DC63F` (hijau lime) | CTA, penyorotan, judul bagian |
+| Aksen sekunder | `#29ABE2` (biru cerah) | Tautan, lencana, ikon         |
+| Netral         | abu-abu Tailwind       | Teks isi, pembatas            |
 
 Token warna didefinisikan sebagai CSS custom property di `resources/css/app.css` lewat `@theme` (Tailwind 4), bukan di berkas konfigurasi JavaScript. Mode gelap sudah tersedia dari starter kit dan tetap dipertahankan.
 
@@ -662,20 +662,20 @@ Token warna didefinisikan sebagai CSS custom property di `resources/css/app.css`
 
 ## 8. Keamanan
 
-| Area | Tindakan |
-|---|---|
-| Autentikasi | Fortify — hash bcrypt, verifikasi email, pembatasan percobaan login |
-| 2FA & Passkey | Tersedia dari starter kit; **diwajibkan untuk Owner & Staff** |
-| Otorisasi | Policy di setiap model; middleware peran di setiap grup route |
-| CSRF | Aktif di semua route web; hanya route webhook yang dikecualikan |
-| XSS | React meng-escape secara bawaan. Konten HTML dari editor disanitasi di sisi server sebelum disimpan |
-| SQL injection | Query builder Eloquent; tanpa raw query yang digabung string |
-| Unggahan berkas | Validasi MIME sebenarnya, nama diacak, berkas sensitif di disk privat |
-| Data pribadi | NIK & pindaian dokumen di disk privat; pertimbangkan `encrypted` cast pada `participant_profiles.nik` |
-| Rate limiting | Login (Fortify), form kontak & inquiry (6/menit), pencarian verifikasi sertifikat (10/menit), callback webhook (60/menit) |
-| Rahasia | Hanya di `.env`; tidak ada kredensial yang di-commit |
-| Jejak audit | `activity_logs` mencatat verifikasi pembayaran, peninjauan berkas, serta penerbitan & pencabutan sertifikat |
-| Header | HSTS, X-Content-Type-Options, X-Frame-Options, Referrer-Policy di produksi |
+| Area            | Tindakan                                                                                                                  |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Autentikasi     | Fortify — hash bcrypt, verifikasi email, pembatasan percobaan login                                                       |
+| 2FA & Passkey   | Tersedia dari starter kit; **diwajibkan untuk Owner & Staff**                                                             |
+| Otorisasi       | Policy di setiap model; middleware peran di setiap grup route                                                             |
+| CSRF            | Aktif di semua route web; hanya route webhook yang dikecualikan                                                           |
+| XSS             | React meng-escape secara bawaan. Konten HTML dari editor disanitasi di sisi server sebelum disimpan                       |
+| SQL injection   | Query builder Eloquent; tanpa raw query yang digabung string                                                              |
+| Unggahan berkas | Validasi MIME sebenarnya, nama diacak, berkas sensitif di disk privat                                                     |
+| Data pribadi    | NIK & pindaian dokumen di disk privat; pertimbangkan `encrypted` cast pada `participant_profiles.nik`                     |
+| Rate limiting   | Login (Fortify), form kontak & inquiry (6/menit), pencarian verifikasi sertifikat (10/menit), callback webhook (60/menit) |
+| Rahasia         | Hanya di `.env`; tidak ada kredensial yang di-commit                                                                      |
+| Jejak audit     | `activity_logs` mencatat verifikasi pembayaran, peninjauan berkas, serta penerbitan & pencabutan sertifikat               |
+| Header          | HSTS, X-Content-Type-Options, X-Frame-Options, Referrer-Policy di produksi                                                |
 
 ---
 
@@ -696,12 +696,12 @@ app/Modules/Billing/Tests/Unit/PaymentAmountMatchingTest.php
 php artisan test --compact app/Modules/Billing
 ```
 
-| Lapis | Cakupan |
-|---|---|
-| **Arsitektur** | Batas ketergantungan antar modul; modul lain hanya menyentuh `Contracts/`, bukan `Models/` tetangga |
-| Feature | Alur HTTP penuh: pendaftaran, unggah berkas, callback pembayaran, pengerjaan kuis, penerbitan sertifikat |
-| Unit | Perhitungan harga, generator nomor sertifikat, verifikasi signature, mesin transisi status |
-| Policy | Setiap peran diuji terhadap setiap kemampuan di matriks otorisasi §4 |
+| Lapis          | Cakupan                                                                                                  |
+| -------------- | -------------------------------------------------------------------------------------------------------- |
+| **Arsitektur** | Batas ketergantungan antar modul; modul lain hanya menyentuh `Contracts/`, bukan `Models/` tetangga      |
+| Feature        | Alur HTTP penuh: pendaftaran, unggah berkas, callback pembayaran, pengerjaan kuis, penerbitan sertifikat |
+| Unit           | Perhitungan harga, generator nomor sertifikat, verifikasi signature, mesin transisi status               |
+| Policy         | Setiap peran diuji terhadap setiap kemampuan di matriks otorisasi §4                                     |
 
 **Kasus yang wajib ada tesnya:**
 
@@ -719,34 +719,34 @@ Perintah: `php artisan test --compact`, disaring dengan path berkas atau `--filt
 
 ## 10. Kualitas Kode
 
-| Alat | Perintah | Kapan |
-|---|---|---|
-| Pint | `vendor/bin/pint --dirty --format agent` | Setelah menyentuh berkas PHP apa pun |
-| Larastan | `vendor/bin/phpstan analyse` | Sebelum commit |
-| TypeScript | `npm run types:check` | Sebelum commit |
-| Wayfinder | `php artisan wayfinder:generate --with-form` | Setelah mengubah route — **tanpa `--with-form`, varian `.form()` hilang dan halaman yang memakainya rusak** |
-| Vite-plus check | `npm run check` | Sebelum commit |
-| PHPUnit | `php artisan test --compact` | Setelah perubahan perilaku |
+| Alat            | Perintah                                     | Kapan                                                                                                       |
+| --------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Pint            | `vendor/bin/pint --dirty --format agent`     | Setelah menyentuh berkas PHP apa pun                                                                        |
+| Larastan        | `vendor/bin/phpstan analyse`                 | Sebelum commit                                                                                              |
+| TypeScript      | `npm run types:check`                        | Sebelum commit                                                                                              |
+| Wayfinder       | `php artisan wayfinder:generate --with-form` | Setelah mengubah route — **tanpa `--with-form`, varian `.form()` hilang dan halaman yang memakainya rusak** |
+| Vite-plus check | `npm run check`                              | Sebelum commit                                                                                              |
+| PHPUnit         | `php artisan test --compact`                 | Setelah perubahan perilaku                                                                                  |
 
 ---
 
 ## 11. Konvensi Penamaan
 
-| Hal | Konvensi | Contoh |
-|---|---|---|
-| Modul | tunggal PascalCase, kata benda domain | `Billing`, `Certification` |
-| ServiceProvider modul | `{Modul}ServiceProvider` | `BillingServiceProvider` |
-| Contract modul | nama peran, bukan nama kelas | `PaymentCreator`, bukan `PaymentService` |
-| Tabel | jamak snake_case | `training_schemes` |
-| Model | tunggal PascalCase | `TrainingScheme` |
-| Controller | PascalCase + `Controller` | `TrainingSchemeController` |
-| Form Request | PascalCase + `Request` | `StoreEnrollmentRequest` |
-| Action | kata kerja + objek | `VerifyManualPayment` |
-| Enum | tunggal PascalCase | `EnrollmentStatus` |
-| Nama route | titik, bahasa Inggris, **tanpa nama modul** | `admin.batches.store` |
-| Path URL | bahasa Indonesia | `/pelatihan/ahli-k3-umum` |
-| Komponen React | kebab-case berkas, PascalCase ekspor | `scheme-card.tsx` → `SchemeCard` |
-| Halaman Inertia | kebab-case | `pages/admin/batches/index.tsx` |
+| Hal                   | Konvensi                                    | Contoh                                   |
+| --------------------- | ------------------------------------------- | ---------------------------------------- |
+| Modul                 | tunggal PascalCase, kata benda domain       | `Billing`, `Certification`               |
+| ServiceProvider modul | `{Modul}ServiceProvider`                    | `BillingServiceProvider`                 |
+| Contract modul        | nama peran, bukan nama kelas                | `PaymentCreator`, bukan `PaymentService` |
+| Tabel                 | jamak snake_case                            | `training_schemes`                       |
+| Model                 | tunggal PascalCase                          | `TrainingScheme`                         |
+| Controller            | PascalCase + `Controller`                   | `TrainingSchemeController`               |
+| Form Request          | PascalCase + `Request`                      | `StoreEnrollmentRequest`                 |
+| Action                | kata kerja + objek                          | `VerifyManualPayment`                    |
+| Enum                  | tunggal PascalCase                          | `EnrollmentStatus`                       |
+| Nama route            | titik, bahasa Inggris, **tanpa nama modul** | `admin.batches.store`                    |
+| Path URL              | bahasa Indonesia                            | `/pelatihan/ahli-k3-umum`                |
+| Komponen React        | kebab-case berkas, PascalCase ekspor        | `scheme-card.tsx` → `SchemeCard`         |
+| Halaman Inertia       | kebab-case                                  | `pages/admin/batches/index.tsx`          |
 
 > URL berbahasa Indonesia karena menghadap pengguna dan memengaruhi SEO lokal. Nama route berbahasa Inggris karena hanya dibaca pengembang dan dibuat ulang oleh Wayfinder.
 
@@ -754,12 +754,12 @@ Perintah: `php artisan test --compact`, disaring dengan path berkas atau `--filt
 
 Hak cipta kode dipegang **Jowtech**, dilisensikan kepada PT Kompetensi Indonesia Training Academy.
 
-| Lapis | Lokasi | Mekanisme |
-|---|---|---|
-| Header berkas PHP | Seluruh `app/`, `routes/`, `tests/`, `database/` | Fixer `header_comment` di `pint.json` |
-| Metadata paket | `composer.json`, `package.json` | Field `authors`/`author`, `license` |
-| Kredit publik | `public/humans.txt`, `<meta name="author">`, footer | Statis |
-| Riwayat kepemilikan | Commit git atas nama `fianbiasa <fianbiasa@gmail.com>` | `git config` tingkat repo |
+| Lapis               | Lokasi                                                 | Mekanisme                             |
+| ------------------- | ------------------------------------------------------ | ------------------------------------- |
+| Header berkas PHP   | Seluruh `app/`, `routes/`, `tests/`, `database/`       | Fixer `header_comment` di `pint.json` |
+| Metadata paket      | `composer.json`, `package.json`                        | Field `authors`/`author`, `license`   |
+| Kredit publik       | `public/humans.txt`, `<meta name="author">`, footer    | Statis                                |
+| Riwayat kepemilikan | Commit git atas nama `fianbiasa <fianbiasa@gmail.com>` | `git config` tingkat repo             |
 
 Header dikelola **sepenuhnya oleh Pint** — tidak pernah ditulis manual. Mengubah teksnya cukup di `pint.json` lalu `vendor/bin/pint`; seluruh berkas ikut berubah. Mengosongkan `header` dan menjalankan Pint akan mencabutnya bersih dari semua berkas.
 
@@ -804,12 +804,12 @@ php artisan migrate:fresh --seed
 
 Aset build **tidak** memakai path bawaan `build/assets/*`. Konfigurasinya diubah agar tersaji langsung di `{APP_URL}/assets/*`:
 
-| Berkas | Pengaturan |
-|---|---|
-| `vite.config.ts` | `laravel({ buildDirectory: 'assets' })` — outDir menjadi `public/assets` |
-| `vite.config.ts` | `build.assetsDir: ''` — mencegah tersarang jadi `assets/assets/` |
+| Berkas                                 | Pengaturan                                                                                        |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `vite.config.ts`                       | `laravel({ buildDirectory: 'assets' })` — outDir menjadi `public/assets`                          |
+| `vite.config.ts`                       | `build.assetsDir: ''` — mencegah tersarang jadi `assets/assets/`                                  |
 | `app/Providers/AppServiceProvider.php` | `Vite::useBuildDirectory('assets')` — tanpa ini Laravel tetap mencari manifest di `public/build/` |
-| `.gitignore` | `/public/build` → `/public/assets` |
+| `.gitignore`                           | `/public/build` → `/public/assets`                                                                |
 
 Hasilnya: `https://academykita.co.id/assets/app-dxRkrSab.js`
 

@@ -2,12 +2,15 @@
  * Pemformatan nilai yang dipakai di seluruh halaman publik.
  */
 
-export function formatRupiah(value: string | number | null | undefined): string {
+export function formatRupiah(
+    value: string | number | null | undefined,
+): string {
     if (value === null || value === undefined || value === '') {
         return 'Hubungi kami';
     }
 
-    const numeric = typeof value === 'string' ? Number.parseFloat(value) : value;
+    const numeric =
+        typeof value === 'string' ? Number.parseFloat(value) : value;
 
     if (Number.isNaN(numeric)) {
         return 'Hubungi kami';
@@ -41,7 +44,9 @@ export function formatDateRange(start: string, end: string): string {
         startDate.getFullYear() === endDate.getFullYear();
 
     if (sameMonth) {
-        const day = new Intl.DateTimeFormat('id-ID', { day: 'numeric' }).format(startDate);
+        const day = new Intl.DateTimeFormat('id-ID', { day: 'numeric' }).format(
+            startDate,
+        );
 
         return `${day}–${formatDate(end)}`;
     }

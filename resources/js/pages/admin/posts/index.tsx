@@ -46,7 +46,9 @@ export default function PostAdminIndex({
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h1 className="text-xl font-semibold">Artikel</h1>
-                        <p className="mt-1 text-sm text-muted-foreground">{posts.total} artikel</p>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                            {posts.total} artikel
+                        </p>
                     </div>
                     <Button asChild>
                         <Link href={create()}>Tulis Artikel</Link>
@@ -56,7 +58,11 @@ export default function PostAdminIndex({
                 <select
                     value={filters.status}
                     onChange={(event) =>
-                        router.get(index().url, { status: event.target.value || undefined }, { preserveState: true })
+                        router.get(
+                            index().url,
+                            { status: event.target.value || undefined },
+                            { preserveState: true },
+                        )
                     }
                     aria-label="Saring berdasarkan status"
                     className="h-9 max-w-xs rounded-md border border-input bg-transparent px-3 text-sm"
@@ -77,32 +83,55 @@ export default function PostAdminIndex({
                         {
                             header: 'Judul',
                             cell: (row) => (
-                                <Link href={edit(row.id)} className="font-medium hover:underline">
+                                <Link
+                                    href={edit(row.id)}
+                                    className="font-medium hover:underline"
+                                >
                                     {row.title}
                                 </Link>
                             ),
                         },
-                        { header: 'Kategori', cell: (row) => row.categoryName ?? '-' },
+                        {
+                            header: 'Kategori',
+                            cell: (row) => row.categoryName ?? '-',
+                        },
                         { header: 'Penulis', cell: (row) => row.authorName },
-                        { header: 'Tayang', cell: (row) => formatDate(row.publishedAt) },
+                        {
+                            header: 'Tayang',
+                            cell: (row) => formatDate(row.publishedAt),
+                        },
                         { header: 'Dibaca', cell: (row) => row.viewsCount },
                         {
                             header: 'Status',
-                            cell: (row) => <StatusBadge label={row.statusLabel} tone={TONE[row.status]} />,
+                            cell: (row) => (
+                                <StatusBadge
+                                    label={row.statusLabel}
+                                    tone={TONE[row.status]}
+                                />
+                            ),
                         },
                         {
                             header: 'Aksi',
                             className: 'text-right',
                             cell: (row) => (
                                 <div className="flex justify-end gap-2">
-                                    <Link href={edit(row.id)} className="text-sm hover:underline">
+                                    <Link
+                                        href={edit(row.id)}
+                                        className="text-sm hover:underline"
+                                    >
                                         Ubah
                                     </Link>
                                     <button
                                         type="button"
                                         onClick={() => {
-                                            if (confirm(`Arsipkan artikel "${row.title}"?`)) {
-                                                router.delete(destroy(row.id).url);
+                                            if (
+                                                confirm(
+                                                    `Arsipkan artikel "${row.title}"?`,
+                                                )
+                                            ) {
+                                                router.delete(
+                                                    destroy(row.id).url,
+                                                );
                                             }
                                         }}
                                         className="text-sm text-rose-600 hover:underline"

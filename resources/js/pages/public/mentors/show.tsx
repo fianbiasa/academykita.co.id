@@ -16,7 +16,12 @@ interface Props {
         headline: string | null;
         bio: string | null;
         expertise: string[];
-        certifications: { name?: string; issuer?: string; number?: string; year?: string }[];
+        certifications: {
+            name?: string;
+            issuer?: string;
+            number?: string;
+            year?: string;
+        }[];
         isAssessor: boolean;
         assessorLicenseNumber: string | null;
         linkedinUrl: string | null;
@@ -30,14 +35,22 @@ interface Props {
     }[];
 }
 
-export default function MentorShow({ mentor, schemes, upcomingBatches }: Props) {
-    const fullName = mentor.academicTitle ? `${mentor.name}, ${mentor.academicTitle}` : mentor.name;
+export default function MentorShow({
+    mentor,
+    schemes,
+    upcomingBatches,
+}: Props) {
+    const fullName = mentor.academicTitle
+        ? `${mentor.name}, ${mentor.academicTitle}`
+        : mentor.name;
 
     return (
         <>
             <Seo
                 title={`${fullName} — Pengajar KITA`}
-                description={mentor.headline ?? `Profil pengajar ${mentor.name} di KITA.`}
+                description={
+                    mentor.headline ?? `Profil pengajar ${mentor.name} di KITA.`
+                }
                 schema={{
                     '@context': 'https://schema.org',
                     '@type': 'Person',
@@ -49,14 +62,22 @@ export default function MentorShow({ mentor, schemes, upcomingBatches }: Props) 
 
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-4xl px-4">
-                    <nav aria-label="Breadcrumb" className="text-xs text-kita-navy-300">
-                        <Link href={mentorsIndex()} className="hover:text-kita-green-500">
+                    <nav
+                        aria-label="Breadcrumb"
+                        className="text-xs text-kita-navy-300"
+                    >
+                        <Link
+                            href={mentorsIndex()}
+                            className="hover:text-kita-green-500"
+                        >
                             Pengajar
                         </Link>
                     </nav>
 
                     <div className="mt-3 flex flex-wrap items-start gap-4">
-                        <h1 className="text-3xl font-bold text-white">{fullName}</h1>
+                        <h1 className="text-3xl font-bold text-white">
+                            {fullName}
+                        </h1>
                         {mentor.isAssessor && (
                             <span className="mt-2 flex items-center gap-1.5 rounded-full bg-kita-green-500 px-3 py-1 text-xs font-semibold text-kita-navy-950">
                                 <BadgeCheck className="size-3.5" aria-hidden />
@@ -66,7 +87,9 @@ export default function MentorShow({ mentor, schemes, upcomingBatches }: Props) 
                     </div>
 
                     {mentor.headline && (
-                        <p className="mt-2 text-sm text-kita-navy-300">{mentor.headline}</p>
+                        <p className="mt-2 text-sm text-kita-navy-300">
+                            {mentor.headline}
+                        </p>
                     )}
 
                     {mentor.assessorLicenseNumber && (
@@ -92,7 +115,9 @@ export default function MentorShow({ mentor, schemes, upcomingBatches }: Props) 
             <div className="mx-auto max-w-4xl space-y-10 px-4 py-12">
                 {mentor.bio && (
                     <section>
-                        <h2 className="text-xl font-bold text-kita-navy-900">Profil</h2>
+                        <h2 className="text-xl font-bold text-kita-navy-900">
+                            Profil
+                        </h2>
                         <p className="mt-3 text-sm leading-relaxed text-kita-navy-700">
                             {mentor.bio}
                         </p>
@@ -101,7 +126,9 @@ export default function MentorShow({ mentor, schemes, upcomingBatches }: Props) 
 
                 {mentor.expertise.length > 0 && (
                     <section>
-                        <h2 className="text-xl font-bold text-kita-navy-900">Bidang Keahlian</h2>
+                        <h2 className="text-xl font-bold text-kita-navy-900">
+                            Bidang Keahlian
+                        </h2>
                         <ul className="mt-4 flex flex-wrap gap-2">
                             {mentor.expertise.map((item) => (
                                 <li
@@ -117,7 +144,9 @@ export default function MentorShow({ mentor, schemes, upcomingBatches }: Props) 
 
                 {mentor.certifications.length > 0 && (
                     <section>
-                        <h2 className="text-xl font-bold text-kita-navy-900">Sertifikasi</h2>
+                        <h2 className="text-xl font-bold text-kita-navy-900">
+                            Sertifikasi
+                        </h2>
                         <ul className="mt-4 divide-y divide-kita-navy-100 rounded-xl border border-kita-navy-100">
                             {mentor.certifications.map((cert, index) => (
                                 <li key={index} className="px-4 py-3">
@@ -136,7 +165,9 @@ export default function MentorShow({ mentor, schemes, upcomingBatches }: Props) 
                 )}
 
                 <section>
-                    <h2 className="text-xl font-bold text-kita-navy-900">Program yang Diampu</h2>
+                    <h2 className="text-xl font-bold text-kita-navy-900">
+                        Program yang Diampu
+                    </h2>
                     <Deferred
                         data="schemes"
                         fallback={
@@ -191,7 +222,10 @@ export default function MentorShow({ mentor, schemes, upcomingBatches }: Props) 
                                             {batch.schemeName}
                                         </Link>
                                         <p className="text-xs text-kita-navy-500">
-                                            {formatDateRange(batch.startDate, batch.endDate)}
+                                            {formatDateRange(
+                                                batch.startDate,
+                                                batch.endDate,
+                                            )}
                                         </p>
                                     </li>
                                 ))}
@@ -204,4 +238,6 @@ export default function MentorShow({ mentor, schemes, upcomingBatches }: Props) 
     );
 }
 
-MentorShow.layout = (page: React.ReactNode) => <PublicLayout>{page}</PublicLayout>;
+MentorShow.layout = (page: React.ReactNode) => (
+    <PublicLayout>{page}</PublicLayout>
+);
