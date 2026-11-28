@@ -31,12 +31,17 @@ use Illuminate\Support\Carbon;
  * @property string $total_amount
  * @property Carbon|null $expires_at
  * @property Carbon|null $paid_at
+ * @property Carbon|null $created_at
+ * @property int|null $external_invoice_id
+ * @property string|null $external_invoice_url
+ * @property string|null $external_invoice_pdf_url
  */
 #[Fillable([
     'invoice_number', 'payable_type', 'payable_id', 'user_id', 'provider', 'method',
     'method_label', 'amount', 'fee_amount', 'total_amount', 'status', 'merchant_order_id',
     'gateway_reference', 'payment_url', 'va_number', 'qris_payload', 'expires_at',
     'paid_at', 'refunded_at', 'verified_by', 'raw_response',
+    'external_invoice_id', 'external_invoice_url', 'external_invoice_pdf_url',
 ])]
 class Payment extends Model
 {

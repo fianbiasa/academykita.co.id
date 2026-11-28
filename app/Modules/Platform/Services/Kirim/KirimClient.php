@@ -68,6 +68,16 @@ class KirimClient
     }
 
     /**
+     * @return array<string, mixed>
+     *
+     * @throws KirimRequestFailed
+     */
+    public function delete(string $path): array
+    {
+        return $this->handle($this->request()->delete($this->url($path)));
+    }
+
+    /**
      * Memeriksa koneksi dan sisa kuota. Tidak memotong koin.
      *
      * @return array<string, mixed>

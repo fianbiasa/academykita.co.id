@@ -1,12 +1,25 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
-import { CheckCircle2, Download, ExternalLink, FileText } from 'lucide-react';
+import {
+    CheckCircle2,
+    Download,
+    ExternalLink,
+    FileText,
+    MailWarning,
+} from 'lucide-react';
 import { StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { formatDate, formatDateRange, formatRupiah } from '@/lib/format';
-import { ENROLLMENT_TONE, PAYMENT_TONE, REVIEW_TONE, layout, surface, text } from '@/lib/theme';
+import {
+    ENROLLMENT_TONE,
+    PAYMENT_TONE,
+    REVIEW_TONE,
+    layout,
+    surface,
+    text,
+} from '@/lib/theme';
 import { cancel, index, verify } from '@/routes/admin/enrollments';
 import { index as documentsIndex } from '@/routes/admin/documents';
 
@@ -65,12 +78,27 @@ interface Props {
             totalAmount: string;
             paidAt: string | null;
         } | null;
+        emailIssues: {
+            purpose: string | null;
+            statusLabel: string;
+            reason: string | null;
+            occurredAt: string | null;
+        }[];
     };
 }
 
+const EMAIL_PURPOSE_LABEL: Record<string, string> = {
+    'enrollment.created': 'Pendaftaran diterima',
+    'document.reviewed': 'Hasil verifikasi berkas',
+    'payment.verified': 'Pembayaran terverifikasi',
+    'enrollment.verified': 'Pendaftaran terverifikasi',
+};
+
 export default function EnrollmentAdminShow({ enrollment }: Props) {
     const [cancelling, setCancelling] = useState(false);
-    const isFinal = ['completed', 'cancelled', 'refunded'].includes(enrollment.status);
+    const isFinal = ['completed', 'cancelled', 'refunded'].includes(
+        enrollment.status,
+    );
 
     return (
         <>
@@ -79,14 +107,61 @@ export default function EnrollmentAdminShow({ enrollment }: Props) {
             <div className={layout.page}>
                 <Flash />
 
+                {enrollment.emailIssues.length > 0 && (
+                    <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/40">
+                        <div className="flex items-center gap-2">
+                            <MailWarning
+                                className="size-4 text-amber-700 dark:text-amber-400"
+                                aria-hidden
+                            />
+                            <p className="text-sm font-semibold text-amber-900 dark:text-amber-200">
+                                Pemberitahuan email tidak sampai
+                            </p>
+                        </div>
+                        <p className="mt-1 text-sm text-amber-800 dark:text-amber-300">
+                            Hubungi peserta lewat telepon dan perbaiki alamat
+                            emailnya.
+                        </p>
+                        <ul className="mt-3 space-y-1.5">
+                            {enrollment.emailIssues.map((issue, i) => (
+                                <li
+                                    key={i}
+                                    className="text-sm text-amber-900 dark:text-amber-200"
+                                >
+                                    <span className="font-medium">
+                                        {(issue.purpose &&
+                                            EMAIL_PURPOSE_LABEL[
+                                                issue.purpose
+                                            ]) ??
+                                            issue.purpose ??
+                                            'Email'}
+                                    </span>
+                                    {' — '}
+                                    {issue.statusLabel}
+                                    {issue.occurredAt &&
+                                        ` · ${formatDate(issue.occurredAt)}`}
+                                    {issue.reason && (
+                                        <span className="block text-xs opacity-80">
+                                            {issue.reason}
+                                        </span>
+                                    )}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
+
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                        <p className={text.mono}>{enrollment.registrationNumber}</p>
+                        <p className={text.mono}>
+                            {enrollment.registrationNumber}
+                        </p>
                         <h1 className={`mt-1 ${text.pageTitle}`}>
                             {enrollment.participant.name}
                         </h1>
                         <p className={text.muted}>
-                            {enrollment.batch.schemeName} · {enrollment.batch.code}
+                            {enrollment.batch.schemeName} ·{' '}
+                            {enrollment.batch.code}
                         </p>
                     </div>
                     <StatusBadge
@@ -108,15 +183,24 @@ export default function EnrollmentAdminShow({ enrollment }: Props) {
                                         [
                                             enrollment.participant.birthPlace,
                                             enrollment.participant.birthDate
-                                                ? formatDate(enrollment.participant.birthDate)
+                                                ? formatDate(
+                                                      enrollment.participant
+                                                          .birthDate,
+                                                  )
                                                 : null,
                                         ]
                                             .filter(Boolean)
                                             .join(', ') || null,
                                     ],
                                     ['Kota', enrollment.participant.city],
-                                    ['Perusahaan', enrollment.participant.companyName],
-                                    ['Jabatan', enrollment.participant.jobTitle],
+                                    [
+                                        'Perusahaan',
+                                        enrollment.participant.companyName,
+                                    ],
+                                    [
+                                        'Jabatan',
+                                        enrollment.participant.jobTitle,
+                                    ],
                                 ].map(([label, value]) => (
                                     <div key={label as string}>
                                         <dt className={text.label}>{label}</dt>
@@ -128,14 +212,16 @@ export default function EnrollmentAdminShow({ enrollment }: Props) {
                             </dl>
 
                             <p className="mt-5 border-t pt-4 text-xs text-muted-foreground">
-                                NIK tidak ditampilkan di halaman ini. Verifikasi identitas
-                                dilakukan lewat pindaian KTP di bawah.
+                                NIK tidak ditampilkan di halaman ini. Verifikasi
+                                identitas dilakukan lewat pindaian KTP di bawah.
                             </p>
                         </section>
 
                         <section className={`${surface.card} p-5`}>
                             <div className="flex flex-wrap items-center justify-between gap-3">
-                                <h2 className={text.sectionTitle}>Berkas Persyaratan</h2>
+                                <h2 className={text.sectionTitle}>
+                                    Berkas Persyaratan
+                                </h2>
                                 <Link
                                     href={documentsIndex()}
                                     className="text-sm text-muted-foreground hover:underline"
@@ -147,16 +233,26 @@ export default function EnrollmentAdminShow({ enrollment }: Props) {
                             {enrollment.documents.length > 0 ? (
                                 <ul className="mt-4 divide-y rounded-lg border">
                                     {enrollment.documents.map((doc) => (
-                                        <li key={doc.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                                            <FileText className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                                        <li
+                                            key={doc.id}
+                                            className="flex flex-wrap items-center gap-3 px-4 py-3"
+                                        >
+                                            <FileText
+                                                className="size-4 shrink-0 text-muted-foreground"
+                                                aria-hidden
+                                            />
                                             <div className="min-w-0 flex-1">
                                                 <p className="text-sm font-medium">
                                                     {doc.label ?? doc.typeLabel}
                                                 </p>
                                                 <p className="truncate text-xs text-muted-foreground">
                                                     {doc.originalName} ·{' '}
-                                                    {Math.round(doc.sizeBytes / 1024)} KB
-                                                    {doc.reviewerName && ` · ${doc.reviewerName}`}
+                                                    {Math.round(
+                                                        doc.sizeBytes / 1024,
+                                                    )}{' '}
+                                                    KB
+                                                    {doc.reviewerName &&
+                                                        ` · ${doc.reviewerName}`}
                                                 </p>
                                                 {doc.rejectionReason && (
                                                     <p className="mt-1 text-xs text-rose-600">
@@ -203,10 +299,15 @@ export default function EnrollmentAdminShow({ enrollment }: Props) {
                                 </div>
                                 <div>
                                     <dt className={text.label}>Lokasi</dt>
-                                    <dd>{enrollment.batch.locationName ?? 'Daring'}</dd>
+                                    <dd>
+                                        {enrollment.batch.locationName ??
+                                            'Daring'}
+                                    </dd>
                                 </div>
                                 <div>
-                                    <dt className={text.label}>Sumber pendaftaran</dt>
+                                    <dt className={text.label}>
+                                        Sumber pendaftaran
+                                    </dt>
                                     <dd>{enrollment.sourceLabel}</dd>
                                 </div>
                             </dl>
@@ -216,18 +317,29 @@ export default function EnrollmentAdminShow({ enrollment }: Props) {
                             <h2 className={text.sectionTitle}>Tagihan</h2>
                             <dl className="mt-3 space-y-2 text-sm">
                                 <div className="flex justify-between">
-                                    <dt className="text-muted-foreground">Biaya</dt>
+                                    <dt className="text-muted-foreground">
+                                        Biaya
+                                    </dt>
                                     <dd>{formatRupiah(enrollment.price)}</dd>
                                 </div>
                                 {Number(enrollment.discountAmount) > 0 && (
                                     <div className="flex justify-between">
-                                        <dt className="text-muted-foreground">Diskon</dt>
-                                        <dd>-{formatRupiah(enrollment.discountAmount)}</dd>
+                                        <dt className="text-muted-foreground">
+                                            Diskon
+                                        </dt>
+                                        <dd>
+                                            -
+                                            {formatRupiah(
+                                                enrollment.discountAmount,
+                                            )}
+                                        </dd>
                                     </div>
                                 )}
                                 <div className="flex justify-between border-t pt-2 font-semibold">
                                     <dt>Total</dt>
-                                    <dd>{formatRupiah(enrollment.totalAmount)}</dd>
+                                    <dd>
+                                        {formatRupiah(enrollment.totalAmount)}
+                                    </dd>
                                 </div>
                             </dl>
 
@@ -238,7 +350,11 @@ export default function EnrollmentAdminShow({ enrollment }: Props) {
                                     </span>
                                     <StatusBadge
                                         label={enrollment.payment.statusLabel}
-                                        tone={PAYMENT_TONE[enrollment.payment.status]}
+                                        tone={
+                                            PAYMENT_TONE[
+                                                enrollment.payment.status
+                                            ]
+                                        }
                                     />
                                 </div>
                             )}
@@ -249,30 +365,44 @@ export default function EnrollmentAdminShow({ enrollment }: Props) {
 
                             {enrollment.verifiedAt ? (
                                 <p className="mt-3 flex items-start gap-2 text-sm text-emerald-700 dark:text-emerald-400">
-                                    <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden />
+                                    <CheckCircle2
+                                        className="mt-0.5 size-4 shrink-0"
+                                        aria-hidden
+                                    />
                                     Terverifikasi {enrollment.verifiedAt}
-                                    {enrollment.verifierName && ` oleh ${enrollment.verifierName}`}
+                                    {enrollment.verifierName &&
+                                        ` oleh ${enrollment.verifierName}`}
                                 </p>
                             ) : (
-                                <Form {...verify.form(enrollment.registrationNumber)} className="mt-3">
+                                <Form
+                                    {...verify.form(
+                                        enrollment.registrationNumber,
+                                    )}
+                                    className="mt-3"
+                                >
                                     {({ processing, errors }) => (
                                         <>
                                             <Button
                                                 type="submit"
                                                 className="w-full"
-                                                disabled={processing || !enrollment.canVerify}
+                                                disabled={
+                                                    processing ||
+                                                    !enrollment.canVerify
+                                                }
                                             >
                                                 Verifikasi Pendaftaran
                                             </Button>
                                             {!enrollment.allDocumentsApproved && (
                                                 <p className="mt-2 text-xs text-muted-foreground">
-                                                    Seluruh berkas wajib harus disetujui dahulu.
+                                                    Seluruh berkas wajib harus
+                                                    disetujui dahulu.
                                                 </p>
                                             )}
                                             {enrollment.allDocumentsApproved &&
                                                 !enrollment.canVerify && (
                                                     <p className="mt-2 text-xs text-muted-foreground">
-                                                        Menunggu pembayaran lunas.
+                                                        Menunggu pembayaran
+                                                        lunas.
                                                     </p>
                                                 )}
                                             {errors.verify && (
@@ -297,8 +427,12 @@ export default function EnrollmentAdminShow({ enrollment }: Props) {
                                 <div className="mt-4 border-t pt-4">
                                     {cancelling ? (
                                         <Form
-                                            {...cancel.form(enrollment.registrationNumber)}
-                                            onSuccess={() => setCancelling(false)}
+                                            {...cancel.form(
+                                                enrollment.registrationNumber,
+                                            )}
+                                            onSuccess={() =>
+                                                setCancelling(false)
+                                            }
                                             className="space-y-2"
                                         >
                                             {({ processing, errors }) => (
@@ -320,7 +454,9 @@ export default function EnrollmentAdminShow({ enrollment }: Props) {
                                                             type="submit"
                                                             size="sm"
                                                             variant="destructive"
-                                                            disabled={processing}
+                                                            disabled={
+                                                                processing
+                                                            }
                                                         >
                                                             Batalkan
                                                         </Button>
@@ -328,7 +464,11 @@ export default function EnrollmentAdminShow({ enrollment }: Props) {
                                                             type="button"
                                                             size="sm"
                                                             variant="outline"
-                                                            onClick={() => setCancelling(false)}
+                                                            onClick={() =>
+                                                                setCancelling(
+                                                                    false,
+                                                                )
+                                                            }
                                                         >
                                                             Tutup
                                                         </Button>

@@ -29,6 +29,7 @@ class SettingSeeder extends Seeder
     private const SECRET_KEYS = [
         'integration.kirim.api_key',
         'integration.kirim.notif_webhook_secret',
+        'integration.kirim.email_webhook_secret',
     ];
 
     public function run(): void
@@ -104,6 +105,8 @@ class SettingSeeder extends Seeder
             ['integration', 'integration.kirim.reply_to', 'kindoacademy@gmail.com', 'string', 'Email balasan'],
             ['integration', 'integration.kirim.notif_site', '', 'string', 'Kode situs notifikasi'],
             ['integration', 'integration.kirim.notif_webhook_secret', '', 'string', 'Secret webhook notifikasi'],
+            ['integration', 'integration.kirim.email_webhook_secret', '', 'string', 'Secret webhook email'],
+            ['integration', 'integration.kirim.email_webhook_id', '', 'string', 'ID webhook email di kirim.id'],
             ['integration', 'integration.kirim.invoice_enabled', '0', 'boolean', 'Terbitkan invoice di kirim.id'],
 
             // SEO

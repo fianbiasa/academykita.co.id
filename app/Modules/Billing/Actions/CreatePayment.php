@@ -13,6 +13,7 @@ use App\Modules\Billing\Contracts\PaymentCreator;
 use App\Modules\Billing\Contracts\PaymentInstruction;
 use App\Modules\Billing\Enums\PaymentProvider;
 use App\Modules\Billing\Enums\PaymentStatus;
+use App\Modules\Billing\Jobs\IssueExternalInvoice;
 use App\Modules\Billing\Models\Payment;
 use App\Modules\Billing\Services\PaymentGatewayManager;
 use App\Modules\Shared\Models\User;
@@ -39,7 +40,9 @@ class CreatePayment implements PaymentCreator
         PaymentProvider $provider = PaymentProvider::Manual,
         ?int $expiresInHours = 48,
     ): array {
-        $payment = DB::transaction(function () use ($payable, $payer, $amount, $provider, $expiresInHours): Payment {
+        $isNew = false;
+
+        $payment = DB::transaction(function () use ($payable, $payer, $amount, $provider, $expiresInHours, &$isNew): Payment {
             $existing = Payment::where('payable_type', $payable->getMorphClass())
                 ->where('payable_id', $payable->getKey())
                 ->open()
@@ -51,6 +54,8 @@ class CreatePayment implements PaymentCreator
             }
 
             $existing?->update(['status' => PaymentStatus::Expired]);
+
+            $isNew = true;
 
             return Payment::create([
                 'invoice_number' => $this->nextInvoiceNumber(),
@@ -65,6 +70,13 @@ class CreatePayment implements PaymentCreator
                 'expires_at' => $expiresInHours === null ? null : now()->addHours($expiresInHours),
             ]);
         });
+
+        // Hanya tagihan yang benar-benar baru. Peserta yang menyegarkan
+        // halaman mendapat tagihan yang sama, dan invoice-nya tidak boleh
+        // diterbitkan dua kali.
+        if ($isNew) {
+            IssueExternalInvoice::dispatch($payment->id);
+        }
 
         return [
             'payment' => $payment,

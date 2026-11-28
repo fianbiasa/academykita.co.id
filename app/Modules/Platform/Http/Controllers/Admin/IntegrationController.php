@@ -11,6 +11,7 @@ namespace App\Modules\Platform\Http\Controllers\Admin;
 
 use App\Modules\Platform\Contracts\SettingStore;
 use App\Modules\Platform\Exceptions\KirimRequestFailed;
+use App\Modules\Platform\Services\Kirim\EmailWebhookRegistrar;
 use App\Modules\Platform\Services\Kirim\KirimClient;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,6 +34,11 @@ class IntegrationController
         'integration.kirim.notif_webhook_secret',
     ];
 
+    /*
+     * Secret webhook email tidak ikut di sini: nilainya datang dari kirim.id
+     * saat pendaftaran, bukan diketik Owner. Lihat registerWebhook().
+     */
+
     /**
      * @var list<string>
      */
@@ -47,6 +53,7 @@ class IntegrationController
     public function __construct(
         private readonly SettingStore $settings,
         private readonly KirimClient $client,
+        private readonly EmailWebhookRegistrar $webhooks,
     ) {}
 
     public function index(): Response
@@ -59,6 +66,8 @@ class IntegrationController
                 ->mapWithKeys(fn (string $key): array => [$key => $this->settings->hasSecret($key)])
                 ->all(),
             'webhookUrl' => route('webhook.kirim.notif'),
+            'emailWebhookUrl' => route('webhook.kirim.email'),
+            'emailWebhookRegistered' => $this->webhooks->isRegistered(),
             'docsUrl' => 'https://panduan.kirim.id/',
         ]);
     }
@@ -99,6 +108,50 @@ class IntegrationController
         }
 
         return back()->with('success', 'Pengaturan integrasi disimpan.');
+    }
+
+    /**
+     * Mendaftarkan webhook email di kirim.id dan menyimpan secret-nya.
+     *
+     * kirim.id hanya menampilkan secret satu kali, sehingga pendaftarannya
+     * dilakukan dari sini agar nilainya langsung tersimpan.
+     */
+    public function registerWebhook(): RedirectResponse
+    {
+        if (! $this->client->isConfigured()) {
+            return back()->withErrors(['webhook' => 'Kunci API belum diisi.']);
+        }
+
+        $url = route('webhook.kirim.email');
+
+        if (! str_starts_with($url, 'https://')) {
+            return back()->withErrors([
+                'webhook' => "kirim.id hanya menerima URL https. URL saat ini: {$url}.",
+            ]);
+        }
+
+        try {
+            $this->webhooks->register($url);
+        } catch (KirimRequestFailed $exception) {
+            return back()->withErrors([
+                'webhook' => "Pendaftaran gagal ({$exception->statusCode}): {$exception->getMessage()}",
+            ]);
+        }
+
+        return back()->with('success', 'Webhook email terdaftar. Status pengiriman kini terpantau otomatis.');
+    }
+
+    public function unregisterWebhook(): RedirectResponse
+    {
+        try {
+            $this->webhooks->unregister();
+        } catch (KirimRequestFailed $exception) {
+            return back()->withErrors([
+                'webhook' => "Penghapusan gagal ({$exception->statusCode}): {$exception->getMessage()}",
+            ]);
+        }
+
+        return back()->with('success', 'Webhook email dihapus.');
     }
 
     /**

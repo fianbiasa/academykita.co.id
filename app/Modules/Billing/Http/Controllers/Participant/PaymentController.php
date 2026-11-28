@@ -62,6 +62,10 @@ class PaymentController
                 'expiresAt' => $payment->expires_at?->toDateTimeString(),
                 'paidAt' => $payment->paid_at?->toDateTimeString(),
                 'isExpired' => $payment->isExpired(),
+                // Kosong bila integrasi invoice belum dikonfigurasi atau
+                // penerbitannya masih dalam antrean. Halaman pembayaran
+                // tetap lengkap tanpa ini.
+                'invoiceUrl' => $payment->external_invoice_url,
                 'proofs' => $payment->proofs->map(fn ($proof): array => [
                     'id' => $proof->id,
                     'senderName' => $proof->sender_name,

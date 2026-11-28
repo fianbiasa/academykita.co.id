@@ -29,5 +29,7 @@ interface OperationalMail
         ?string $actionLabel = null,
         ?string $idempotencyKey = null,
         array $metadata = [],
+        ?string $purpose = null,
+        ?object $related = null,
     ): void;
 }

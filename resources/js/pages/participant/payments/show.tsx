@@ -6,6 +6,7 @@ import {
     Copy,
     CreditCard,
     ExternalLink,
+    FileText,
     Hash,
     Upload,
     User,
@@ -46,6 +47,7 @@ interface Props {
         expiresAt: string | null;
         paidAt: string | null;
         isExpired: boolean;
+        invoiceUrl: string | null;
         proofs: Proof[];
     };
     instruction: {
@@ -95,6 +97,18 @@ export default function PaymentShow({ payment, instruction }: Props) {
                         <h1 className={`mt-1 ${text.pageTitle}`}>
                             {formatRupiah(payment.totalAmount)}
                         </h1>
+                        {payment.invoiceUrl && (
+                            <a
+                                href={payment.invoiceUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="mt-1.5 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:underline"
+                            >
+                                <FileText className="size-3.5" aria-hidden />
+                                Lihat invoice resmi
+                                <ExternalLink className="size-3" aria-hidden />
+                            </a>
+                        )}
                     </div>
                     <StatusBadge
                         label={payment.statusLabel}
@@ -112,7 +126,8 @@ export default function PaymentShow({ payment, instruction }: Props) {
                 {payment.isExpired && (
                     <p className="flex items-center gap-2 rounded-md bg-amber-100 px-4 py-3 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-300">
                         <Clock className="size-4" aria-hidden />
-                        Batas waktu pembayaran terlewat. Hubungi tim KITA untuk penerbitan tagihan baru.
+                        Batas waktu pembayaran terlewat. Hubungi tim KITA untuk
+                        penerbitan tagihan baru.
                     </p>
                 )}
 
@@ -124,29 +139,39 @@ export default function PaymentShow({ payment, instruction }: Props) {
                             </h2>
 
                             <div className="mt-5 space-y-3">
-                                {Object.entries(instruction.details).map(([label, value]) => (
-                                    <div key={label} className="flex items-center gap-2">
-                                        <div className="min-w-0 flex-1">
-                                            <InfoPill
-                                                icon={PILL_ICONS[label] ?? Wallet}
-                                                label={label}
-                                                value={value}
-                                            />
-                                        </div>
-                                        <button
-                                            type="button"
-                                            onClick={() => copy(label, value)}
-                                            aria-label={`Salin ${label}`}
-                                            className="shrink-0 rounded-full p-2 text-white/70 hover:bg-white/10 hover:text-white"
+                                {Object.entries(instruction.details).map(
+                                    ([label, value]) => (
+                                        <div
+                                            key={label}
+                                            className="flex items-center gap-2"
                                         >
-                                            {copied === label ? (
-                                                <CheckCircle2 className="size-4 text-kita-green-500" />
-                                            ) : (
-                                                <Copy className="size-4" />
-                                            )}
-                                        </button>
-                                    </div>
-                                ))}
+                                            <div className="min-w-0 flex-1">
+                                                <InfoPill
+                                                    icon={
+                                                        PILL_ICONS[label] ??
+                                                        Wallet
+                                                    }
+                                                    label={label}
+                                                    value={value}
+                                                />
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    copy(label, value)
+                                                }
+                                                aria-label={`Salin ${label}`}
+                                                className="shrink-0 rounded-full p-2 text-white/70 hover:bg-white/10 hover:text-white"
+                                            >
+                                                {copied === label ? (
+                                                    <CheckCircle2 className="size-4 text-kita-green-500" />
+                                                ) : (
+                                                    <Copy className="size-4" />
+                                                )}
+                                            </button>
+                                        </div>
+                                    ),
+                                )}
                             </div>
 
                             {instruction.note && (
@@ -157,7 +182,8 @@ export default function PaymentShow({ payment, instruction }: Props) {
 
                             {payment.expiresAt && (
                                 <p className="mt-2 text-xs text-kita-green-300">
-                                    Batas pembayaran: {formatDate(payment.expiresAt)}
+                                    Batas pembayaran:{' '}
+                                    {formatDate(payment.expiresAt)}
                                 </p>
                             )}
                         </section>
@@ -169,16 +195,27 @@ export default function PaymentShow({ payment, instruction }: Props) {
                         {payment.proofs.length > 0 ? (
                             <ul className="mt-4 divide-y rounded-lg border">
                                 {payment.proofs.map((item) => (
-                                    <li key={item.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                                    <li
+                                        key={item.id}
+                                        className="flex flex-wrap items-center gap-3 px-4 py-3"
+                                    >
                                         <div className="min-w-0 flex-1">
-                                            <p className="text-sm font-medium">{item.senderName}</p>
+                                            <p className="text-sm font-medium">
+                                                {item.senderName}
+                                            </p>
                                             <p className="text-xs text-muted-foreground">
                                                 {[
                                                     item.senderBank,
                                                     item.transferredAt
-                                                        ? formatDate(item.transferredAt)
+                                                        ? formatDate(
+                                                              item.transferredAt,
+                                                          )
                                                         : null,
-                                                    item.amount ? formatRupiah(item.amount) : null,
+                                                    item.amount
+                                                        ? formatRupiah(
+                                                              item.amount,
+                                                          )
+                                                        : null,
                                                 ]
                                                     .filter(Boolean)
                                                     .join(' · ')}
@@ -221,41 +258,68 @@ export default function PaymentShow({ payment, instruction }: Props) {
                                     <>
                                         <div className={layout.formGrid}>
                                             <div className="grid gap-1.5">
-                                                <Label htmlFor="sender_name">Nama pengirim</Label>
-                                                <Input id="sender_name" name="sender_name" required />
-                                                <InputError message={errors.sender_name} />
+                                                <Label htmlFor="sender_name">
+                                                    Nama pengirim
+                                                </Label>
+                                                <Input
+                                                    id="sender_name"
+                                                    name="sender_name"
+                                                    required
+                                                />
+                                                <InputError
+                                                    message={errors.sender_name}
+                                                />
                                             </div>
                                             <div className="grid gap-1.5">
-                                                <Label htmlFor="sender_bank">Bank pengirim</Label>
-                                                <Input id="sender_bank" name="sender_bank" />
-                                                <InputError message={errors.sender_bank} />
+                                                <Label htmlFor="sender_bank">
+                                                    Bank pengirim
+                                                </Label>
+                                                <Input
+                                                    id="sender_bank"
+                                                    name="sender_bank"
+                                                />
+                                                <InputError
+                                                    message={errors.sender_bank}
+                                                />
                                             </div>
                                         </div>
 
                                         <div className={layout.formGrid}>
                                             <div className="grid gap-1.5">
-                                                <Label htmlFor="transferred_at">Waktu transfer</Label>
+                                                <Label htmlFor="transferred_at">
+                                                    Waktu transfer
+                                                </Label>
                                                 <Input
                                                     id="transferred_at"
                                                     name="transferred_at"
                                                     type="datetime-local"
                                                 />
-                                                <InputError message={errors.transferred_at} />
+                                                <InputError
+                                                    message={
+                                                        errors.transferred_at
+                                                    }
+                                                />
                                             </div>
                                             <div className="grid gap-1.5">
-                                                <Label htmlFor="amount">Nominal ditransfer</Label>
+                                                <Label htmlFor="amount">
+                                                    Nominal ditransfer
+                                                </Label>
                                                 <Input
                                                     id="amount"
                                                     name="amount"
                                                     type="number"
                                                     min={0}
                                                 />
-                                                <InputError message={errors.amount} />
+                                                <InputError
+                                                    message={errors.amount}
+                                                />
                                             </div>
                                         </div>
 
                                         <div className="grid gap-1.5">
-                                            <Label htmlFor="file">Berkas bukti</Label>
+                                            <Label htmlFor="file">
+                                                Berkas bukti
+                                            </Label>
                                             <Input
                                                 id="file"
                                                 name="file"
@@ -264,13 +328,20 @@ export default function PaymentShow({ payment, instruction }: Props) {
                                                 required
                                             />
                                             <p className="text-xs text-muted-foreground">
-                                                JPG, PNG, atau PDF. Maksimal 3 MB.
+                                                JPG, PNG, atau PDF. Maksimal 3
+                                                MB.
                                             </p>
                                             <InputError message={errors.file} />
                                         </div>
 
-                                        <Button type="submit" disabled={processing}>
-                                            <Upload className="size-4" aria-hidden />
+                                        <Button
+                                            type="submit"
+                                            disabled={processing}
+                                        >
+                                            <Upload
+                                                className="size-4"
+                                                aria-hidden
+                                            />
                                             Kirim Bukti Transfer
                                         </Button>
                                     </>

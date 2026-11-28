@@ -14,6 +14,7 @@ use App\Modules\Enrollment\Enums\EnrollmentStatus;
 use App\Modules\Enrollment\Events\EnrollmentVerified;
 use App\Modules\Enrollment\Models\Enrollment;
 use App\Modules\Enrollment\Models\EnrollmentDocument;
+use App\Modules\Platform\Models\EmailMessage;
 use App\Modules\Scheduling\Models\Batch;
 use App\Modules\Shared\Enums\ReviewStatus;
 use Illuminate\Http\RedirectResponse;
@@ -155,8 +156,38 @@ class EnrollmentController
                     'totalAmount' => $payment->total_amount,
                     'paidAt' => $payment->paid_at?->toDateTimeString(),
                 ],
+                'emailIssues' => $this->emailIssues($enrollment),
             ],
         ]);
+    }
+
+    /**
+     * Email ke peserta yang memantul, dilaporkan spam, atau gagal dikirim.
+     *
+     * Tanpa ditampilkan di sini, pemberitahuan yang tidak sampai hanya
+     * tercatat di basis data dan staf tetap mengira peserta sudah diberi
+     * tahu — padahal alamatnya keliru dan harus dihubungi lewat telepon.
+     *
+     * @return list<array{purpose: string|null, statusLabel: string, reason: string|null, occurredAt: string|null}>
+     */
+    private function emailIssues(Enrollment $enrollment): array
+    {
+        $issues = EmailMessage::query()
+            ->where('related_type', $enrollment->getMorphClass())
+            ->where('related_id', $enrollment->getKey())
+            ->needingAttention()
+            ->latest()
+            ->get()
+            ->map(fn (EmailMessage $message): array => [
+                'purpose' => $message->purpose,
+                'statusLabel' => $message->status->label(),
+                'reason' => $message->bounce_reason,
+                'occurredAt' => ($message->bounced_at ?? $message->complained_at ?? $message->created_at)
+                    ?->toDateTimeString(),
+            ])
+            ->all();
+
+        return array_values($issues);
     }
 
     /**

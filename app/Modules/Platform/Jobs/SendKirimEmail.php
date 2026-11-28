@@ -10,7 +10,9 @@
 namespace App\Modules\Platform\Jobs;
 
 use App\Modules\Platform\Contracts\EmailSender;
+use App\Modules\Platform\Enums\EmailStatus;
 use App\Modules\Platform\Exceptions\KirimRequestFailed;
+use App\Modules\Platform\Models\EmailMessage;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -48,6 +50,9 @@ class SendKirimEmail implements ShouldQueue
         private readonly string $html,
         private readonly ?string $idempotencyKey = null,
         private readonly array $metadata = [],
+        private readonly ?string $purpose = null,
+        private readonly ?string $relatedType = null,
+        private readonly ?int $relatedId = null,
     ) {}
 
     public function handle(EmailSender $sender): void
@@ -60,17 +65,23 @@ class SendKirimEmail implements ShouldQueue
                 'subject' => $this->subject,
             ]);
 
+            $this->record(null, EmailStatus::Skipped);
+
             return;
         }
 
         try {
-            $sender->send(
+            $messageId = $sender->send(
                 $this->to,
                 $this->subject,
                 $this->html,
                 $this->idempotencyKey,
                 $this->metadata,
             );
+
+            // Dicatat agar webhook — yang hanya membawa message_id — dapat
+            // ditautkan kembali ke peserta dan pendaftarannya.
+            $this->record($messageId, EmailStatus::Queued);
         } catch (KirimRequestFailed $exception) {
             if ($exception->isPermanent()) {
                 // Kunci salah, scope kurang, atau alamat tidak valid —
@@ -82,6 +93,7 @@ class SendKirimEmail implements ShouldQueue
                     'errors' => $exception->errors,
                 ]);
 
+                $this->record(null, EmailStatus::Failed);
                 $this->fail($exception);
 
                 return;
@@ -95,6 +107,29 @@ class SendKirimEmail implements ShouldQueue
 
             throw $exception;
         }
+    }
+
+    private function record(?string $messageId, EmailStatus $status): void
+    {
+        $attributes = [
+            'message_id' => $messageId,
+            'to' => $this->to,
+            'subject' => $this->subject,
+            'purpose' => $this->purpose,
+            'related_type' => $this->relatedType,
+            'related_id' => $this->relatedId,
+            'status' => $status,
+        ];
+
+        // Tanpa message_id tidak ada yang bisa dijadikan kunci pencocokan —
+        // email yang dilewati atau gagal dicatat sebagai baris baru.
+        if ($messageId === null) {
+            EmailMessage::create($attributes);
+
+            return;
+        }
+
+        EmailMessage::updateOrCreate(['message_id' => $messageId], $attributes);
     }
 
     public function failed(Throwable $exception): void

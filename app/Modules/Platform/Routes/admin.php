@@ -25,4 +25,8 @@ Route::middleware(['web', 'auth', 'verified', 'role:owner'])
         Route::get('integrasi', [IntegrationController::class, 'index'])->name('integrations.index');
         Route::put('integrasi', [IntegrationController::class, 'update'])->name('integrations.update');
         Route::post('integrasi/uji', [IntegrationController::class, 'test'])->name('integrations.test');
+        Route::post('integrasi/webhook-email', [IntegrationController::class, 'registerWebhook'])
+            ->name('integrations.webhook.register');
+        Route::delete('integrasi/webhook-email', [IntegrationController::class, 'unregisterWebhook'])
+            ->name('integrations.webhook.unregister');
     });

@@ -11,6 +11,9 @@ namespace App\Modules\Billing;
 
 use App\Modules\Billing\Actions\CreatePayment;
 use App\Modules\Billing\Contracts\PaymentCreator;
+use App\Modules\Billing\Events\PaymentSucceeded;
+use App\Modules\Billing\Listeners\MarkInvoicePaidAtProvider;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -26,6 +29,8 @@ class BillingServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
+
+        Event::listen(PaymentSucceeded::class, MarkInvoicePaidAtProvider::class);
 
         $this->loadRoutes();
     }

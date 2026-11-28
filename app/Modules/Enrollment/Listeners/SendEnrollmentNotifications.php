@@ -46,6 +46,8 @@ class SendEnrollmentNotifications
             actionUrl: route('peserta.enrollments.show', $enrollment),
             actionLabel: 'Lengkapi Berkas',
             idempotencyKey: "enrollment-created-{$enrollment->id}",
+            purpose: 'enrollment.created',
+            related: $enrollment,
             metadata: ['registration_number' => $enrollment->registration_number],
         );
     }
@@ -75,6 +77,8 @@ class SendEnrollmentNotifications
             // beberapa kali setelah diunggah ulang, dan setiap hasil perlu
             // sampai ke peserta.
             idempotencyKey: "document-reviewed-{$document->id}-{$document->reviewed_at?->timestamp}",
+            purpose: 'document.reviewed',
+            related: $enrollment,
         );
     }
 
@@ -106,6 +110,8 @@ class SendEnrollmentNotifications
             actionUrl: route('peserta.payments.show', $payment),
             actionLabel: 'Lihat Tagihan',
             idempotencyKey: "payment-verified-{$payment->id}",
+            purpose: 'payment.verified',
+            related: $payment,
             metadata: ['invoice_number' => $payment->invoice_number],
         );
     }
@@ -129,6 +135,8 @@ class SendEnrollmentNotifications
             actionUrl: route('peserta.enrollments.show', $enrollment),
             actionLabel: 'Lihat Detail',
             idempotencyKey: "enrollment-verified-{$enrollment->id}",
+            purpose: 'enrollment.verified',
+            related: $enrollment,
         );
     }
 

@@ -1,5 +1,13 @@
 import { Form, Head, router, usePage } from '@inertiajs/react';
-import { CheckCircle2, Copy, ExternalLink, KeyRound, Plug, ShieldCheck } from 'lucide-react';
+import {
+    CheckCircle2,
+    Copy,
+    ExternalLink,
+    KeyRound,
+    MailCheck,
+    Plug,
+    ShieldCheck,
+} from 'lucide-react';
 import { useState } from 'react';
 import { StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
@@ -10,15 +18,25 @@ import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { layout, surface, text } from '@/lib/theme';
 import { test, update } from '@/routes/admin/integrations';
+import { register, unregister } from '@/routes/admin/integrations/webhook';
 
 interface Props {
     settings: Record<string, string>;
     secrets: Record<string, boolean>;
     webhookUrl: string;
+    emailWebhookUrl: string;
+    emailWebhookRegistered: boolean;
     docsUrl: string;
 }
 
-export default function Integrations({ settings, secrets, webhookUrl, docsUrl }: Props) {
+export default function Integrations({
+    settings,
+    secrets,
+    webhookUrl,
+    emailWebhookUrl,
+    emailWebhookRegistered,
+    docsUrl,
+}: Props) {
     const { errors } = usePage<{ errors: Record<string, string> }>().props;
     const [copied, setCopied] = useState(false);
 
@@ -42,6 +60,12 @@ export default function Integrations({ settings, secrets, webhookUrl, docsUrl }:
             <div className={layout.page}>
                 <Flash />
 
+                {errors.webhook && (
+                    <p className="rounded-md bg-rose-100 px-4 py-3 text-sm text-rose-800 dark:bg-rose-950 dark:text-rose-300">
+                        {errors.webhook}
+                    </p>
+                )}
+
                 {errors.test && (
                     <p className="rounded-md bg-rose-100 px-4 py-3 text-sm text-rose-800 dark:bg-rose-950 dark:text-rose-300">
                         {errors.test}
@@ -52,7 +76,8 @@ export default function Integrations({ settings, secrets, webhookUrl, docsUrl }:
                     <div>
                         <h1 className={text.pageTitle}>Integrasi</h1>
                         <p className={`mt-1 ${text.muted}`}>
-                            Email, invoice, dan notifikasi dorong dikirim lewat kirim.id.
+                            Email, invoice, dan notifikasi dorong dikirim lewat
+                            kirim.id.
                         </p>
                     </div>
                     <a
@@ -66,8 +91,13 @@ export default function Integrations({ settings, secrets, webhookUrl, docsUrl }:
                     </a>
                 </div>
 
-                <div className={`${surface.card} flex flex-wrap items-center gap-4 p-5`}>
-                    <Plug className="size-5 text-muted-foreground" aria-hidden />
+                <div
+                    className={`${surface.card} flex flex-wrap items-center gap-4 p-5`}
+                >
+                    <Plug
+                        className="size-5 text-muted-foreground"
+                        aria-hidden
+                    />
                     <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold">Status koneksi</p>
                         <p className={text.muted}>
@@ -93,10 +123,17 @@ export default function Integrations({ settings, secrets, webhookUrl, docsUrl }:
                 <Form {...update.form()} className="space-y-6">
                     {({ processing, errors: formErrors }) => (
                         <>
-                            <section className={`${surface.card} space-y-4 p-5`}>
+                            <section
+                                className={`${surface.card} space-y-4 p-5`}
+                            >
                                 <div className="flex items-center gap-2">
-                                    <KeyRound className="size-4 text-muted-foreground" aria-hidden />
-                                    <h2 className={text.sectionTitle}>Kunci API</h2>
+                                    <KeyRound
+                                        className="size-4 text-muted-foreground"
+                                        aria-hidden
+                                    />
+                                    <h2 className={text.sectionTitle}>
+                                        Kunci API
+                                    </h2>
                                 </div>
 
                                 <div className="grid gap-1.5">
@@ -104,7 +141,10 @@ export default function Integrations({ settings, secrets, webhookUrl, docsUrl }:
                                         Kunci API kirim.id
                                         {apiKeySet && (
                                             <span className="ml-2 inline-flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400">
-                                                <CheckCircle2 className="size-3" aria-hidden />
+                                                <CheckCircle2
+                                                    className="size-3"
+                                                    aria-hidden
+                                                />
                                                 tersimpan
                                             </span>
                                         )}
@@ -121,76 +161,212 @@ export default function Integrations({ settings, secrets, webhookUrl, docsUrl }:
                                         }
                                     />
                                     <p className="text-xs text-muted-foreground">
-                                        Berformat <code>api_kirim</code> diikuti 32 huruf atau angka.
-                                        Dibuat di dashboard kirim.id → Pengaturan → API Key.
-                                        Disimpan terenkripsi dan tidak pernah ditampilkan kembali.
+                                        Berformat <code>api_kirim</code> diikuti
+                                        32 huruf atau angka. Dibuat di dashboard
+                                        kirim.id → Pengaturan → API Key.
+                                        Disimpan terenkripsi dan tidak pernah
+                                        ditampilkan kembali.
                                     </p>
-                                    {formErrors['integration.kirim.api_key'] && (
+                                    {formErrors[
+                                        'integration.kirim.api_key'
+                                    ] && (
                                         <p className="text-xs text-rose-600">
-                                            {formErrors['integration.kirim.api_key']}
+                                            {
+                                                formErrors[
+                                                    'integration.kirim.api_key'
+                                                ]
+                                            }
                                         </p>
                                     )}
                                 </div>
                             </section>
 
-                            <section className={`${surface.card} space-y-4 p-5`}>
-                                <h2 className={text.sectionTitle}>Pengiriman Email</h2>
+                            <section
+                                className={`${surface.card} space-y-4 p-5`}
+                            >
+                                <h2 className={text.sectionTitle}>
+                                    Pengiriman Email
+                                </h2>
 
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <TextField
                                         name="integration[kirim][sending_domain_id]"
                                         label="ID domain pengirim"
                                         type="number"
-                                        defaultValue={settings['integration.kirim.sending_domain_id']}
-                                        error={formErrors['integration.kirim.sending_domain_id']}
+                                        defaultValue={
+                                            settings[
+                                                'integration.kirim.sending_domain_id'
+                                            ]
+                                        }
+                                        error={
+                                            formErrors[
+                                                'integration.kirim.sending_domain_id'
+                                            ]
+                                        }
                                     />
                                     <TextField
                                         name="integration[kirim][from_email]"
                                         label="Email pengirim"
                                         type="email"
-                                        defaultValue={settings['integration.kirim.from_email']}
-                                        error={formErrors['integration.kirim.from_email']}
+                                        defaultValue={
+                                            settings[
+                                                'integration.kirim.from_email'
+                                            ]
+                                        }
+                                        error={
+                                            formErrors[
+                                                'integration.kirim.from_email'
+                                            ]
+                                        }
                                     />
                                     <TextField
                                         name="integration[kirim][from_name]"
                                         label="Nama pengirim"
-                                        defaultValue={settings['integration.kirim.from_name']}
-                                        error={formErrors['integration.kirim.from_name']}
+                                        defaultValue={
+                                            settings[
+                                                'integration.kirim.from_name'
+                                            ]
+                                        }
+                                        error={
+                                            formErrors[
+                                                'integration.kirim.from_name'
+                                            ]
+                                        }
                                     />
                                     <TextField
                                         name="integration[kirim][reply_to]"
                                         label="Email balasan"
                                         type="email"
-                                        defaultValue={settings['integration.kirim.reply_to']}
-                                        error={formErrors['integration.kirim.reply_to']}
+                                        defaultValue={
+                                            settings[
+                                                'integration.kirim.reply_to'
+                                            ]
+                                        }
+                                        error={
+                                            formErrors[
+                                                'integration.kirim.reply_to'
+                                            ]
+                                        }
                                     />
                                 </div>
 
                                 <p className="text-xs text-muted-foreground">
-                                    ID domain diperoleh dari <code>GET /v1/domains</code> di kirim.id.
-                                    Email pengirim harus memakai domain tersebut; subdomain ditolak.
+                                    ID domain diperoleh dari{' '}
+                                    <code>GET /v1/domains</code> di kirim.id.
+                                    Email pengirim harus memakai domain
+                                    tersebut; subdomain ditolak.
                                 </p>
                             </section>
 
-                            <section className={`${surface.card} space-y-4 p-5`}>
+                            <section
+                                className={`${surface.card} space-y-4 p-5`}
+                            >
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <MailCheck
+                                        className="size-4 text-muted-foreground"
+                                        aria-hidden
+                                    />
+                                    <h2 className={text.sectionTitle}>
+                                        Status Pengiriman Email
+                                    </h2>
+                                    <StatusBadge
+                                        label={
+                                            emailWebhookRegistered
+                                                ? 'Terdaftar'
+                                                : 'Belum terdaftar'
+                                        }
+                                        tone={
+                                            emailWebhookRegistered
+                                                ? 'success'
+                                                : 'warning'
+                                        }
+                                    />
+                                </div>
+
+                                <p className={text.muted}>
+                                    kirim.id memberi tahu aplikasi saat email
+                                    terkirim, memantul, atau dilaporkan spam.
+                                    Tanpa ini, email ke alamat yang keliru gagal
+                                    diam-diam dan staf tidak pernah tahu.
+                                </p>
+
+                                <div className="rounded-lg border bg-muted/40 p-4">
+                                    <p className={text.label}>
+                                        URL webhook email
+                                    </p>
+                                    <code className="mt-1.5 block truncate text-sm">
+                                        {emailWebhookUrl}
+                                    </code>
+                                    <p className="mt-2 text-xs text-muted-foreground">
+                                        Pendaftaran dilakukan dari sini, bukan
+                                        dari dashboard kirim.id, karena
+                                        secret-nya hanya ditampilkan sekali dan
+                                        langsung disimpan terenkripsi oleh
+                                        aplikasi.
+                                    </p>
+                                </div>
+
+                                {emailWebhookRegistered ? (
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() =>
+                                            router.delete(unregister().url)
+                                        }
+                                    >
+                                        Hapus Pendaftaran
+                                    </Button>
+                                ) : (
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        disabled={!apiKeySet}
+                                        onClick={() =>
+                                            router.post(register().url)
+                                        }
+                                    >
+                                        Daftarkan Webhook
+                                    </Button>
+                                )}
+                            </section>
+
+                            <section
+                                className={`${surface.card} space-y-4 p-5`}
+                            >
                                 <div className="flex items-center gap-2">
-                                    <ShieldCheck className="size-4 text-muted-foreground" aria-hidden />
-                                    <h2 className={text.sectionTitle}>Notifikasi Dorong</h2>
+                                    <ShieldCheck
+                                        className="size-4 text-muted-foreground"
+                                        aria-hidden
+                                    />
+                                    <h2 className={text.sectionTitle}>
+                                        Notifikasi Dorong
+                                    </h2>
                                 </div>
 
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <TextField
                                         name="integration[kirim][notif_site]"
                                         label="Kode situs"
-                                        defaultValue={settings['integration.kirim.notif_site']}
-                                        error={formErrors['integration.kirim.notif_site']}
+                                        defaultValue={
+                                            settings[
+                                                'integration.kirim.notif_site'
+                                            ]
+                                        }
+                                        error={
+                                            formErrors[
+                                                'integration.kirim.notif_site'
+                                            ]
+                                        }
                                     />
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="webhook_secret">
                                             Secret webhook
                                             {secretSet && (
                                                 <span className="ml-2 inline-flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400">
-                                                    <CheckCircle2 className="size-3" aria-hidden />
+                                                    <CheckCircle2
+                                                        className="size-3"
+                                                        aria-hidden
+                                                    />
                                                     tersimpan
                                                 </span>
                                             )}
@@ -229,9 +405,12 @@ export default function Integrations({ settings, secrets, webhookUrl, docsUrl }:
                                         </button>
                                     </div>
                                     <p className="mt-2 text-xs text-muted-foreground">
-                                        Daftarkan URL ini di kirim.id → Notifikasi → API Key &amp;
-                                        Webhook. Permintaan diverifikasi dengan HMAC-SHA256 memakai
-                                        secret di atas, dan ditolak bila tanda tangannya tidak cocok.
+                                        Daftarkan URL ini di kirim.id →
+                                        Notifikasi → API Key &amp; Webhook.
+                                        Permintaan diverifikasi dengan
+                                        HMAC-SHA256 memakai secret di atas, dan
+                                        ditolak bila tanda tangannya tidak
+                                        cocok.
                                     </p>
                                 </div>
                             </section>

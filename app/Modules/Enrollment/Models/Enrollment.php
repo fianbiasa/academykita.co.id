@@ -9,6 +9,7 @@
 
 namespace App\Modules\Enrollment\Models;
 
+use App\Modules\Billing\Contracts\Invoiceable;
 use App\Modules\Corporate\Models\Company;
 use App\Modules\Enrollment\Database\Factories\EnrollmentFactory;
 use App\Modules\Enrollment\Enums\DocumentType;
@@ -40,7 +41,7 @@ use LogicException;
     'price', 'discount_amount', 'total_amount', 'discount_note', 'notes',
     'verified_by', 'verified_at', 'cancelled_at', 'cancellation_reason', 'completed_at',
 ])]
-class Enrollment extends Model
+class Enrollment extends Model implements Invoiceable
 {
     /** @use HasFactory<EnrollmentFactory> */
     use HasFactory;
@@ -167,5 +168,52 @@ class Enrollment extends Model
     public function getRouteKeyName(): string
     {
         return 'registration_number';
+    }
+
+    /**
+     * @return array{name: string, email?: ?string, phone?: ?string, company?: ?string, address?: ?string}
+     */
+    public function invoiceCustomer(): array
+    {
+        $participant = $this->participant;
+
+        return [
+            'name' => $participant->name,
+            'email' => $participant->email,
+            'phone' => $participant->phone,
+            'company' => $this->company?->name,
+        ];
+    }
+
+    /**
+     * Satu baris saja: peserta membeli satu kursi pada satu batch.
+     *
+     * Potongan harga tidak dibuat sebagai baris negatif — harga satuan
+     * langsung memakai total_amount, sehingga jumlah pada invoice selalu
+     * sama persis dengan tagihan yang kita terbitkan sendiri.
+     *
+     * @return list<array{name: string, qty: float|int, price: int, unit?: ?string, description?: ?string}>
+     */
+    public function invoiceLineItems(): array
+    {
+        $batch = $this->batch;
+
+        return [[
+            'name' => $batch->scheme->name,
+            'qty' => 1,
+            'price' => (int) round((float) $this->total_amount),
+            'unit' => 'peserta',
+            'description' => sprintf(
+                'Batch %s · %s s.d. %s',
+                $batch->code,
+                $batch->start_date->translatedFormat('j F Y'),
+                $batch->end_date->translatedFormat('j F Y'),
+            ),
+        ]];
+    }
+
+    public function invoiceNotes(): ?string
+    {
+        return "Nomor pendaftaran: {$this->registration_number}";
     }
 }

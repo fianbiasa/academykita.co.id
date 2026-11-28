@@ -57,6 +57,8 @@ class NotifyStaffOfInquiry
             actionUrl: route('admin.inquiries.index'),
             actionLabel: 'Buka Pipeline Korporat',
             idempotencyKey: "corporate-inquiry-{$inquiry->id}",
+            purpose: 'corporate.inquiry',
+            related: $inquiry,
         );
     }
 }

@@ -12,6 +12,7 @@ namespace App\Modules\Platform\Services;
 use App\Modules\Platform\Contracts\OperationalMail;
 use App\Modules\Platform\Contracts\SettingStore;
 use App\Modules\Platform\Jobs\SendKirimEmail;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\View;
 
 /**
@@ -40,6 +41,8 @@ class OperationalMailer implements OperationalMail
         ?string $actionLabel = null,
         ?string $idempotencyKey = null,
         array $metadata = [],
+        ?string $purpose = null,
+        ?object $related = null,
     ): void {
         $html = View::make($view, [
             ...$data,
@@ -54,6 +57,15 @@ class OperationalMailer implements OperationalMail
             ],
         ])->render();
 
-        SendKirimEmail::dispatch($to, $subject, $html, $idempotencyKey, $metadata);
+        SendKirimEmail::dispatch(
+            $to,
+            $subject,
+            $html,
+            $idempotencyKey,
+            $metadata,
+            $purpose,
+            $related instanceof Model ? $related->getMorphClass() : null,
+            $related instanceof Model ? (int) $related->getKey() : null,
+        );
     }
 }
