@@ -276,7 +276,7 @@ export default function Home({
                 </div>
             </Section>
 
-            <Deferred data="testimonials" fallback={null}>
+            <Deferred data="testimonials" fallback={<></>}>
                 {(testimonials ?? []).length > 0 ? (
                     <Section title="Kata Alumni" subtitle="Testimonials">
                         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -305,7 +305,7 @@ export default function Home({
                 ) : null}
             </Deferred>
 
-            <Deferred data="latestPosts" fallback={null}>
+            <Deferred data="latestPosts" fallback={<></>}>
                 {(latestPosts ?? []).length > 0 ? (
                     <Section
                         title="Artikel Terbaru"

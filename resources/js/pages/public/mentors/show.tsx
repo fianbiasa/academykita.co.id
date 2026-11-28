@@ -175,7 +175,7 @@ export default function MentorShow({ mentor, schemes, upcomingBatches }: Props) 
                     </Deferred>
                 </section>
 
-                <Deferred data="upcomingBatches" fallback={null}>
+                <Deferred data="upcomingBatches" fallback={<></>}>
                     {(upcomingBatches ?? []).length > 0 ? (
                         <section>
                             <h2 className="text-xl font-bold text-kita-navy-900">
