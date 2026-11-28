@@ -34,6 +34,8 @@ interface Scheme {
     sort_order: number;
     meta_title: string | null;
     meta_description: string | null;
+    thumbnail_path: string | null;
+    brochure_path: string | null;
 }
 
 interface Props {
@@ -235,6 +237,57 @@ export default function SchemeForm({ scheme, fields, certificationBodies, delive
                                     ))}
                                     <InputError message={errors.delivery_modes} />
                                 </fieldset>
+                            </section>
+
+                            <section className="space-y-4 rounded-xl border p-5">
+                                <h2 className="text-sm font-semibold">Berkas</h2>
+
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                    <div className="grid gap-1.5">
+                                        <Label htmlFor="thumbnail">Gambar sampul</Label>
+                                        {scheme?.thumbnail_path && (
+                                            <img
+                                                src={`/storage/${scheme.thumbnail_path}`}
+                                                alt="Sampul saat ini"
+                                                width={320}
+                                                height={180}
+                                                loading="lazy"
+                                                className="aspect-video w-40 rounded-md object-cover"
+                                            />
+                                        )}
+                                        <Input
+                                            id="thumbnail"
+                                            name="thumbnail"
+                                            type="file"
+                                            accept="image/jpeg,image/png,image/webp"
+                                        />
+                                        <p className="text-xs text-muted-foreground">
+                                            JPG, PNG, atau WebP. Maksimal 3 MB.
+                                        </p>
+                                        <InputError message={errors.thumbnail} />
+                                    </div>
+                                    <div className="grid gap-1.5">
+                                        <Label htmlFor="brochure">Brosur PDF</Label>
+                                        {scheme?.brochure_path && (
+                                            <a
+                                                href={`/storage/${scheme.brochure_path}`}
+                                                className="text-sm underline"
+                                            >
+                                                Brosur saat ini
+                                            </a>
+                                        )}
+                                        <Input
+                                            id="brochure"
+                                            name="brochure"
+                                            type="file"
+                                            accept="application/pdf"
+                                        />
+                                        <p className="text-xs text-muted-foreground">
+                                            PDF. Maksimal 10 MB.
+                                        </p>
+                                        <InputError message={errors.brochure} />
+                                    </div>
+                                </div>
                             </section>
 
                             <section className="space-y-4 rounded-xl border p-5">

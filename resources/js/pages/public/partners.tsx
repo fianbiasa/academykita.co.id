@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 import { Check } from 'lucide-react';
 import { EmptyState } from '@/components/public/empty-state';
+import { MediaImage } from '@/components/public/media-image';
 import { Section } from '@/components/public/section';
 import PublicLayout from '@/layouts/public-layout';
 import { formatDate } from '@/lib/format';
@@ -65,6 +66,16 @@ export default function Partners({
                                 key={partner.name}
                                 className="rounded-xl border border-kita-navy-100 bg-white p-6"
                             >
+                                {partner.logoPath && (
+                                    <MediaImage
+                                        path={partner.logoPath}
+                                        alt={`Logo ${partner.name}`}
+                                        width={240}
+                                        height={120}
+                                        className="mb-4 h-12 w-auto object-contain"
+                                    />
+                                )}
+
                                 <span className="text-xs font-medium text-kita-sky-600">
                                     {TYPE_LABELS[partner.type] ?? partner.type}
                                 </span>

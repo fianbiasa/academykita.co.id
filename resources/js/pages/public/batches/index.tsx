@@ -1,5 +1,8 @@
-import { Head, router } from '@inertiajs/react';
+import { Deferred, Head, router } from '@inertiajs/react';
+import { CalendarDays, List } from 'lucide-react';
+import { useState } from 'react';
 import { BatchCard } from '@/components/public/batch-card';
+import { BatchCalendar, type CalendarEntry } from '@/components/public/batch-calendar';
 import { EmptyState } from '@/components/public/empty-state';
 import { Pagination } from '@/components/public/pagination';
 import { Label } from '@/components/ui/label';
@@ -11,9 +14,11 @@ interface Props {
     batches: Paginated<BatchCardData>;
     fields: { name: string; slug: string }[];
     filters: { bidang?: string; metode?: string; bulan?: string };
+    calendar?: Record<string, CalendarEntry[]>;
 }
 
-export default function BatchIndex({ batches, fields, filters }: Props) {
+export default function BatchIndex({ batches, fields, filters, calendar }: Props) {
+    const [view, setView] = useState<'daftar' | 'kalender'>('daftar');
     const apply = (key: string, value: string) => {
         router.get(
             index().url,
@@ -80,11 +85,55 @@ export default function BatchIndex({ batches, fields, filters }: Props) {
                     />
                 </div>
 
-                <p className="mt-6 text-sm text-kita-navy-500">
-                    {batches.total} jadwal ditemukan
-                </p>
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-sm text-kita-navy-500">{batches.total} jadwal ditemukan</p>
 
-                {batches.data.length > 0 ? (
+                    <div
+                        role="group"
+                        aria-label="Pilih tampilan"
+                        className="flex rounded-md border border-kita-navy-100 p-0.5"
+                    >
+                        <button
+                            type="button"
+                            onClick={() => setView('daftar')}
+                            aria-pressed={view === 'daftar'}
+                            className={
+                                view === 'daftar'
+                                    ? 'flex items-center gap-1.5 rounded bg-kita-navy-900 px-3 py-1.5 text-xs font-medium text-white'
+                                    : 'flex items-center gap-1.5 rounded px-3 py-1.5 text-xs text-kita-navy-500'
+                            }
+                        >
+                            <List className="size-3.5" aria-hidden />
+                            Daftar
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setView('kalender')}
+                            aria-pressed={view === 'kalender'}
+                            className={
+                                view === 'kalender'
+                                    ? 'flex items-center gap-1.5 rounded bg-kita-navy-900 px-3 py-1.5 text-xs font-medium text-white'
+                                    : 'flex items-center gap-1.5 rounded px-3 py-1.5 text-xs text-kita-navy-500'
+                            }
+                        >
+                            <CalendarDays className="size-3.5" aria-hidden />
+                            Kalender
+                        </button>
+                    </div>
+                </div>
+
+                {view === 'kalender' ? (
+                    <div className="mt-5">
+                        <Deferred
+                            data="calendar"
+                            fallback={
+                                <div className="h-96 animate-pulse rounded-xl border border-kita-navy-100 bg-kita-navy-50" />
+                            }
+                        >
+                            <BatchCalendar entries={calendar ?? {}} />
+                        </Deferred>
+                    </div>
+                ) : batches.data.length > 0 ? (
                     <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                         {batches.data.map((batch) => (
                             <BatchCard key={batch.code} batch={batch} />
@@ -99,7 +148,7 @@ export default function BatchIndex({ batches, fields, filters }: Props) {
                     </div>
                 )}
 
-                <Pagination meta={batches} />
+                {view === 'daftar' && <Pagination meta={batches} />}
             </div>
         </>
     );

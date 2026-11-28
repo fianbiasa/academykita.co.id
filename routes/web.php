@@ -49,6 +49,7 @@ Route::get('blog/{post}', [BlogController::class, 'show'])->name('blog.show');
 // mentor di modul Shared. Dua route dengan URI sama akan saling menimpa
 // tanpa peringatan — yang terdaftar belakangan menang.
 Route::get('pengajar', [MentorController::class, 'index'])->name('mentors.index');
+Route::get('pengajar/{mentor}', [MentorController::class, 'show'])->name('mentors.show');
 Route::get('mitra', PartnerController::class)->name('partners.index');
 Route::get('faq', FaqController::class)->name('faq');
 Route::get('sitemap.xml', SitemapController::class)->name('sitemap');

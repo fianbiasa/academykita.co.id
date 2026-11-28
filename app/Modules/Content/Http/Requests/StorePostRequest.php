@@ -45,6 +45,7 @@ class StorePostRequest extends FormRequest
             'is_featured' => ['boolean'],
             'tags' => ['nullable', 'array'],
             'tags.*' => [Rule::exists('tags', 'id')],
+            'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
         ];
     }
 
@@ -61,6 +62,7 @@ class StorePostRequest extends FormRequest
             'content' => 'isi artikel',
             'status' => 'status',
             'published_at' => 'tanggal tayang',
+            'cover' => 'gambar sampul',
         ];
     }
 }

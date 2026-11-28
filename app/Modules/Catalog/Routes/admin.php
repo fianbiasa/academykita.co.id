@@ -7,6 +7,7 @@
  * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
  */
 
+use App\Modules\Catalog\Http\Controllers\Admin\TrainingFieldController;
 use App\Modules\Catalog\Http\Controllers\Admin\TrainingSchemeController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,6 +21,11 @@ Route::middleware(['web', 'auth', 'verified', 'role:owner,staff'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function (): void {
+        Route::get('bidang', [TrainingFieldController::class, 'index'])->name('fields.index');
+        Route::post('bidang', [TrainingFieldController::class, 'store'])->name('fields.store');
+        Route::put('bidang/{field:id}', [TrainingFieldController::class, 'update'])->name('fields.update');
+        Route::delete('bidang/{field:id}', [TrainingFieldController::class, 'destroy'])->name('fields.destroy');
+
         Route::get('skema', [TrainingSchemeController::class, 'index'])->name('schemes.index');
         Route::get('skema/baru', [TrainingSchemeController::class, 'create'])->name('schemes.create');
         Route::post('skema', [TrainingSchemeController::class, 'store'])->name('schemes.store');

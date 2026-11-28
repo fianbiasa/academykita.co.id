@@ -14,12 +14,15 @@ use App\Modules\Content\Http\Requests\StorePostRequest;
 use App\Modules\Content\Models\Post;
 use App\Modules\Content\Models\PostCategory;
 use App\Modules\Content\Models\Tag;
+use App\Modules\Platform\Contracts\MediaStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Response;
 
 class PostController
 {
+    public function __construct(private readonly MediaStorage $uploader) {}
+
     public function index(Request $request): Response
     {
         return inertia('admin/posts/index', [
@@ -52,7 +55,7 @@ class PostController
 
     public function store(StorePostRequest $request): RedirectResponse
     {
-        $data = $request->validated();
+        $data = $this->withCover($request, null);
         $tags = $data['tags'] ?? [];
         unset($data['tags']);
 
@@ -81,13 +84,14 @@ class PostController
                 'meta_description' => $post->meta_description,
                 'is_featured' => $post->is_featured,
                 'tags' => $post->tags->pluck('id')->all(),
+                'cover_path' => $post->cover_path,
             ],
         ]);
     }
 
     public function update(StorePostRequest $request, Post $post): RedirectResponse
     {
-        $data = $request->validated();
+        $data = $this->withCover($request, $post);
         $tags = $data['tags'] ?? [];
         unset($data['tags']);
 
@@ -102,6 +106,25 @@ class PostController
         $post->delete();
 
         return back()->with('success', 'Artikel diarsipkan.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function withCover(StorePostRequest $request, ?Post $post): array
+    {
+        $data = $request->validated();
+        unset($data['cover']);
+
+        if ($request->hasFile('cover')) {
+            $data['cover_path'] = $this->uploader->replace(
+                $post?->cover_path,
+                $request->file('cover'),
+                'artikel/sampul',
+            );
+        }
+
+        return $data;
     }
 
     /**

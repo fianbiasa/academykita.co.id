@@ -9,8 +9,10 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Modules\Scheduling\Models\Batch;
 use App\Modules\Shared\Enums\UserRole;
 use App\Modules\Shared\Models\User;
+use Inertia\Inertia;
 use Inertia\Response;
 
 class MentorController
@@ -28,12 +30,73 @@ class MentorController
                     'id' => $mentor->id,
                     'name' => $mentor->name,
                     'avatarPath' => $mentor->avatar_path,
-                    'academicTitle' => $mentor->mentorProfile?->academic_title,
-                    'headline' => $mentor->mentorProfile?->headline,
+                    'academicTitle' => $mentor->mentorProfile->academic_title,
+                    'headline' => $mentor->mentorProfile->headline,
                     'expertise' => $mentor->mentorProfile->expertise ?? [],
-                    'isAssessor' => (bool) $mentor->mentorProfile?->is_assessor,
+                    'isAssessor' => $mentor->mentorProfile->is_assessor,
                 ])
                 ->all(),
+        ]);
+    }
+
+    public function show(User $mentor): Response
+    {
+        abort_unless(
+            $mentor->role === UserRole::Mentor
+                && $mentor->is_active
+                && $mentor->mentorProfile->is_published,
+            404,
+        );
+
+        // Setelah pemeriksaan di atas, profil dijamin ada dan dipublikasikan.
+        $profile = $mentor->mentorProfile;
+
+        return inertia('public/mentors/show', [
+            'mentor' => [
+                'id' => $mentor->id,
+                'name' => $mentor->name,
+                'avatarPath' => $mentor->avatar_path,
+                'academicTitle' => $profile->academic_title,
+                'headline' => $profile->headline,
+                'bio' => $profile->bio,
+                'expertise' => $profile->expertise ?? [],
+                'certifications' => $profile->certifications ?? [],
+                'isAssessor' => $profile->is_assessor,
+                'assessorLicenseNumber' => $profile->is_assessor
+                    ? $profile->assessor_license_number
+                    : null,
+                'linkedinUrl' => $profile->linkedin_url,
+            ],
+            // Skema yang pernah diampu, ditelusuri lewat penugasan batch.
+            // Relasi ini melintasi modul, karena itu kuerinya ada di
+            // composition root dan bukan di dalam modul Shared.
+            'schemes' => Inertia::defer(fn () => Batch::query()
+                ->whereHas('mentors', fn ($q) => $q->whereKey($mentor->id))
+                ->with('scheme:id,name,slug,summary')
+                ->get()
+                ->pluck('scheme')
+                ->filter()
+                ->unique('id')
+                ->values()
+                ->map(fn ($scheme): array => [
+                    'name' => $scheme->name,
+                    'slug' => $scheme->slug,
+                    'summary' => $scheme->summary,
+                ])
+                ->all()),
+            'upcomingBatches' => Inertia::defer(fn () => Batch::publiclyVisible()
+                ->upcoming()
+                ->whereHas('mentors', fn ($q) => $q->whereKey($mentor->id))
+                ->with('scheme:id,name,slug')
+                ->limit(5)
+                ->get()
+                ->map(fn (Batch $batch): array => [
+                    'code' => $batch->code,
+                    'schemeName' => $batch->scheme->name,
+                    'startDate' => $batch->start_date->toDateString(),
+                    'endDate' => $batch->end_date->toDateString(),
+                ])
+                ->all()),
         ]);
     }
 }

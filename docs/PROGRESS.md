@@ -4,7 +4,7 @@
 |---|---|
 | **Versi** | 1.0 |
 | **Terakhir diperbarui** | 29 November 2026 |
-| **Fase aktif** | F1 — Web Publik (37/42) |
+| **Fase aktif** | F2 — Pendaftaran & Pembayaran (F1 selesai) |
 
 **Legenda:** `[ ]` belum · `[~]` sedang dikerjakan · `[x]` selesai · `[!]` terblokir
 
@@ -17,13 +17,13 @@
 | Fase | Nama | Keluaran | Status | Progres |
 |---|---|---|---|---|
 | **F0** | Fondasi | Kerangka modul, peran, layout, pengaturan, seeder data perusahaan & 17 skema | **Selesai** | 26 / 27 |
-| **F1** | Web Publik | Landing, katalog, jadwal, blog, kontak, inquiry korporat, admin dasar | **Hampir selesai** | 37 / 42 |
+| **F1** | Web Publik | Landing, katalog, jadwal, blog, kontak, inquiry korporat, admin dasar | **Selesai** | 42 / 42 |
 | **F2** | Pendaftaran & Pembayaran | Enrollment, berkas, Duitku + manual, invoice, notifikasi | Belum dimulai | 0 / 34 |
 | **F3** | LMS | Course, modul, pelajaran, progres, kuis, presensi | Belum dimulai | 0 / 28 |
 | **F4** | Sertifikat & Asesmen | Asesmen, penerbitan sertifikat, verifikasi publik | Belum dimulai | 0 / 16 |
 | **F5** | Event & Seminar | Event, pendaftaran, tiket QR, check-in | Belum dimulai | 0 / 12 |
 | **F6** | Laporan & Penyempurnaan | Dashboard eksekutif, laporan, audit log, dwibahasa | Belum dimulai | 0 / 15 |
-| | | | **Total** | **63 / 174** |
+| | | | **Total** | **68 / 174** |
 
 ---
 
@@ -109,7 +109,7 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 - [x] Tentang Kami — profil, visi misi, nilai, personil, tabel legalitas
 - [x] Katalog skema + filter + pencarian + pengurutan
 - [x] Detail skema (lengkap sesuai FITUR §A4)
-- [~] Jadwal pelatihan — tampilan daftar selesai, tampilan kalender belum
+- [x] Jadwal pelatihan (daftar + kalender)
 - [x] Detail batch
 - [x] Daftar mentor + detail mentor
 - [x] Mitra & kerja sama
@@ -137,11 +137,11 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 
 ### Admin Dasar
 - [x] Dashboard operasional Staff
-- [ ] CRUD bidang pelatihan (seeder sudah mengisi 3 bidang)
+- [x] CRUD bidang pelatihan
 - [x] CRUD skema pelatihan (termasuk unit kompetensi, unggah thumbnail & brosur)
 - [x] CRUD batch + penyusun sesi + penugasan mentor
 - [x] CRUD artikel blog + kategori + tag
-- [ ] CRUD testimoni, mitra, FAQ, halaman statis (seeder sudah mengisi, belum bisa diubah lewat admin)
+- [x] CRUD testimoni, mitra, FAQ, halaman statis
 - [x] Pipeline permintaan korporat
 - [x] Kotak masuk pesan kontak
 - [x] Manajemen pengguna (khusus Owner)
@@ -152,7 +152,7 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 - [x] `sitemap.xml` dinamis + `robots.txt`
 - [x] Structured data: `Organization`, `Course`, `Article`, `BreadcrumbList`
 - [x] Cache katalog + invalidasi saat data berubah
-- [ ] Optimasi gambar & lazy loading (menunggu aset gambar dari KITA)
+- [x] Optimasi gambar & lazy loading (unggahan + komponen MediaImage)
 
 ### Pengujian
 - [x] Tes feature halaman publik (status 200, props benar)
@@ -368,6 +368,7 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 | 13 | Email 7 personil memakai pola sementara `{nama}@academykita.co.id` | Konfirmasi alamat asli dari KITA | Sebelum dipakai di produksi |
 | 14 | Deskripsi, silabus, durasi, dan harga 17 skema belum terisi — seeder sengaja mengosongkannya | Materi dari KITA | F1 — detail skema |
 | 15 | Halaman detail skema menampilkan keadaan kosong sampai materi §14 masuk | Materi dari KITA | Sebelum rilis |
+| 16 | Gambar sampul skema, artikel, dan logo mitra belum ada — mekanisme unggahnya sudah siap | Aset dari KITA | Sebelum rilis |
 
 ---
 
@@ -378,6 +379,7 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 | 2026-11-29 | Dokumen dibuat. Lingkup Fase 1 disetujui: web publik + katalog + pendaftaran + blog. Diputuskan: Peserta sebagai peran ke-4, pembayaran Duitku/QRIS + transfer manual, LMS penuh. |
 | 2026-11-29 | Struktur kode diubah dari layered menjadi **modular monolith pragmatis** (10 modul di `app/Modules/`). ARSITEKTUR.md §3 ditulis ulang. F0 bertambah 9 tugas kerangka modul. |
 | 2026-11-29 | Path aset build diubah menjadi `{APP_URL}/assets/*`. Terverifikasi. |
+| 2026-11-29 | **F1 selesai (42/42).** Lima sisa dituntaskan: kalender jadwal, CRUD bidang pelatihan, CRUD testimoni/mitra/FAQ/halaman/kategori/tag, halaman detail pengajar, serta unggahan gambar + komponen MediaImage ber-lazy-load. Platform ditetapkan sebagai modul infrastruktur yang boleh diakses semua modul lewat Contracts. 163 tes lolos. |
 | 2026-11-29 | **F1 — 37/42.** 12 halaman publik, blog + RSS, 4 modul data baru (Scheduling, Corporate, Content), admin: dashboard operasional, CRUD skema & batch & artikel, pipeline korporat, kotak masuk, manajemen akun. SEO: sitemap dinamis, robots, Open Graph, structured data. 130 tes lolos. Aturan batas modul diperlunak: Models boleh lintas modul (relasi Eloquent), Actions/Services tetap lewat Contracts. |
 | 2026-11-29 | **F0 selesai (26/27).** Kerangka 10 modul + 4 architecture test, peran & middleware, profil peserta/mentor (NIK terenkripsi), pengaturan sistem + halaman Owner, seeder 3 bidang & 17 skema & 7 personil, token warna KITA, layout publik. Locale ID + terjemahan validasi. 69 tes lolos, PHPStan bersih. |
 | 2026-11-29 | Repo git dibuat + atribusi Jowtech dipasang (hak cipta dipegang Jowtech, dilisensikan ke KITA). Berkas Laravel MIT dikecualikan dari header. |

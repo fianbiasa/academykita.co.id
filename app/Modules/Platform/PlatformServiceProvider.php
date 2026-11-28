@@ -9,8 +9,10 @@
 
 namespace App\Modules\Platform;
 
+use App\Modules\Platform\Contracts\MediaStorage;
 use App\Modules\Platform\Contracts\SettingStore;
 use App\Modules\Platform\Services\CachedSettingStore;
+use App\Modules\Platform\Services\ImageUploader;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -21,6 +23,7 @@ class PlatformServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(SettingStore::class, CachedSettingStore::class);
+        $this->app->singleton(MediaStorage::class, ImageUploader::class);
     }
 
     public function boot(): void

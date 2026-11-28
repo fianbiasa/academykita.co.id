@@ -211,7 +211,8 @@ Relasi Eloquent membutuhkan kelas modelnya — `belongsTo(TrainingScheme::class)
 **2. Menulis lintas modul — lewat Event.**
 Ketika pembayaran lunas, `Billing` tidak mengubah `Enrollment`. Ia memancarkan `PaymentSucceeded`. Modul `Enrollment` mendengarkan dan mengurus dirinya sendiri. Arah ketergantungan tetap satu arah, dan kelak modul baru bisa ikut mendengarkan tanpa mengubah `Billing`.
 
-**3. Semua modul boleh bergantung pada `Shared`. `Shared` tidak boleh bergantung pada siapa pun.**
+**3. Semua modul boleh bergantung pada `Shared` dan `Platform`. Keduanya tidak boleh bergantung pada modul domain mana pun.**
+`Shared` adalah kernel (model `User`, enum lintas modul). `Platform` adalah infrastruktur lintas domain: pengaturan sistem, penyimpanan media, audit. Karena keduanya tidak menyentuh modul domain, tidak mungkin timbul dependensi melingkar. Aturan Contracts tetap berlaku untuk `Platform`: perilakunya diakses lewat `Platform\Contracts\SettingStore` dan `Platform\Contracts\MediaStorage`, bukan kelas implementasinya.
 
 **Ketergantungan yang diperbolehkan:**
 
@@ -545,6 +546,8 @@ Controller memanggil `Gate::authorize('view', $document)` lalu mengembalikan `St
 
 | Jenis | Format diizinkan | Ukuran maks |
 |---|---|---|
+| Gambar sampul skema & artikel | `jpg`, `jpeg`, `png`, `webp` | 3 MB |
+| Brosur skema | `pdf` | 10 MB |
 | Berkas persyaratan | `pdf`, `jpg`, `jpeg`, `png` | 5 MB |
 | Bukti transfer | `jpg`, `jpeg`, `png`, `pdf` | 3 MB |
 | Foto profil | `jpg`, `jpeg`, `png`, `webp` | 2 MB |

@@ -14,6 +14,7 @@ use App\Modules\Scheduling\Models\Batch;
 use App\Modules\Scheduling\Models\BatchSession;
 use App\Modules\Shared\Models\User;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Inertia\Response;
 
 class BatchController
@@ -59,7 +60,41 @@ class BatchController
             'batches' => $batches,
             'fields' => TrainingField::published()->get(['name', 'slug'])->all(),
             'filters' => $filters,
+            // Kalender memuat rentang lebih luas daripada halaman daftar yang
+            // terpaginasi, sehingga sebuah bulan tidak tampak kosong hanya
+            // karena batch-nya berada di halaman berikutnya.
+            'calendar' => Inertia::defer(fn (): array => $this->calendar($filters)),
         ]);
+    }
+
+    /**
+     * Batch dikelompokkan per tanggal mulai untuk tampilan kalender.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array<array<int, array<string, mixed>>>
+     */
+    private function calendar(array $filters): array
+    {
+        return Batch::publiclyVisible()
+            ->upcoming()
+            ->with('scheme:id,name,slug,training_field_id')
+            ->when($filters['bidang'] ?? null, fn ($q, $slug) => $q->whereHas(
+                'scheme.field',
+                fn ($f) => $f->where('slug', $slug),
+            ))
+            ->when($filters['metode'] ?? null, fn ($q, $mode) => $q->where('delivery_mode', $mode))
+            ->where('start_date', '<=', today()->addMonths(6))
+            ->get()
+            ->groupBy(fn (Batch $batch): string => $batch->start_date->toDateString())
+            ->map(fn ($items): array => $items
+                ->map(fn (Batch $batch): array => [
+                    'code' => $batch->code,
+                    'schemeName' => $batch->scheme->name,
+                    'seatsLeft' => $batch->seatsLeft(),
+                    'acceptsRegistration' => $batch->acceptsRegistration(),
+                ])
+                ->all())
+            ->all();
     }
 
     public function show(Batch $batch): Response

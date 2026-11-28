@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { Clock, ShieldCheck } from 'lucide-react';
+import { MediaImage } from '@/components/public/media-image';
 import { formatRupiah } from '@/lib/format';
 import { show } from '@/routes/schemes';
 import type { SchemeCard as SchemeCardData } from '@/types/public';
@@ -10,6 +11,16 @@ export function SchemeCard({ scheme }: { scheme: SchemeCardData }) {
             href={show(scheme.slug)}
             className="group flex flex-col rounded-xl border border-kita-navy-100 bg-white p-5 transition-shadow hover:shadow-lg"
         >
+            {scheme.thumbnailPath && (
+                <MediaImage
+                    path={scheme.thumbnailPath}
+                    alt={`Ilustrasi program ${scheme.name}`}
+                    width={640}
+                    height={360}
+                    className="mb-4 aspect-video w-full rounded-lg object-cover"
+                />
+            )}
+
             {scheme.field && (
                 <span className="text-xs font-medium text-kita-sky-600">
                     {scheme.field.name}

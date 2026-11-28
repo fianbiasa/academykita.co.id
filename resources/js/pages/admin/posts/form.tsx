@@ -22,6 +22,7 @@ interface Post {
     meta_description: string | null;
     is_featured: boolean;
     tags: number[];
+    cover_path: string | null;
 }
 
 interface Props {
@@ -159,6 +160,30 @@ export default function PostForm({ post, categories, availableTags, statuses }: 
                                         </div>
                                     </fieldset>
                                 )}
+
+                                <div className="grid gap-1.5">
+                                    <Label htmlFor="cover">Gambar sampul</Label>
+                                    {post?.cover_path && (
+                                        <img
+                                            src={`/storage/${post.cover_path}`}
+                                            alt="Sampul saat ini"
+                                            width={320}
+                                            height={180}
+                                            loading="lazy"
+                                            className="aspect-video w-40 rounded-md object-cover"
+                                        />
+                                    )}
+                                    <Input
+                                        id="cover"
+                                        name="cover"
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp"
+                                    />
+                                    <p className="text-xs text-muted-foreground">
+                                        JPG, PNG, atau WebP. Maksimal 3 MB.
+                                    </p>
+                                    <InputError message={errors.cover} />
+                                </div>
 
                                 <label className="flex items-center gap-2 text-sm">
                                     <Checkbox name="is_featured" defaultChecked={post?.is_featured} value="1" />

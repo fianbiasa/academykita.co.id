@@ -62,6 +62,8 @@ class StoreTrainingSchemeRequest extends FormRequest
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'meta_title' => ['nullable', 'string', 'max:180'],
             'meta_description' => ['nullable', 'string', 'max:300'],
+            'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'brochure' => ['nullable', 'file', 'mimes:pdf', 'max:10240'],
         ];
     }
 
@@ -77,6 +79,8 @@ class StoreTrainingSchemeRequest extends FormRequest
             'slug' => 'slug',
             'certification_body' => 'lembaga sertifikasi',
             'base_price' => 'harga acuan',
+            'thumbnail' => 'gambar sampul',
+            'brochure' => 'brosur',
         ];
     }
 }

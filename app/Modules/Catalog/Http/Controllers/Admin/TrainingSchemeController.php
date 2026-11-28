@@ -14,12 +14,15 @@ use App\Modules\Catalog\Enums\DeliveryMode;
 use App\Modules\Catalog\Http\Requests\StoreTrainingSchemeRequest;
 use App\Modules\Catalog\Models\TrainingField;
 use App\Modules\Catalog\Models\TrainingScheme;
+use App\Modules\Platform\Contracts\MediaStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Response;
 
 class TrainingSchemeController
 {
+    public function __construct(private readonly MediaStorage $uploader) {}
+
     public function index(Request $request): Response
     {
         return inertia('admin/schemes/index', [
@@ -54,7 +57,7 @@ class TrainingSchemeController
 
     public function store(StoreTrainingSchemeRequest $request): RedirectResponse
     {
-        TrainingScheme::create($request->validated());
+        TrainingScheme::create($this->withUploads($request, null));
 
         return to_route('admin.schemes.index')->with('success', 'Skema pelatihan berhasil dibuat.');
     }
@@ -86,13 +89,15 @@ class TrainingSchemeController
                 'sort_order' => $scheme->sort_order,
                 'meta_title' => $scheme->meta_title,
                 'meta_description' => $scheme->meta_description,
+                'thumbnail_path' => $scheme->thumbnail_path,
+                'brochure_path' => $scheme->brochure_path,
             ],
         ]);
     }
 
     public function update(StoreTrainingSchemeRequest $request, TrainingScheme $scheme): RedirectResponse
     {
-        $scheme->update($request->validated());
+        $scheme->update($this->withUploads($request, $scheme));
 
         return to_route('admin.schemes.index')->with('success', 'Skema pelatihan berhasil diperbarui.');
     }
@@ -102,6 +107,35 @@ class TrainingSchemeController
         $scheme->delete();
 
         return back()->with('success', 'Skema pelatihan diarsipkan.');
+    }
+
+    /**
+     * Menukar berkas unggahan menjadi path tersimpan.
+     *
+     * @return array<string, mixed>
+     */
+    private function withUploads(StoreTrainingSchemeRequest $request, ?TrainingScheme $scheme): array
+    {
+        $data = $request->validated();
+        unset($data['thumbnail'], $data['brochure']);
+
+        if ($request->hasFile('thumbnail')) {
+            $data['thumbnail_path'] = $this->uploader->replace(
+                $scheme?->thumbnail_path,
+                $request->file('thumbnail'),
+                'skema/thumbnail',
+            );
+        }
+
+        if ($request->hasFile('brochure')) {
+            $data['brochure_path'] = $this->uploader->replace(
+                $scheme?->brochure_path,
+                $request->file('brochure'),
+                'skema/brosur',
+            );
+        }
+
+        return $data;
     }
 
     /**

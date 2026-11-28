@@ -1,7 +1,8 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { BadgeCheck } from 'lucide-react';
 import { EmptyState } from '@/components/public/empty-state';
 import PublicLayout from '@/layouts/public-layout';
+import { show } from '@/routes/mentors';
 
 interface Mentor {
     id: number;
@@ -37,8 +38,13 @@ export default function MentorIndex({ mentors }: { mentors: Mentor[] }) {
                             >
                                 <div className="flex items-start justify-between gap-3">
                                     <h2 className="text-base font-semibold text-kita-navy-900">
-                                        {mentor.name}
-                                        {mentor.academicTitle && `, ${mentor.academicTitle}`}
+                                        <Link
+                                            href={show(mentor.id)}
+                                            className="hover:text-kita-sky-700"
+                                        >
+                                            {mentor.name}
+                                            {mentor.academicTitle && `, ${mentor.academicTitle}`}
+                                        </Link>
                                     </h2>
                                     {mentor.isAssessor && (
                                         <span

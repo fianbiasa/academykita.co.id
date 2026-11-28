@@ -1,4 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
+import { MediaImage } from '@/components/public/media-image';
 import { Seo } from '@/components/public/seo';
 import PublicLayout from '@/layouts/public-layout';
 import { formatDate } from '@/lib/format';
@@ -78,6 +79,17 @@ export default function BlogShow({ post, related }: Props) {
                         </>
                     )}
                 </div>
+
+                {post.coverPath && (
+                    <MediaImage
+                        path={post.coverPath}
+                        alt={`Sampul artikel ${post.title}`}
+                        width={1200}
+                        height={630}
+                        priority
+                        className="mt-8 aspect-[1200/630] w-full rounded-xl object-cover"
+                    />
+                )}
 
                 <div
                     className="prose prose-sm mt-8 max-w-none text-kita-navy-700"

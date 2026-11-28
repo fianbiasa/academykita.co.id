@@ -3,6 +3,7 @@ import { Search } from 'lucide-react';
 import { useState } from 'react';
 import { EmptyState } from '@/components/public/empty-state';
 import { Pagination } from '@/components/public/pagination';
+import { MediaImage } from '@/components/public/media-image';
 import { Input } from '@/components/ui/input';
 import PublicLayout from '@/layouts/public-layout';
 import { formatDate } from '@/lib/format';
@@ -49,6 +50,16 @@ export default function BlogIndex({ posts, categories, tags, filters }: Props) {
                                     key={post.slug}
                                     className="flex flex-col rounded-xl border border-kita-navy-100 bg-white p-5 transition-shadow hover:shadow-lg"
                                 >
+                                    {post.coverPath && (
+                                        <MediaImage
+                                            path={post.coverPath}
+                                            alt={`Sampul artikel ${post.title}`}
+                                            width={640}
+                                            height={360}
+                                            className="mb-4 aspect-video w-full rounded-lg object-cover"
+                                        />
+                                    )}
+
                                     {post.category && (
                                         <Link
                                             href={index({ query: { kategori: post.category.slug } })}

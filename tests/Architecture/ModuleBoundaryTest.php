@@ -29,7 +29,12 @@ class ModuleBoundaryTest extends TestCase
     /**
      * Modul apa saja yang boleh diimpor oleh tiap modul.
      *
-     * Setiap modul selalu boleh mengimpor dirinya sendiri dan Shared.
+     * Setiap modul selalu boleh mengimpor dirinya sendiri, Shared, dan
+     * Platform. Platform adalah infrastruktur lintas domain (pengaturan,
+     * penyimpanan media, audit) dan tidak bergantung pada modul domain mana
+     * pun, sehingga tidak dapat menimbulkan dependensi melingkar. Aturan
+     * Contracts tetap berlaku: perilakunya hanya boleh disentuh lewat
+     * Platform\Contracts.
      *
      * @var array<string, list<string>>
      */
@@ -52,7 +57,7 @@ class ModuleBoundaryTest extends TestCase
         $violations = [];
 
         foreach (self::ALLOWED_DEPENDENCIES as $module => $allowed) {
-            $permitted = [...$allowed, $module, 'Shared'];
+            $permitted = [...$allowed, $module, 'Shared', 'Platform'];
 
             foreach ($this->importsOf($module) as $file => $imported) {
                 foreach ($imported as $target) {

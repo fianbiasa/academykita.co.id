@@ -6,8 +6,14 @@ import {
     Inbox,
     LayoutGrid,
     Newspaper,
+    FileText,
     Globe,
+    Handshake,
+    HelpCircle,
+    Layers,
+    Quote,
     Settings2,
+    Tags,
     Users,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
@@ -24,11 +30,17 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { index as batchesIndex } from '@/routes/admin/batches';
+import { index as faqsIndex } from '@/routes/admin/faqs';
+import { index as fieldsIndex } from '@/routes/admin/fields';
 import { index as inquiriesIndex } from '@/routes/admin/inquiries';
 import { index as messagesIndex } from '@/routes/admin/messages';
+import { index as pagesIndex } from '@/routes/admin/pages';
+import { index as adminPartnersIndex } from '@/routes/admin/partners';
 import { index as postsIndex } from '@/routes/admin/posts';
 import { index as schemesIndex } from '@/routes/admin/schemes';
 import { index as settingsIndex } from '@/routes/admin/settings';
+import { index as taxonomyIndex } from '@/routes/admin/taxonomy';
+import { index as testimonialsIndex } from '@/routes/admin/testimonials';
 import { index as usersIndex } from '@/routes/admin/users';
 import { dashboard, home } from '@/routes';
 import type { NavItem } from '@/types';
@@ -40,10 +52,16 @@ import type { Auth } from '@/types/auth';
  */
 const staffNavItems: NavItem[] = [
     { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
+    { title: 'Bidang Pelatihan', href: fieldsIndex(), icon: Layers },
     { title: 'Skema Pelatihan', href: schemesIndex(), icon: GraduationCap },
     { title: 'Batch & Jadwal', href: batchesIndex(), icon: CalendarDays },
     { title: 'Permintaan Korporat', href: inquiriesIndex(), icon: Building2 },
     { title: 'Artikel', href: postsIndex(), icon: Newspaper },
+    { title: 'Kategori & Tag', href: taxonomyIndex(), icon: Tags },
+    { title: 'Testimoni', href: testimonialsIndex(), icon: Quote },
+    { title: 'Mitra', href: adminPartnersIndex(), icon: Handshake },
+    { title: 'FAQ', href: faqsIndex(), icon: HelpCircle },
+    { title: 'Halaman Statis', href: pagesIndex(), icon: FileText },
     { title: 'Pesan Masuk', href: messagesIndex(), icon: Inbox },
 ];
 
