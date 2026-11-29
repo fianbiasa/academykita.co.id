@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { formatRupiah } from '@/lib/format';
-import { create, destroy, edit, index } from '@/routes/admin/courses';
+import { builder, create, destroy, edit, index } from '@/routes/admin/courses';
 import type { Paginated } from '@/types/public';
 
 interface Row {
@@ -127,6 +127,12 @@ export default function CourseAdminIndex({
                             className: 'text-right',
                             cell: (row) => (
                                 <div className="flex justify-end gap-2">
+                                    <Link
+                                        href={builder(row.id)}
+                                        className="text-sm hover:underline"
+                                    >
+                                        Susun
+                                    </Link>
                                     <Link
                                         href={edit(row.id)}
                                         className="text-sm hover:underline"

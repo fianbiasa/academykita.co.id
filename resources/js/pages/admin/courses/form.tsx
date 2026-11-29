@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
-import { index, store, update } from '@/routes/admin/courses';
+import { builder, index, store, update } from '@/routes/admin/courses';
 
 interface Option {
     value: string;
@@ -63,12 +63,22 @@ export default function CourseForm({
                     <h1 className="text-xl font-semibold">
                         {editing ? 'Ubah Kelas Online' : 'Tambah Kelas Online'}
                     </h1>
-                    <Link
-                        href={index()}
-                        className="text-sm text-muted-foreground hover:underline"
-                    >
-                        Kembali ke daftar
-                    </Link>
+                    <div className="flex items-center gap-4">
+                        {editing && (
+                            <Link
+                                href={builder(course.id)}
+                                className="text-sm hover:underline"
+                            >
+                                Susun modul &amp; pelajaran
+                            </Link>
+                        )}
+                        <Link
+                            href={index()}
+                            className="text-sm text-muted-foreground hover:underline"
+                        >
+                            Kembali ke daftar
+                        </Link>
+                    </div>
                 </div>
 
                 <Form
