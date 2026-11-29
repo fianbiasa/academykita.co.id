@@ -55,6 +55,7 @@ import { index as taxonomyIndex } from '@/routes/admin/taxonomy';
 import { index as testimonialsIndex } from '@/routes/admin/testimonials';
 import { index as coursesIndex } from '@/routes/admin/courses';
 import { index as usersIndex } from '@/routes/admin/users';
+import { index as myCoursesIndex } from '@/routes/peserta/courses';
 import { index as enrollmentsIndex } from '@/routes/peserta/enrollments';
 import { index as paymentsIndex } from '@/routes/peserta/payments';
 import { dashboard, home } from '@/routes';
@@ -106,6 +107,7 @@ const ownerNavItems: NavItem[] = [
 const participantNavItems: NavItem[] = [
     { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
     { title: 'Pelatihan Saya', href: enrollmentsIndex(), icon: GraduationCap },
+    { title: 'Kelas Saya', href: myCoursesIndex(), icon: MonitorPlay },
     { title: 'Pembayaran', href: paymentsIndex(), icon: CreditCard },
 ];
 
