@@ -22,6 +22,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -42,6 +43,18 @@ class EmailDeliveryTrackingTest extends TestCase
         parent::setUp();
 
         $this->seed(SettingSeeder::class);
+    }
+
+    /**
+     * kirim.id menolak URL webhook yang bukan https, sehingga pengujian
+     * pendaftaran harus menentukan skemanya sendiri. Menumpang APP_URL
+     * membuat hasilnya bergantung pada .env tiap mesin — hijau di lokal,
+     * merah di CI.
+     */
+    private function serveOverHttps(): void
+    {
+        URL::forceRootUrl('https://academykita.co.id');
+        URL::forceScheme('https');
     }
 
     private function enableWebhook(): void
@@ -308,6 +321,7 @@ class EmailDeliveryTrackingTest extends TestCase
     #[Test]
     public function owner_mendaftarkan_webhook_dan_secret_tersimpan_terenkripsi(): void
     {
+        $this->serveOverHttps();
         app(SettingStore::class)->set(KirimClient::API_KEY_SETTING, 'api_kirim'.str_repeat('a', 32));
 
         Http::fake([
@@ -352,6 +366,7 @@ class EmailDeliveryTrackingTest extends TestCase
     #[Test]
     public function pendaftaran_hanya_berlangganan_peristiwa_yang_kita_olah(): void
     {
+        $this->serveOverHttps();
         app(SettingStore::class)->set(KirimClient::API_KEY_SETTING, 'api_kirim'.str_repeat('a', 32));
 
         Http::fake([
@@ -365,6 +380,27 @@ class EmailDeliveryTrackingTest extends TestCase
         Http::assertSent(
             fn ($request): bool => $request['event_types'] === ['delivered', 'bounce', 'complaint'],
         );
+    }
+
+    /**
+     * kirim.id menolak URL yang bukan https. Menyadarinya lebih awal jauh
+     * lebih baik daripada menunggu galat 422 dari layanannya.
+     */
+    #[Test]
+    public function pendaftaran_ditolak_bila_situs_belum_memakai_https(): void
+    {
+        URL::forceRootUrl('http://localhost');
+        URL::forceScheme('http');
+
+        app(SettingStore::class)->set(KirimClient::API_KEY_SETTING, 'api_kirim'.str_repeat('a', 32));
+
+        Http::fake();
+
+        $this->actingAs(User::factory()->owner()->create())
+            ->post(route('admin.integrations.webhook.register'))
+            ->assertSessionHasErrors('webhook');
+
+        Http::assertNothingSent();
     }
 
     #[Test]
