@@ -7,6 +7,7 @@
  * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
  */
 
+use App\Http\Controllers\Mentor\AssessmentController as MentorAssessmentController;
 use App\Http\Controllers\Mentor\BatchController as MentorBatchController;
 use App\Http\Controllers\Mentor\DashboardController as MentorDashboardController;
 use App\Http\Controllers\Mentor\GradingController as MentorGradingController;
@@ -114,6 +115,12 @@ Route::middleware(['auth', 'verified', 'role:mentor'])
         Route::get('penilaian/{attempt:id}', [MentorGradingController::class, 'show'])->name('grading.show');
         Route::post('penilaian/jawaban/{answer:id}', [MentorGradingController::class, 'store'])
             ->name('grading.store');
+
+        Route::get('asesmen', [MentorAssessmentController::class, 'index'])->name('assessments.index');
+        Route::post('asesmen/{enrollment:id}', [MentorAssessmentController::class, 'store'])
+            ->name('assessments.store');
+        Route::put('asesmen/catatan/{assessment:id}', [MentorAssessmentController::class, 'update'])
+            ->name('assessments.update');
     });
 
 /*

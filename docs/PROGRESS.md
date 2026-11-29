@@ -4,7 +4,7 @@
 | ----------------------- | -------------------------------- |
 | **Versi**               | 1.0                              |
 | **Terakhir diperbarui** | 29 November 2026                 |
-| **Fase aktif**          | F4 — Sertifikat & Asesmen (0/22) |
+| **Fase aktif**          | F4 — Sertifikat & Asesmen (5/22) |
 
 ¹ F3 selesai dengan satu butir parsial: penyimpanan posisi tonton hanya berlaku untuk video yang diputar sendiri. YouTube dan Vimeo menyimpan posisinya di dalam iframe masing-masing, dan membacanya menuntut pustaka JavaScript mereka — skrip pihak ketiga tambahan yang belum disetujui untuk dipasang.
 
@@ -16,16 +16,16 @@
 
 ## Ringkasan Fase
 
-| Fase   | Nama                     | Keluaran                                                                     | Status        | Progres       |
-| ------ | ------------------------ | ---------------------------------------------------------------------------- | ------------- | ------------- |
-| **F0** | Fondasi                  | Kerangka modul, peran, layout, pengaturan, seeder data perusahaan & 17 skema | **Selesai**   | 26 / 27       |
-| **F1** | Web Publik               | Landing, katalog, jadwal, blog, kontak, inquiry korporat, admin dasar        | **Selesai**   | 45 / 45       |
-| **F2** | Pendaftaran & Pembayaran | Enrollment, berkas, pembayaran manual, invoice & notifikasi kirim.id         | **Selesai**   | 46 / 46       |
-| **F3** | LMS                      | Course, modul, pelajaran, progres, kuis, presensi                            | **Selesai** ¹ | 32 / 33       |
-| **F4** | Sertifikat & Asesmen     | Asesmen, penerbitan sertifikat, verifikasi publik                            | Belum dimulai | 0 / 22        |
-| **F5** | Event & Seminar          | Event, pendaftaran, tiket QR, check-in                                       | Belum dimulai | 0 / 12        |
-| **F6** | Laporan & Penyempurnaan  | Dashboard eksekutif, laporan, audit log, dwibahasa                           | Belum dimulai | 0 / 14        |
-|        |                          |                                                                              | **Total**     | **164 / 214** |
+| Fase   | Nama                     | Keluaran                                                                     | Status          | Progres       |
+| ------ | ------------------------ | ---------------------------------------------------------------------------- | --------------- | ------------- |
+| **F0** | Fondasi                  | Kerangka modul, peran, layout, pengaturan, seeder data perusahaan & 17 skema | **Selesai**     | 26 / 27       |
+| **F1** | Web Publik               | Landing, katalog, jadwal, blog, kontak, inquiry korporat, admin dasar        | **Selesai**     | 45 / 45       |
+| **F2** | Pendaftaran & Pembayaran | Enrollment, berkas, pembayaran manual, invoice & notifikasi kirim.id         | **Selesai**     | 46 / 46       |
+| **F3** | LMS                      | Course, modul, pelajaran, progres, kuis, presensi                            | **Selesai** ¹   | 32 / 33       |
+| **F4** | Sertifikat & Asesmen     | Asesmen, penerbitan sertifikat, verifikasi publik                            | Sedang berjalan | 5 / 22        |
+| **F5** | Event & Seminar          | Event, pendaftaran, tiket QR, check-in                                       | Belum dimulai   | 0 / 12        |
+| **F6** | Laporan & Penyempurnaan  | Dashboard eksekutif, laporan, audit log, dwibahasa                           | Belum dimulai   | 0 / 14        |
+|        |                          |                                                                              | **Total**       | **169 / 214** |
 
 ---
 
@@ -309,17 +309,17 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 
 ### Asesmen
 
-- [ ] Enum `AssessmentResult`, `AssessmentMethod`
-- [ ] Migrasi + model `Assessment`
-- [ ] Form pengisian asesmen untuk asesor
-- [ ] Policy: hanya mentor dengan `is_assessor = true`
+- [x] Enum `AssessmentResult`, `AssessmentMethod`, `AssessmentType`, `CertificateType`, `CertificateStatus`, `CertificateIssuer`
+- [x] Migrasi + model `Assessment` beserta factory
+- [x] Form pengisian asesmen untuk asesor
+- [x] Policy: hanya mentor dengan `is_assessor = true`, **dan** ditugaskan pada batch peserta itu
 
 ### Sertifikat
 
 - [ ] Enum `CertificateType`, `CertificateStatus`
 - [ ] Migrasi + model `Certificate`
 - [ ] `CertificateNumberGenerator` dengan format yang dapat dikonfigurasi
-- [ ] **[!] Keputusan tertunda:** pustaka PDF — `dompdf` atau `spatie/browsershot` (perlu persetujuan dependensi)
+- [x] Pustaka PDF: `barryvdh/laravel-dompdf` 3.1 — disetujui pemilik proyek
 - [ ] Templat PDF sertifikat + QR verifikasi
 - [ ] Job `GenerateCertificatePdfJob`
 - [ ] Penentuan kelayakan terbit (lulus asesmen + kehadiran + kelas online)

@@ -9,6 +9,9 @@
 
 namespace App\Modules\Certification;
 
+use App\Modules\Certification\Models\Assessment;
+use App\Modules\Certification\Policies\AssessmentPolicy;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -19,6 +22,8 @@ class CertificationServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
+
+        Gate::policy(Assessment::class, AssessmentPolicy::class);
 
         $this->loadRoutes();
     }

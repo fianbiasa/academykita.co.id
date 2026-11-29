@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    BadgeCheck,
     Building2,
     CalendarDays,
     ClipboardList,
@@ -55,6 +56,7 @@ import { index as taxonomyIndex } from '@/routes/admin/taxonomy';
 import { index as testimonialsIndex } from '@/routes/admin/testimonials';
 import { index as coursesIndex } from '@/routes/admin/courses';
 import { index as usersIndex } from '@/routes/admin/users';
+import { index as mentorAssessmentsIndex } from '@/routes/mentor/assessments';
 import { index as mentorBatchesIndex } from '@/routes/mentor/batches';
 import { index as mentorGradingIndex } from '@/routes/mentor/grading';
 import { index as mentorQuizzesIndex } from '@/routes/mentor/quizzes';
@@ -119,6 +121,7 @@ const mentorNavItems: NavItem[] = [
     { title: 'Batch Saya', href: mentorBatchesIndex(), icon: CalendarDays },
     { title: 'Kuis', href: mentorQuizzesIndex(), icon: ClipboardList },
     { title: 'Penilaian', href: mentorGradingIndex(), icon: FileCheck2 },
+    { title: 'Asesmen', href: mentorAssessmentsIndex(), icon: BadgeCheck },
 ];
 
 const footerNavItems: NavItem[] = [
