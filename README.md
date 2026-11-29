@@ -81,4 +81,6 @@ Tanpa kunci API, aplikasi tetap berjalan penuh: implementasi pengganti yang koso
 
 ## Lisensi
 
-Perangkat lunak berpemilik. Hak cipta 2026 [Jowtech](https://jowtech.my.id), dilisensikan kepada PT Kompetensi Indonesia Training Academy.
+Perangkat lunak berpemilik. Hak cipta 2026 [Jowtech](https://jowtech.my.id), dilisensikan secara abadi dan eksklusif kepada PT Kompetensi Indonesia Training Academy. Ketentuan lengkapnya di [LICENSE](LICENSE).
+
+Komponen pihak ketiga — Laravel dan pustaka sumber terbuka lainnya di `vendor/` serta `node_modules/` — tetap tunduk pada lisensinya masing-masing.

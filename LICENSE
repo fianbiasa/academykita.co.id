@@ -1,0 +1,185 @@
+LISENSI PERANGKAT LUNAK BERPEMILIK
+academykita.co.id
+
+Hak Cipta © 2026 Jowtech (https://jowtech.my.id)
+Seluruh hak dilindungi.
+
+Ditetapkan pada 29 November 2026.
+
+
+1. PARA PIHAK
+
+   "Pemberi Lisensi" adalah Jowtech, pengembang perangkat lunak ini.
+
+   "Penerima Lisensi" adalah PT Kompetensi Indonesia Training Academy,
+   suatu perseroan terbatas yang didirikan menurut hukum Republik
+   Indonesia, selanjutnya disebut "KITA".
+
+
+2. OBJEK LISENSI
+
+   "Perangkat Lunak" berarti kode sumber, berkas konfigurasi, skema basis
+   data, aset antarmuka, dan dokumentasi yang terdapat dalam repositori
+   academykita.co.id, yang dibuat oleh Pemberi Lisensi untuk KITA.
+
+   Perangkat Lunak TIDAK mencakup komponen pihak ketiga sebagaimana
+   diuraikan pada Pasal 7.
+
+
+3. KEPEMILIKAN
+
+   Hak cipta dan seluruh hak kekayaan intelektual atas Perangkat Lunak
+   tetap berada pada Pemberi Lisensi.
+
+   Berkas ini memberikan lisensi penggunaan; berkas ini bukan pengalihan
+   hak cipta dan tidak boleh ditafsirkan demikian.
+
+   Merek, logo, nama dagang, konten, dan seluruh data KITA tetap menjadi
+   milik KITA sepenuhnya, dan tidak satu pun ketentuan dalam berkas ini
+   yang mengurangi kepemilikan tersebut.
+
+
+4. PEMBERIAN LISENSI
+
+   Pemberi Lisensi memberikan kepada KITA lisensi yang bersifat:
+
+   a. abadi — berlaku tanpa batas waktu;
+   b. eksklusif — Perangkat Lunak sebagai satu kesatuan tidak akan
+      dilisensikan Pemberi Lisensi kepada pihak lain mana pun;
+   c. tidak dapat dicabut;
+   d. berlaku di seluruh wilayah; dan
+   e. bebas royalti sejak ditetapkan,
+
+   untuk memasang, menjalankan, menampilkan, dan memanfaatkan Perangkat
+   Lunak bagi kegiatan usaha KITA, termasuk layanan pelatihan dan uji
+   kompetensi yang diselenggarakannya.
+
+
+5. HAK MODIFIKASI DAN PEMELIHARAAN
+
+   KITA berhak:
+
+   a. mengubah, menyesuaikan, dan mengembangkan Perangkat Lunak;
+   b. menunjuk pengembang, karyawan, atau penyedia jasa mana pun untuk
+      melakukan pekerjaan sebagaimana dimaksud huruf a; dan
+   c. memperoleh dan menyimpan salinan lengkap kode sumbernya.
+
+   KITA tidak terikat untuk menggunakan jasa Pemberi Lisensi dalam
+   pemeliharaan maupun pengembangan lanjutan.
+
+   Hak cipta atas hasil modifikasi yang dikerjakan KITA atau pihak yang
+   ditunjuknya berada pada KITA, sepanjang tidak mengubah kepemilikan
+   atas bagian Perangkat Lunak yang mendasarinya.
+
+
+6. PEMBATASAN
+
+   Tanpa persetujuan tertulis Pemberi Lisensi, KITA tidak boleh:
+
+   a. menjual, menyewakan, atau melisensikan ulang Perangkat Lunak
+      kepada pihak lain sebagai produk tersendiri;
+   b. mendistribusikan kode sumber Perangkat Lunak kepada umum; atau
+   c. menghapus atau mengubah keterangan hak cipta pada berkas-berkas
+      Perangkat Lunak.
+
+   Pembatasan pada huruf a dan b tidak berlaku terhadap pemberian akses
+   kepada pengembang atau penyedia jasa yang ditunjuk KITA menurut
+   Pasal 5, sepanjang mereka terikat kewajiban menjaga kerahasiaan.
+
+   Pembatasan pada huruf a juga tidak menghalangi KITA mengalihkan
+   lisensi ini kepada badan hukum penerus apabila terjadi penggabungan,
+   peleburan, atau pengambilalihan usaha KITA.
+
+
+7. KOMPONEN PIHAK KETIGA
+
+   Perangkat Lunak dibangun di atas Laravel dan sejumlah pustaka sumber
+   terbuka lainnya. Komponen tersebut tetap tunduk pada lisensinya
+   masing-masing, terutama Lisensi MIT.
+
+   Tidak satu pun ketentuan dalam berkas ini membatasi, mengubah, atau
+   mencabut hak siapa pun atas komponen tersebut. Melisensikan ulang kode
+   berlisensi MIT secara berpemilik tidak sah, dan berkas ini tidak
+   bermaksud melakukannya.
+
+   Komponen pihak ketiga berada pada direktori vendor/ dan node_modules/,
+   serta pada berkas bawaan kerangka kerja yang sengaja tidak diberi
+   keterangan hak cipta Jowtech. Daftar berkas tersebut tercantum pada
+   kunci "notPath" di pint.json.
+
+
+8. PENGGUNAAN ULANG OLEH PEMBERI LISENSI
+
+   Pemberi Lisensi berhak menggunakan kembali komponen yang bersifat umum
+   pada pekerjaan lain, antara lain kerangka modul, komponen antarmuka,
+   utilitas, dan pola penyelesaian masalah yang tidak khas bagi KITA.
+
+   Hak tersebut tidak mencakup, dan Pemberi Lisensi dilarang menggunakan
+   kembali:
+
+   a. data KITA dalam bentuk apa pun, termasuk data peserta;
+   b. merek, logo, identitas visual, dan nama dagang KITA;
+   c. konten, naskah, maupun materi pelatihan milik KITA; serta
+   d. konfigurasi, skema sertifikasi, dan aturan usaha yang khas bagi
+      kegiatan KITA.
+
+
+9. KERAHASIAAN
+
+   Masing-masing pihak menjaga kerahasiaan informasi pihak lain yang
+   diperolehnya sehubungan dengan Perangkat Lunak, termasuk kredensial,
+   kunci penyandian, dan data peserta.
+
+   Data pribadi peserta diperlakukan sesuai Undang-Undang Nomor 27 Tahun
+   2022 tentang Pelindungan Data Pribadi.
+
+
+10. JAMINAN
+
+    Pemberi Lisensi menjamin bahwa ia berhak memberikan lisensi ini dan
+    bahwa Perangkat Lunak, sepanjang pengetahuannya, tidak melanggar hak
+    kekayaan intelektual pihak lain.
+
+    Di luar jaminan tersebut, Perangkat Lunak diberikan "sebagaimana
+    adanya", tanpa jaminan lain dalam bentuk apa pun, baik tersurat
+    maupun tersirat, termasuk jaminan kelayakan untuk tujuan tertentu
+    atau bahwa pengoperasiannya akan bebas dari kesalahan.
+
+
+11. BATASAN TANGGUNG JAWAB
+
+    Pemberi Lisensi tidak bertanggung jawab atas kerugian tidak langsung,
+    kehilangan keuntungan, kehilangan data, atau terhentinya kegiatan
+    usaha yang timbul dari penggunaan Perangkat Lunak.
+
+    Batasan ini tidak berlaku terhadap kerugian yang timbul dari
+    kesengajaan atau kelalaian berat Pemberi Lisensi.
+
+
+12. HUBUNGAN DENGAN PERJANJIAN LAIN
+
+    Apabila terdapat perjanjian tertulis terpisah antara Pemberi Lisensi
+    dan KITA mengenai Perangkat Lunak, dan ketentuannya bertentangan
+    dengan berkas ini, maka ketentuan perjanjian tertulis tersebut yang
+    berlaku.
+
+
+13. HUKUM YANG BERLAKU
+
+    Berkas ini tunduk pada hukum Republik Indonesia.
+
+    Perselisihan yang timbul diselesaikan terlebih dahulu secara
+    musyawarah. Apabila dalam 30 (tiga puluh) hari tidak tercapai
+    kesepakatan, perselisihan diselesaikan melalui pengadilan negeri yang
+    berwenang di tempat kedudukan KITA.
+
+
+14. BAHASA
+
+    Berkas ini dibuat dalam Bahasa Indonesia. Apabila dibuat terjemahan
+    ke bahasa lain, naskah Bahasa Indonesia yang berlaku.
+
+
+---
+
+Pertanyaan mengenai lisensi ini: https://jowtech.my.id
