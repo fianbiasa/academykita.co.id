@@ -1,4 +1,4 @@
-import { Form, Head, router, usePage } from '@inertiajs/react';
+import { Deferred, Form, Head, router, usePage } from '@inertiajs/react';
 import {
     CheckCircle2,
     Copy,
@@ -22,12 +22,90 @@ import { layout, surface, text } from '@/lib/theme';
 import { test, update } from '@/routes/admin/integrations';
 import { register, unregister } from '@/routes/admin/integrations/webhook';
 
+const DOMAIN_FIELD = 'integration[kirim][sending_domain_id]';
+const DOMAIN_KEY = 'integration.kirim.sending_domain_id';
+
+interface SendingDomain {
+    id: number;
+    domain: string;
+    status: string;
+    isReady: boolean;
+}
+
+interface DomainFieldProps {
+    defaultValue: string;
+    error?: string;
+}
+
+/**
+ * Daftar domain belum sampai. Rangka berdenyut lebih jujur daripada kolom
+ * kosong, yang terbaca seperti "tidak ada domain".
+ */
+function SendingDomainSkeleton() {
+    return (
+        <div className="grid gap-1.5">
+            <Label>Domain pengirim</Label>
+            <div className="h-9 animate-pulse rounded-md bg-muted" />
+            <p className="text-xs text-muted-foreground">
+                Mengambil daftar domain dari kirim.id…
+            </p>
+        </div>
+    );
+}
+
+/**
+ * Jalan mundur: kunci API belum terisi, dicabut, atau kirim.id sedang tidak
+ * dapat dihubungi. Kolom angka tetap disediakan agar Owner yang sudah tahu
+ * ID-nya tidak terkunci hanya karena daftarnya gagal dimuat.
+ */
+function SendingDomainManual({ defaultValue, error }: DomainFieldProps) {
+    return (
+        <TextField
+            name={DOMAIN_FIELD}
+            label="ID domain pengirim"
+            type="number"
+            defaultValue={defaultValue}
+            error={error}
+        />
+    );
+}
+
+function SendingDomainPicker({ defaultValue, error }: DomainFieldProps) {
+    const { sendingDomains } = usePage<{
+        sendingDomains?: SendingDomain[];
+    }>().props;
+
+    if (!sendingDomains || sendingDomains.length === 0) {
+        return (
+            <SendingDomainManual defaultValue={defaultValue} error={error} />
+        );
+    }
+
+    return (
+        <SelectField
+            name={DOMAIN_FIELD}
+            label="Domain pengirim"
+            defaultValue={defaultValue}
+            placeholder="Pilih domain"
+            options={sendingDomains.map((domain) => ({
+                value: domain.id,
+                // Status selain "active" tidak didokumentasikan kirim.id,
+                // jadi nilainya ditampilkan apa adanya daripada dipetakan
+                // ke istilah karangan yang bisa menyesatkan.
+                label: `${domain.domain} — ${domain.isReady ? 'aktif' : domain.status}`,
+            }))}
+            error={error}
+        />
+    );
+}
+
 interface Props {
     settings: Record<string, string>;
     secrets: Record<string, boolean>;
     webhookUrl: string;
     emailWebhookUrl: string;
     duitkuCallbackUrl: string;
+    sendingDomains?: SendingDomain[];
     emailWebhookRegistered: boolean;
     docsUrl: string;
 }
@@ -194,21 +272,23 @@ export default function Integrations({
                                 </h2>
 
                                 <div className="grid gap-4 sm:grid-cols-2">
-                                    <TextField
-                                        name="integration[kirim][sending_domain_id]"
-                                        label="ID domain pengirim"
-                                        type="number"
-                                        defaultValue={
-                                            settings[
-                                                'integration.kirim.sending_domain_id'
-                                            ]
-                                        }
-                                        error={
-                                            formErrors[
-                                                'integration.kirim.sending_domain_id'
-                                            ]
-                                        }
-                                    />
+                                    <Deferred
+                                        data="sendingDomains"
+                                        fallback={<SendingDomainSkeleton />}
+                                        rescue={() => (
+                                            <SendingDomainManual
+                                                defaultValue={
+                                                    settings[DOMAIN_KEY]
+                                                }
+                                                error={formErrors[DOMAIN_KEY]}
+                                            />
+                                        )}
+                                    >
+                                        <SendingDomainPicker
+                                            defaultValue={settings[DOMAIN_KEY]}
+                                            error={formErrors[DOMAIN_KEY]}
+                                        />
+                                    </Deferred>
                                     <TextField
                                         name="integration[kirim][from_email]"
                                         label="Email pengirim"
@@ -256,10 +336,15 @@ export default function Integrations({
                                 </div>
 
                                 <p className="text-xs text-muted-foreground">
-                                    ID domain diperoleh dari{' '}
-                                    <code>GET /v1/domains</code> di kirim.id.
-                                    Email pengirim harus memakai domain
-                                    tersebut; subdomain ditolak.
+                                    Daftar domain diambil otomatis dari akun
+                                    kirim.id Anda setelah kunci API tersimpan.
+                                    Email pengirim harus memakai domain yang
+                                    dipilih di atas. Hanya domain berstatus{' '}
+                                    <strong>aktif</strong> yang bisa mengirim —
+                                    yang lain masih menunggu verifikasi DNS,
+                                    tetapi tetap boleh dipilih sekarang agar
+                                    pengiriman langsung jalan begitu
+                                    verifikasinya selesai.
                                 </p>
                             </section>
 

@@ -13,8 +13,10 @@ use App\Modules\Platform\Contracts\SettingStore;
 use App\Modules\Platform\Exceptions\KirimRequestFailed;
 use App\Modules\Platform\Services\Kirim\EmailWebhookRegistrar;
 use App\Modules\Platform\Services\Kirim\KirimClient;
+use App\Modules\Platform\Services\Kirim\SendingDomainList;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Inertia\Response;
 
 /**
@@ -59,6 +61,7 @@ class IntegrationController
         private readonly SettingStore $settings,
         private readonly KirimClient $client,
         private readonly EmailWebhookRegistrar $webhooks,
+        private readonly SendingDomainList $sendingDomains,
     ) {}
 
     public function index(): Response
@@ -73,6 +76,13 @@ class IntegrationController
             'webhookUrl' => route('webhook.kirim.notif'),
             'emailWebhookUrl' => route('webhook.kirim.email'),
             'duitkuCallbackUrl' => route('webhook.duitku'),
+            /*
+             * Ditunda agar halaman tetap terbuka seketika. Daftar domain
+             * menuntut satu permintaan ke kirim.id, dan layanan luar yang
+             * sedang lambat tidak boleh menahan halaman tempat Owner
+             * memperbaiki integrasinya.
+             */
+            'sendingDomains' => Inertia::defer(fn (): array => $this->sendingDomains->all(), rescue: true),
             'emailWebhookRegistered' => $this->webhooks->isRegistered(),
             'docsUrl' => 'https://panduan.kirim.id/',
         ]);
