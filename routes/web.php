@@ -9,6 +9,9 @@
 
 use App\Http\Controllers\Mentor\BatchController as MentorBatchController;
 use App\Http\Controllers\Mentor\DashboardController as MentorDashboardController;
+use App\Http\Controllers\Mentor\GradingController as MentorGradingController;
+use App\Http\Controllers\Mentor\QuestionController as MentorQuestionController;
+use App\Http\Controllers\Mentor\QuizController as MentorQuizController;
 use App\Http\Controllers\Mentor\SessionController as MentorSessionController;
 use App\Http\Controllers\Participant\SessionCheckInController;
 use App\Http\Controllers\Public\AboutController;
@@ -96,6 +99,21 @@ Route::middleware(['auth', 'verified', 'role:mentor'])
         Route::get('sesi/{session:id}/qr', [MentorSessionController::class, 'qr'])->name('sessions.qr');
         Route::get('sesi/{session:id}/materi', [MentorSessionController::class, 'material'])
             ->name('sessions.material');
+
+        Route::get('kuis', [MentorQuizController::class, 'index'])->name('quizzes.index');
+        Route::post('kuis', [MentorQuizController::class, 'store'])->name('quizzes.store');
+        Route::get('kuis/{quiz:id}', [MentorQuizController::class, 'show'])->name('quizzes.show');
+        Route::put('kuis/{quiz:id}', [MentorQuizController::class, 'update'])->name('quizzes.update');
+        Route::delete('kuis/{quiz:id}', [MentorQuizController::class, 'destroy'])->name('quizzes.destroy');
+
+        Route::post('kuis/{quiz:id}/soal', [MentorQuestionController::class, 'store'])->name('questions.store');
+        Route::put('soal/{question:id}', [MentorQuestionController::class, 'update'])->name('questions.update');
+        Route::delete('soal/{question:id}', [MentorQuestionController::class, 'destroy'])->name('questions.destroy');
+
+        Route::get('penilaian', [MentorGradingController::class, 'index'])->name('grading.index');
+        Route::get('penilaian/{attempt:id}', [MentorGradingController::class, 'show'])->name('grading.show');
+        Route::post('penilaian/jawaban/{answer:id}', [MentorGradingController::class, 'store'])
+            ->name('grading.store');
     });
 
 /*

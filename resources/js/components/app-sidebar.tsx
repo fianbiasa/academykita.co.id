@@ -56,6 +56,8 @@ import { index as testimonialsIndex } from '@/routes/admin/testimonials';
 import { index as coursesIndex } from '@/routes/admin/courses';
 import { index as usersIndex } from '@/routes/admin/users';
 import { index as mentorBatchesIndex } from '@/routes/mentor/batches';
+import { index as mentorGradingIndex } from '@/routes/mentor/grading';
+import { index as mentorQuizzesIndex } from '@/routes/mentor/quizzes';
 import { index as myCoursesIndex } from '@/routes/peserta/courses';
 import { index as enrollmentsIndex } from '@/routes/peserta/enrollments';
 import { index as paymentsIndex } from '@/routes/peserta/payments';
@@ -115,6 +117,8 @@ const participantNavItems: NavItem[] = [
 const mentorNavItems: NavItem[] = [
     { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
     { title: 'Batch Saya', href: mentorBatchesIndex(), icon: CalendarDays },
+    { title: 'Kuis', href: mentorQuizzesIndex(), icon: ClipboardList },
+    { title: 'Penilaian', href: mentorGradingIndex(), icon: FileCheck2 },
 ];
 
 const footerNavItems: NavItem[] = [
