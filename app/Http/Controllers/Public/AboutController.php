@@ -10,6 +10,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Modules\Content\Models\Partner;
+use App\Modules\Platform\Support\PageMeta;
 use App\Modules\Shared\Enums\UserRole;
 use App\Modules\Shared\Models\User;
 use Inertia\Response;
@@ -19,6 +20,11 @@ class AboutController
     public function __invoke(): Response
     {
         return inertia('public/about', [
+            'seo' => PageMeta::make(
+                title: 'Tentang Kami',
+                description: 'Profil, legalitas, dan rekam jejak '.setting('company.legal_name').' sebagai lembaga pelatihan dan Tempat Uji Kompetensi K3.',
+                breadcrumbs: ['Tentang Kami' => route('about')],
+            ),
             'personnel' => User::query()
                 ->whereIn('role', [UserRole::Owner->value, UserRole::Staff->value])
                 ->where('is_active', true)

@@ -22,6 +22,7 @@ import { index as partnersIndex } from '@/routes/partners';
 import { index as schemesIndex } from '@/routes/schemes';
 import { login, register } from '@/routes';
 import type { Auth } from '@/types/auth';
+import { Seo } from '@/components/public/seo';
 import type { CompanyInfo } from '@/types/public';
 
 const NAV_ITEMS = [
@@ -67,6 +68,10 @@ export default function PublicLayout({ children }: PropsWithChildren) {
 
     return (
         <div className="flex min-h-screen flex-col bg-white text-kita-navy-900">
+            {/* Judul, deskripsi, dan JSON-LD datang dari prop `seo` milik
+                controller — satu tempat, bukan ditempel di tiap halaman. */}
+            <Seo />
+
             {/* Bilah informasi tipis */}
             <div className="hidden bg-kita-navy-900 text-white md:block">
                 <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2 text-xs">

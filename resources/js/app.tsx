@@ -9,7 +9,16 @@ import SettingsLayout from '@/layouts/settings/layout';
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 void createInertiaApp({
-    title: (title) => (title ? `${title} - ${appName}` : appName),
+    // Halaman publik menerima judul lengkap dari server — sudah termasuk
+    // nama situs — sehingga menambahkannya lagi di sini menghasilkan akhiran
+    // ganda. Halaman area kerja tetap dapat akhirannya seperti semula.
+    title: (title, page) => {
+        if (!title) {
+            return appName;
+        }
+
+        return page?.props?.seo ? title : `${title} - ${appName}`;
+    },
     layout: (name) => {
         switch (true) {
             case name === 'welcome':

@@ -1,4 +1,4 @@
-import { Deferred, Head, router } from '@inertiajs/react';
+import { Deferred, router } from '@inertiajs/react';
 import { CalendarDays, List } from 'lucide-react';
 import { useState } from 'react';
 import { BatchCard } from '@/components/public/batch-card';
@@ -51,8 +51,6 @@ export default function BatchIndex({
 
     return (
         <>
-            <Head title="Jadwal Pelatihan" />
-
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
                     <h1 className="text-3xl font-bold text-white">

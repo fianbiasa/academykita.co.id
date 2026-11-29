@@ -1,4 +1,4 @@
-import { Form, Head, usePage } from '@inertiajs/react';
+import { Form, usePage } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import { Section } from '@/components/public/section';
 import { Button } from '@/components/ui/button';
@@ -18,8 +18,6 @@ export default function Corporate({ schemes, benefits }: Props) {
 
     return (
         <>
-            <Head title="In-House Corporate Training" />
-
             <div className="bg-kita-navy-950 py-16">
                 <div className="mx-auto max-w-6xl px-4">
                     <p className="text-sm font-medium tracking-wide text-kita-green-500 uppercase">

@@ -10,6 +10,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Modules\Catalog\Models\TrainingField;
+use App\Modules\Platform\Support\PageMeta;
 use App\Modules\Scheduling\Models\Batch;
 use App\Modules\Scheduling\Models\BatchSession;
 use App\Modules\Shared\Models\User;
@@ -57,6 +58,11 @@ class BatchController
             ]);
 
         return inertia('public/batches/index', [
+            'seo' => PageMeta::make(
+                title: 'Jadwal Pelatihan',
+                description: 'Jadwal batch pelatihan dan uji kompetensi K3 terdekat, lengkap dengan lokasi, biaya, dan sisa kursi.',
+                breadcrumbs: ['Jadwal' => route('batches.index')],
+            ),
             'batches' => $batches,
             'fields' => TrainingField::published()->get(['name', 'slug'])->all(),
             'filters' => $filters,
@@ -107,6 +113,14 @@ class BatchController
         $batch->load(['scheme.field', 'sessions.mentor:id,name', 'mentors']);
 
         return inertia('public/batches/show', [
+            'seo' => PageMeta::make(
+                title: $batch->title ?? $batch->scheme->name,
+                description: $batch->scheme->summary,
+                breadcrumbs: [
+                    'Jadwal' => route('batches.index'),
+                    $batch->code => route('batches.show', $batch),
+                ],
+            ),
             'batch' => [
                 'code' => $batch->code,
                 'title' => $batch->title,

@@ -10,6 +10,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Modules\Content\Models\Page;
+use App\Modules\Platform\Support\PageMeta;
 use Inertia\Response;
 
 class PageController
@@ -19,6 +20,11 @@ class PageController
         abort_unless($page->status->value === 'published', 404);
 
         return inertia('public/page', [
+            'seo' => PageMeta::make(
+                title: $page->meta_title ?? $page->title,
+                description: $page->meta_description,
+                breadcrumbs: [$page->title => route('pages.show', $page)],
+            ),
             'page' => [
                 'title' => $page->title,
                 'slug' => $page->slug,

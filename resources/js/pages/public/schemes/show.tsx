@@ -1,4 +1,4 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import {
     CalendarDays,
     Check,
@@ -8,12 +8,11 @@ import {
 } from 'lucide-react';
 import { BatchCard } from '@/components/public/batch-card';
 import { EmptyState } from '@/components/public/empty-state';
-import { Seo } from '@/components/public/seo';
 import PublicLayout from '@/layouts/public-layout';
 import { formatRupiah } from '@/lib/format';
 import { index as corporateIndex } from '@/routes/corporate';
 import { index as schemeIndex, show as schemeShow } from '@/routes/schemes';
-import type { BatchCard as BatchCardData, CompanyInfo } from '@/types/public';
+import type { BatchCard as BatchCardData } from '@/types/public';
 
 interface Scheme {
     code: string;
@@ -63,37 +62,8 @@ export default function SchemeShow({
         scheme.requirements.length > 0 ||
         scheme.learningOutcomes.length > 0;
 
-    const { company } = usePage<{ company: CompanyInfo }>().props;
-
     return (
         <>
-            <Seo
-                title={
-                    scheme.metaTitle ?? `${scheme.name} — ${company.shortName}`
-                }
-                description={scheme.metaDescription ?? scheme.summary}
-                schema={{
-                    '@context': 'https://schema.org',
-                    '@type': 'Course',
-                    name: scheme.name,
-                    description: scheme.summary ?? scheme.name,
-                    provider: {
-                        '@type': 'EducationalOrganization',
-                        name: company.legalName,
-                    },
-                    educationalCredentialAwarded: scheme.certificationBody,
-                    ...(scheme.basePrice
-                        ? {
-                              offers: {
-                                  '@type': 'Offer',
-                                  price: scheme.basePrice,
-                                  priceCurrency: 'IDR',
-                              },
-                          }
-                        : {}),
-                }}
-            />
-
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
                     <nav

@@ -1,4 +1,4 @@
-import { Head, router } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import { Search } from 'lucide-react';
 import { useState } from 'react';
 import { EmptyState } from '@/components/public/empty-state';
@@ -59,8 +59,6 @@ export default function SchemeIndex({ schemes, fields, filters }: Props) {
 
     return (
         <>
-            <Head title="Program Pelatihan & Sertifikasi" />
-
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
                     <h1 className="text-3xl font-bold text-white">

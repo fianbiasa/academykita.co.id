@@ -1,4 +1,4 @@
-import { Deferred, Link, usePage } from '@inertiajs/react';
+import { Deferred, Link } from '@inertiajs/react';
 import {
     Award,
     BadgeCheck,
@@ -22,7 +22,6 @@ import {
 import { EmptyState } from '@/components/public/empty-state';
 import { SchemeCard } from '@/components/public/scheme-card';
 import { SectionHeading } from '@/components/public/section-heading';
-import { Seo } from '@/components/public/seo';
 import { SkeletonGrid } from '@/components/public/skeleton-grid';
 import { HeroStat, StatCard } from '@/components/public/stat-card';
 import PublicLayout from '@/layouts/public-layout';
@@ -34,7 +33,6 @@ import { index as schemeIndex } from '@/routes/schemes';
 import { register } from '@/routes';
 import type {
     BatchCard as BatchCardData,
-    CompanyInfo,
     PostCard,
     SchemeCard as SchemeCardData,
 } from '@/types/public';
@@ -99,29 +97,8 @@ export default function Home({
     latestPosts,
     stats,
 }: HomeProps) {
-    const { company } = usePage<{ company: CompanyInfo }>().props;
-
     return (
         <>
-            <Seo
-                title={`${company.name} — Pelatihan & Uji Kompetensi K3 Bersertifikat`}
-                description="Lembaga pelatihan dan Tempat Uji Kompetensi bidang K3. 17 skema sertifikasi, kurikulum 70% praktik, mentor praktisi berpengalaman."
-                schema={{
-                    '@context': 'https://schema.org',
-                    '@type': 'EducationalOrganization',
-                    name: company.legalName,
-                    alternateName: company.shortName,
-                    description: company.operationalStatus,
-                    email: company.email,
-                    address: {
-                        '@type': 'PostalAddress',
-                        streetAddress: company.address,
-                        addressCountry: 'ID',
-                    },
-                    taxID: company.npwp,
-                }}
-            />
-
             {/* ---------------------------------------------------------- HERO */}
             <section className="relative overflow-hidden bg-kita-navy-900">
                 <span

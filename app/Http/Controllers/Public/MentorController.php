@@ -9,6 +9,7 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Modules\Platform\Support\PageMeta;
 use App\Modules\Scheduling\Models\Batch;
 use App\Modules\Shared\Enums\UserRole;
 use App\Modules\Shared\Models\User;
@@ -20,6 +21,11 @@ class MentorController
     public function index(): Response
     {
         return inertia('public/mentors/index', [
+            'seo' => PageMeta::make(
+                title: 'Pengajar & Asesor',
+                description: 'Praktisi dan asesor kompetensi yang mengampu pelatihan di '.setting('company.short_name').'.',
+                breadcrumbs: ['Pengajar' => route('mentors.index')],
+            ),
             'mentors' => User::query()
                 ->where('role', UserRole::Mentor->value)
                 ->where('is_active', true)
@@ -52,6 +58,27 @@ class MentorController
         $profile = $mentor->mentorProfile;
 
         return inertia('public/mentors/show', [
+            'seo' => PageMeta::make(
+                title: $mentor->name,
+                description: $profile->headline ?? 'Profil pengajar '.$mentor->name.' di '.setting('company.short_name').'.',
+                image: $mentor->avatar_path === null ? null : '/storage/'.$mentor->avatar_path,
+                schema: [
+                    '@context' => 'https://schema.org',
+                    '@type' => 'Person',
+                    'name' => $mentor->name,
+                    'jobTitle' => $profile->headline ?? 'Pengajar',
+                    'knowsAbout' => $profile->expertise ?? [],
+                    'url' => route('mentors.show', $mentor),
+                    'worksFor' => [
+                        '@type' => 'EducationalOrganization',
+                        'name' => setting('company.legal_name'),
+                    ],
+                ],
+                breadcrumbs: [
+                    'Pengajar' => route('mentors.index'),
+                    $mentor->name => route('mentors.show', $mentor),
+                ],
+            ),
             'mentor' => [
                 'id' => $mentor->id,
                 'name' => $mentor->name,

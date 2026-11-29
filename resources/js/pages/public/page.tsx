@@ -1,4 +1,3 @@
-import { Head } from '@inertiajs/react';
 import PublicLayout from '@/layouts/public-layout';
 import { formatDate } from '@/lib/format';
 
@@ -15,13 +14,6 @@ interface Props {
 export default function StaticPage({ page }: Props) {
     return (
         <>
-            <Head>
-                <title>{page.metaTitle ?? page.title}</title>
-                {page.metaDescription && (
-                    <meta name="description" content={page.metaDescription} />
-                )}
-            </Head>
-
             <div className="mx-auto max-w-3xl px-4 py-12">
                 <h1 className="text-3xl font-bold text-kita-navy-900">
                     {page.title}

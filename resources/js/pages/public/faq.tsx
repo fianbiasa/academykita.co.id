@@ -1,4 +1,3 @@
-import { Head } from '@inertiajs/react';
 import { EmptyState } from '@/components/public/empty-state';
 import PublicLayout from '@/layouts/public-layout';
 
@@ -12,8 +11,6 @@ export default function Faq({ groups, groupLabels }: Props) {
 
     return (
         <>
-            <Head title="Pertanyaan yang Sering Diajukan" />
-
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
                     <h1 className="text-3xl font-bold text-white">

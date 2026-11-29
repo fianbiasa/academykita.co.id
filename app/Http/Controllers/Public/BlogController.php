@@ -12,6 +12,7 @@ namespace App\Http\Controllers\Public;
 use App\Modules\Content\Models\Post;
 use App\Modules\Content\Models\PostCategory;
 use App\Modules\Content\Models\Tag;
+use App\Modules\Platform\Support\PageMeta;
 use Illuminate\Http\Request;
 use Inertia\Response;
 
@@ -45,6 +46,11 @@ class BlogController
             ->through($this->card(...));
 
         return inertia('public/blog/index', [
+            'seo' => PageMeta::make(
+                title: 'Blog & Artikel K3',
+                description: 'Artikel, regulasi, dan panduan praktis seputar keselamatan dan kesehatan kerja.',
+                breadcrumbs: ['Blog' => route('blog.index')],
+            ),
             'posts' => $posts,
             'categories' => PostCategory::orderBy('sort_order')->get(['name', 'slug'])->all(),
             'tags' => Tag::orderBy('name')->limit(20)->get(['name', 'slug'])->all(),
@@ -65,6 +71,30 @@ class BlogController
         $post->load(['category:id,name,slug', 'author:id,name,job_title', 'tags:id,name,slug']);
 
         return inertia('public/blog/show', [
+            'seo' => PageMeta::make(
+                title: $post->meta_title ?? $post->title,
+                description: $post->meta_description ?? $post->excerpt,
+                image: $post->cover_path === null ? null : '/storage/'.$post->cover_path,
+                type: 'article',
+                schema: [
+                    '@context' => 'https://schema.org',
+                    '@type' => 'Article',
+                    'headline' => $post->title,
+                    'description' => $post->excerpt ?? $post->title,
+                    'datePublished' => $post->published_at->toIso8601String(),
+                    'dateModified' => $post->updated_at?->toIso8601String(),
+                    'mainEntityOfPage' => route('blog.show', $post),
+                    'author' => ['@type' => 'Person', 'name' => $post->author->name],
+                    'publisher' => [
+                        '@type' => 'Organization',
+                        'name' => setting('company.legal_name'),
+                    ],
+                ],
+                breadcrumbs: [
+                    'Blog' => route('blog.index'),
+                    $post->title => route('blog.show', $post),
+                ],
+            ),
             'post' => [
                 'title' => $post->title,
                 'slug' => $post->slug,

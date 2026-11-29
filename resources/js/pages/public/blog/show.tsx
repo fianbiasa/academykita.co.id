@@ -1,10 +1,9 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { MediaImage } from '@/components/public/media-image';
-import { Seo } from '@/components/public/seo';
 import PublicLayout from '@/layouts/public-layout';
 import { formatDate } from '@/lib/format';
 import { index, show } from '@/routes/blog';
-import type { CompanyInfo, PostCard } from '@/types/public';
+import type { PostCard } from '@/types/public';
 
 interface Props {
     post: {
@@ -26,28 +25,8 @@ interface Props {
 }
 
 export default function BlogShow({ post, related }: Props) {
-    const { company } = usePage<{ company: CompanyInfo }>().props;
-
     return (
         <>
-            <Seo
-                title={post.metaTitle ?? post.title}
-                description={post.metaDescription ?? post.excerpt}
-                type="article"
-                schema={{
-                    '@context': 'https://schema.org',
-                    '@type': 'Article',
-                    headline: post.title,
-                    description: post.excerpt ?? post.title,
-                    datePublished: post.publishedAt,
-                    author: { '@type': 'Person', name: post.author.name },
-                    publisher: {
-                        '@type': 'Organization',
-                        name: company.legalName,
-                    },
-                }}
-            />
-
             <article className="mx-auto max-w-3xl px-4 py-12">
                 <nav
                     aria-label="Breadcrumb"

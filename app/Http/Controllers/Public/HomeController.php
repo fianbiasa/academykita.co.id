@@ -14,6 +14,7 @@ use App\Modules\Catalog\Models\TrainingScheme;
 use App\Modules\Content\Models\Partner;
 use App\Modules\Content\Models\Post;
 use App\Modules\Content\Models\Testimonial;
+use App\Modules\Platform\Support\PageMeta;
 use App\Modules\Scheduling\Models\Batch;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
@@ -32,6 +33,21 @@ class HomeController
     public function __invoke(): Response
     {
         return inertia('public/home', [
+            'seo' => PageMeta::make(schema: [
+                '@context' => 'https://schema.org',
+                '@type' => 'EducationalOrganization',
+                'name' => setting('company.legal_name'),
+                'alternateName' => setting('company.short_name'),
+                'description' => setting('seo.description'),
+                'url' => route('home'),
+                'email' => setting('contact.email'),
+                'address' => [
+                    '@type' => 'PostalAddress',
+                    'streetAddress' => setting('contact.address'),
+                    'addressCountry' => 'ID',
+                ],
+                'taxID' => setting('company.npwp'),
+            ]),
             'fields' => fn () => Cache::remember(
                 'home.fields',
                 now()->addHour(),

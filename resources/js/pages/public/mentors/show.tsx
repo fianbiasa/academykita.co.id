@@ -1,7 +1,6 @@
 import { Deferred, Link } from '@inertiajs/react';
 import { BadgeCheck, Linkedin } from 'lucide-react';
 import { EmptyState } from '@/components/public/empty-state';
-import { Seo } from '@/components/public/seo';
 import PublicLayout from '@/layouts/public-layout';
 import { formatDateRange } from '@/lib/format';
 import { index as mentorsIndex } from '@/routes/mentors';
@@ -46,20 +45,6 @@ export default function MentorShow({
 
     return (
         <>
-            <Seo
-                title={`${fullName} — Pengajar KITA`}
-                description={
-                    mentor.headline ?? `Profil pengajar ${mentor.name} di KITA.`
-                }
-                schema={{
-                    '@context': 'https://schema.org',
-                    '@type': 'Person',
-                    name: fullName,
-                    jobTitle: mentor.headline ?? 'Pengajar',
-                    knowsAbout: mentor.expertise,
-                }}
-            />
-
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-4xl px-4">
                     <nav

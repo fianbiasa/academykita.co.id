@@ -10,6 +10,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Modules\Content\Models\Partner;
+use App\Modules\Platform\Support\PageMeta;
 use Inertia\Response;
 
 class PartnerController
@@ -17,6 +18,11 @@ class PartnerController
     public function __invoke(): Response
     {
         return inertia('public/partners', [
+            'seo' => PageMeta::make(
+                title: 'Mitra & Kerja Sama',
+                description: 'Lembaga sertifikasi, perusahaan, dan institusi yang bekerja sama dengan '.setting('company.short_name').'.',
+                breadcrumbs: ['Mitra' => route('partners.index')],
+            ),
             'partners' => Partner::published()
                 ->get()
                 ->map(fn (Partner $partner): array => [

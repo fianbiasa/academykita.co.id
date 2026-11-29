@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import { Search } from 'lucide-react';
 import { useState } from 'react';
 import { EmptyState } from '@/components/public/empty-state';
@@ -30,8 +30,6 @@ export default function BlogIndex({ posts, categories, tags, filters }: Props) {
 
     return (
         <>
-            <Head title="Blog & Artikel K3" />
-
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
                     <h1 className="text-3xl font-bold text-white">Blog</h1>

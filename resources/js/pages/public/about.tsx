@@ -1,4 +1,4 @@
-import { Head, usePage } from '@inertiajs/react';
+import { usePage } from '@inertiajs/react';
 import { Section } from '@/components/public/section';
 import PublicLayout from '@/layouts/public-layout';
 import type { CompanyInfo } from '@/types/public';
@@ -24,8 +24,6 @@ export default function About({ personnel, coreValues }: Props) {
 
     return (
         <>
-            <Head title="Tentang Kami" />
-
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
                     <h1 className="text-3xl font-bold text-white">

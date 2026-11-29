@@ -1,62 +1,117 @@
-import { Head, usePage } from '@inertiajs/react';
-import type { CompanyInfo } from '@/types/public';
+/**
+ * academykita.co.id — PT Kompetensi Indonesia Training Academy (KITA)
+ *
+ * @copyright 2026 Jowtech (https://jowtech.my.id)
+ * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
+ */
 
-interface SeoProps {
+import { Head, usePage } from '@inertiajs/react';
+
+export interface PageSeo {
     title: string;
-    description?: string | null;
-    image?: string | null;
-    type?: 'website' | 'article';
-    /** Structured data schema.org, dirender sebagai JSON-LD. */
-    schema?: Record<string, unknown> | Record<string, unknown>[];
+    description: string | null;
+    image: string | null;
+    type: string;
+    url: string;
+    siteName: string;
+    schema: Record<string, unknown>[];
 }
 
-export function Seo({
-    title,
-    description,
-    image,
-    type = 'website',
-    schema,
-}: SeoProps) {
-    const { company, ziggyUrl } = usePage<{
-        company: CompanyInfo;
-        ziggyUrl?: string;
-    }>().props;
-    const url =
-        typeof window !== 'undefined' ? window.location.href : (ziggyUrl ?? '');
-    const siteName = company?.name ?? 'KITA';
+/**
+ * Menjaga tag <head> selama navigasi SPA.
+ *
+ * Isinya datang dari server lewat prop `seo`, dan tag yang sama sudah
+ * dirender template Blade pada muatan pertama — itu versi yang dilihat
+ * crawler yang tidak menjalankan JavaScript. Komponen ini tidak
+ * menggandakannya: `head-key` di bawah dicocokkan dengan `data-inertia`
+ * di Blade, sehingga Inertia mengganti tag yang ada alih-alih menambah.
+ *
+ * Dirender sekali di layout publik, bukan per halaman. Judul dan
+ * deskripsi tiap halaman ditentukan controller-nya masing-masing.
+ */
+export function Seo() {
+    const { seo } = usePage<{ seo?: PageSeo }>().props;
+
+    if (!seo) {
+        return null;
+    }
+
+    const card = seo.image ? 'summary_large_image' : 'summary';
 
     return (
         <Head>
-            <title>{title}</title>
-            {description && <meta name="description" content={description} />}
+            <title>{seo.title}</title>
 
-            <meta property="og:type" content={type} />
-            <meta property="og:site_name" content={siteName} />
-            <meta property="og:title" content={title} />
-            {description && (
-                <meta property="og:description" content={description} />
-            )}
-            {url && <meta property="og:url" content={url} />}
-            {image && <meta property="og:image" content={image} />}
-
-            <meta
-                name="twitter:card"
-                content={image ? 'summary_large_image' : 'summary'}
-            />
-            <meta name="twitter:title" content={title} />
-            {description && (
-                <meta name="twitter:description" content={description} />
-            )}
-            {image && <meta name="twitter:image" content={image} />}
-
-            {url && <link rel="canonical" href={url} />}
-
-            {schema && (
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+            {seo.description && (
+                <meta
+                    head-key="description"
+                    name="description"
+                    content={seo.description}
                 />
             )}
+
+            {seo.url && (
+                <link head-key="canonical" rel="canonical" href={seo.url} />
+            )}
+            {seo.url && (
+                <meta head-key="og:url" property="og:url" content={seo.url} />
+            )}
+
+            <meta head-key="og:type" property="og:type" content={seo.type} />
+            <meta
+                head-key="og:site_name"
+                property="og:site_name"
+                content={seo.siteName}
+            />
+            <meta head-key="og:title" property="og:title" content={seo.title} />
+            <meta head-key="og:locale" property="og:locale" content="id_ID" />
+            <meta
+                head-key="twitter:title"
+                name="twitter:title"
+                content={seo.title}
+            />
+            <meta head-key="twitter:card" name="twitter:card" content={card} />
+
+            {seo.description && (
+                <meta
+                    head-key="og:description"
+                    property="og:description"
+                    content={seo.description}
+                />
+            )}
+            {seo.description && (
+                <meta
+                    head-key="twitter:description"
+                    name="twitter:description"
+                    content={seo.description}
+                />
+            )}
+
+            {seo.image && (
+                <meta
+                    head-key="og:image"
+                    property="og:image"
+                    content={seo.image}
+                />
+            )}
+            {seo.image && (
+                <meta
+                    head-key="twitter:image"
+                    name="twitter:image"
+                    content={seo.image}
+                />
+            )}
+
+            {seo.schema.map((schema, index) => (
+                <script
+                    key={index}
+                    head-key={`schema:${index}`}
+                    type="application/ld+json"
+                    // Nilainya berasal dari server, bukan dari pengguna, dan
+                    // JSON.stringify tidak dapat menghasilkan </script>.
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+                />
+            ))}
         </Head>
     );
 }

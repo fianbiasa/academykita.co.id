@@ -1,4 +1,3 @@
-import { Head } from '@inertiajs/react';
 import { Check } from 'lucide-react';
 import { EmptyState } from '@/components/public/empty-state';
 import { MediaImage } from '@/components/public/media-image';
@@ -32,8 +31,6 @@ export default function Partners({
 }) {
     return (
         <>
-            <Head title="Mitra & Kerja Sama" />
-
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
                     <h1 className="text-3xl font-bold text-white">

@@ -1,4 +1,4 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { CalendarDays, MapPin, Users } from 'lucide-react';
 import PublicLayout from '@/layouts/public-layout';
 import {
@@ -61,10 +61,6 @@ export default function BatchShow({ batch }: Props) {
 
     return (
         <>
-            <Head
-                title={`${batch.scheme.name} — ${formatDateRange(batch.startDate, batch.endDate)}`}
-            />
-
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
                     <nav

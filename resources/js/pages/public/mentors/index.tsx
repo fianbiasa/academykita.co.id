@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { BadgeCheck } from 'lucide-react';
 import { EmptyState } from '@/components/public/empty-state';
 import PublicLayout from '@/layouts/public-layout';
@@ -16,8 +16,6 @@ interface Mentor {
 export default function MentorIndex({ mentors }: { mentors: Mentor[] }) {
     return (
         <>
-            <Head title="Pengajar & Asesor" />
-
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
                     <h1 className="text-3xl font-bold text-white">

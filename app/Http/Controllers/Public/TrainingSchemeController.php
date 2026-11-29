@@ -13,6 +13,7 @@ use App\Modules\Catalog\Models\TrainingField;
 use App\Modules\Catalog\Models\TrainingScheme;
 use App\Modules\Content\Models\Faq;
 use App\Modules\Content\Models\Testimonial;
+use App\Modules\Platform\Support\PageMeta;
 use App\Modules\Scheduling\Enums\BatchStatus;
 use App\Modules\Scheduling\Models\Batch;
 use Illuminate\Http\Request;
@@ -81,6 +82,11 @@ class TrainingSchemeController
             ]);
 
         return inertia('public/schemes/index', [
+            'seo' => PageMeta::make(
+                title: 'Program Pelatihan & Sertifikasi',
+                description: 'Katalog skema pelatihan dan uji kompetensi K3 bersertifikat, dikelompokkan menurut bidangnya.',
+                breadcrumbs: ['Pelatihan' => route('schemes.index')],
+            ),
             'schemes' => $schemes,
             'fields' => TrainingField::published()->get(['name', 'slug'])->all(),
             'filters' => $filters,
@@ -94,6 +100,35 @@ class TrainingSchemeController
         $scheme->load(['field:id,name,slug', 'units']);
 
         return inertia('public/schemes/show', [
+            'seo' => PageMeta::make(
+                title: $scheme->meta_title ?? $scheme->name,
+                description: $scheme->meta_description ?? $scheme->summary,
+                image: $scheme->thumbnail_path === null ? null : '/storage/'.$scheme->thumbnail_path,
+                schema: [
+                    '@context' => 'https://schema.org',
+                    '@type' => 'Course',
+                    'name' => $scheme->name,
+                    'description' => $scheme->summary ?? $scheme->name,
+                    'url' => route('schemes.show', $scheme),
+                    'provider' => [
+                        '@type' => 'EducationalOrganization',
+                        'name' => setting('company.legal_name'),
+                        'url' => route('home'),
+                    ],
+                    'educationalCredentialAwarded' => $scheme->certification_body->label(),
+                    ...($scheme->base_price === null ? [] : [
+                        'offers' => [
+                            '@type' => 'Offer',
+                            'price' => $scheme->base_price,
+                            'priceCurrency' => 'IDR',
+                        ],
+                    ]),
+                ],
+                breadcrumbs: [
+                    'Pelatihan' => route('schemes.index'),
+                    $scheme->name => route('schemes.show', $scheme),
+                ],
+            ),
             'scheme' => [
                 'code' => $scheme->code,
                 'name' => $scheme->name,

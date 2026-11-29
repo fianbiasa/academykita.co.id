@@ -67,8 +67,12 @@
 
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
+        {{--
+            Isi slot ini dipakai ketika SSR tidak aktif — yaitu keadaan kita,
+            karena SSR Inertia menuntut proses Node yang hidup terus.
+        --}}
         <x-inertia::head>
-            <title>{{ config('app.name', 'Laravel') }}</title>
+            @include('partials.seo')
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">
