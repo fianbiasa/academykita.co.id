@@ -9,6 +9,7 @@
 
 use App\Modules\Billing\Jobs\ExpireStalePayments;
 use App\Modules\Billing\Jobs\SendPaymentDueReminders;
+use App\Modules\Billing\Jobs\SyncPaymentStatus;
 use App\Modules\Enrollment\Jobs\SendBatchStartReminders;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -49,3 +50,11 @@ Schedule::job(new SendBatchStartReminders)
     ->dailyAt('08:00')
     ->withoutOverlapping()
     ->name('enrollment:batch-start-reminders');
+
+// Rekonsiliasi pembayaran gateway yang callback-nya tidak pernah sampai.
+// Seperempat jam sekali cukup: peserta yang sudah membayar menunggu paling
+// lama selama itu, dan kuota permintaan ke Duitku tetap hemat.
+Schedule::job(new SyncPaymentStatus)
+    ->everyFifteenMinutes()
+    ->withoutOverlapping()
+    ->name('billing:sync-payment-status');

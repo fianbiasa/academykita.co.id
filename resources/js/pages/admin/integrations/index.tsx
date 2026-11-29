@@ -8,11 +8,12 @@ import {
     Plug,
     ShieldCheck,
     TrendingUp,
+    Wallet,
 } from 'lucide-react';
 import { useState } from 'react';
 import { StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
-import { TextField } from '@/components/admin/resource-field';
+import { SelectField, TextField } from '@/components/admin/resource-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -26,6 +27,7 @@ interface Props {
     secrets: Record<string, boolean>;
     webhookUrl: string;
     emailWebhookUrl: string;
+    duitkuCallbackUrl: string;
     emailWebhookRegistered: boolean;
     docsUrl: string;
 }
@@ -35,6 +37,7 @@ export default function Integrations({
     secrets,
     webhookUrl,
     emailWebhookUrl,
+    duitkuCallbackUrl,
     emailWebhookRegistered,
     docsUrl,
 }: Props) {
@@ -43,6 +46,7 @@ export default function Integrations({
 
     const apiKeySet = secrets['integration.kirim.api_key'];
     const secretSet = secrets['integration.kirim.notif_webhook_secret'];
+    const duitkuKeySet = secrets['integration.duitku.api_key'];
 
     const copyWebhook = async () => {
         try {
@@ -482,6 +486,107 @@ export default function Integrations({
                                         dilaporkan otomatis sebagai konversi,
                                         memakai nomor invoice sebagai penanda
                                         pesanan.
+                                    </p>
+                                </div>
+                            </section>
+
+                            <section
+                                className={`${surface.card} space-y-4 p-5`}
+                            >
+                                <div className="flex items-center gap-2">
+                                    <Wallet
+                                        className="size-4 text-muted-foreground"
+                                        aria-hidden
+                                    />
+                                    <h2 className={text.sectionTitle}>
+                                        Pembayaran Online (Duitku)
+                                    </h2>
+                                </div>
+
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                    <TextField
+                                        name="integration[duitku][merchant_code]"
+                                        label="Kode merchant"
+                                        defaultValue={
+                                            settings[
+                                                'integration.duitku.merchant_code'
+                                            ]
+                                        }
+                                        error={
+                                            formErrors[
+                                                'integration.duitku.merchant_code'
+                                            ]
+                                        }
+                                    />
+                                    <div className="grid gap-1.5">
+                                        <Label htmlFor="duitku_api_key">
+                                            Kunci API
+                                            {duitkuKeySet && (
+                                                <span className="ml-2 inline-flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400">
+                                                    <CheckCircle2
+                                                        className="size-3"
+                                                        aria-hidden
+                                                    />
+                                                    tersimpan
+                                                </span>
+                                            )}
+                                        </Label>
+                                        <Input
+                                            id="duitku_api_key"
+                                            name="integration[duitku][api_key]"
+                                            type="password"
+                                            autoComplete="off"
+                                            placeholder={
+                                                duitkuKeySet
+                                                    ? 'Biarkan kosong untuk mempertahankan'
+                                                    : 'Kunci API dari dashboard Duitku'
+                                            }
+                                        />
+                                    </div>
+                                    <SelectField
+                                        name="integration[duitku][sandbox]"
+                                        label="Mode"
+                                        defaultValue={
+                                            settings[
+                                                'integration.duitku.sandbox'
+                                            ]
+                                        }
+                                        options={[
+                                            {
+                                                value: '1',
+                                                label: 'Sandbox (uji coba)',
+                                            },
+                                            {
+                                                value: '0',
+                                                label: 'Produksi (uang sungguhan)',
+                                            },
+                                        ]}
+                                        error={
+                                            formErrors[
+                                                'integration.duitku.sandbox'
+                                            ]
+                                        }
+                                    />
+                                </div>
+
+                                <div className="rounded-lg border bg-muted/40 p-4">
+                                    <p className={text.label}>URL callback</p>
+                                    <code className="mt-1.5 block truncate text-sm">
+                                        {duitkuCallbackUrl}
+                                    </code>
+                                    <p className="mt-2 text-xs text-muted-foreground">
+                                        URL ini dikirim bersama setiap
+                                        permintaan pembayaran, jadi biasanya
+                                        tidak perlu didaftarkan di dashboard
+                                        Duitku. Callback diverifikasi dengan
+                                        tanda tangan MD5 memakai kunci API di
+                                        atas; yang tidak cocok ditolak dan tetap
+                                        dicatat.
+                                    </p>
+                                    <p className="mt-2 text-xs text-muted-foreground">
+                                        Selama kode merchant dan kunci API belum
+                                        diisi, peserta hanya melihat pilihan
+                                        transfer manual.
                                     </p>
                                 </div>
                             </section>

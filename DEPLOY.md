@@ -123,8 +123,11 @@ Kunci API kirim.id **tidak** diisi lewat `.env`. Nilainya disimpan terenkripsi d
 3. Tekan **Uji Koneksi** — tidak memotong kuota.
 4. Tekan **Daftarkan Webhook** pada bagian Status Pengiriman Email. Secret-nya hanya ditampilkan sekali oleh kirim.id dan langsung disimpan aplikasi, jadi jangan mendaftarkannya lewat dasbor kirim.id.
 5. Bila kirim.id dipakai untuk kampanye pemasaran: aktifkan **Pelacakan Konversi** di panel kirim.id, lalu tempel kode `kt_…` miliknya pada bagian Pelacakan Konversi. Cukup kodenya — aplikasi yang menyusun tag skripnya sendiri.
+6. Bila pembayaran online dipakai: isi kode merchant dan kunci API Duitku pada bagian Pembayaran Online. **Mulailah dari mode Sandbox** dan selesaikan satu transaksi uji sampai tagihannya lunas sendiri sebelum berpindah ke Produksi.
 
 Domain pengirim harus berstatus `active` di kirim.id, yang menuntut penyiapan DNS lebih dulu.
+
+URL callback Duitku ditampilkan di halaman yang sama. URL itu ikut dikirim pada setiap permintaan pembayaran, jadi biasanya tidak perlu didaftarkan terpisah di dashboard Duitku — tetapi pastikan domainnya sudah bisa diakses dari internet, karena callback datang dari server Duitku, bukan dari peramban peserta.
 
 ---
 
@@ -151,15 +154,16 @@ php artisan up
 
 ## 8. Masalah yang sering muncul
 
-| Gejala                                   | Sebab                                                              | Tindakan                                         |
-| ---------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------ |
-| Situs polos tanpa CSS                    | `public/assets` belum dibangun                                     | `npm run build`                                  |
-| `Unable to locate file in Vite manifest` | Ada halaman React baru yang belum ikut build                       | `npm run build`                                  |
-| `500` tanpa keterangan                   | `storage/` tidak dapat ditulis                                     | `chmod -R 775 storage bootstrap/cache`           |
-| `/.env` dapat diunduh                    | Document root menunjuk ke akar proyek, dan mod_rewrite tidak aktif | Perbaiki document root ke `public/`              |
-| Email tidak terkirim                     | Pekerja antrean tidak berjalan                                     | Periksa cron antrean; `php artisan queue:failed` |
-| Gambar unggahan 404                      | `storage:link` gagal atau symlink diblokir                         | Ulangi `php artisan storage:link`                |
-| Perubahan kode tidak tampak              | Konfigurasi masih ter-cache                                        | `php artisan optimize:clear` lalu cache ulang    |
+| Gejala                                                | Sebab                                                              | Tindakan                                                                             |
+| ----------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| Situs polos tanpa CSS                                 | `public/assets` belum dibangun                                     | `npm run build`                                                                      |
+| `Unable to locate file in Vite manifest`              | Ada halaman React baru yang belum ikut build                       | `npm run build`                                                                      |
+| `500` tanpa keterangan                                | `storage/` tidak dapat ditulis                                     | `chmod -R 775 storage bootstrap/cache`                                               |
+| `/.env` dapat diunduh                                 | Document root menunjuk ke akar proyek, dan mod_rewrite tidak aktif | Perbaiki document root ke `public/`                                                  |
+| Email tidak terkirim                                  | Pekerja antrean tidak berjalan                                     | Periksa cron antrean; `php artisan queue:failed`                                     |
+| Pembayaran online lunas di Duitku tapi tidak di situs | Callback tidak sampai                                              | Lihat tabel `payment_callbacks`; rekonsiliasi otomatis menyusul paling lama 15 menit |
+| Gambar unggahan 404                                   | `storage:link` gagal atau symlink diblokir                         | Ulangi `php artisan storage:link`                                                    |
+| Perubahan kode tidak tampak                           | Konfigurasi masih ter-cache                                        | `php artisan optimize:clear` lalu cache ulang                                        |
 
 Membaca log:
 

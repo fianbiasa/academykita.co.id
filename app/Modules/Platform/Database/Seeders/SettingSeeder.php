@@ -30,6 +30,7 @@ class SettingSeeder extends Seeder
         'integration.kirim.api_key',
         'integration.kirim.notif_webhook_secret',
         'integration.kirim.email_webhook_secret',
+        'integration.duitku.api_key',
     ];
 
     public function run(): void
@@ -110,6 +111,9 @@ class SettingSeeder extends Seeder
             ['integration', 'integration.kirim.invoice_enabled', '0', 'boolean', 'Terbitkan invoice di kirim.id'],
             ['integration', 'integration.kirim.tracking_key', '', 'string', 'Kode pelacakan konversi'],
             ['integration', 'integration.kirim.tracking_domain', '', 'string', 'Domain pelacakan konversi'],
+            ['integration', 'integration.duitku.merchant_code', '', 'string', 'Kode merchant Duitku'],
+            ['integration', 'integration.duitku.api_key', '', 'string', 'Kunci API Duitku'],
+            ['integration', 'integration.duitku.sandbox', '1', 'boolean', 'Duitku mode sandbox'],
 
             // SEO
             ['seo', 'seo.title', 'KITA — Pelatihan & Uji Kompetensi K3 Bersertifikat', 'string', 'Judul situs'],

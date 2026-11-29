@@ -32,6 +32,7 @@ class IntegrationController
     private const SECRET_FIELDS = [
         'integration.kirim.api_key',
         'integration.kirim.notif_webhook_secret',
+        'integration.duitku.api_key',
     ];
 
     /*
@@ -50,6 +51,8 @@ class IntegrationController
         'integration.kirim.notif_site',
         'integration.kirim.tracking_key',
         'integration.kirim.tracking_domain',
+        'integration.duitku.merchant_code',
+        'integration.duitku.sandbox',
     ];
 
     public function __construct(
@@ -62,16 +65,31 @@ class IntegrationController
     {
         return inertia('admin/integrations/index', [
             'settings' => collect(self::PLAIN_FIELDS)
-                ->mapWithKeys(fn (string $key): array => [$key => $this->settings->get($key, '')])
+                ->mapWithKeys(fn (string $key): array => [$key => $this->asString($this->settings->get($key, ''))])
                 ->all(),
             'secrets' => collect(self::SECRET_FIELDS)
                 ->mapWithKeys(fn (string $key): array => [$key => $this->settings->hasSecret($key)])
                 ->all(),
             'webhookUrl' => route('webhook.kirim.notif'),
             'emailWebhookUrl' => route('webhook.kirim.email'),
+            'duitkuCallbackUrl' => route('webhook.duitku'),
             'emailWebhookRegistered' => $this->webhooks->isRegistered(),
             'docsUrl' => 'https://panduan.kirim.id/',
         ]);
+    }
+
+    /**
+     * Pengaturan bertipe boolean kembali sebagai bool dari penyimpanan,
+     * sementara formulirnya bekerja dengan nilai "1" dan "0". Tanpa
+     * penyeragaman ini, pilihan mode Duitku selalu tampil kosong.
+     */
+    private function asString(mixed $value): string
+    {
+        if (is_bool($value)) {
+            return $value ? '1' : '0';
+        }
+
+        return is_scalar($value) ? (string) $value : '';
     }
 
     public function update(Request $request): RedirectResponse
@@ -86,10 +104,14 @@ class IntegrationController
             'integration.kirim.notif_site' => ['nullable', 'string', 'max:64'],
             'integration.kirim.tracking_key' => ['nullable', 'string', 'regex:/^kt_[A-Za-z0-9_-]{4,64}$/'],
             'integration.kirim.tracking_domain' => ['nullable', 'string', 'regex:/^\\.?[A-Za-z0-9][A-Za-z0-9.-]{1,98}[A-Za-z0-9]$/'],
+            'integration.duitku.api_key' => ['nullable', 'string', 'max:100'],
+            'integration.duitku.merchant_code' => ['nullable', 'string', 'regex:/^[A-Za-z0-9]{3,20}$/'],
+            'integration.duitku.sandbox' => ['nullable', 'in:0,1'],
         ], [
             'integration.kirim.api_key.regex' => 'Kunci API harus berformat api_kirim diikuti 32 huruf atau angka.',
             'integration.kirim.tracking_key.regex' => 'Kode pelacakan harus berformat kt_ diikuti huruf atau angka. Salin dari kirim.id → Pengaturan → Pelacakan Konversi.',
             'integration.kirim.tracking_domain.regex' => 'Domain pelacakan hanya boleh berisi nama domain, misalnya .academykita.co.id.',
+            'integration.duitku.merchant_code.regex' => 'Kode merchant Duitku hanya berisi huruf dan angka, 3 sampai 20 karakter.',
         ], [
             'integration.kirim.api_key' => 'kunci API',
             'integration.kirim.sending_domain_id' => 'ID domain pengirim',
@@ -98,6 +120,8 @@ class IntegrationController
             'integration.kirim.notif_site' => 'kode situs notifikasi',
             'integration.kirim.tracking_key' => 'kode pelacakan konversi',
             'integration.kirim.tracking_domain' => 'domain pelacakan',
+            'integration.duitku.merchant_code' => 'kode merchant Duitku',
+            'integration.duitku.sandbox' => 'mode Duitku',
         ]);
 
         foreach (self::PLAIN_FIELDS as $key) {

@@ -11,6 +11,8 @@ namespace App\Modules\Billing\Services;
 
 use App\Modules\Billing\Contracts\PaymentGateway;
 use App\Modules\Billing\Enums\PaymentProvider;
+use App\Modules\Billing\Services\Duitku\DuitkuClient;
+use App\Modules\Billing\Services\Duitku\DuitkuGateway;
 use Illuminate\Contracts\Container\Container;
 use InvalidArgumentException;
 
@@ -22,12 +24,26 @@ class PaymentGatewayManager
     {
         return match ($provider) {
             PaymentProvider::Manual => $this->container->make(ManualTransferGateway::class),
-            // Driver Duitku dipasang pada fase berikutnya, setelah
-            // dependensi duitkupg/duitku-php disetujui.
-            PaymentProvider::Duitku => throw new InvalidArgumentException(
-                'Pembayaran online belum tersedia. Gunakan transfer manual.',
-            ),
+            PaymentProvider::Duitku => $this->duitku(),
         };
+    }
+
+    /**
+     * Duitku hanya dapat dipakai setelah kode merchant dan kunci API diisi
+     * di halaman integrasi. Tanpa itu peserta harus diarahkan kembali ke
+     * transfer manual, bukan dibiarkan menghadapi galat dari Duitku.
+     */
+    private function duitku(): PaymentGateway
+    {
+        $client = $this->container->make(DuitkuClient::class);
+
+        if (! $client->isConfigured()) {
+            throw new InvalidArgumentException(
+                'Pembayaran online belum tersedia. Gunakan transfer manual.',
+            );
+        }
+
+        return new DuitkuGateway($client);
     }
 
     /**
@@ -37,6 +53,12 @@ class PaymentGatewayManager
      */
     public function available(): array
     {
-        return [PaymentProvider::Manual];
+        $providers = [PaymentProvider::Manual];
+
+        if ($this->container->make(DuitkuClient::class)->isConfigured()) {
+            $providers[] = PaymentProvider::Duitku;
+        }
+
+        return $providers;
     }
 }
