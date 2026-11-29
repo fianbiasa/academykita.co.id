@@ -1,0 +1,143 @@
+<?php
+
+/**
+ * academykita.co.id — PT Kompetensi Indonesia Training Academy (KITA)
+ *
+ * @copyright 2026 Jowtech (https://jowtech.my.id)
+ * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
+ */
+
+namespace App\Modules\Learning\Http\Controllers\Admin;
+
+use App\Modules\Catalog\Models\TrainingScheme;
+use App\Modules\Learning\Enums\CourseAccessType;
+use App\Modules\Learning\Enums\CourseLevel;
+use App\Modules\Learning\Http\Requests\StoreCourseRequest;
+use App\Modules\Learning\Models\Course;
+use App\Modules\Platform\Contracts\MediaStorage;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Response;
+
+class CourseController
+{
+    public function __construct(private readonly MediaStorage $uploader) {}
+
+    public function index(Request $request): Response
+    {
+        return inertia('admin/courses/index', [
+            'courses' => Course::query()
+                ->with('scheme:id,name')
+                ->withCount(['modules', 'enrollments'])
+                ->when($request->string('cari')->toString(), fn ($q, $term) => $q->where('title', 'like', "%{$term}%"))
+                ->orderByDesc('id')
+                ->paginate(20)
+                ->withQueryString()
+                ->through(fn (Course $course): array => [
+                    'id' => $course->id,
+                    'title' => $course->title,
+                    'slug' => $course->slug,
+                    'schemeName' => $course->scheme?->name,
+                    'level' => $course->level->label(),
+                    'accessType' => $course->access_type->label(),
+                    'price' => $course->price,
+                    'modulesCount' => $course->modules_count,
+                    'enrollmentsCount' => $course->enrollments_count,
+                    'isPublished' => $course->is_published,
+                ]),
+            'filters' => ['cari' => $request->string('cari')->toString()],
+        ]);
+    }
+
+    public function create(): Response
+    {
+        return inertia('admin/courses/form', $this->formOptions() + ['course' => null]);
+    }
+
+    public function store(StoreCourseRequest $request): RedirectResponse
+    {
+        $course = Course::create($this->withUpload($request, null));
+
+        return to_route('admin.courses.edit', $course)
+            ->with('success', 'Kelas dibuat. Lanjutkan dengan menyusun modul dan pelajarannya.');
+    }
+
+    public function edit(Course $course): Response
+    {
+        return inertia('admin/courses/form', $this->formOptions() + [
+            'course' => [
+                'id' => $course->id,
+                'training_scheme_id' => $course->training_scheme_id,
+                'title' => $course->title,
+                'slug' => $course->slug,
+                'summary' => $course->summary,
+                'description' => $course->description,
+                'level' => $course->level->value,
+                'estimated_minutes' => $course->estimated_minutes,
+                'access_type' => $course->access_type->value,
+                'price' => $course->price,
+                'access_duration_days' => $course->access_duration_days,
+                'passing_score' => $course->passing_score,
+                'requires_sequential' => $course->requires_sequential,
+                'is_published' => $course->is_published,
+                'thumbnail_path' => $course->thumbnail_path,
+            ],
+        ]);
+    }
+
+    public function update(StoreCourseRequest $request, Course $course): RedirectResponse
+    {
+        $course->update($this->withUpload($request, $course));
+
+        return back()->with('success', 'Kelas diperbarui.');
+    }
+
+    public function destroy(Course $course): RedirectResponse
+    {
+        $course->delete();
+
+        return to_route('admin.courses.index')->with('success', 'Kelas diarsipkan.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function withUpload(StoreCourseRequest $request, ?Course $course): array
+    {
+        $data = $request->validated();
+        unset($data['thumbnail']);
+
+        if ($request->hasFile('thumbnail')) {
+            $data['thumbnail_path'] = $this->uploader->replace(
+                $course?->thumbnail_path,
+                $request->file('thumbnail'),
+                'kelas/sampul',
+            );
+        }
+
+        // Harga hanya bermakna pada kelas yang dapat dibeli. Membiarkannya
+        // terisi setelah tipe akses diubah membuat katalog menampilkan
+        // harga untuk kelas yang sebenarnya gratis.
+        if (($data['access_type'] ?? null) !== CourseAccessType::Purchasable->value) {
+            $data['price'] = null;
+        }
+
+        return $data;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function formOptions(): array
+    {
+        return [
+            'schemes' => TrainingScheme::orderBy('name')->get(['id', 'name'])->all(),
+            'levels' => collect(CourseLevel::cases())
+                ->map(fn (CourseLevel $level): array => ['value' => $level->value, 'label' => $level->label()])
+                ->all(),
+            'accessTypes' => collect(CourseAccessType::cases())
+                ->map(fn (CourseAccessType $type): array => ['value' => $type->value, 'label' => $type->label()])
+                ->all(),
+        ];
+    }
+}

@@ -110,6 +110,19 @@ export function SelectField({
     );
 }
 
+/**
+ * Checkbox yang juga mengirimkan keadaan "tidak dicentang".
+ *
+ * Peramban tidak menyertakan checkbox yang tak tercentang di dalam
+ * pengiriman form. Tanpa kolom tersembunyi di bawah, mematikan sebuah
+ * tanda — "Terbit", misalnya — mengirimkan form tanpa kunci itu sama
+ * sekali, sehingga `$request->validated()` tidak memuatnya dan nilainya
+ * tetap seperti semula. Admin menekan Simpan, halaman berkata berhasil,
+ * dan tidak ada yang berubah.
+ *
+ * Kolom tersembunyi diletakkan lebih dulu: bila tercentang, keduanya
+ * terkirim dan nilai terakhir — "1" — yang dipakai.
+ */
 export function CheckboxField({
     name,
     label,
@@ -121,6 +134,7 @@ export function CheckboxField({
 }) {
     return (
         <label className="flex items-center gap-2 text-sm">
+            <input type="hidden" name={name} value="0" />
             <Checkbox name={name} defaultChecked={defaultChecked} value="1" />
             {label}
         </label>

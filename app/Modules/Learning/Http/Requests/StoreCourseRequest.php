@@ -1,0 +1,92 @@
+<?php
+
+/**
+ * academykita.co.id — PT Kompetensi Indonesia Training Academy (KITA)
+ *
+ * @copyright 2026 Jowtech (https://jowtech.my.id)
+ * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
+ */
+
+namespace App\Modules\Learning\Http\Requests;
+
+use App\Modules\Learning\Enums\CourseAccessType;
+use App\Modules\Learning\Enums\CourseLevel;
+use App\Modules\Learning\Models\Course;
+use App\Modules\Shared\Enums\UserRole;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Enum;
+use Illuminate\Validation\Rules\File;
+
+class StoreCourseRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return (bool) $this->user()?->hasRole(UserRole::Owner, UserRole::Staff);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        $course = $this->route('course');
+        $courseId = $course instanceof Course ? $course->id : null;
+
+        return [
+            'training_scheme_id' => ['nullable', Rule::exists('training_schemes', 'id')],
+            'title' => ['required', 'string', 'max:200'],
+            'slug' => ['required', 'string', 'max:210', Rule::unique('courses', 'slug')->ignore($courseId)],
+            'summary' => ['nullable', 'string', 'max:300'],
+            'description' => ['nullable', 'string'],
+            'level' => ['required', new Enum(CourseLevel::class)],
+            'estimated_minutes' => ['nullable', 'integer', 'min:1', 'max:60000'],
+            'access_type' => ['required', new Enum(CourseAccessType::class)],
+
+            // Kelas berbayar langsung tanpa harga akan tampil "gratis" di
+            // katalog sekaligus menolak pembelian — tidak ada yang bisa
+            // dibayarkan.
+            'price' => [
+                'nullable',
+                'numeric',
+                'min:0',
+                'max:999999999',
+                Rule::requiredIf(fn (): bool => $this->input('access_type') === CourseAccessType::Purchasable->value),
+            ],
+
+            'access_duration_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
+            'passing_score' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'requires_sequential' => ['boolean'],
+            'is_published' => ['boolean'],
+            'thumbnail' => ['nullable', File::image()->max(2 * 1024)],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'training_scheme_id' => 'skema pelatihan',
+            'title' => 'judul',
+            'level' => 'tingkat',
+            'estimated_minutes' => 'perkiraan durasi',
+            'access_type' => 'tipe akses',
+            'price' => 'harga',
+            'access_duration_days' => 'masa akses',
+            'passing_score' => 'nilai kelulusan',
+            'thumbnail' => 'gambar sampul',
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'price.required' => 'Kelas yang dapat dibeli wajib punya harga.',
+        ];
+    }
+}

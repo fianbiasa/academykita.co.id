@@ -3,19 +3,20 @@ import {
     Building2,
     CalendarDays,
     ClipboardList,
-    FileCheck2,
-    Factory,
-    GraduationCap,
-    Inbox,
-    LayoutGrid,
-    Newspaper,
-    Plug,
     CreditCard,
+    Factory,
+    FileCheck2,
     FileText,
     Globe,
+    GraduationCap,
     Handshake,
     HelpCircle,
+    Inbox,
     Layers,
+    LayoutGrid,
+    MonitorPlay,
+    Newspaper,
+    Plug,
     Quote,
     Receipt,
     Settings2,
@@ -52,6 +53,7 @@ import { index as integrationsIndex } from '@/routes/admin/integrations';
 import { index as settingsIndex } from '@/routes/admin/settings';
 import { index as taxonomyIndex } from '@/routes/admin/taxonomy';
 import { index as testimonialsIndex } from '@/routes/admin/testimonials';
+import { index as coursesIndex } from '@/routes/admin/courses';
 import { index as usersIndex } from '@/routes/admin/users';
 import { index as enrollmentsIndex } from '@/routes/peserta/enrollments';
 import { index as paymentsIndex } from '@/routes/peserta/payments';
@@ -68,6 +70,7 @@ const staffNavItems: NavItem[] = [
     { title: 'Bidang Pelatihan', href: fieldsIndex(), icon: Layers },
     { title: 'Skema Pelatihan', href: schemesIndex(), icon: GraduationCap },
     { title: 'Batch & Jadwal', href: batchesIndex(), icon: CalendarDays },
+    { title: 'Kelas Online', href: coursesIndex(), icon: MonitorPlay },
     {
         title: 'Pendaftaran',
         href: adminEnrollmentsIndex(),

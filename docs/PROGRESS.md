@@ -4,7 +4,7 @@
 | ----------------------- | ------------------------------ |
 | **Versi**               | 1.0                            |
 | **Terakhir diperbarui** | 29 November 2026               |
-| **Fase aktif**          | F3 — LMS / Kelas Online (4/32) |
+| **Fase aktif**          | F3 — LMS / Kelas Online (5/32) |
 
 **Legenda:** `[ ]` belum · `[~]` sedang dikerjakan · `[x]` selesai · `[!]` terblokir
 
@@ -19,11 +19,11 @@
 | **F0** | Fondasi                  | Kerangka modul, peran, layout, pengaturan, seeder data perusahaan & 17 skema | **Selesai**     | 26 / 27       |
 | **F1** | Web Publik               | Landing, katalog, jadwal, blog, kontak, inquiry korporat, admin dasar        | **Selesai**     | 45 / 45       |
 | **F2** | Pendaftaran & Pembayaran | Enrollment, berkas, pembayaran manual, invoice & notifikasi kirim.id         | **Selesai**     | 46 / 46       |
-| **F3** | LMS                      | Course, modul, pelajaran, progres, kuis, presensi                            | Sedang berjalan | 4 / 32        |
+| **F3** | LMS                      | Course, modul, pelajaran, progres, kuis, presensi                            | Sedang berjalan | 5 / 32        |
 | **F4** | Sertifikat & Asesmen     | Asesmen, penerbitan sertifikat, verifikasi publik                            | Belum dimulai   | 0 / 22        |
 | **F5** | Event & Seminar          | Event, pendaftaran, tiket QR, check-in                                       | Belum dimulai   | 0 / 12        |
 | **F6** | Laporan & Penyempurnaan  | Dashboard eksekutif, laporan, audit log, dwibahasa                           | Belum dimulai   | 0 / 14        |
-|        |                          |                                                                              | **Total**       | **136 / 213** |
+|        |                          |                                                                              | **Total**       | **137 / 213** |
 
 ---
 
@@ -256,7 +256,7 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 - [x] Migrasi + model `Course`, `CourseModule`, `Lesson` beserta factory-nya
 - [x] Migrasi + model `CourseEnrollment`, `LessonProgress`
 - [ ] Admin: penyusun course dengan urutan seret-dan-lepas
-- [ ] Penautan course ke skema pelatihan
+- [x] Penautan course ke skema pelatihan (CRUD kelas di admin; kelas boleh berdiri sendiri tanpa skema)
 - [x] Pemberian akses otomatis saat pendaftaran diverifikasi (lewat antrean; aman diulang, progres yang berjalan tidak tergeser)
 
 ### Pengalaman Belajar
@@ -411,6 +411,7 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 
 | Tanggal    | Perubahan                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-29 | **CRUD kelas online di admin, dan satu cacat lama yang ikut ketahuan.** Checkbox yang tidak dicentang tidak disertakan peramban dalam pengiriman form, sehingga kuncinya hilang dari `$request->validated()` dan nilai lama bertahan: mematikan "Terbit" pada skema, artikel, atau akun tidak pernah tersimpan, tanpa galat apa pun. `CheckboxField` kini ikut mengirim keadaan tak tercentang lewat kolom tersembunyi, dan seluruh pemakaian `<Checkbox>` mentah di halaman admin dipindahkan ke sana. Dijaga `FormBooleanGuardTest` pada sumbernya — tes HTTP tidak dapat menangkapnya karena mereka menyusun payload sendiri, bukan payload yang dibuat peramban.                                                                                                                                                                                                         |
 | 2026-11-29 | **Akses kelas dibuka otomatis saat pendaftaran diverifikasi.** Learning mendengarkan `EnrollmentVerified` dan mengantre pembukaannya, bukan mengerjakannya di dalam permintaan verifikasi: status pendaftaran sudah tersimpan sebelum itu, sehingga kegagalan di tengah akan menampilkan galat 500 atas pendaftaran yang sebenarnya sudah terverifikasi — dan percobaan ulangnya ditolak transisi status. Aman dijalankan berulang; diuji-mutasi. Ditambahkan `Enrollment::trainingSchemeId()` agar Learning tidak menelusuri `$enrollment->batch` sendiri — penelusuran itu membuatnya bergantung pada bentuk data Scheduling tanpa terlihat sebagai impor, sehingga lolos dari penjagaan batas modul.                                                                                                                                                                      |
 | 2026-11-29 | **F3 dimulai — fondasi data LMS.** Tujuh enum, lima tabel (`courses`, `course_modules`, `lessons`, `course_enrollments`, `lesson_progress`), modelnya beserta factory. Peta ketergantungan modul diperluas: `Learning ← Enrollment`, karena akses kelas lahir dari pendaftaran batch dan `course_enrollments.enrollment_id` menyimpan asalnya; arahnya tetap satu sehingga grafiknya tidak melingkar. Slug pelajaran sengaja hanya dijamin unik per modul di basis data — menjamin keunikan per course menuntut salinan `course_id` di `lessons` yang bisa melenceng saat modul dipindahkan, jadi tingkat course ditegakkan validasi. 389 tes lolos.                                                                                                                                                                                                                         |
 | 2026-11-29 | **SEO dipindahkan ke server — koreksi klaim F1.** Baris SEO di fase ini sebelumnya dicentang padahal tagnya hanya ditulis Inertia dari sisi klien, sehingga HTML yang diterima crawler cuma berisi empat meta tag dan satu judul yang sama di setiap halaman. WhatsApp, Facebook, LinkedIn, dan X tidak menjalankan JavaScript, jadi setiap tautan yang dibagikan tampil polos. Metadata kini dibangun `PageMeta` di server, dirender Blade dengan atribut `data-inertia`, lalu diadopsi komponen `Seo` lewat `head-key` yang cocok — tanpa penggandaan dan tanpa proses Node untuk SSR. Cacat lain yang ikut diperbaiki: hanya 4 dari 14 halaman yang punya metadata, `BreadcrumbList` dicentang padahal tidak pernah ada, dan canonical dibangun dari `window.location.href` sehingga tautan ber-`?utm_source` melestarikan parameter pelacakannya sendiri. 382 tes lolos. |

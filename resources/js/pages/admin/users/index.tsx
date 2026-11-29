@@ -5,9 +5,9 @@ import { Flash } from '@/components/admin/flash';
 import InputError from '@/components/input-error';
 import { Pagination } from '@/components/public/pagination';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { CheckboxField } from '@/components/admin/resource-field';
 import AppLayout from '@/layouts/app-layout';
 import { index, store, update } from '@/routes/admin/users';
 import type { Paginated } from '@/types/public';
@@ -317,14 +317,11 @@ export default function UserIndex({
                                             <InputError message={errors.role} />
                                         </div>
                                     </div>
-                                    <label className="flex items-center gap-2 text-sm">
-                                        <Checkbox
-                                            name="is_active"
-                                            defaultChecked={editing.isActive}
-                                            value="1"
-                                        />
-                                        Akun aktif
-                                    </label>
+                                    <CheckboxField
+                                        name="is_active"
+                                        label="Akun aktif"
+                                        defaultChecked={editing.isActive}
+                                    />
                                     <div className="flex gap-3">
                                         <Button
                                             type="submit"

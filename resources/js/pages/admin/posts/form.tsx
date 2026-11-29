@@ -1,8 +1,8 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { Flash } from '@/components/admin/flash';
+import { CheckboxField } from '@/components/admin/resource-field';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
@@ -232,14 +232,11 @@ export default function PostForm({
                                     <InputError message={errors.cover} />
                                 </div>
 
-                                <label className="flex items-center gap-2 text-sm">
-                                    <Checkbox
-                                        name="is_featured"
-                                        defaultChecked={post?.is_featured}
-                                        value="1"
-                                    />
-                                    Tampilkan sebagai artikel unggulan
-                                </label>
+                                <CheckboxField
+                                    name="is_featured"
+                                    label="Tampilkan sebagai artikel unggulan"
+                                    defaultChecked={post?.is_featured}
+                                />
                             </section>
 
                             <div className="flex gap-3">

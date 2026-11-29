@@ -1,8 +1,8 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { Flash } from '@/components/admin/flash';
+import { CheckboxField } from '@/components/admin/resource-field';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
@@ -413,24 +413,16 @@ export default function SchemeForm({
                                 </h2>
 
                                 <div className="flex flex-wrap gap-6">
-                                    <label className="flex items-center gap-2 text-sm">
-                                        <Checkbox
-                                            name="is_published"
-                                            defaultChecked={
-                                                scheme?.is_published
-                                            }
-                                            value="1"
-                                        />
-                                        Terbitkan di situs publik
-                                    </label>
-                                    <label className="flex items-center gap-2 text-sm">
-                                        <Checkbox
-                                            name="is_featured"
-                                            defaultChecked={scheme?.is_featured}
-                                            value="1"
-                                        />
-                                        Tampilkan sebagai unggulan
-                                    </label>
+                                    <CheckboxField
+                                        name="is_published"
+                                        label="Terbitkan di situs publik"
+                                        defaultChecked={scheme?.is_published}
+                                    />
+                                    <CheckboxField
+                                        name="is_featured"
+                                        label="Tampilkan sebagai unggulan"
+                                        defaultChecked={scheme?.is_featured}
+                                    />
                                 </div>
 
                                 <div className="grid gap-1.5">
