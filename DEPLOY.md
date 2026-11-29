@@ -1,0 +1,181 @@
+# Pemasangan ke Hosting
+
+Pemasangan `academykita.co.id` ke server lewat terminal: kode diambil dari GitHub, basis data MariaDB, cache dan antrean memakai Redis.
+
+---
+
+## 1. Syarat server
+
+Periksa seluruhnya **sebelum** mulai. Tiga dari lima ini kerap tidak tersedia di hosting bersama dan baru ketahuan setelah separuh jalan.
+
+```bash
+php -v                      # 8.3 atau lebih baru
+php -m | grep -E 'pdo_mysql|redis|intl|gd|zip|bcmath'
+composer -V
+node -v                     # wajib — lihat catatan di bawah
+git --version
+```
+
+| Kebutuhan             | Bila tidak tersedia                                                                                                                                                                   |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Node.js**           | Aset frontend (`public/assets`) tidak ikut git dan harus dibangun di server. Tanpa Node: jalankan `npm run build` di mesin sendiri, lalu unggah direktori `public/assets` lewat SFTP. |
+| **Ekstensi `redis`**  | `composer require predis/predis`, lalu ubah `REDIS_CLIENT=predis` di `.env`.                                                                                                          |
+| **Symlink diizinkan** | `php artisan storage:link` akan gagal. Sebagian hosting bersama memblokirnya; tanyakan ke penyedia.                                                                                   |
+
+---
+
+## 2. Document root
+
+Laravel hanya boleh melayani berkas dari `public/`. Ada dua cara, dan yang pertama lebih baik.
+
+**Cara yang dianjurkan — ubah document root.** Di cPanel: _Domains_ → pilih domain → ubah Document Root menjadi `.../academykita/public`. Satu kolom, tanpa menyentuh berkas virtual host. Dengan cara ini tidak ada satu pun berkas aplikasi yang pernah berada di bawah document root.
+
+**Cara cadangan — `.htaccess` di akar.** Sudah tersedia di repositori dan bekerja otomatis, untuk hosting yang tidak menyediakan pilihan di atas. Berkasnya mengalihkan seluruh permintaan ke `public/`, dan sengaja **tidak** memakai `RewriteCond %{REQUEST_FILENAME} !-f` — syarat itu, yang muncul di hampir semua panduan, justru membuat `/.env` dilayani apa adanya karena berkasnya memang ada.
+
+Keduanya boleh aktif bersamaan; `.htaccess` tidak mengganggu bila document root sudah benar.
+
+---
+
+## 3. Pemasangan pertama
+
+```bash
+cd ~/public_html                                   # direktori domain
+git clone https://github.com/fianbiasa/academykita.co.id.git .
+
+composer install --no-dev --optimize-autoloader
+
+cp .env.production.example .env
+nano .env                                          # isi semua yang bertanda GANTI_
+php artisan key:generate
+
+npm ci && npm run build                            # menghasilkan public/assets
+
+php artisan migrate --force
+php artisan db:seed --force                        # konten contoh dilewati otomatis di produksi
+php artisan storage:link
+
+chmod -R 775 storage bootstrap/cache
+
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+```
+
+`db:seed` aman dijalankan di produksi: `DatabaseSeeder` hanya memanggil `DemoContentSeeder` ketika `APP_ENV` bukan `production`. Yang disemai hanyalah pengaturan, katalog pelatihan, dan data personel KITA.
+
+`config:cache` juga aman: tidak ada satu pun pemanggilan `env()` di luar direktori `config/`, sehingga tidak ada nilai yang berubah menjadi `null` setelah konfigurasi di-cache.
+
+---
+
+## 4. Cron
+
+Keduanya wajib. Tanpa ini aplikasi tampak berjalan normal, tetapi email tidak pernah terkirim dan tidak ada pemberitahuan apa pun tentang kegagalannya.
+
+**Penjadwal** — menutup tagihan kedaluwarsa dan mengirim pengingat:
+
+```cron
+* * * * * cd ~/public_html && php artisan schedule:run >> /dev/null 2>&1
+```
+
+**Pekerja antrean** — mengirim email, menerbitkan invoice, menandai pelunasan:
+
+```bash
+# VPS dengan supervisor — pilihan terbaik
+php artisan queue:work redis --tries=3 --max-time=3600
+
+# Hosting bersama tanpa supervisor — cron tiap menit
+* * * * * cd ~/public_html && php artisan queue:work redis --stop-when-empty --max-time=55 >> /dev/null 2>&1
+```
+
+Periksa jadwalnya sudah terbaca:
+
+```bash
+php artisan schedule:list
+```
+
+---
+
+## 5. Pemeriksaan setelah pemasangan
+
+```bash
+curl -I https://academykita.co.id                            # 200
+curl -I https://academykita.co.id/.env                       # 403 atau 404 — JANGAN 200
+curl -I https://academykita.co.id/storage/logs/laravel.log   # 404
+curl -I https://academykita.co.id/vendor/autoload.php        # 404
+```
+
+Bila `/.env` menjawab `200`, **hentikan dan perbaiki document root lebih dulu**. Seluruh kredensial basis data sedang dapat diunduh siapa pun.
+
+Lalu buka situsnya dan pastikan:
+
+- Halaman depan tampil lengkap dengan gaya — bila polos tanpa CSS, berarti `npm run build` belum dijalankan.
+- Satu gambar yang diunggah lewat admin termuat — menguji symlink `public/storage` bekerja.
+- Masuk sebagai Owner, buka `/admin/integrasi`.
+
+---
+
+## 6. Konfigurasi di halaman admin
+
+Kunci API kirim.id **tidak** diisi lewat `.env`. Nilainya disimpan terenkripsi di basis data dan dimasukkan lewat antarmuka.
+
+1. Buka `/admin/integrasi` sebagai Owner.
+2. Isi kunci API, ID domain pengirim, dan email pengirim.
+3. Tekan **Uji Koneksi** — tidak memotong kuota.
+4. Tekan **Daftarkan Webhook** pada bagian Status Pengiriman Email. Secret-nya hanya ditampilkan sekali oleh kirim.id dan langsung disimpan aplikasi, jadi jangan mendaftarkannya lewat dasbor kirim.id.
+
+Domain pengirim harus berstatus `active` di kirim.id, yang menuntut penyiapan DNS lebih dulu.
+
+---
+
+## 7. Pembaruan berikutnya
+
+```bash
+cd ~/public_html
+php artisan down
+
+git pull
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build
+php artisan migrate --force
+
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+php artisan queue:restart
+
+php artisan up
+```
+
+`queue:restart` tidak boleh dilewatkan. Pekerja antrean memuat kode ke memori saat dijalankan dan akan terus memakai versi lama sampai di-restart — gejalanya membingungkan, karena situsnya sudah versi baru sementara emailnya masih perilaku lama.
+
+---
+
+## 8. Masalah yang sering muncul
+
+| Gejala                                   | Sebab                                                              | Tindakan                                         |
+| ---------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------ |
+| Situs polos tanpa CSS                    | `public/assets` belum dibangun                                     | `npm run build`                                  |
+| `Unable to locate file in Vite manifest` | Ada halaman React baru yang belum ikut build                       | `npm run build`                                  |
+| `500` tanpa keterangan                   | `storage/` tidak dapat ditulis                                     | `chmod -R 775 storage bootstrap/cache`           |
+| `/.env` dapat diunduh                    | Document root menunjuk ke akar proyek, dan mod_rewrite tidak aktif | Perbaiki document root ke `public/`              |
+| Email tidak terkirim                     | Pekerja antrean tidak berjalan                                     | Periksa cron antrean; `php artisan queue:failed` |
+| Gambar unggahan 404                      | `storage:link` gagal atau symlink diblokir                         | Ulangi `php artisan storage:link`                |
+| Perubahan kode tidak tampak              | Konfigurasi masih ter-cache                                        | `php artisan optimize:clear` lalu cache ulang    |
+
+Membaca log:
+
+```bash
+tail -f storage/logs/laravel-$(date +%Y-%m-%d).log
+```
+
+---
+
+## 9. Catatan basis data
+
+Produksi memakai **MariaDB** lewat driver `mariadb` bawaan Laravel, bukan `mysql`. Pengembangan lokal memakai SQLite.
+
+Perbedaan itu punya satu akibat yang perlu disadari: SQLite mengompilasi `lockForUpdate()` menjadi string kosong, sehingga penguncian baris yang mencegah kuota terjual melebihi kapasitas **tidak berlaku sama sekali saat pengembangan**. Perlindungannya baru nyata di MariaDB. Karena itu invariannya dijaga pada kode sumber oleh `tests/Architecture/ConcurrencyGuardTest.php`.
+
+Cadangkan basis data sebelum setiap `migrate`:
+
+```bash
+mysqldump -u USER -p NAMA_DATABASE > ~/backup-$(date +%F).sql
+```

@@ -15,8 +15,9 @@ use Illuminate\Support\Facades\Schema;
  * Menandai pengaturan yang berisi rahasia (kunci API, secret webhook).
  *
  * Nilainya dienkripsi di basis data dan tidak pernah ikut masuk cache
- * bersama — cache memakai driver database, sehingga menyimpan rahasia di
- * sana akan membatalkan gunanya enkripsi.
+ * bersama, apa pun driver cache yang dipakai: isinya tidak terenkripsi dan
+ * dapat dibaca siapa pun yang punya akses ke penyimpanan itu, sehingga
+ * menaruh rahasia di sana membatalkan gunanya enkripsi.
  */
 return new class extends Migration
 {

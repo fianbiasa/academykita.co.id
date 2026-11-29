@@ -19,10 +19,14 @@ use Illuminate\Support\Str;
  * Pengaturan dibaca hampir di setiap permintaan (nama lembaga, kontak,
  * footer), sehingga seluruh tabel di-cache sebagai satu entri.
  *
- * Pengaturan rahasia DIKECUALIKAN dari cache. Cache memakai driver database,
- * jadi menaruh kunci API yang sudah didekripsi di sana sama saja membatalkan
- * enkripsinya. Rahasia dibaca langsung dari tabel saat dibutuhkan — jarang,
- * hanya ketika memanggil layanan luar.
+ * Pengaturan rahasia DIKECUALIKAN dari cache, apa pun driver yang dipakai.
+ * Cache adalah penyimpanan bersama yang isinya tidak terenkripsi: tabel
+ * `cache` dapat dibaca siapa pun yang punya akses basis data, dan satu
+ * instans Redis kerap dipakai beberapa aplikasi sekaligus. Menaruh kunci API
+ * yang sudah didekripsi di sana sama saja membatalkan enkripsinya.
+ *
+ * Rahasia dibaca langsung dari tabel saat dibutuhkan — jarang, hanya ketika
+ * memanggil layanan luar.
  */
 class CachedSettingStore implements SettingStore
 {

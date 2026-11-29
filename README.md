@@ -1,0 +1,84 @@
+# academykita.co.id
+
+Situs pelatihan dan uji kompetensi **PT Kompetensi Indonesia Training Academy (KITA)** — lembaga pelatihan K3 sekaligus Tempat Uji Kompetensi (TUK).
+
+Aplikasi ini menangani katalog pelatihan, penjadwalan batch, pendaftaran peserta beserta berkas persyaratannya, pembayaran, dan konten publik.
+
+## Tumpukan teknologi
+
+| Lapis             | Pilihan                                                    |
+| ----------------- | ---------------------------------------------------------- |
+| Backend           | PHP 8.3+, Laravel 13                                       |
+| Frontend          | Inertia 3, React 19, TypeScript, Tailwind CSS 4            |
+| Perkakas frontend | vite-plus (`vp`) — build, format, dan lint dalam satu alat |
+| Autentikasi       | Laravel Fortify (2FA + passkey)                            |
+| Route bertipe     | Laravel Wayfinder                                          |
+| Basis data        | SQLite saat pengembangan, MariaDB di produksi              |
+| Mutu kode         | Pint, PHPStan, PHPUnit                                     |
+
+## Menjalankan secara lokal
+
+Disiapkan untuk [Laravel Herd](https://herd.laravel.com) pada `https://academykita.test`.
+
+```bash
+composer setup     # install, .env, key, migrasi, npm install, build
+composer dev       # server + vite + antrean + log dalam satu perintah
+```
+
+Butuh data contoh? `php artisan db:seed` — `DemoContentSeeder` hanya berjalan di luar lingkungan produksi.
+
+## Perintah yang sering dipakai
+
+```bash
+composer test         # pint --test + phpstan + phpunit
+composer ci:check     # persis yang dijalankan CI
+vendor/bin/pint       # rapikan gaya kode PHP
+npm run check:fix     # rapikan gaya kode frontend
+php artisan test --compact --filter=NamaTest
+```
+
+> **Jangan percayai kode keluar `pint --test`.** Pada format `agent`, ia mengembalikan `"result":"fail"` tetapi tetap keluar dengan kode **0**. Baca field `result` pada JSON-nya. Kekeliruan ini membuat CI merah sejak commit pertama tanpa pernah terdeteksi di mesin pengembang.
+
+> Galat `Unable to locate file in Vite manifest` saat menjalankan tes berarti ada halaman React baru yang belum ikut build. Jalankan `npm run build`.
+
+## Arsitektur
+
+Monolit modular. Sepuluh modul domain di `app/Modules/`, satu basis data, satu `composer.json`.
+
+```
+Billing  Catalog  Certification  Content  Corporate
+Enrollment  Learning  Platform  Scheduling  Shared
+```
+
+Batas antar modul **ditegakkan oleh tes**, bukan sekadar kesepakatan: `tests/Architecture/ModuleBoundaryTest.php` menggagalkan build bila sebuah modul mengimpor modul yang tidak diizinkan, atau memanggil Action/Service modul lain tanpa melalui `Contracts`. Grafik ketergantungan resminya ada di [docs/ARSITEKTUR.md](docs/ARSITEKTUR.md).
+
+Controller yang memadukan beberapa modul tinggal di composition root (`app/Http/Controllers/`), bukan dititipkan ke salah satu modul.
+
+### Invarian yang tidak bisa diuji secara biasa
+
+`tests/Architecture/ConcurrencyGuardTest.php` menjaga penguncian baris pada bagian kritis **dengan memeriksa kode sumbernya**. Alasannya: SQLite mengompilasi `lockForUpdate()` menjadi string kosong, sehingga perebutan kursi terakhir tidak pernah benar-benar teruji di mesin pengembang maupun di CI. Kuncinya baru berlaku di MariaDB.
+
+## Peran pengguna
+
+`owner` · `staff` · `mentor` · `participant` — lihat `app/Modules/Shared/Enums/UserRole.php`.
+
+## Integrasi luar
+
+Email, invoice, dan notifikasi dorong dikirim lewat [kirim.id](https://panduan.kirim.id). Kunci API-nya **tidak** disimpan di `.env`, melainkan diisi lewat halaman `/admin/integrasi` dan disimpan terenkripsi di tabel `settings`.
+
+Tanpa kunci API, aplikasi tetap berjalan penuh: implementasi pengganti yang kosong dipakai, dan seluruh pengujian tidak pernah menyentuh layanan luar.
+
+## Dokumentasi
+
+| Berkas                                   | Isi                                                      |
+| ---------------------------------------- | -------------------------------------------------------- |
+| [docs/PRD.md](docs/PRD.md)               | Latar, sasaran, dan lingkup produk                       |
+| [docs/ARSITEKTUR.md](docs/ARSITEKTUR.md) | Modul, batasnya, dan alasan di baliknya                  |
+| [docs/ERD.md](docs/ERD.md)               | Rancangan basis data                                     |
+| [docs/FITUR.md](docs/FITUR.md)           | Rincian fitur per fase                                   |
+| [docs/PROGRESS.md](docs/PROGRESS.md)     | Status pengerjaan, hambatan, dan keputusan yang menunggu |
+| [DEPLOY.md](DEPLOY.md)                   | Pemasangan ke hosting                                    |
+
+## Lisensi
+
+Perangkat lunak berpemilik. Hak cipta 2026 [Jowtech](https://jowtech.my.id), dilisensikan kepada PT Kompetensi Indonesia Training Academy.
