@@ -27,12 +27,25 @@ class DatabaseSeeder extends Seeder
         $this->call([
             SettingSeeder::class,
             TrainingCatalogSeeder::class,
-            KitaPersonnelSeeder::class,
         ]);
 
-        // Konten contoh hanya untuk lingkungan non-produksi.
-        if (! app()->isProduction()) {
-            $this->call(DemoContentSeeder::class);
+        if (app()->isProduction()) {
+            return;
         }
+
+        /*
+         * Keduanya hanya untuk lingkungan pengembangan.
+         *
+         * KitaPersonnelSeeder membuat tujuh akun berkata sandi seragam dan
+         * menolak berjalan di produksi. Penolakannya berupa pengecualian,
+         * sehingga memanggilnya tanpa syarat di sini membuat `db:seed`
+         * gagal di tengah jalan — setelah pengaturan tersimpan, sebelum
+         * perintahnya selesai. Akun pengelola pertama di produksi dibuat
+         * lewat tinker atau panel admin.
+         */
+        $this->call([
+            KitaPersonnelSeeder::class,
+            DemoContentSeeder::class,
+        ]);
     }
 }

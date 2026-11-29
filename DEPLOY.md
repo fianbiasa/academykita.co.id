@@ -73,7 +73,27 @@ php artisan route:cache
 php artisan view:cache
 ```
 
-`db:seed` aman dijalankan di produksi: `DatabaseSeeder` hanya memanggil `DemoContentSeeder` ketika `APP_ENV` bukan `production`. Yang disemai hanyalah pengaturan, katalog pelatihan, dan data personel KITA.
+`db:seed` aman dijalankan di produksi, dan boleh diulang. Yang disemai hanyalah pengaturan dan katalog pelatihan. Akun personel dan konten contoh dilewati — keduanya memakai kata sandi seragam dan data karangan.
+
+Artinya **belum ada satu pun akun** setelah pemasangan. Buat akun Owner pertama lewat tinker:
+
+```bash
+php artisan tinker
+```
+
+```php
+$u = App\Modules\Shared\Models\User::create([
+    'name'      => 'Nama Lengkap',
+    'email'     => 'owner@academykita.co.id',
+    'password'  => 'KataSandiKuatDanPanjang',
+    'role'      => App\Modules\Shared\Enums\UserRole::Owner,
+    'is_active' => true,
+]);
+
+$u->markEmailAsVerified();
+```
+
+Kata sandinya di-hash otomatis oleh cast model — jangan dibungkus `Hash::make()` lagi. `markEmailAsVerified()` dipanggil terpisah karena `email_verified_at` sengaja tidak fillable, supaya verifikasi email tidak dapat dipalsukan lewat mass assignment. Ketik di dalam tinker interaktif, bukan lewat `tinker --execute`, agar kata sandinya tidak tersimpan di riwayat shell.
 
 `config:cache` juga aman: tidak ada satu pun pemanggilan `env()` di luar direktori `config/`, sehingga tidak ada nilai yang berubah menjadi `null` setelah konfigurasi di-cache.
 

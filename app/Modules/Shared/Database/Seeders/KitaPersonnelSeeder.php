@@ -34,7 +34,9 @@ class KitaPersonnelSeeder extends Seeder
         if (app()->isProduction()) {
             throw new RuntimeException(
                 'KitaPersonnelSeeder membuat akun berkata sandi seragam dan '
-                .'tidak boleh dijalankan di produksi. Buat akun lewat panel admin.',
+                .'tidak boleh dijalankan di produksi. Akun Owner pertama dibuat '
+                .'lewat `php artisan tinker` — lihat DEPLOY.md bagian Pemasangan '
+                .'pertama. Akun berikutnya dibuat dari panel admin.',
             );
         }
 
