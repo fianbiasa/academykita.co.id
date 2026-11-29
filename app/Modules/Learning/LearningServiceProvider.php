@@ -9,6 +9,9 @@
 
 namespace App\Modules\Learning;
 
+use App\Modules\Enrollment\Events\EnrollmentVerified;
+use App\Modules\Learning\Listeners\GrantCourseAccessOnVerification;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -19,6 +22,8 @@ class LearningServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
+
+        Event::listen(EnrollmentVerified::class, GrantCourseAccessOnVerification::class);
 
         $this->loadRoutes();
     }

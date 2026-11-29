@@ -187,6 +187,19 @@ class Enrollment extends Model implements Invoiceable
     }
 
     /**
+     * Skema pelatihan yang diikuti, lewat batch-nya.
+     *
+     * Disediakan di sini agar modul lain — Learning, misalnya — tidak perlu
+     * menelusuri `$enrollment->batch` sendiri. Penelusuran itu membuat
+     * mereka bergantung pada bentuk data Scheduling tanpa terlihat sebagai
+     * impor, sehingga lolos dari penjagaan batas modul.
+     */
+    public function trainingSchemeId(): ?int
+    {
+        return $this->batch?->training_scheme_id;
+    }
+
+    /**
      * Satu baris saja: peserta membeli satu kursi pada satu batch.
      *
      * Potongan harga tidak dibuat sebagai baris negatif — harga satuan
