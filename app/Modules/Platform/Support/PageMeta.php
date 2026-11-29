@@ -42,6 +42,7 @@ final class PageMeta
      * @param  string|null  $title  Judul halaman tanpa nama situs. Null memakai judul situs apa adanya.
      * @param  array<string, string>  $breadcrumbs  Label => URL, tanpa Beranda — itu ditambahkan sendiri.
      * @param  array<int|string, mixed>  $schema  Satu objek schema.org, atau daftar objek.
+     * @param  string|null  $robots  Isi meta robots, misal 'noindex, nofollow'. Null berarti tanpa tag.
      * @return array<string, mixed>
      */
     public static function make(
@@ -52,6 +53,7 @@ final class PageMeta
         ?string $url = null,
         array $schema = [],
         array $breadcrumbs = [],
+        ?string $robots = null,
     ): array {
         $siteName = self::setting('company.short_name') ?? (string) config('app.name');
 
@@ -68,6 +70,7 @@ final class PageMeta
             // melestarikan parameter pelacakan.
             'url' => $url ?? URL::current(),
             'siteName' => $siteName,
+            'robots' => $robots,
             'schema' => self::schemas($schema, $breadcrumbs),
         ];
     }

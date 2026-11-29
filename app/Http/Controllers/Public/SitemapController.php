@@ -49,6 +49,9 @@ class SitemapController
             ['contact.index', '0.6', 'monthly'],
             ['faq', '0.5', 'monthly'],
             ['courses.index', '0.8', 'weekly'],
+            // Hanya formulirnya. Halaman hasil memuat nama pemegang
+            // sertifikat dan sudah ditandai noindex.
+            ['certificates.verify.form', '0.5', 'monthly'],
         ] as [$name, $priority, $frequency]) {
             $urls[] = [
                 'loc' => route($name),

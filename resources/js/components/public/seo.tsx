@@ -14,6 +14,7 @@ export interface PageSeo {
     type: string;
     url: string;
     siteName: string;
+    robots: string | null;
     schema: Record<string, unknown>[];
 }
 
@@ -48,6 +49,10 @@ export function Seo() {
                     name="description"
                     content={seo.description}
                 />
+            )}
+
+            {seo.robots && (
+                <meta head-key="robots" name="robots" content={seo.robots} />
             )}
 
             {seo.url && (

@@ -60,6 +60,17 @@ enum EnrollmentStatus: string
         return in_array($this->value, self::occupyingSeat(), true);
     }
 
+    /**
+     * Sudah melewati gerbang verifikasi staf.
+     *
+     * "Selesai" ikut di sini: pendaftaran yang sudah ditutup tetap pernah
+     * diverifikasi, dan sertifikatnya justru terbit pada tahap itu.
+     */
+    public function isVerified(): bool
+    {
+        return in_array($this, [self::Verified, self::Active, self::Completed], true);
+    }
+
     public function isFinal(): bool
     {
         return in_array($this, [self::Completed, self::Cancelled, self::Refunded], true);

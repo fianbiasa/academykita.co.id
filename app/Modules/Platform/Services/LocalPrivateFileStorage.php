@@ -40,6 +40,15 @@ class LocalPrivateFileStorage implements PrivateFileStorage
         return $path;
     }
 
+    public function putContents(string $directory, string $filename, string $contents): string
+    {
+        $path = trim($directory, '/').'/'.basename($filename);
+
+        Storage::disk(self::DISK)->put($path, $contents);
+
+        return $path;
+    }
+
     /**
      * Mengalirkan berkas sebagai respons. Pemanggil WAJIB sudah memeriksa
      * otorisasi — kelas ini tidak tahu siapa yang meminta.

@@ -49,6 +49,14 @@ class CachedSettingStore implements SettingStore
 
         $setting->group ??= str_contains($key, '.') ? Str::before($key, '.') : 'general';
 
+        /*
+         * Kolom `type` tidak boleh kosong. Baris yang sudah ada selalu
+         * punya tipe dari penyemai, tetapi kunci yang baru pertama kali
+         * disimpan belum — dan tanpa nilai bawaan di sini, menyimpannya
+         * gagal di tingkat basis data, bukan di validasi.
+         */
+        $setting->type ??= 'string';
+
         if ($setting->is_secret) {
             $setting->value = ($value === null || $value === '')
                 ? null

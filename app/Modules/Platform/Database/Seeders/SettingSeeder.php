@@ -118,6 +118,11 @@ class SettingSeeder extends Seeder
             // SEO
             ['seo', 'seo.title', 'KITA — Pelatihan & Uji Kompetensi K3 Bersertifikat', 'string', 'Judul situs'],
             ['seo', 'seo.description', 'Lembaga pelatihan dan Tempat Uji Kompetensi bidang K3. 17 skema sertifikasi, kurikulum 70% praktik, mentor praktisi berpengalaman.', 'text', 'Deskripsi situs'],
+
+            // Sertifikat. Format nomor resmi masih menunggu konfirmasi LSP
+            // mitra; nilai awal di bawah ini jelas-jelas sementara.
+            ['certificate', 'certificate.number_format', 'KITA/{KODE_SKEMA}/{TAHUN}/{URUT}', 'string', 'Format nomor sertifikat'],
+            ['certificate', 'certificate.minimum_attendance', '80', 'number', 'Kehadiran minimum untuk sertifikat (%)'],
         ];
     }
 }

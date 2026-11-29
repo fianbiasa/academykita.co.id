@@ -22,6 +22,15 @@
         <meta data-inertia="description" name="description" content="{{ $seo['description'] }}">
     @endif
 
+    {{--
+        Halaman yang tidak boleh terindeks — hasil verifikasi sertifikat,
+        misalnya. Tanpa ini nama setiap pemegang sertifikat berakhir di
+        hasil pencarian Google.
+    --}}
+    @if (! empty($seo['robots']))
+        <meta data-inertia="robots" name="robots" content="{{ $seo['robots'] }}">
+    @endif
+
     @if (! empty($seo['url']))
         <link data-inertia="canonical" rel="canonical" href="{{ $seo['url'] }}">
         <meta data-inertia="og:url" property="og:url" content="{{ $seo['url'] }}">

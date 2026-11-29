@@ -10,6 +10,7 @@
 use App\Modules\Billing\Jobs\ExpireStalePayments;
 use App\Modules\Billing\Jobs\SendPaymentDueReminders;
 use App\Modules\Billing\Jobs\SyncPaymentStatus;
+use App\Modules\Certification\Jobs\MarkExpiredCertificates;
 use App\Modules\Enrollment\Jobs\SendBatchStartReminders;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -58,3 +59,11 @@ Schedule::job(new SyncPaymentStatus)
     ->everyFifteenMinutes()
     ->withoutOverlapping()
     ->name('billing:sync-payment-status');
+
+// Masa berlaku sertifikat dihitung dalam hari, bukan jam. Sekali sehari
+// sebelum jam kerja sudah cukup, dan halaman verifikasi publik tetap benar
+// di antaranya karena memeriksa tanggalnya sendiri.
+Schedule::job(new MarkExpiredCertificates)
+    ->dailyAt('01:00')
+    ->withoutOverlapping()
+    ->name('certification:mark-expired-certificates');

@@ -89,6 +89,26 @@ class SettingManagementTest extends TestCase
         $this->assertSame('99999999999999999', $store->get('company.nib'));
     }
 
+    /**
+     * Kunci yang belum pernah ada — pengaturan baru yang dipakai kode
+     * sebelum penyemai menyertakannya — harus tetap dapat disimpan.
+     * Kolom `type` tidak boleh kosong di basis data.
+     */
+    #[Test]
+    public function pengaturan_yang_belum_pernah_ada_dapat_disimpan(): void
+    {
+        $store = app(SettingStore::class);
+
+        $store->set('certificate.format_baru', 'KITA/{URUT}');
+
+        $this->assertSame('KITA/{URUT}', $store->get('certificate.format_baru'));
+        $this->assertDatabaseHas('settings', [
+            'key' => 'certificate.format_baru',
+            'group' => 'certificate',
+            'type' => 'string',
+        ]);
+    }
+
     #[Test]
     public function data_legalitas_resmi_tersedia_setelah_seeding(): void
     {

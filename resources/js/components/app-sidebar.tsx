@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    Award,
     BadgeCheck,
     Building2,
     CalendarDays,
@@ -38,6 +39,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { index as batchesIndex } from '@/routes/admin/batches';
+import { index as adminCertificatesIndex } from '@/routes/admin/certificates';
 import { index as companiesIndex } from '@/routes/admin/companies';
 import { index as adminDocumentsIndex } from '@/routes/admin/documents';
 import { index as adminEnrollmentsIndex } from '@/routes/admin/enrollments';
@@ -48,6 +50,7 @@ import { index as messagesIndex } from '@/routes/admin/messages';
 import { index as pagesIndex } from '@/routes/admin/pages';
 import { index as adminPartnersIndex } from '@/routes/admin/partners';
 import { index as adminPaymentsIndex } from '@/routes/admin/payments';
+import { index as myCertificatesIndex } from '@/routes/peserta/certificates';
 import { index as postsIndex } from '@/routes/admin/posts';
 import { index as schemesIndex } from '@/routes/admin/schemes';
 import { index as integrationsIndex } from '@/routes/admin/integrations';
@@ -92,6 +95,7 @@ const staffNavItems: NavItem[] = [
         href: adminPaymentsIndex(),
         icon: Receipt,
     },
+    { title: 'Sertifikat', href: adminCertificatesIndex(), icon: Award },
     { title: 'Permintaan Korporat', href: inquiriesIndex(), icon: Building2 },
     { title: 'Perusahaan', href: companiesIndex(), icon: Factory },
     { title: 'Artikel', href: postsIndex(), icon: Newspaper },
@@ -113,6 +117,7 @@ const participantNavItems: NavItem[] = [
     { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
     { title: 'Pelatihan Saya', href: enrollmentsIndex(), icon: GraduationCap },
     { title: 'Kelas Saya', href: myCoursesIndex(), icon: MonitorPlay },
+    { title: 'Sertifikat Saya', href: myCertificatesIndex(), icon: Award },
     { title: 'Pembayaran', href: paymentsIndex(), icon: CreditCard },
 ];
 

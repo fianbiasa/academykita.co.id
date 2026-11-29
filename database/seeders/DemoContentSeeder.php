@@ -10,6 +10,10 @@
 namespace Database\Seeders;
 
 use App\Modules\Catalog\Models\TrainingScheme;
+use App\Modules\Certification\Enums\CertificateIssuer;
+use App\Modules\Certification\Enums\CertificateStatus;
+use App\Modules\Certification\Enums\CertificateType;
+use App\Modules\Certification\Models\Certificate;
 use App\Modules\Content\Models\Faq;
 use App\Modules\Content\Models\Page;
 use App\Modules\Content\Models\Partner;
@@ -65,6 +69,7 @@ class DemoContentSeeder extends Seeder
         $this->seedBatches();
         $this->seedCourses();
         $this->seedParticipant();
+        $this->seedCertificate();
         $this->seedBlog();
         $this->seedFaqs();
         $this->seedPages();
@@ -72,27 +77,40 @@ class DemoContentSeeder extends Seeder
         $this->seedPartners();
     }
 
+    /**
+     * Kode batch dilewati bila sudah ada.
+     *
+     * Penyemai ini dijalankan berulang kali selama pengembangan — tiap kali
+     * ada data contoh baru yang perlu ditambahkan. Tanpa pemeriksaan ini
+     * jalannya berhenti pada indeks unik di langkah pertama, dan bagian
+     * sesudahnya tidak pernah sempat berjalan.
+     */
     private function seedBatches(): void
     {
         $schemes = TrainingScheme::published()->get();
 
         foreach ($schemes->take(8) as $index => $scheme) {
+            $code = Str::upper($scheme->code).'-2026-'.str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT);
+
+            if (Batch::where('code', $code)->exists()) {
+                continue;
+            }
+
             Batch::factory()
                 ->for($scheme, 'scheme')
                 ->when($index % 3 === 0, fn ($f) => $f->withEarlyBird())
-                ->create([
-                    'code' => Str::upper($scheme->code).'-2026-'.str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT),
-                    'status' => BatchStatus::Open,
-                ]);
+                ->create(['code' => $code, 'status' => BatchStatus::Open]);
         }
 
         // Satu batch privat in-house: harus TIDAK tampil di jadwal publik.
-        Batch::factory()
-            ->for($schemes->first(), 'scheme')
-            ->create([
-                'code' => 'INHOUSE-2026-01',
-                'company_id' => Company::factory()->create()->id,
-            ]);
+        if (! Batch::where('code', 'INHOUSE-2026-01')->exists()) {
+            Batch::factory()
+                ->for($schemes->first(), 'scheme')
+                ->create([
+                    'code' => 'INHOUSE-2026-01',
+                    'company_id' => Company::factory()->create()->id,
+                ]);
+        }
     }
 
     /**
@@ -106,7 +124,7 @@ class DemoContentSeeder extends Seeder
     {
         $scheme = TrainingScheme::published()->first();
 
-        if ($scheme === null) {
+        if ($scheme === null || Course::where('slug', 'dasar-dasar-k3')->exists()) {
             return;
         }
 
@@ -271,6 +289,35 @@ class DemoContentSeeder extends Seeder
                 ['enrollment_id' => $enrollment->id, 'progress_percent' => 0],
             );
         }
+    }
+
+    /**
+     * Satu sertifikat contoh, supaya halaman "Sertifikat Saya", daftar
+     * admin, dan verifikasi publik punya isi untuk ditinjau.
+     */
+    private function seedCertificate(): void
+    {
+        $enrollment = Enrollment::where('registration_number', 'REG-'.now()->year.'-900001')->first();
+
+        if ($enrollment === null) {
+            return;
+        }
+
+        Certificate::updateOrCreate(
+            ['enrollment_id' => $enrollment->id, 'type' => CertificateType::Pelatihan],
+            [
+                'certificate_number' => 'KITA/'.($enrollment->batch->scheme->code ?? 'UMUM').'/'.now()->year.'/000001',
+                'verification_token' => Str::random(32),
+                'user_id' => $enrollment->user_id,
+                'training_scheme_id' => $enrollment->trainingSchemeId(),
+                'issuer' => CertificateIssuer::Kita,
+                'holder_name' => $enrollment->participant->name,
+                'scheme_name' => $enrollment->batch->scheme->name ?? 'Pelatihan',
+                'issued_at' => now()->subMonth()->toDateString(),
+                'valid_until' => now()->addYears(3)->toDateString(),
+                'status' => CertificateStatus::Issued,
+            ],
+        );
     }
 
     private function seedBlog(): void

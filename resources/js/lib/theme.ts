@@ -65,3 +65,10 @@ export const REVIEW_TONE: Record<string, Tone> = {
     approved: 'success',
     rejected: 'danger',
 };
+
+export const CERTIFICATE_TONE: Record<string, Tone> = {
+    draft: 'neutral',
+    issued: 'success',
+    revoked: 'danger',
+    expired: 'warning',
+};
