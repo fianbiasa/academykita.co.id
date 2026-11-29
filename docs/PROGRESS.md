@@ -4,7 +4,7 @@
 | ----------------------- | ------------------------------------- |
 | **Versi**               | 1.0                                   |
 | **Terakhir diperbarui** | 29 November 2026                      |
-| **Fase aktif**          | F2 — Pendaftaran & Pembayaran (24/34) |
+| **Fase aktif**          | F2 — Pendaftaran & Pembayaran (32/45) |
 
 **Legenda:** `[ ]` belum · `[~]` sedang dikerjakan · `[x]` selesai · `[!]` terblokir
 
@@ -14,16 +14,16 @@
 
 ## Ringkasan Fase
 
-| Fase   | Nama                     | Keluaran                                                                     | Status          | Progres      |
-| ------ | ------------------------ | ---------------------------------------------------------------------------- | --------------- | ------------ |
-| **F0** | Fondasi                  | Kerangka modul, peran, layout, pengaturan, seeder data perusahaan & 17 skema | **Selesai**     | 26 / 27      |
-| **F1** | Web Publik               | Landing, katalog, jadwal, blog, kontak, inquiry korporat, admin dasar        | **Selesai**     | 42 / 42      |
-| **F2** | Pendaftaran & Pembayaran | Enrollment, berkas, pembayaran manual, notifikasi kirim.id                   | Sedang berjalan | 24 / 34      |
-| **F3** | LMS                      | Course, modul, pelajaran, progres, kuis, presensi                            | Belum dimulai   | 0 / 28       |
-| **F4** | Sertifikat & Asesmen     | Asesmen, penerbitan sertifikat, verifikasi publik                            | Belum dimulai   | 0 / 16       |
-| **F5** | Event & Seminar          | Event, pendaftaran, tiket QR, check-in                                       | Belum dimulai   | 0 / 12       |
-| **F6** | Laporan & Penyempurnaan  | Dashboard eksekutif, laporan, audit log, dwibahasa                           | Belum dimulai   | 0 / 15       |
-|        |                          |                                                                              | **Total**       | **92 / 174** |
+| Fase   | Nama                     | Keluaran                                                                     | Status          | Progres       |
+| ------ | ------------------------ | ---------------------------------------------------------------------------- | --------------- | ------------- |
+| **F0** | Fondasi                  | Kerangka modul, peran, layout, pengaturan, seeder data perusahaan & 17 skema | **Selesai**     | 26 / 27       |
+| **F1** | Web Publik               | Landing, katalog, jadwal, blog, kontak, inquiry korporat, admin dasar        | **Selesai**     | 45 / 45       |
+| **F2** | Pendaftaran & Pembayaran | Enrollment, berkas, pembayaran manual, invoice & notifikasi kirim.id         | Sedang berjalan | 32 / 45       |
+| **F3** | LMS                      | Course, modul, pelajaran, progres, kuis, presensi                            | Belum dimulai   | 0 / 32        |
+| **F4** | Sertifikat & Asesmen     | Asesmen, penerbitan sertifikat, verifikasi publik                            | Belum dimulai   | 0 / 22        |
+| **F5** | Event & Seminar          | Event, pendaftaran, tiket QR, check-in                                       | Belum dimulai   | 0 / 12        |
+| **F6** | Laporan & Penyempurnaan  | Dashboard eksekutif, laporan, audit log, dwibahasa                           | Belum dimulai   | 0 / 14        |
+|        |                          |                                                                              | **Total**       | **118 / 212** |
 
 ---
 
@@ -181,66 +181,68 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 
 ### Pendaftaran
 
-- [ ] Enum `EnrollmentStatus`, `EnrollmentSource`, `DocumentType`, `ReviewStatus`
-- [ ] Migrasi + model `Enrollment`
-- [ ] Migrasi + model `EnrollmentDocument`
-- [ ] Action `CreateEnrollment` dengan penguncian kuota dalam transaksi
-- [ ] Alur pendaftaran 5 langkah di sisi peserta
-- [ ] Penomoran pendaftaran otomatis (`REG-YYYY-NNNNNN`)
-- [ ] Validasi persyaratan skema terhadap berkas yang diunggah
-- [ ] Policy: peserta hanya bisa mengakses pendaftaran miliknya
+- [x] Enum `EnrollmentStatus`, `EnrollmentSource`, `DocumentType`, `ReviewStatus`
+- [x] Migrasi + model `Enrollment`
+- [x] Migrasi + model `EnrollmentDocument`
+- [x] Action `CreateEnrollment` dengan penguncian kuota dalam transaksi
+- [x] Alur pendaftaran 5 langkah di sisi peserta
+- [x] Penomoran pendaftaran otomatis (`REG-YYYY-NNNNNN`)
+- [x] Validasi persyaratan skema terhadap berkas yang diunggah
+- [x] Policy: peserta hanya bisa mengakses pendaftaran miliknya
 
 ### Penanganan Berkas
 
-- [ ] Konfigurasi disk `private`
-- [ ] `PrivateFileService` + controller penyaji berkas dengan URL bertanda tangan
-- [ ] `EnrollmentDocumentPolicy`
-- [ ] Unggah dengan validasi MIME sebenarnya + nama diacak
-- [ ] Antrean verifikasi berkas untuk Staff (setujui/tolak + alasan)
+- [x] Konfigurasi disk `private`
+- [x] `PrivateFileService` + controller penyaji berkas dengan URL bertanda tangan
+- [x] `EnrollmentDocumentPolicy`
+- [x] Unggah dengan validasi MIME sebenarnya + nama diacak
+- [x] Antrean verifikasi berkas untuk Staff (setujui/tolak + alasan)
 
 ### Pembayaran
 
-- [ ] Enum `PaymentProvider`, `PaymentStatus`, `CallbackStatus`
-- [ ] Migrasi + model `Payment`, `PaymentProof`, `PaymentCallback`
-- [ ] Interface `PaymentGateway` + `PaymentGatewayManager`
-- [ ] `ManualTransferGateway` — instruksi transfer BRI + unggah bukti
-- [ ] **[!] Persetujuan dependensi:** pasang `duitkupg/duitku-php`
+- [x] Enum `PaymentProvider`, `PaymentStatus`, `CallbackStatus`
+- [x] Migrasi + model `Payment`, `PaymentProof`, `PaymentCallback`
+- [x] Interface `PaymentGateway` + `PaymentGatewayManager`
+- [x] `ManualTransferGateway` — instruksi transfer BRI + unggah bukti
+- [!] **Persetujuan dependensi:** pasang `duitkupg/duitku-php`
 - [ ] `DuitkuGateway` — createInvoice, transactionStatus
 - [ ] Controller callback Duitku + verifikasi signature
 - [ ] Idempotensi callback lewat `payment_callbacks`
-- [ ] Pencocokan nominal callback terhadap `total_amount`
+- [x] Pencocokan nominal terhadap `total_amount` (`Payment::amountMatches`, dipakai di antrean verifikasi staf)
 - [ ] Job `SyncPaymentStatus` untuk rekonsiliasi pembayaran yang callback-nya gagal
-- [ ] Halaman verifikasi pembayaran untuk Staff
-- [ ] Penomoran invoice + unduh invoice PDF
+- [x] Halaman verifikasi pembayaran untuk Staff
+- [x] Penomoran invoice otomatis (`INV-YYYY-NNNNNN`)
+- [x] Invoice resmi kirim.id terbit otomatis saat tagihan dibuat, ditandai lunas saat staf memverifikasi, tautan PDF tampil di halaman peserta
 - [ ] Kedaluwarsa pembayaran otomatis (job terjadwal)
 
 ### Dashboard Peserta
 
-- [ ] Dashboard peserta (ringkasan tugas & jadwal)
-- [ ] Halaman "Pelatihan Saya"
-- [ ] Halaman "Berkas Saya"
-- [ ] Halaman "Pembayaran & Invoice"
+- [x] Dashboard peserta (ringkasan tugas & jadwal)
+- [x] Halaman "Pelatihan Saya"
+- [x] Halaman "Berkas Saya"
+- [x] Halaman "Pembayaran & Invoice"
 
 ### Admin
 
-- [ ] Daftar & detail pendaftaran dengan filter
+- [x] Daftar & detail pendaftaran dengan filter
 - [ ] Pendaftaran manual oleh staff
 - [ ] Impor peserta massal via CSV (untuk in-house)
-- [ ] Manajemen perusahaan
-- [ ] Ekspor daftar peserta & daftar hadir
+- [ ] Manajemen perusahaan (baru ada antrean permintaan korporat, belum CRUD perusahaan)
+- [x] Ekspor daftar peserta per batch (CSV); daftar hadir menyusul di F3
 
 ### Notifikasi
 
 - [x] Notifikasi pendaftaran dibuat, berkas ditinjau, pembayaran diterima
+- [x] Pelacakan status pengiriman email lewat webhook kirim.id; pantulan dan laporan spam muncul sebagai peringatan di detail pendaftaran
 - [ ] Pengingat batas pembayaran & jadwal batch (job terjadwal)
 
 ### Pengujian
 
 - [ ] **Tes konkurensi:** dua pendaftaran bersamaan pada kursi terakhir → hanya satu berhasil
 - [ ] **Tes idempotensi:** callback ganda → pendaftaran hanya berubah sekali
-- [ ] **Tes keamanan:** callback dengan nominal tidak cocok ditolak
-- [ ] **Tes keamanan:** peserta A tidak bisa membuka berkas peserta B (403)
-- [ ] **Tes keamanan:** URL berkas tanpa tanda tangan ditolak
+- [x] **Tes keamanan:** bukti transfer dengan nominal tidak cocok ditandai staf
+- [x] **Tes keamanan:** peserta A tidak bisa membuka berkas peserta B (403)
+- [x] **Tes keamanan:** URL berkas tanpa tanda tangan, kedaluwarsa, atau diakses tamu ditolak
 - [ ] Tes transisi status pendaftaran yang tidak sah ditolak
 
 ---
