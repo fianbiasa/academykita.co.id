@@ -4,7 +4,7 @@
 | ----------------------- | ------------------------------ |
 | **Versi**               | 1.0                            |
 | **Terakhir diperbarui** | 29 November 2026               |
-| **Fase aktif**          | F3 — LMS / Kelas Online (0/32) |
+| **Fase aktif**          | F3 — LMS / Kelas Online (3/32) |
 
 **Legenda:** `[ ]` belum · `[~]` sedang dikerjakan · `[x]` selesai · `[!]` terblokir
 
@@ -14,16 +14,16 @@
 
 ## Ringkasan Fase
 
-| Fase   | Nama                     | Keluaran                                                                     | Status        | Progres       |
-| ------ | ------------------------ | ---------------------------------------------------------------------------- | ------------- | ------------- |
-| **F0** | Fondasi                  | Kerangka modul, peran, layout, pengaturan, seeder data perusahaan & 17 skema | **Selesai**   | 26 / 27       |
-| **F1** | Web Publik               | Landing, katalog, jadwal, blog, kontak, inquiry korporat, admin dasar        | **Selesai**   | 45 / 45       |
-| **F2** | Pendaftaran & Pembayaran | Enrollment, berkas, pembayaran manual, invoice & notifikasi kirim.id         | **Selesai**   | 46 / 46       |
-| **F3** | LMS                      | Course, modul, pelajaran, progres, kuis, presensi                            | Belum dimulai | 0 / 32        |
-| **F4** | Sertifikat & Asesmen     | Asesmen, penerbitan sertifikat, verifikasi publik                            | Belum dimulai | 0 / 22        |
-| **F5** | Event & Seminar          | Event, pendaftaran, tiket QR, check-in                                       | Belum dimulai | 0 / 12        |
-| **F6** | Laporan & Penyempurnaan  | Dashboard eksekutif, laporan, audit log, dwibahasa                           | Belum dimulai | 0 / 14        |
-|        |                          |                                                                              | **Total**     | **132 / 213** |
+| Fase   | Nama                     | Keluaran                                                                     | Status          | Progres       |
+| ------ | ------------------------ | ---------------------------------------------------------------------------- | --------------- | ------------- |
+| **F0** | Fondasi                  | Kerangka modul, peran, layout, pengaturan, seeder data perusahaan & 17 skema | **Selesai**     | 26 / 27       |
+| **F1** | Web Publik               | Landing, katalog, jadwal, blog, kontak, inquiry korporat, admin dasar        | **Selesai**     | 45 / 45       |
+| **F2** | Pendaftaran & Pembayaran | Enrollment, berkas, pembayaran manual, invoice & notifikasi kirim.id         | **Selesai**     | 46 / 46       |
+| **F3** | LMS                      | Course, modul, pelajaran, progres, kuis, presensi                            | Sedang berjalan | 3 / 32        |
+| **F4** | Sertifikat & Asesmen     | Asesmen, penerbitan sertifikat, verifikasi publik                            | Belum dimulai   | 0 / 22        |
+| **F5** | Event & Seminar          | Event, pendaftaran, tiket QR, check-in                                       | Belum dimulai   | 0 / 12        |
+| **F6** | Laporan & Penyempurnaan  | Dashboard eksekutif, laporan, audit log, dwibahasa                           | Belum dimulai   | 0 / 14        |
+|        |                          |                                                                              | **Total**       | **135 / 213** |
 
 ---
 
@@ -252,9 +252,9 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 
 ### Struktur Kelas
 
-- [ ] Enum `CourseAccessType`, `LessonType`, `QuizType`, `QuestionType`
-- [ ] Migrasi + model `Course`, `CourseModule`, `Lesson`
-- [ ] Migrasi + model `CourseEnrollment`, `LessonProgress`
+- [x] Enum `CourseAccessType`, `CourseLevel`, `LessonType`, `VideoProvider`, `LessonProgressStatus`, `QuizType`, `QuestionType`
+- [x] Migrasi + model `Course`, `CourseModule`, `Lesson` beserta factory-nya
+- [x] Migrasi + model `CourseEnrollment`, `LessonProgress`
 - [ ] Admin: penyusun course dengan urutan seret-dan-lepas
 - [ ] Penautan course ke skema pelatihan
 - [ ] Pemberian akses otomatis saat pendaftaran diverifikasi
@@ -411,6 +411,7 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 
 | Tanggal    | Perubahan                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-29 | **F3 dimulai — fondasi data LMS.** Tujuh enum, lima tabel (`courses`, `course_modules`, `lessons`, `course_enrollments`, `lesson_progress`), modelnya beserta factory. Peta ketergantungan modul diperluas: `Learning ← Enrollment`, karena akses kelas lahir dari pendaftaran batch dan `course_enrollments.enrollment_id` menyimpan asalnya; arahnya tetap satu sehingga grafiknya tidak melingkar. Slug pelajaran sengaja hanya dijamin unik per modul di basis data — menjamin keunikan per course menuntut salinan `course_id` di `lessons` yang bisa melenceng saat modul dipindahkan, jadi tingkat course ditegakkan validasi. 389 tes lolos.                                                                                                                                                                                                                         |
 | 2026-11-29 | **SEO dipindahkan ke server — koreksi klaim F1.** Baris SEO di fase ini sebelumnya dicentang padahal tagnya hanya ditulis Inertia dari sisi klien, sehingga HTML yang diterima crawler cuma berisi empat meta tag dan satu judul yang sama di setiap halaman. WhatsApp, Facebook, LinkedIn, dan X tidak menjalankan JavaScript, jadi setiap tautan yang dibagikan tampil polos. Metadata kini dibangun `PageMeta` di server, dirender Blade dengan atribut `data-inertia`, lalu diadopsi komponen `Seo` lewat `head-key` yang cocok — tanpa penggandaan dan tanpa proses Node untuk SSR. Cacat lain yang ikut diperbaiki: hanya 4 dari 14 halaman yang punya metadata, `BreadcrumbList` dicentang padahal tidak pernah ada, dan canonical dibangun dari `window.location.href` sehingga tautan ber-`?utm_source` melestarikan parameter pelacakannya sendiri. 382 tes lolos. |
 | 2026-11-29 | **Snippet notifikasi dorong dipasang otomatis.** Kode situs sebelumnya hanya dipakai memanggil API, padahal kirim.id juga menuntut snippet di setiap halaman. Snippet kini dirender template akar begitu kode situsnya terisi. Berkas `kirim-push-sw.js` sengaja TIDAK dibuatkan — isinya tidak didokumentasikan kirim.id dan wajib diunduh dari dasbor; halaman integrasi melaporkan apakah berkasnya sudah ada di `public/`, karena tanpa itu snippet-nya tidak berguna.                                                                                                                                                                                                                                                                                                                                                                                                   |
 | 2026-11-29 | **Domain pengirim dipilih dari daftar, bukan diketik.** Sebelumnya Owner harus mencari sendiri ID numeriknya lewat API — pekerjaan yang bukan porsinya. Daftarnya kini diambil dari `GET /v1/account`, bukan `GET /domains`: keduanya ada, tetapi hanya yang pertama bentuk responsnya didokumentasikan, sehingga yang kedua berarti menebak nama kolom. Diambil sebagai deferred prop agar halaman tetap terbuka seketika meski kirim.id lambat, dengan kolom ID manual sebagai jalan mundur bila daftarnya gagal dimuat. Domain yang belum aktif tetap ditampilkan beserta statusnya — Owner memang perlu memilihnya lebih dulu agar pengiriman jalan begitu verifikasi DNS selesai.                                                                                                                                                                                       |

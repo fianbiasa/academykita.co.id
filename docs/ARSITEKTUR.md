@@ -221,9 +221,9 @@ Shared          ← (tidak bergantung pada apa pun)
   ↑
 Catalog         ← Shared
 Scheduling      ← Shared, Catalog
-Enrollment      ← Shared, Scheduling, Catalog
+Enrollment      ← Shared, Catalog, Scheduling, Corporate, Billing
 Billing         ← Shared                        (tidak tahu apa pun soal pelatihan)
-Learning        ← Shared, Catalog
+Learning        ← Shared, Catalog, Enrollment   (akses kelas lahir dari pendaftaran)
 Certification   ← Shared, Enrollment, Catalog
 Corporate       ← Shared, Catalog
 Content         ← Shared, Catalog

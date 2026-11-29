@@ -44,7 +44,14 @@ class ModuleBoundaryTest extends TestCase
         'Scheduling' => ['Catalog'],
         'Enrollment' => ['Catalog', 'Scheduling', 'Corporate', 'Billing'],
         'Billing' => [],
-        'Learning' => ['Catalog'],
+        /*
+         * Learning menyentuh Enrollment karena akses kelas lahir dari
+         * pendaftaran batch: `course_enrollments.enrollment_id` menyimpan
+         * asalnya, dan pemberian aksesnya dipicu event milik Enrollment.
+         * Arahnya tetap satu — Enrollment tidak boleh menyentuh Learning —
+         * sehingga grafiknya tidak melingkar.
+         */
+        'Learning' => ['Catalog', 'Enrollment'],
         'Certification' => ['Catalog', 'Enrollment'],
         'Corporate' => ['Catalog'],
         'Content' => ['Catalog'],
