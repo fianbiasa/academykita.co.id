@@ -11,10 +11,10 @@ namespace App\Modules\Learning\Models;
 
 use App\Modules\Learning\Enums\LessonProgressStatus;
 use App\Modules\Shared\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Carbon;
 
 /**
  * Kemajuan seorang peserta pada satu pelajaran.
@@ -23,7 +23,7 @@ use Illuminate\Support\Carbon;
  * @property LessonProgressStatus $status
  * @property int $seconds_watched
  * @property int $last_position_seconds
- * @property Carbon|null $completed_at
+ * @property CarbonInterface|null $completed_at
  */
 #[Fillable([
     'user_id', 'lesson_id', 'course_enrollment_id', 'status',

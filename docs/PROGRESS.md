@@ -4,7 +4,7 @@
 | ----------------------- | ------------------------------ |
 | **Versi**               | 1.0                            |
 | **Terakhir diperbarui** | 29 November 2026               |
-| **Fase aktif**          | F3 — LMS / Kelas Online (6/32) |
+| **Fase aktif**          | F3 — LMS / Kelas Online (7/32) |
 
 **Legenda:** `[ ]` belum · `[~]` sedang dikerjakan · `[x]` selesai · `[!]` terblokir
 
@@ -19,11 +19,11 @@
 | **F0** | Fondasi                  | Kerangka modul, peran, layout, pengaturan, seeder data perusahaan & 17 skema | **Selesai**     | 26 / 27       |
 | **F1** | Web Publik               | Landing, katalog, jadwal, blog, kontak, inquiry korporat, admin dasar        | **Selesai**     | 45 / 45       |
 | **F2** | Pendaftaran & Pembayaran | Enrollment, berkas, pembayaran manual, invoice & notifikasi kirim.id         | **Selesai**     | 46 / 46       |
-| **F3** | LMS                      | Course, modul, pelajaran, progres, kuis, presensi                            | Sedang berjalan | 6 / 32        |
+| **F3** | LMS                      | Course, modul, pelajaran, progres, kuis, presensi                            | Sedang berjalan | 7 / 32        |
 | **F4** | Sertifikat & Asesmen     | Asesmen, penerbitan sertifikat, verifikasi publik                            | Belum dimulai   | 0 / 22        |
 | **F5** | Event & Seminar          | Event, pendaftaran, tiket QR, check-in                                       | Belum dimulai   | 0 / 12        |
 | **F6** | Laporan & Penyempurnaan  | Dashboard eksekutif, laporan, audit log, dwibahasa                           | Belum dimulai   | 0 / 14        |
-|        |                          |                                                                              | **Total**       | **138 / 213** |
+|        |                          |                                                                              | **Total**       | **139 / 213** |
 
 ---
 
@@ -265,7 +265,7 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 - [ ] Pemutar pelajaran (video tersemat, teks, PDF, tautan)
 - [ ] Pelacakan progres + penyimpanan posisi tonton
 - [ ] Mode berurutan (pelajaran terkunci)
-- [ ] Action `RecalculateCourseProgress`
+- [x] Action `RecalculateCourseProgress` (baris akses dikunci; sekali selesai tetap selesai meski materi bertambah)
 - [ ] Catatan pribadi per pelajaran
 
 ### Kuis
