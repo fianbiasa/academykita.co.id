@@ -93,11 +93,15 @@ Keduanya wajib. Tanpa ini aplikasi tampak berjalan normal, tetapi email tidak pe
 
 ```bash
 # VPS dengan supervisor — pilihan terbaik
-php artisan queue:work redis --tries=3 --max-time=3600
+php artisan queue:work --tries=3 --max-time=3600
 
 # Hosting bersama tanpa supervisor — cron tiap menit
-* * * * * cd ~/public_html && php artisan queue:work redis --stop-when-empty --max-time=55 >> /dev/null 2>&1
+* * * * * cd ~/public_html && php artisan queue:work --stop-when-empty --max-time=55 >> /dev/null 2>&1
 ```
+
+Nama koneksinya sengaja tidak ditulis. Tanpa argumen, pekerja mengikuti `QUEUE_CONNECTION` di `.env`, sehingga berpindah driver cukup mengubah satu baris di sana — bukan dua tempat yang bisa saling melenceng.
+
+Perlu disadari: cron menjalankan **PHP CLI**, yang pada sebagian hosting berada di namespace berbeda dari PHP yang melayani situs. Redis lewat Unix socket kerap terlihat oleh yang satu tapi tidak oleh yang lain. Bila `php artisan queue:restart` gagal menyambung sementara situsnya baik-baik saja, itu gejalanya — dan `QUEUE_CONNECTION=redis` menjadi mustahil di host tersebut, berapa kali pun konfigurasinya dibetulkan.
 
 Periksa jadwalnya sudah terbaca:
 
