@@ -1,0 +1,64 @@
+# academykita.co.id — PT Kompetensi Indonesia Training Academy (KITA)
+#
+# @copyright 2026 Jowtech (https://jowtech.my.id)
+# @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
+#
+# ---------------------------------------------------------------------------
+# Mengarahkan seluruh permintaan ke public/.
+#
+# Laravel hanya boleh melayani berkas dari public/. Cara yang paling benar
+# adalah mengarahkan document root ke sana — di cPanel cukup satu kolom di
+# menu Domains, tanpa menyentuh berkas virtual host. Berkas ini untuk hosting
+# yang tidak menyediakan pilihan tersebut.
+#
+# Dibaca Apache dan LiteSpeed. Nginx mengabaikannya, termasuk Laravel Herd di
+# mesin pengembang, sehingga tidak mengubah apa pun secara lokal.
+# ---------------------------------------------------------------------------
+
+<IfModule mod_negotiation.c>
+    # -Indexes mencegah daftar isi direktori ditampilkan ketika sebuah
+    # direktori tidak memiliki berkas indeks.
+    Options -MultiViews -Indexes
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    RewriteRule ^$ public/index.php [L]
+
+    # Pengalihan ini sengaja TIDAK memeriksa keberadaan berkas lebih dulu.
+    #
+    # Hampir semua panduan menambahkan `RewriteCond %{REQUEST_FILENAME} !-f`
+    # di sini, dan justru syarat itulah yang membocorkan isi proyek: dengan
+    # syarat tersebut, permintaan ke /.env, /composer.json, atau
+    # /database/database.sqlite TIDAK dialihkan — berkasnya memang ada,
+    # sehingga dilayani apa adanya.
+    #
+    # Tanpa syarat itu, seluruh permintaan dialihkan ke public/. Berkas di
+    # luar public/ tidak punya padanan di sana dan berakhir 404.
+    #
+    # (?!public/) mencegah hasil pengalihan dialihkan lagi tanpa henti.
+    RewriteRule ^(?!public/)(.*)$ public/$1 [L]
+</IfModule>
+
+# ---------------------------------------------------------------------------
+# Lapis kedua.
+#
+# Seluruh aturan di atas bergantung pada mod_rewrite. Bila modul itu tidak
+# aktif atau AllowOverride dibatasi, aturannya diabaikan DIAM-DIAM dan seluruh
+# isi proyek dapat diunduh. Aturan di bawah hanya memerlukan modul otorisasi,
+# sehingga tetap berlaku meski pengalihannya gagal.
+# ---------------------------------------------------------------------------
+
+# Berkas berawalan titik: .env, .env.backup, .git/config, dan sejenisnya.
+# Direktori tidak ikut tersaring aturan ini, sehingga /.well-known/ untuk
+# verifikasi Let's Encrypt tetap dapat diakses.
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

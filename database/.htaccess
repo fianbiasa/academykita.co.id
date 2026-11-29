@@ -1,0 +1,25 @@
+# academykita.co.id — PT Kompetensi Indonesia Training Academy (KITA)
+#
+# @copyright 2026 Jowtech (https://jowtech.my.id)
+# @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
+#
+# Tidak ada satu pun berkas di direktori ini yang boleh dilayani lewat web.
+#
+# Dengan pengalihan di .htaccess akar bekerja, direktori ini memang sudah
+# tidak terjangkau. Berkas ini berguna justru ketika pengalihan itu gagal —
+# mod_rewrite mati atau AllowOverride dibatasi — karena hanya memerlukan
+# modul otorisasi, bukan mod_rewrite.
+#
+# Catatan untuk storage/: unggahan publik dilayani lewat symlink
+# public/storage yang menunjuk ke storage/app/public. Apache menelusuri
+# jalur URL (public/storage/...), bukan jalur direktori ini, sehingga
+# berkas publik tetap dapat diakses. Pastikan satu gambar termuat setelah
+# deploy pertama.
+
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
