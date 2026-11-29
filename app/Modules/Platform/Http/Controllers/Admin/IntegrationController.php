@@ -13,6 +13,7 @@ use App\Modules\Platform\Contracts\SettingStore;
 use App\Modules\Platform\Exceptions\KirimRequestFailed;
 use App\Modules\Platform\Services\Kirim\EmailWebhookRegistrar;
 use App\Modules\Platform\Services\Kirim\KirimClient;
+use App\Modules\Platform\Services\Kirim\KirimPushNotifier;
 use App\Modules\Platform\Services\Kirim\SendingDomainList;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -76,6 +77,11 @@ class IntegrationController
             'webhookUrl' => route('webhook.kirim.notif'),
             'emailWebhookUrl' => route('webhook.kirim.email'),
             'duitkuCallbackUrl' => route('webhook.duitku'),
+            // Snippet notifikasi tidak berguna tanpa service worker di akar
+            // situs, dan berkas itu harus diunduh dari dasbor kirim.id —
+            // isinya tidak didokumentasikan, jadi tidak boleh dikarang.
+            'pushServiceWorkerInstalled' => file_exists(public_path(KirimPushNotifier::SERVICE_WORKER)),
+            'pushServiceWorkerUrl' => url('/'.KirimPushNotifier::SERVICE_WORKER),
             /*
              * Ditunda agar halaman tetap terbuka seketika. Daftar domain
              * menuntut satu permintaan ke kirim.id, dan layanan luar yang
@@ -111,7 +117,10 @@ class IntegrationController
             'integration.kirim.from_email' => ['nullable', 'email:rfc', 'max:180'],
             'integration.kirim.from_name' => ['nullable', 'string', 'max:100'],
             'integration.kirim.reply_to' => ['nullable', 'email:rfc', 'max:180'],
-            'integration.kirim.notif_site' => ['nullable', 'string', 'max:64'],
+            // Kode situs kini ikut dirender ke atribut HTML. Blade yang
+            // menjadi pertahanan sebenarnya; pola ini menolak Owner yang
+            // tidak sengaja menempel seluruh tag <script>.
+            'integration.kirim.notif_site' => ['nullable', 'string', 'regex:/^[A-Za-z0-9._:-]{3,64}$/'],
             'integration.kirim.tracking_key' => ['nullable', 'string', 'regex:/^kt_[A-Za-z0-9_-]{4,64}$/'],
             'integration.kirim.tracking_domain' => ['nullable', 'string', 'regex:/^\\.?[A-Za-z0-9][A-Za-z0-9.-]{1,98}[A-Za-z0-9]$/'],
             'integration.duitku.api_key' => ['nullable', 'string', 'max:100'],
@@ -122,6 +131,7 @@ class IntegrationController
             'integration.kirim.tracking_key.regex' => 'Kode pelacakan harus berformat kt_ diikuti huruf atau angka. Salin dari kirim.id → Pengaturan → Pelacakan Konversi.',
             'integration.kirim.tracking_domain.regex' => 'Domain pelacakan hanya boleh berisi nama domain, misalnya .academykita.co.id.',
             'integration.duitku.merchant_code.regex' => 'Kode merchant Duitku hanya berisi huruf dan angka, 3 sampai 20 karakter.',
+            'integration.kirim.notif_site.regex' => 'Isi kode situsnya saja, bukan seluruh tag <script>. Salin dari kirim.id → Notifikasi → Situs.',
         ], [
             'integration.kirim.api_key' => 'kunci API',
             'integration.kirim.sending_domain_id' => 'ID domain pengirim',

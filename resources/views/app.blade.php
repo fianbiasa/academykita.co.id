@@ -55,6 +55,16 @@
             ></script>
         @endif
 
+        {{--
+            Notifikasi dorong kirim.id. Snippet ini hanya mengurus ajakan
+            berlangganan di peramban; berkas kirim-push-sw.js di akar situs
+            yang menerima notifikasinya. Tanpa berkas itu, snippet ini tidak
+            berbuat apa-apa.
+        --}}
+        @if (! empty($kirimPushSite))
+            <script src="{{ $kirimPushScript }}" data-site="{{ $kirimPushSite }}" async></script>
+        @endif
+
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
         <x-inertia::head>

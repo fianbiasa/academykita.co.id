@@ -106,6 +106,8 @@ interface Props {
     emailWebhookUrl: string;
     duitkuCallbackUrl: string;
     sendingDomains?: SendingDomain[];
+    pushServiceWorkerInstalled: boolean;
+    pushServiceWorkerUrl: string;
     emailWebhookRegistered: boolean;
     docsUrl: string;
 }
@@ -116,6 +118,8 @@ export default function Integrations({
     webhookUrl,
     emailWebhookUrl,
     duitkuCallbackUrl,
+    pushServiceWorkerInstalled,
+    pushServiceWorkerUrl,
     emailWebhookRegistered,
     docsUrl,
 }: Props) {
@@ -473,6 +477,80 @@ export default function Integrations({
                                             }
                                         />
                                     </div>
+                                </div>
+
+                                <div
+                                    className={`rounded-lg border p-4 ${
+                                        pushServiceWorkerInstalled
+                                            ? 'bg-muted/40'
+                                            : 'border-amber-300 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/40'
+                                    }`}
+                                >
+                                    <p className={text.label}>
+                                        Berkas service worker
+                                    </p>
+
+                                    {pushServiceWorkerInstalled ? (
+                                        <p className="mt-1.5 text-xs text-muted-foreground">
+                                            Terpasang. Pastikan terbuka di{' '}
+                                            <code>{pushServiceWorkerUrl}</code>,
+                                            lalu tekan{' '}
+                                            <strong>Periksa pemasangan</strong>{' '}
+                                            di dasbor kirim.id.
+                                        </p>
+                                    ) : (
+                                        <>
+                                            <p className="mt-1.5 text-xs text-amber-900 dark:text-amber-200">
+                                                Belum ada. Tanpa berkas ini,
+                                                snippet notifikasi tidak berbuat
+                                                apa-apa — peramban tidak punya
+                                                tempat menerima notifikasinya.
+                                            </p>
+                                            <ol className="mt-2 list-decimal space-y-1 pl-4 text-xs text-muted-foreground">
+                                                <li>
+                                                    Di kirim.id &rarr;
+                                                    Notifikasi &rarr; Situs,
+                                                    tekan{' '}
+                                                    <strong>
+                                                        Unduh kirim-push-sw.js
+                                                    </strong>
+                                                    .
+                                                </li>
+                                                <li>
+                                                    Taruh berkasnya di direktori{' '}
+                                                    <code>public/</code> pada
+                                                    repositori, lalu deploy —
+                                                    supaya ikut terbawa setiap
+                                                    pemasangan ulang.
+                                                </li>
+                                                <li>
+                                                    Pastikan terbuka di{' '}
+                                                    <code>
+                                                        {pushServiceWorkerUrl}
+                                                    </code>
+                                                    , lalu tekan{' '}
+                                                    <strong>
+                                                        Periksa pemasangan
+                                                    </strong>
+                                                    .
+                                                </li>
+                                            </ol>
+                                            <p className="mt-2 text-xs text-muted-foreground">
+                                                Isi berkasnya tidak
+                                                didokumentasikan kirim.id, jadi
+                                                harus diunduh — tidak bisa
+                                                dibuatkan dari sini.
+                                            </p>
+                                        </>
+                                    )}
+
+                                    <p className="mt-2 text-xs text-muted-foreground">
+                                        Alamat situs di kirim.id harus sama
+                                        persis dengan yang dibuka pengunjung.
+                                        Peramban menganggap <code>www.</code>{' '}
+                                        dan tanpa <code>www.</code> sebagai dua
+                                        situs berbeda.
+                                    </p>
                                 </div>
 
                                 <div className="rounded-lg border bg-muted/40 p-4">

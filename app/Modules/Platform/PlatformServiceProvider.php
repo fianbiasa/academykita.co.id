@@ -86,30 +86,38 @@ class PlatformServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
 
         $this->loadRoutes();
-        $this->shareConversionScript();
+        $this->shareKirimScripts();
     }
 
     /**
-     * Menyediakan data skrip pelacakan konversi untuk template akar.
+     * Menyediakan data snippet kirim.id untuk template akar.
      *
      * Dipasang sebagai view composer, bukan View::share, agar pengaturannya
      * dibaca saat halaman benar-benar dirender — bukan pada setiap perintah
      * artisan yang kebetulan memuat ServiceProvider ini.
      */
-    protected function shareConversionScript(): void
+    protected function shareKirimScripts(): void
     {
         ViewFactory::composer('app', function (View $view): void {
             $settings = $this->app->make(SettingStore::class);
 
-            $key = $settings->get(KirimConversionTracker::KEY_SETTING);
-            $domain = $settings->get(KirimConversionTracker::DOMAIN_SETTING);
-
             $view->with([
                 'kirimTrackingScript' => KirimConversionTracker::SCRIPT_URL,
-                'kirimTrackingKey' => is_string($key) && $key !== '' ? $key : null,
-                'kirimTrackingDomain' => is_string($domain) && $domain !== '' ? $domain : null,
+                'kirimTrackingKey' => $this->text($settings->get(KirimConversionTracker::KEY_SETTING)),
+                'kirimTrackingDomain' => $this->text($settings->get(KirimConversionTracker::DOMAIN_SETTING)),
+                'kirimPushScript' => KirimPushNotifier::SCRIPT_URL,
+                'kirimPushSite' => $this->text($settings->get(KirimPushNotifier::SITE_SETTING)),
             ]);
         });
+    }
+
+    /**
+     * Pengaturan kosong diperlakukan sebagai tidak terisi, agar template
+     * tidak perlu membedakan null dari string kosong.
+     */
+    private function text(mixed $value): ?string
+    {
+        return is_string($value) && $value !== '' ? $value : null;
     }
 
     /**

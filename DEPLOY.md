@@ -160,8 +160,13 @@ Kunci API kirim.id **tidak** diisi lewat `.env`. Nilainya disimpan terenkripsi d
 4. Tekan **Daftarkan Webhook** pada bagian Status Pengiriman Email. Secret-nya hanya ditampilkan sekali oleh kirim.id dan langsung disimpan aplikasi, jadi jangan mendaftarkannya lewat dasbor kirim.id.
 5. Bila kirim.id dipakai untuk kampanye pemasaran: aktifkan **Pelacakan Konversi** di panel kirim.id, lalu tempel kode `kt_…` miliknya pada bagian Pelacakan Konversi. Cukup kodenya — aplikasi yang menyusun tag skripnya sendiri.
 6. Bila pembayaran online dipakai: isi kode merchant dan kunci API Duitku pada bagian Pembayaran Online. **Mulailah dari mode Sandbox** dan selesaikan satu transaksi uji sampai tagihannya lunas sendiri sebelum berpindah ke Produksi.
+7. Bila notifikasi dorong dipakai: isi Kode situs pada bagian Notifikasi Dorong, lalu unduh `kirim-push-sw.js` dari kirim.id → Notifikasi → Situs dan taruh di direktori `public/` **pada repositori**, bukan langsung di server. Berkas yang hanya diunggah ke server akan hilang pada pemasangan ulang berikutnya.
 
 Domain pengirim harus berstatus `active` di kirim.id, yang menuntut penyiapan DNS lebih dulu.
+
+Snippet notifikasi dorong dipasang otomatis oleh aplikasi begitu Kode situs terisi, tetapi ia tidak berguna tanpa `kirim-push-sw.js` di akar situs. Isi berkas itu tidak didokumentasikan kirim.id — wajib diunduh dari dasbor, tidak boleh dikarang. Halaman integrasi menunjukkan apakah berkasnya sudah ada.
+
+Satu jebakan yang disebut panduan kirim.id sebagai penyebab tersering: alamat situs di kirim.id harus sama persis dengan yang dibuka pengunjung. Peramban menganggap `www.academykita.co.id` dan `academykita.co.id` sebagai dua situs berbeda, dan snippet di salah satunya tidak terhitung di yang lain.
 
 URL callback Duitku ditampilkan di halaman yang sama. URL itu ikut dikirim pada setiap permintaan pembayaran, jadi biasanya tidak perlu didaftarkan terpisah di dashboard Duitku — tetapi pastikan domainnya sudah bisa diakses dari internet, karena callback datang dari server Duitku, bukan dari peramban peserta.
 

@@ -25,6 +25,27 @@ use App\Modules\Platform\Contracts\SettingStore;
  */
 class KirimPushNotifier implements PushNotifier
 {
+    public const SITE_SETTING = 'integration.kirim.notif_site';
+
+    /**
+     * Snippet yang dipasang di setiap halaman.
+     *
+     * Sumber: https://panduan.kirim.id/notif/memulai/pasang-manual
+     *   <script src="https://app.kirim.id/notif/push.js" data-site="KODE_SITUS" async></script>
+     */
+    public const SCRIPT_URL = 'https://app.kirim.id/notif/push.js';
+
+    /**
+     * Berkas service worker wajib berada di akar situs.
+     *
+     * Isinya TIDAK didokumentasikan — kirim.id menyuruh mengunduhnya dari
+     * dasbor, jadi berkas ini tidak boleh dikarang. Letaknya di akar karena
+     * cakupan service worker hanya mencakup foldernya sendiri dan di
+     * bawahnya; ditaruh di /js/ atau /assets/ ia tidak akan mengurus
+     * halaman lain.
+     */
+    public const SERVICE_WORKER = 'kirim-push-sw.js';
+
     public function __construct(
         private readonly KirimClient $client,
         private readonly SettingStore $settings,
@@ -60,7 +81,7 @@ class KirimPushNotifier implements PushNotifier
 
     private function siteCode(): ?string
     {
-        $value = $this->settings->get('integration.kirim.notif_site');
+        $value = $this->settings->get(self::SITE_SETTING);
 
         return is_string($value) && $value !== '' ? $value : null;
     }
