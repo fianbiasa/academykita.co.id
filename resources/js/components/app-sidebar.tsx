@@ -55,6 +55,7 @@ import { index as taxonomyIndex } from '@/routes/admin/taxonomy';
 import { index as testimonialsIndex } from '@/routes/admin/testimonials';
 import { index as coursesIndex } from '@/routes/admin/courses';
 import { index as usersIndex } from '@/routes/admin/users';
+import { index as mentorBatchesIndex } from '@/routes/mentor/batches';
 import { index as myCoursesIndex } from '@/routes/peserta/courses';
 import { index as enrollmentsIndex } from '@/routes/peserta/enrollments';
 import { index as paymentsIndex } from '@/routes/peserta/payments';
@@ -111,6 +112,11 @@ const participantNavItems: NavItem[] = [
     { title: 'Pembayaran', href: paymentsIndex(), icon: CreditCard },
 ];
 
+const mentorNavItems: NavItem[] = [
+    { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
+    { title: 'Batch Saya', href: mentorBatchesIndex(), icon: CalendarDays },
+];
+
 const footerNavItems: NavItem[] = [
     {
         title: 'Lihat Situs Publik',
@@ -128,7 +134,9 @@ export function AppSidebar() {
             ? [...staffNavItems, ...ownerNavItems]
             : role === 'staff'
               ? staffNavItems
-              : participantNavItems;
+              : role === 'mentor'
+                ? mentorNavItems
+                : participantNavItems;
 
     return (
         <Sidebar collapsible="icon" variant="inset">

@@ -7,6 +7,10 @@
  * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
  */
 
+use App\Http\Controllers\Mentor\BatchController as MentorBatchController;
+use App\Http\Controllers\Mentor\DashboardController as MentorDashboardController;
+use App\Http\Controllers\Mentor\SessionController as MentorSessionController;
+use App\Http\Controllers\Participant\SessionCheckInController;
 use App\Http\Controllers\Public\AboutController;
 use App\Http\Controllers\Public\BatchController;
 use App\Http\Controllers\Public\BlogController;
@@ -73,5 +77,33 @@ Route::post('kontak', [ContactController::class, 'store'])
 Route::middleware(['auth', 'verified'])
     ->get('dashboard', DashboardRedirectController::class)
     ->name('dashboard');
+
+/*
+ * Area mentor. Controller-nya di composition root karena memadukan
+ * Scheduling (batch, sesi) dengan Enrollment (peserta, kehadiran).
+ */
+Route::middleware(['auth', 'verified', 'role:mentor'])
+    ->prefix('mentor')
+    ->name('mentor.')
+    ->group(function (): void {
+        Route::get('/', MentorDashboardController::class)->name('dashboard');
+        Route::get('batch', [MentorBatchController::class, 'index'])->name('batches.index');
+        Route::get('batch/{batch:id}', [MentorBatchController::class, 'show'])->name('batches.show');
+
+        Route::put('sesi/{session:id}', [MentorSessionController::class, 'update'])->name('sessions.update');
+        Route::post('sesi/{session:id}/presensi', [MentorSessionController::class, 'attendance'])
+            ->name('sessions.attendance');
+        Route::get('sesi/{session:id}/qr', [MentorSessionController::class, 'qr'])->name('sessions.qr');
+        Route::get('sesi/{session:id}/materi', [MentorSessionController::class, 'material'])
+            ->name('sessions.material');
+    });
+
+/*
+ * Check-in mandiri lewat QR. Tanda tangannya kedaluwarsa di penghujung
+ * hari sesi, sehingga foto QR yang beredar tidak berlaku esok harinya.
+ */
+Route::middleware(['auth', 'verified', 'signed'])
+    ->get('peserta/presensi/{session:id}', SessionCheckInController::class)
+    ->name('peserta.sessions.checkin');
 
 require __DIR__.'/settings.php';

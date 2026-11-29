@@ -9,6 +9,9 @@
 
 namespace App\Modules\Scheduling;
 
+use App\Modules\Scheduling\Models\Batch;
+use App\Modules\Scheduling\Policies\BatchPolicy;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -19,6 +22,8 @@ class SchedulingServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
+
+        Gate::policy(Batch::class, BatchPolicy::class);
 
         $this->loadRoutes();
     }

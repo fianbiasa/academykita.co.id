@@ -4,7 +4,7 @@
 | ----------------------- | ------------------------------- |
 | **Versi**               | 1.0                             |
 | **Terakhir diperbarui** | 29 November 2026                |
-| **Fase aktif**          | F3 — LMS / Kelas Online (14/33) |
+| **Fase aktif**          | F3 — LMS / Kelas Online (28/33) |
 
 **Legenda:** `[ ]` belum · `[~]` sedang dikerjakan · `[x]` selesai · `[!]` terblokir
 
@@ -19,11 +19,11 @@
 | **F0** | Fondasi                  | Kerangka modul, peran, layout, pengaturan, seeder data perusahaan & 17 skema | **Selesai**     | 26 / 27       |
 | **F1** | Web Publik               | Landing, katalog, jadwal, blog, kontak, inquiry korporat, admin dasar        | **Selesai**     | 45 / 45       |
 | **F2** | Pendaftaran & Pembayaran | Enrollment, berkas, pembayaran manual, invoice & notifikasi kirim.id         | **Selesai**     | 46 / 46       |
-| **F3** | LMS                      | Course, modul, pelajaran, progres, kuis, presensi                            | Sedang berjalan | 14 / 33       |
+| **F3** | LMS                      | Course, modul, pelajaran, progres, kuis, presensi                            | Sedang berjalan | 28 / 33       |
 | **F4** | Sertifikat & Asesmen     | Asesmen, penerbitan sertifikat, verifikasi publik                            | Belum dimulai   | 0 / 22        |
 | **F5** | Event & Seminar          | Event, pendaftaran, tiket QR, check-in                                       | Belum dimulai   | 0 / 12        |
 | **F6** | Laporan & Penyempurnaan  | Dashboard eksekutif, laporan, audit log, dwibahasa                           | Belum dimulai   | 0 / 14        |
-|        |                          |                                                                              | **Total**       | **146 / 214** |
+|        |                          |                                                                              | **Total**       | **160 / 214** |
 
 ---
 
@@ -280,26 +280,26 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 
 ### Presensi
 
-- [ ] Enum `AttendanceStatus`
-- [ ] Migrasi + model `Attendance`
-- [ ] Pencatatan presensi oleh mentor (satuan & massal)
-- [ ] Check-in QR
-- [ ] Rekap kehadiran per peserta & per batch
+- [x] Enum `AttendanceStatus` dan `AttendanceMethod`
+- [x] Migrasi + model `Attendance` (satu catatan per peserta per sesi)
+- [x] Pencatatan presensi oleh mentor (massal per sesi; id dari batch lain ditolak)
+- [x] Check-in QR (SVG dari bacon/bacon-qr-code yang sudah terpasang; tautan bertanda tangan, kedaluwarsa di penghujung hari sesi)
+- [x] Rekap kehadiran per peserta (izin tidak menurunkan persentase)
 
 ### Area Mentor
 
-- [ ] Dashboard mentor
-- [ ] Halaman "Batch Saya" (hanya batch yang ditugaskan)
-- [ ] Unggah materi per sesi
-- [ ] `BatchPolicy` — mentor hanya bisa menyentuh batch tugasnya
+- [x] Dashboard mentor (sesi sepekan, jumlah batch, kuis menunggu penilaian)
+- [x] Halaman "Batch Saya" (hanya batch yang ditugaskan; data pembayaran tidak dikirim)
+- [x] Unggah materi per sesi (penyimpanan privat, beserta agenda dan tautan meeting)
+- [x] `BatchPolicy` — mentor hanya bisa menyentuh batch tugasnya
 
 ### Pengujian
 
-- [ ] **Tes keamanan:** mentor tidak bisa membuka batch yang bukan tugasnya (403)
-- [ ] **Tes keamanan:** peserta tidak bisa mengakses course yang tidak diikutinya
-- [ ] Tes: batas percobaan kuis ditegakkan
-- [ ] Tes: perhitungan nilai & kelulusan benar
-- [ ] Tes: progres course terhitung akurat
+- [x] **Tes keamanan:** mentor tidak bisa membuka batch yang bukan tugasnya (403)
+- [x] **Tes keamanan:** peserta tidak bisa mengakses course yang tidak diikutinya
+- [x] Tes: batas percobaan kuis ditegakkan
+- [x] Tes: perhitungan nilai & kelulusan benar
+- [x] Tes: progres course terhitung akurat
 
 ---
 

@@ -9,9 +9,11 @@
 
 namespace App\Modules\Scheduling\Models;
 
+use App\Modules\Scheduling\Database\Factories\BatchSessionFactory;
 use App\Modules\Scheduling\Enums\SessionType;
 use App\Modules\Shared\Models\User;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -26,6 +28,9 @@ use Illuminate\Support\Carbon;
 ])]
 class BatchSession extends Model
 {
+    /** @use HasFactory<BatchSessionFactory> */
+    use HasFactory;
+
     /**
      * @return array<string, string>
      */

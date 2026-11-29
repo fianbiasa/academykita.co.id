@@ -1,0 +1,243 @@
+<?php
+
+/**
+ * academykita.co.id — PT Kompetensi Indonesia Training Academy (KITA)
+ *
+ * @copyright 2026 Jowtech (https://jowtech.my.id)
+ * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
+ */
+
+namespace Tests\Feature\Mentor;
+
+use App\Modules\Enrollment\Enums\AttendanceMethod;
+use App\Modules\Enrollment\Enums\AttendanceStatus;
+use App\Modules\Enrollment\Enums\EnrollmentStatus;
+use App\Modules\Enrollment\Models\Attendance;
+use App\Modules\Enrollment\Models\Enrollment;
+use App\Modules\Scheduling\Models\Batch;
+use App\Modules\Scheduling\Models\BatchSession;
+use App\Modules\Shared\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\URL;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * Area mentor: batch tugasnya, presensi, dan materi sesi.
+ */
+class MentorAreaTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /**
+     * @return array{0: User, 1: Batch, 2: BatchSession, 3: Enrollment}
+     */
+    private function assignedBatch(): array
+    {
+        $mentor = User::factory()->mentor()->create();
+        $batch = Batch::factory()->create();
+        $batch->mentors()->attach($mentor->id);
+
+        $session = BatchSession::factory()->create(['batch_id' => $batch->id]);
+
+        $enrollment = Enrollment::factory()->create([
+            'batch_id' => $batch->id,
+            'status' => EnrollmentStatus::Verified,
+        ]);
+
+        return [$mentor, $batch, $session, $enrollment];
+    }
+
+    // --- Batas akses --------------------------------------------------------
+
+    #[Test]
+    public function mentor_dapat_membuka_batch_yang_ditugaskan_kepadanya(): void
+    {
+        [$mentor, $batch] = $this->assignedBatch();
+
+        $this->actingAs($mentor)->get("/mentor/batch/{$batch->id}")->assertOk();
+    }
+
+    /**
+     * Tanpa penjagaan ini, menebak id batch cukup untuk melihat nama dan
+     * kontak peserta batch lain.
+     */
+    #[Test]
+    public function mentor_tidak_dapat_membuka_batch_yang_bukan_tugasnya(): void
+    {
+        [$mentor] = $this->assignedBatch();
+        $asing = Batch::factory()->create();
+
+        $this->actingAs($mentor)->get("/mentor/batch/{$asing->id}")->assertForbidden();
+    }
+
+    #[Test]
+    public function peserta_tidak_dapat_membuka_area_mentor(): void
+    {
+        $this->actingAs(User::factory()->participant()->create())
+            ->get('/mentor')
+            ->assertForbidden();
+    }
+
+    #[Test]
+    public function daftar_batch_mentor_hanya_memuat_tugasnya(): void
+    {
+        [$mentor, $batch] = $this->assignedBatch();
+        $asing = Batch::factory()->create();
+
+        $this->actingAs($mentor)
+            ->get('/mentor/batch')
+            ->assertOk()
+            ->assertSee($batch->code)
+            ->assertDontSee($asing->code);
+    }
+
+    /**
+     * Mentor mengajar; tagihan peserta bukan urusannya. Mengirimkannya ke
+     * klien berarti siapa pun yang membuka alat pengembang dapat membacanya.
+     */
+    #[Test]
+    public function data_pembayaran_peserta_tidak_dikirim_ke_area_mentor(): void
+    {
+        [$mentor, $batch, , $enrollment] = $this->assignedBatch();
+
+        $html = (string) $this->actingAs($mentor)
+            ->get("/mentor/batch/{$batch->id}")
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringNotContainsString('total_amount', $html);
+        $this->assertStringNotContainsString((string) $enrollment->total_amount, $html);
+    }
+
+    // --- Presensi -----------------------------------------------------------
+
+    #[Test]
+    public function mentor_dapat_mencatat_presensi_massal(): void
+    {
+        [$mentor, , $session, $enrollment] = $this->assignedBatch();
+
+        $this->actingAs($mentor)
+            ->post("/mentor/sesi/{$session->id}/presensi", [
+                'attendance' => [
+                    $enrollment->id => ['status' => AttendanceStatus::Late->value, 'note' => 'Macet'],
+                ],
+            ])
+            ->assertSessionHasNoErrors();
+
+        $record = Attendance::firstOrFail();
+
+        $this->assertSame(AttendanceStatus::Late, $record->status);
+        $this->assertSame('Macet', $record->note);
+        $this->assertSame($mentor->id, $record->recorded_by);
+    }
+
+    /**
+     * Satu id asing di dalam payload akan mencatatkan kehadiran peserta
+     * batch lain — permintaannya sah secara bentuk.
+     */
+    #[Test]
+    public function presensi_menolak_peserta_dari_batch_lain(): void
+    {
+        [$mentor, , $session] = $this->assignedBatch();
+        $asing = Enrollment::factory()->create();
+
+        $this->actingAs($mentor)
+            ->post("/mentor/sesi/{$session->id}/presensi", [
+                'attendance' => [$asing->id => ['status' => AttendanceStatus::Present->value]],
+            ])
+            ->assertSessionHasErrors('attendance');
+
+        $this->assertSame(0, Attendance::count());
+    }
+
+    #[Test]
+    public function mencatat_presensi_dua_kali_memperbarui_bukan_menggandakan(): void
+    {
+        [$mentor, , $session, $enrollment] = $this->assignedBatch();
+
+        foreach ([AttendanceStatus::Absent, AttendanceStatus::Present] as $status) {
+            $this->actingAs($mentor)->post("/mentor/sesi/{$session->id}/presensi", [
+                'attendance' => [$enrollment->id => ['status' => $status->value]],
+            ]);
+        }
+
+        $this->assertSame(1, Attendance::count());
+        $this->assertSame(AttendanceStatus::Present, Attendance::firstOrFail()->status);
+    }
+
+    // --- Check-in QR --------------------------------------------------------
+
+    #[Test]
+    public function peserta_dapat_check_in_lewat_tautan_bertanda_tangan(): void
+    {
+        [, , $session, $enrollment] = $this->assignedBatch();
+
+        $url = URL::temporarySignedRoute(
+            'peserta.sessions.checkin',
+            now()->addHours(4),
+            ['session' => $session->id],
+        );
+
+        $this->actingAs($enrollment->participant()->firstOrFail())
+            ->get($url)
+            ->assertRedirect();
+
+        $record = Attendance::firstOrFail();
+
+        $this->assertSame(AttendanceStatus::Present, $record->status);
+        $this->assertSame(AttendanceMethod::Qr, $record->method);
+    }
+
+    #[Test]
+    public function tautan_check_in_tanpa_tanda_tangan_ditolak(): void
+    {
+        [, , $session, $enrollment] = $this->assignedBatch();
+
+        $this->actingAs($enrollment->participant()->firstOrFail())
+            ->get("/peserta/presensi/{$session->id}")
+            ->assertForbidden();
+    }
+
+    /**
+     * Catatan manual adalah hasil pengamatan langsung mentor. Pemindaian
+     * yang menyusul tidak boleh mengubah "terlambat" menjadi "hadir".
+     */
+    #[Test]
+    public function check_in_tidak_menimpa_catatan_mentor(): void
+    {
+        [$mentor, , $session, $enrollment] = $this->assignedBatch();
+
+        $this->actingAs($mentor)->post("/mentor/sesi/{$session->id}/presensi", [
+            'attendance' => [$enrollment->id => ['status' => AttendanceStatus::Late->value]],
+        ]);
+
+        $url = URL::temporarySignedRoute(
+            'peserta.sessions.checkin',
+            now()->addHours(4),
+            ['session' => $session->id],
+        );
+
+        $this->actingAs($enrollment->participant()->firstOrFail())->get($url);
+
+        $this->assertSame(AttendanceStatus::Late, Attendance::firstOrFail()->status);
+    }
+
+    #[Test]
+    public function check_in_oleh_bukan_peserta_batch_ditolak(): void
+    {
+        [, , $session] = $this->assignedBatch();
+
+        $url = URL::temporarySignedRoute(
+            'peserta.sessions.checkin',
+            now()->addHours(4),
+            ['session' => $session->id],
+        );
+
+        $this->actingAs(User::factory()->participant()->create())
+            ->get($url)
+            ->assertSessionHasErrors('checkin');
+
+        $this->assertSame(0, Attendance::count());
+    }
+}

@@ -37,8 +37,4 @@ Route::middleware(['web', 'auth', 'verified'])->group(function (): void {
             Route::delete('perusahaan/{company:id}', [CompanyController::class, 'destroy'])->name('companies.destroy');
         });
 
-    Route::middleware('role:mentor')
-        ->get('mentor', fn () => inertia('mentor/dashboard'))
-        ->name('mentor.dashboard');
-
 });
