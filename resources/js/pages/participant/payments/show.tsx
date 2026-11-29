@@ -12,7 +12,7 @@ import {
     User,
     Wallet,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
 import InputError from '@/components/input-error';
@@ -21,6 +21,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { InfoPill } from '@/components/public/info-pill';
+import { reportConversion } from '@/lib/conversion';
 import { formatDate, formatRupiah } from '@/lib/format';
 import { PAYMENT_TONE, REVIEW_TONE, layout, surface, text } from '@/lib/theme';
 import * as proof from '@/routes/peserta/payments/proof';
@@ -72,6 +73,20 @@ export default function PaymentShow({ payment, instruction }: Props) {
     const [copied, setCopied] = useState<string | null>(null);
     const isPaid = payment.status === 'paid';
     const canUpload = !isPaid && !payment.isExpired;
+
+    // Tagihan yang sudah lunas dilaporkan sebagai konversi kirim.id.
+    // Nomor invoice dipakai sebagai penanda pesanan, jadi membuka halaman
+    // ini berulang kali tidak menambah angka penjualan.
+    useEffect(() => {
+        if (!isPaid) {
+            return;
+        }
+
+        reportConversion({
+            amount: Number(payment.totalAmount),
+            orderId: payment.invoiceNumber,
+        });
+    }, [isPaid, payment.totalAmount, payment.invoiceNumber]);
 
     const copy = async (label: string, value: string) => {
         try {

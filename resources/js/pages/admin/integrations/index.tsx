@@ -7,6 +7,7 @@ import {
     MailCheck,
     Plug,
     ShieldCheck,
+    TrendingUp,
 } from 'lucide-react';
 import { useState } from 'react';
 import { StatusBadge } from '@/components/admin/data-table';
@@ -411,6 +412,76 @@ export default function Integrations({
                                         HMAC-SHA256 memakai secret di atas, dan
                                         ditolak bila tanda tangannya tidak
                                         cocok.
+                                    </p>
+                                </div>
+                            </section>
+
+                            <section
+                                className={`${surface.card} space-y-4 p-5`}
+                            >
+                                <div className="flex items-center gap-2">
+                                    <TrendingUp
+                                        className="size-4 text-muted-foreground"
+                                        aria-hidden
+                                    />
+                                    <h2 className={text.sectionTitle}>
+                                        Pelacakan Konversi
+                                    </h2>
+                                </div>
+
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                    <TextField
+                                        name="integration[kirim][tracking_key]"
+                                        label="Kode pelacakan"
+                                        defaultValue={
+                                            settings[
+                                                'integration.kirim.tracking_key'
+                                            ]
+                                        }
+                                        error={
+                                            formErrors[
+                                                'integration.kirim.tracking_key'
+                                            ]
+                                        }
+                                    />
+                                    <TextField
+                                        name="integration[kirim][tracking_domain]"
+                                        label="Domain (opsional)"
+                                        defaultValue={
+                                            settings[
+                                                'integration.kirim.tracking_domain'
+                                            ]
+                                        }
+                                        error={
+                                            formErrors[
+                                                'integration.kirim.tracking_domain'
+                                            ]
+                                        }
+                                    />
+                                </div>
+
+                                <div className="rounded-lg border bg-muted/40 p-4">
+                                    <p className="text-xs text-muted-foreground">
+                                        Salin kode <code>kt_…</code> dari
+                                        kirim.id &rarr; Pengaturan &rarr;
+                                        Pelacakan Konversi, lalu tempel di sini.
+                                        Aplikasi yang menyusun sendiri tag
+                                        skripnya, jadi jangan menempelkan
+                                        potongan <code>&lt;script&gt;</code>{' '}
+                                        utuh. Isi kolom domain hanya bila situs
+                                        dipakai lintas subdomain, misalnya{' '}
+                                        <code>.academykita.co.id</code>.
+                                    </p>
+                                    <p className="mt-2 text-xs text-muted-foreground">
+                                        Yang terlacak adalah klik dari kampanye
+                                        pemasaran yang Anda kirim lewat panel
+                                        kirim.id. Email aplikasi ini —
+                                        pendaftaran, tagihan, pengingat —
+                                        dikirim sebagai transactional dan
+                                        sengaja tidak dilacak. Pelunasan
+                                        dilaporkan otomatis sebagai konversi,
+                                        memakai nomor invoice sebagai penanda
+                                        pesanan.
                                     </p>
                                 </div>
                             </section>

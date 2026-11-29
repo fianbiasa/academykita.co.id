@@ -13,6 +13,7 @@ use App\Modules\Billing\Actions\CreatePayment;
 use App\Modules\Billing\Contracts\PaymentCreator;
 use App\Modules\Billing\Events\PaymentSucceeded;
 use App\Modules\Billing\Listeners\MarkInvoicePaidAtProvider;
+use App\Modules\Billing\Listeners\ReportConversionToProvider;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
@@ -31,6 +32,7 @@ class BillingServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
 
         Event::listen(PaymentSucceeded::class, MarkInvoicePaidAtProvider::class);
+        Event::listen(PaymentSucceeded::class, ReportConversionToProvider::class);
 
         $this->loadRoutes();
     }

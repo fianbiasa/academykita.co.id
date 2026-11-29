@@ -68,6 +68,8 @@ Email, invoice, dan notifikasi dorong dikirim lewat [kirim.id](https://panduan.k
 
 Tanpa kunci API, aplikasi tetap berjalan penuh: implementasi pengganti yang kosong dipakai, dan seluruh pengujian tidak pernah menyentuh layanan luar.
 
+Pelacakan konversi kirim.id juga diatur dari halaman yang sama: Owner menempel kode `kt_…`, dan aplikasi yang menyusun sendiri tag skripnya — kolom pengaturan sengaja tidak menerima potongan `<script>`. Yang terukur adalah kampanye pemasaran yang dikirim dari panel kirim.id; email aplikasi ini dikirim sebagai `transactional` dan menurut dokumentasi kirim.id memang tidak dilacak sama sekali.
+
 ## Dokumentasi
 
 | Berkas                                   | Isi                                                      |

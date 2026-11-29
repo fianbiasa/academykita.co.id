@@ -41,6 +41,20 @@
 
         @fonts
 
+        {{--
+            Pelacakan konversi kirim.id. Kuncinya diisi lewat /admin/integrasi,
+            dan hanya kuncinya — bukan potongan HTML — yang disimpan, sehingga
+            kolom pengaturan tidak bisa dipakai menyuntikkan skrip lain.
+        --}}
+        @if (! empty($kirimTrackingKey))
+            <script
+                src="{{ $kirimTrackingScript }}"
+                data-key="{{ $kirimTrackingKey }}"
+                @if (! empty($kirimTrackingDomain)) data-domain="{{ $kirimTrackingDomain }}" @endif
+                async
+            ></script>
+        @endif
+
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
         <x-inertia::head>

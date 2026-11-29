@@ -48,6 +48,8 @@ class IntegrationController
         'integration.kirim.from_name',
         'integration.kirim.reply_to',
         'integration.kirim.notif_site',
+        'integration.kirim.tracking_key',
+        'integration.kirim.tracking_domain',
     ];
 
     public function __construct(
@@ -82,14 +84,20 @@ class IntegrationController
             'integration.kirim.from_name' => ['nullable', 'string', 'max:100'],
             'integration.kirim.reply_to' => ['nullable', 'email:rfc', 'max:180'],
             'integration.kirim.notif_site' => ['nullable', 'string', 'max:64'],
+            'integration.kirim.tracking_key' => ['nullable', 'string', 'regex:/^kt_[A-Za-z0-9_-]{4,64}$/'],
+            'integration.kirim.tracking_domain' => ['nullable', 'string', 'regex:/^\\.?[A-Za-z0-9][A-Za-z0-9.-]{1,98}[A-Za-z0-9]$/'],
         ], [
             'integration.kirim.api_key.regex' => 'Kunci API harus berformat api_kirim diikuti 32 huruf atau angka.',
+            'integration.kirim.tracking_key.regex' => 'Kode pelacakan harus berformat kt_ diikuti huruf atau angka. Salin dari kirim.id → Pengaturan → Pelacakan Konversi.',
+            'integration.kirim.tracking_domain.regex' => 'Domain pelacakan hanya boleh berisi nama domain, misalnya .academykita.co.id.',
         ], [
             'integration.kirim.api_key' => 'kunci API',
             'integration.kirim.sending_domain_id' => 'ID domain pengirim',
             'integration.kirim.from_email' => 'email pengirim',
             'integration.kirim.reply_to' => 'email balasan',
             'integration.kirim.notif_site' => 'kode situs notifikasi',
+            'integration.kirim.tracking_key' => 'kode pelacakan konversi',
+            'integration.kirim.tracking_domain' => 'domain pelacakan',
         ]);
 
         foreach (self::PLAIN_FIELDS as $key) {

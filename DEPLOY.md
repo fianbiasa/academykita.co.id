@@ -122,6 +122,7 @@ Kunci API kirim.id **tidak** diisi lewat `.env`. Nilainya disimpan terenkripsi d
 2. Isi kunci API, ID domain pengirim, dan email pengirim.
 3. Tekan **Uji Koneksi** — tidak memotong kuota.
 4. Tekan **Daftarkan Webhook** pada bagian Status Pengiriman Email. Secret-nya hanya ditampilkan sekali oleh kirim.id dan langsung disimpan aplikasi, jadi jangan mendaftarkannya lewat dasbor kirim.id.
+5. Bila kirim.id dipakai untuk kampanye pemasaran: aktifkan **Pelacakan Konversi** di panel kirim.id, lalu tempel kode `kt_…` miliknya pada bagian Pelacakan Konversi. Cukup kodenya — aplikasi yang menyusun tag skripnya sendiri.
 
 Domain pengirim harus berstatus `active` di kirim.id, yang menuntut penyiapan DNS lebih dulu.
 

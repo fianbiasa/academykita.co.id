@@ -108,6 +108,8 @@ class SettingSeeder extends Seeder
             ['integration', 'integration.kirim.email_webhook_secret', '', 'string', 'Secret webhook email'],
             ['integration', 'integration.kirim.email_webhook_id', '', 'string', 'ID webhook email di kirim.id'],
             ['integration', 'integration.kirim.invoice_enabled', '0', 'boolean', 'Terbitkan invoice di kirim.id'],
+            ['integration', 'integration.kirim.tracking_key', '', 'string', 'Kode pelacakan konversi'],
+            ['integration', 'integration.kirim.tracking_domain', '', 'string', 'Domain pelacakan konversi'],
 
             // SEO
             ['seo', 'seo.title', 'KITA — Pelatihan & Uji Kompetensi K3 Bersertifikat', 'string', 'Judul situs'],
