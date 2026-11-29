@@ -86,28 +86,42 @@ export default function CourseBuilder({
         setDirty(false);
     }, [modules]);
 
-    const apply = (next: ModuleData[]) => {
-        setOrder(next);
+    /*
+     * Perubahan urutan selalu dihitung dari keadaan sebelumnya, bukan dari
+     * `order` yang tertangkap closure render. Dua penekanan tombol yang
+     * jatuh pada tick yang sama — mudah terjadi pada klik cepat — akan
+     * sama-sama membaca keadaan lama, dan yang terakhir menimpa yang
+     * pertama tanpa jejak apa pun di layar.
+     */
+    const apply = (updater: (prev: ModuleData[]) => ModuleData[]) => {
+        setOrder(updater);
         setDirty(true);
     };
 
     const moveModule = (from: number, to: number) =>
-        apply(move(order, from, to));
+        apply((prev) => move(prev, from, to));
 
     const moveLesson = (
         fromModule: number,
         fromLesson: number,
         toModule: number,
         toLesson: number,
-    ) => {
-        const next = order.map((module) => ({
-            ...module,
-            lessons: [...module.lessons],
-        }));
-        const [item] = next[fromModule].lessons.splice(fromLesson, 1);
-        next[toModule].lessons.splice(toLesson, 0, item);
-        apply(next);
-    };
+    ) =>
+        apply((prev) => {
+            const next = prev.map((module) => ({
+                ...module,
+                lessons: [...module.lessons],
+            }));
+            const [item] = next[fromModule].lessons.splice(fromLesson, 1);
+
+            if (item === undefined) {
+                return prev;
+            }
+
+            next[toModule].lessons.splice(toLesson, 0, item);
+
+            return next;
+        });
 
     const saveOrder = () =>
         router.put(

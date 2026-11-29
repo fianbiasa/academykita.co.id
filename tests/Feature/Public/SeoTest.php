@@ -41,7 +41,21 @@ class SeoTest extends TestCase
     {
         $response = $this->get('/')->assertOk();
 
-        $response->assertSee('<title data-inertia>'.e((string) setting('seo.title')), false);
+        /*
+         * Judulnya dibandingkan setelah entitas HTML dipulihkan, bukan apa
+         * adanya. Server dev Vite mengaktifkan SSR Inertia, sehingga tag
+         * <head> dirender React dan lolos-escape-nya berbeda dari Blade.
+         * Yang harus sama di kedua mode adalah teksnya.
+         */
+        $html = (string) $response->getContent();
+
+        $this->assertMatchesRegularExpression('/<title[^>]*>(.+?)<\/title>/s', $html);
+        preg_match('/<title[^>]*>(.+?)<\/title>/s', $html, $cocok);
+
+        $this->assertSame(
+            (string) setting('seo.title'),
+            html_entity_decode($cocok[1], ENT_QUOTES | ENT_HTML5),
+        );
         $response->assertSee('name="description"', false);
         $response->assertSee('rel="canonical" href="'.url('/').'"', false);
     }

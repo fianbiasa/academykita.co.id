@@ -187,6 +187,14 @@ class Enrollment extends Model implements Invoiceable
     }
 
     /**
+     * @return HasMany<Attendance, $this>
+     */
+    public function attendances(): HasMany
+    {
+        return $this->hasMany(Attendance::class);
+    }
+
+    /**
      * Skema pelatihan yang diikuti, lewat batch-nya.
      *
      * Disediakan di sini agar modul lain — Learning, misalnya — tidak perlu

@@ -9,6 +9,7 @@
 
 namespace App\Http\Controllers\Mentor;
 
+use App\Http\Controllers\Mentor\Concerns\AuthorizesTeaching;
 use App\Modules\Learning\Models\QuizAttempt;
 use App\Modules\Scheduling\Models\Batch;
 use App\Modules\Scheduling\Models\BatchSession;
@@ -17,6 +18,8 @@ use Inertia\Response;
 
 class DashboardController
 {
+    use AuthorizesTeaching;
+
     public function __invoke(Request $request): Response
     {
         $mentorId = $request->user()->id;
@@ -45,12 +48,16 @@ class DashboardController
             ])->all(),
             'batchCount' => $batchIds->count(),
             /*
-             * Esai yang menunggu penilaian. `is_correct` yang null adalah
-             * penandanya — lihat mesin kuis.
+             * Esai yang menunggu penilaian, dibatasi pada kelas yang
+             * diampu mentor ini. Tanpa pembatasan itu angkanya menghitung
+             * seluruh percobaan di sistem: mentor melihat "12 menunggu"
+             * lalu membuka antrean yang kosong, dan jumlah pekerjaan
+             * mentor lain ikut terbaca.
              */
             'awaitingGrading' => QuizAttempt::query()
                 ->whereNotNull('submitted_at')
                 ->whereHas('answers', fn ($q) => $q->whereNull('is_correct'))
+                ->whereHas('quiz', fn ($q) => $q->whereIn('course_id', $this->taughtCourseIds($request->user())))
                 ->count(),
         ]);
     }

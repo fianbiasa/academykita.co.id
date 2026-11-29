@@ -25,6 +25,7 @@ import {
     surface,
     text,
 } from '@/lib/theme';
+import { material as sessionMaterial } from '@/routes/peserta/sessions';
 import { cancel, proceed } from '@/routes/peserta/enrollments';
 import {
     destroy as destroyDocument,
@@ -43,6 +44,21 @@ interface Document {
     statusLabel: string;
     rejectionReason: string | null;
     url: string;
+}
+
+interface SessionRow {
+    id: number;
+    title: string;
+    date: string;
+    startTime: string;
+    endTime: string;
+    type: string;
+    mentorName: string | null;
+    room: string | null;
+    onlineMeetingUrl: string | null;
+    description: string | null;
+    hasMaterial: boolean;
+    attendanceLabel: string | null;
 }
 
 interface Props {
@@ -65,6 +81,8 @@ interface Props {
             address: string | null;
             deliveryMode: string;
         };
+        sessions: SessionRow[];
+        attendance: { present: number; counted: number; percent: number };
         documents: Document[];
         missingDocuments: { type: string; label: string }[];
         documentsComplete: boolean;
@@ -338,6 +356,87 @@ export default function EnrollmentShow({ enrollment, documentTypes }: Props) {
                                     </Form>
                                 )}
                         </section>
+
+                        {enrollment.sessions.length > 0 && (
+                            <section className={`${surface.card} p-5`}>
+                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                    <h2 className={text.sectionTitle}>
+                                        Jadwal Sesi
+                                    </h2>
+                                    <span className="text-xs text-muted-foreground">
+                                        Kehadiran{' '}
+                                        {enrollment.attendance.percent}% (
+                                        {enrollment.attendance.present}/
+                                        {enrollment.attendance.counted})
+                                    </span>
+                                </div>
+
+                                <ul className="mt-3 divide-y">
+                                    {enrollment.sessions.map((session) => (
+                                        <li key={session.id} className="py-3">
+                                            <div className="flex flex-wrap items-center gap-3">
+                                                <span className="w-24 shrink-0 text-xs text-muted-foreground">
+                                                    {session.date}
+                                                </span>
+                                                <span className="min-w-0 flex-1 text-sm font-medium">
+                                                    {session.title}
+                                                </span>
+                                                {session.attendanceLabel && (
+                                                    <span className="rounded-full bg-muted px-2 py-0.5 text-xs">
+                                                        {
+                                                            session.attendanceLabel
+                                                        }
+                                                    </span>
+                                                )}
+                                            </div>
+
+                                            <p className="mt-1 text-xs text-muted-foreground">
+                                                {session.startTime}–
+                                                {session.endTime} ·{' '}
+                                                {session.type}
+                                                {session.mentorName &&
+                                                    ` · ${session.mentorName}`}
+                                                {session.room &&
+                                                    ` · ${session.room}`}
+                                            </p>
+
+                                            {session.description && (
+                                                <p className="mt-1 text-xs whitespace-pre-wrap text-muted-foreground">
+                                                    {session.description}
+                                                </p>
+                                            )}
+
+                                            <div className="mt-2 flex flex-wrap gap-3 text-xs">
+                                                {session.onlineMeetingUrl && (
+                                                    <a
+                                                        href={
+                                                            session.onlineMeetingUrl
+                                                        }
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="hover:underline"
+                                                    >
+                                                        Tautan meeting
+                                                    </a>
+                                                )}
+                                                {session.hasMaterial && (
+                                                    <a
+                                                        href={
+                                                            sessionMaterial(
+                                                                session.id,
+                                                            ).url
+                                                        }
+                                                        className="hover:underline"
+                                                    >
+                                                        Unduh materi
+                                                    </a>
+                                                )}
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </section>
+                        )}
 
                         <section className={`${surface.card} p-5`}>
                             <h2 className={text.sectionTitle}>

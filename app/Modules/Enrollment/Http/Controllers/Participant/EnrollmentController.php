@@ -16,7 +16,9 @@ use App\Modules\Enrollment\Enums\DocumentType;
 use App\Modules\Enrollment\Enums\EnrollmentStatus;
 use App\Modules\Enrollment\Models\Enrollment;
 use App\Modules\Enrollment\Models\EnrollmentDocument;
+use App\Modules\Enrollment\Services\AttendanceSummary;
 use App\Modules\Scheduling\Models\Batch;
+use App\Modules\Scheduling\Models\BatchSession;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -29,6 +31,7 @@ class EnrollmentController
     public function __construct(
         private readonly EnrollmentCreator $creator,
         private readonly PaymentCreator $payments,
+        private readonly AttendanceSummary $attendance,
     ) {}
 
     public function index(Request $request): Response
@@ -76,7 +79,9 @@ class EnrollmentController
     {
         Gate::authorize('view', $enrollment);
 
-        $enrollment->load(['batch.scheme', 'documents']);
+        $enrollment->load(['batch.scheme', 'batch.sessions.mentor:id,name', 'documents', 'attendances']);
+
+        $attendanceBySession = $enrollment->attendances->keyBy('batch_session_id');
 
         $payment = Payment::where('payable_type', $enrollment->getMorphClass())
             ->where('payable_id', $enrollment->getKey())
@@ -103,6 +108,27 @@ class EnrollmentController
                     'address' => $enrollment->batch->address,
                     'deliveryMode' => $enrollment->batch->delivery_mode->label(),
                 ],
+                /*
+                 * Jadwal sesi beserta materi dan kehadiran. FITUR B6
+                 * menjanjikan ketiganya terlihat peserta; sebelum ini hanya
+                 * sisi mentor yang tersambung, sehingga materi yang sudah
+                 * diunggah tidak pernah sampai ke siapa pun.
+                 */
+                'sessions' => $enrollment->batch->sessions->map(fn (BatchSession $session): array => [
+                    'id' => $session->id,
+                    'title' => $session->title,
+                    'date' => $session->session_date->toDateString(),
+                    'startTime' => $session->start_time,
+                    'endTime' => $session->end_time,
+                    'type' => $session->type->label(),
+                    'mentorName' => $session->mentor?->name,
+                    'room' => $session->room,
+                    'onlineMeetingUrl' => $session->online_meeting_url,
+                    'description' => $session->description,
+                    'hasMaterial' => $session->material_path !== null,
+                    'attendanceLabel' => $attendanceBySession->get($session->id)?->status->label(),
+                ])->all(),
+                'attendance' => $this->attendance->forEnrollment($enrollment),
                 'documents' => $enrollment->documents
                     ->map(fn (EnrollmentDocument $doc): array => [
                         'id' => $doc->id,

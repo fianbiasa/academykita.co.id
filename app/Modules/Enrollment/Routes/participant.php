@@ -11,6 +11,7 @@ use App\Modules\Enrollment\Http\Controllers\Participant\DashboardController;
 use App\Modules\Enrollment\Http\Controllers\Participant\DocumentController;
 use App\Modules\Enrollment\Http\Controllers\Participant\DocumentFileController;
 use App\Modules\Enrollment\Http\Controllers\Participant\EnrollmentController;
+use App\Modules\Enrollment\Http\Controllers\Participant\SessionMaterialController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -29,6 +30,9 @@ Route::middleware(['web', 'auth', 'verified', 'role:participant'])
     ->name('peserta.')
     ->group(function (): void {
         Route::get('/', DashboardController::class)->name('dashboard');
+
+        Route::get('sesi/{session:id}/materi', SessionMaterialController::class)
+            ->name('sessions.material');
 
         Route::get('pendaftaran', [EnrollmentController::class, 'index'])->name('enrollments.index');
         Route::get('pendaftaran/{enrollment}', [EnrollmentController::class, 'show'])->name('enrollments.show');

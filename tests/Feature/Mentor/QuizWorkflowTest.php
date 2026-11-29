@@ -291,6 +291,39 @@ class QuizWorkflowTest extends TestCase
         $this->assertTrue($attempt->fresh()?->is_passed);
     }
 
+    /**
+     * Tanpa pembatasan, angkanya menghitung seluruh percobaan di sistem:
+     * mentor melihat angka yang bukan pekerjaannya, lalu membuka antrean
+     * yang kosong.
+     */
+    #[Test]
+    public function hitungan_menunggu_penilaian_hanya_kelas_yang_diampu(): void
+    {
+        [$mentor, $course] = $this->taughtQuiz();
+
+        // Percobaan pada kelas yang TIDAK diampu mentor ini.
+        $asing = Quiz::factory()->create();
+        $essayAsing = Question::factory()->essay()->create(['quiz_id' => $asing->id]);
+        QuizAnswer::create([
+            'quiz_attempt_id' => QuizAttempt::create([
+                'quiz_id' => $asing->id,
+                'user_id' => User::factory()->participant()->create()->id,
+                'attempt_number' => 1,
+                'started_at' => now(),
+                'submitted_at' => now(),
+            ])->id,
+            'question_id' => $essayAsing->id,
+            'is_correct' => null,
+        ]);
+
+        $this->actingAs($mentor)
+            ->get('/mentor')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page): Assert => $page->where('awaitingGrading', 0));
+
+        $this->assertNotNull($course);
+    }
+
     #[Test]
     public function mentor_lain_tidak_dapat_menilai_jawaban_kelas_yang_bukan_tugasnya(): void
     {

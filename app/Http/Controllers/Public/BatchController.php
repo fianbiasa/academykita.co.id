@@ -14,6 +14,7 @@ use App\Modules\Platform\Support\PageMeta;
 use App\Modules\Scheduling\Models\Batch;
 use App\Modules\Scheduling\Models\BatchSession;
 use App\Modules\Shared\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -36,10 +37,18 @@ class BatchController
                 fn ($f) => $f->where('slug', $slug),
             ))
             ->when($filters['metode'] ?? null, fn ($q, $mode) => $q->where('delivery_mode', $mode))
-            ->when($filters['bulan'] ?? null, fn ($q, $month) => $q->whereRaw(
-                "strftime('%Y-%m', start_date) = ?",
-                [$month],
-            ))
+            /*
+             * Rentang tanggal, bukan fungsi tanggal basis data.
+             * `strftime` yang dipakai sebelumnya hanya ada di SQLite:
+             * penyaringan ini berjalan mulus di mesin pengembang dan
+             * membalas galat 500 di produksi yang memakai MariaDB.
+             * Dijaga PortableSqlGuardTest agar tidak terulang.
+             */
+            ->when($filters['bulan'] ?? null, function ($q, string $month): void {
+                $start = CarbonImmutable::createFromFormat('Y-m', $month)->startOfMonth();
+
+                $q->whereBetween('start_date', [$start, $start->endOfMonth()]);
+            })
             ->paginate(15)
             ->withQueryString()
             ->through(fn (Batch $batch): array => [

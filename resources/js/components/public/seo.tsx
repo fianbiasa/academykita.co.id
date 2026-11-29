@@ -107,9 +107,17 @@ export function Seo() {
                     key={index}
                     head-key={`schema:${index}`}
                     type="application/ld+json"
-                    // Nilainya berasal dari server, bukan dari pengguna, dan
-                    // JSON.stringify tidak dapat menghasilkan </script>.
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+                    /*
+                     * Setiap "<" diloloskan, menyamai JSON_HEX_TAG yang
+                     * dipakai sisi Blade. Nilainya memang berasal dari
+                     * server, tetapi sebagiannya diketik staf — judul
+                     * kelas, pertanyaan FAQ — dan satu "</script>" di sana
+                     * menutup blok ini lebih awal, lalu sisanya dieksekusi
+                     * peramban sebagai skrip.
+                     */
+                    dangerouslySetInnerHTML={{
+                        __html: JSON.stringify(schema).replace(/</g, '\\u003C'),
+                    }}
                 />
             ))}
         </Head>

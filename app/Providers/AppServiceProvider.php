@@ -10,6 +10,7 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Vite;
@@ -46,6 +47,18 @@ class AppServiceProvider extends ServiceProvider
         DB::prohibitDestructiveCommands(
             app()->isProduction(),
         );
+
+        /*
+         * Relasi yang dimuat malas melempar galat di luar produksi.
+         *
+         * Kueri N+1 tidak pernah menggagalkan apa pun — halaman tetap
+         * tampil, hanya lebih lambat seiring bertambahnya baris — sehingga
+         * ia lolos dari setiap tes sampai seseorang membuka halaman daftar
+         * yang sudah berisi ribuan data. Di produksi penjagaannya dimatikan:
+         * relasi yang terlewat lebih baik lambat daripada menampilkan galat
+         * kepada peserta.
+         */
+        Model::preventLazyLoading(! app()->isProduction());
 
         Password::defaults(fn (): ?Password => app()->isProduction()
             ? Password::min(12)

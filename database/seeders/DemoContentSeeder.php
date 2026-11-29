@@ -18,11 +18,29 @@ use App\Modules\Content\Models\PostCategory;
 use App\Modules\Content\Models\Tag;
 use App\Modules\Content\Models\Testimonial;
 use App\Modules\Corporate\Models\Company;
+use App\Modules\Enrollment\Enums\EnrollmentSource;
+use App\Modules\Enrollment\Enums\EnrollmentStatus;
+use App\Modules\Enrollment\Models\Enrollment;
+use App\Modules\Learning\Enums\CourseAccessType;
+use App\Modules\Learning\Enums\CourseLevel;
+use App\Modules\Learning\Enums\LessonType;
+use App\Modules\Learning\Enums\QuestionType;
+use App\Modules\Learning\Enums\QuizType;
+use App\Modules\Learning\Enums\VideoProvider;
+use App\Modules\Learning\Models\Course;
+use App\Modules\Learning\Models\CourseEnrollment;
+use App\Modules\Learning\Models\CourseModule;
+use App\Modules\Learning\Models\Lesson;
+use App\Modules\Learning\Models\Question;
+use App\Modules\Learning\Models\QuestionOption;
+use App\Modules\Learning\Models\Quiz;
 use App\Modules\Scheduling\Enums\BatchStatus;
 use App\Modules\Scheduling\Models\Batch;
+use App\Modules\Scheduling\Models\BatchSession;
 use App\Modules\Shared\Enums\UserRole;
 use App\Modules\Shared\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -45,6 +63,8 @@ class DemoContentSeeder extends Seeder
         }
 
         $this->seedBatches();
+        $this->seedCourses();
+        $this->seedParticipant();
         $this->seedBlog();
         $this->seedFaqs();
         $this->seedPages();
@@ -73,6 +93,184 @@ class DemoContentSeeder extends Seeder
                 'code' => 'INHOUSE-2026-01',
                 'company_id' => Company::factory()->create()->id,
             ]);
+    }
+
+    /**
+     * Satu kelas online berisi, lengkap dengan kuisnya.
+     *
+     * Tanpa ini, seluruh permukaan F3 — penyusun kelas, pemutar pelajaran,
+     * mode berurutan, pengerjaan kuis — tidak dapat dicoba sama sekali di
+     * mesin pengembang: halamannya ada, isinya tidak.
+     */
+    private function seedCourses(): void
+    {
+        $scheme = TrainingScheme::published()->first();
+
+        if ($scheme === null) {
+            return;
+        }
+
+        $course = Course::create([
+            'training_scheme_id' => $scheme->id,
+            'title' => 'Dasar-Dasar K3 untuk Peserta Baru',
+            'slug' => 'dasar-dasar-k3',
+            'summary' => 'Pengantar keselamatan dan kesehatan kerja sebelum mengikuti pelatihan tatap muka.',
+            'description' => '<p>Kelas pengantar yang membahas istilah, regulasi, dan kebiasaan dasar K3.</p>',
+            'level' => CourseLevel::Dasar,
+            'estimated_minutes' => 120,
+            'access_type' => CourseAccessType::EnrolledOnly,
+            'passing_score' => 70,
+            'requires_sequential' => true,
+            'is_published' => true,
+        ]);
+
+        $modules = [
+            'Pengantar' => [
+                ['Mengapa K3 Penting', LessonType::Text, true],
+                ['Istilah dan Regulasi', LessonType::Text, false],
+            ],
+            'Penerapan' => [
+                ['Alat Pelindung Diri', LessonType::Video, false],
+                ['Identifikasi Bahaya di Lapangan', LessonType::Text, false],
+            ],
+        ];
+
+        $moduleOrder = 0;
+
+        foreach ($modules as $moduleTitle => $lessons) {
+            $module = CourseModule::create([
+                'course_id' => $course->id,
+                'title' => $moduleTitle,
+                'sort_order' => $moduleOrder++,
+            ]);
+
+            foreach ($lessons as $position => $lesson) {
+                [$name, $type, $isPreview] = $lesson;
+
+                $isVideo = $type === LessonType::Video;
+
+                Lesson::create([
+                    'course_module_id' => $module->id,
+                    'title' => $name,
+                    'slug' => Str::slug($name),
+                    'type' => $type,
+                    'content' => $isVideo ? null : '<p>Materi '.$name.' akan diisi tim KITA.</p>',
+                    'video_provider' => $isVideo ? VideoProvider::Youtube : null,
+                    'video_url' => $isVideo ? 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' : null,
+                    'duration_seconds' => $isVideo ? 480 : null,
+                    'is_preview' => $isPreview,
+                    'sort_order' => $position,
+                ]);
+            }
+        }
+
+        $quiz = Quiz::create([
+            'course_id' => $course->id,
+            'title' => 'Pre-Test Dasar K3',
+            'type' => QuizType::PreTest,
+            'description' => 'Mengukur pemahaman awal sebelum pelatihan dimulai.',
+            'passing_score' => 70,
+            'duration_minutes' => 15,
+            'max_attempts' => 2,
+            'shuffle_questions' => true,
+            'show_correct_answers' => false,
+            'is_published' => true,
+        ]);
+
+        $questions = [
+            ['Apa kepanjangan APD?', ['Alat Pelindung Diri', 'Alat Pemadam Darurat', 'Alat Pendukung Divisi']],
+            ['Warna rambu larangan pada umumnya adalah?', ['Merah', 'Hijau', 'Biru']],
+        ];
+
+        foreach ($questions as $order => [$text, $options]) {
+            $question = Question::create([
+                'quiz_id' => $quiz->id,
+                'type' => QuestionType::SingleChoice,
+                'text' => $text,
+                'score' => 1,
+                'sort_order' => $order,
+            ]);
+
+            foreach ($options as $index => $option) {
+                QuestionOption::create([
+                    'question_id' => $question->id,
+                    'text' => $option,
+                    'is_correct' => $index === 0,
+                    'sort_order' => $index,
+                ]);
+            }
+        }
+
+        Question::create([
+            'quiz_id' => $quiz->id,
+            'type' => QuestionType::Essay,
+            'text' => 'Sebutkan satu bahaya di tempat kerja Anda dan cara mengendalikannya.',
+            'score' => 5,
+            'sort_order' => 2,
+        ]);
+    }
+
+    /**
+     * Satu peserta contoh yang benar-benar terdaftar.
+     *
+     * Tanpa ini, seluruh sisi peserta — Kelas Saya, pemutar pelajaran,
+     * pengerjaan kuis, presensi — tidak dapat dibuka sama sekali di mesin
+     * pengembang: tidak ada akun yang memenuhi syarat masuk ke sana.
+     * Mentor juga ditugaskan ke batch yang sama agar area mentor berisi.
+     */
+    private function seedParticipant(): void
+    {
+        $batch = Batch::whereNull('company_id')->first();
+        $course = Course::first();
+
+        if ($batch === null) {
+            return;
+        }
+
+        $participant = User::updateOrCreate(
+            ['email' => 'peserta@contoh.test'],
+            [
+                'name' => 'Peserta Contoh',
+                'password' => Hash::make('KataSandi#2026'),
+                'role' => UserRole::Participant,
+                'is_active' => true,
+            ],
+        );
+
+        $participant->markEmailAsVerified();
+
+        $mentor = User::where('role', UserRole::Mentor)->first();
+
+        if ($mentor !== null && ! $batch->mentors()->whereKey($mentor->id)->exists()) {
+            $batch->mentors()->attach($mentor->id);
+        }
+
+        BatchSession::factory()->create([
+            'batch_id' => $batch->id,
+            'title' => 'Sesi 1 — Pengantar K3',
+            'session_date' => now()->toDateString(),
+            'mentor_id' => $mentor?->id,
+        ]);
+
+        $enrollment = Enrollment::updateOrCreate(
+            ['batch_id' => $batch->id, 'user_id' => $participant->id],
+            [
+                'registration_number' => 'REG-'.now()->year.'-900001',
+                'source' => EnrollmentSource::Public,
+                'status' => EnrollmentStatus::Verified,
+                'price' => $batch->price,
+                'discount_amount' => 0,
+                'total_amount' => $batch->price,
+                'verified_at' => now(),
+            ],
+        );
+
+        if ($course !== null) {
+            CourseEnrollment::updateOrCreate(
+                ['course_id' => $course->id, 'user_id' => $participant->id],
+                ['enrollment_id' => $enrollment->id, 'progress_percent' => 0],
+            );
+        }
     }
 
     private function seedBlog(): void
