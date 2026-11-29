@@ -4,7 +4,7 @@
 | ----------------------- | ------------------------------------- |
 | **Versi**               | 1.0                                   |
 | **Terakhir diperbarui** | 29 November 2026                      |
-| **Fase aktif**          | F2 — Pendaftaran & Pembayaran (32/45) |
+| **Fase aktif**          | F2 — Pendaftaran & Pembayaran (39/45) |
 
 **Legenda:** `[ ]` belum · `[~]` sedang dikerjakan · `[x]` selesai · `[!]` terblokir
 
@@ -18,12 +18,12 @@
 | ------ | ------------------------ | ---------------------------------------------------------------------------- | --------------- | ------------- |
 | **F0** | Fondasi                  | Kerangka modul, peran, layout, pengaturan, seeder data perusahaan & 17 skema | **Selesai**     | 26 / 27       |
 | **F1** | Web Publik               | Landing, katalog, jadwal, blog, kontak, inquiry korporat, admin dasar        | **Selesai**     | 45 / 45       |
-| **F2** | Pendaftaran & Pembayaran | Enrollment, berkas, pembayaran manual, invoice & notifikasi kirim.id         | Sedang berjalan | 32 / 45       |
+| **F2** | Pendaftaran & Pembayaran | Enrollment, berkas, pembayaran manual, invoice & notifikasi kirim.id         | Sedang berjalan | 39 / 45       |
 | **F3** | LMS                      | Course, modul, pelajaran, progres, kuis, presensi                            | Belum dimulai   | 0 / 32        |
 | **F4** | Sertifikat & Asesmen     | Asesmen, penerbitan sertifikat, verifikasi publik                            | Belum dimulai   | 0 / 22        |
 | **F5** | Event & Seminar          | Event, pendaftaran, tiket QR, check-in                                       | Belum dimulai   | 0 / 12        |
 | **F6** | Laporan & Penyempurnaan  | Dashboard eksekutif, laporan, audit log, dwibahasa                           | Belum dimulai   | 0 / 14        |
-|        |                          |                                                                              | **Total**       | **118 / 212** |
+|        |                          |                                                                              | **Total**       | **125 / 212** |
 
 ---
 
@@ -213,7 +213,7 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 - [x] Halaman verifikasi pembayaran untuk Staff
 - [x] Penomoran invoice otomatis (`INV-YYYY-NNNNNN`)
 - [x] Invoice resmi kirim.id terbit otomatis saat tagihan dibuat, ditandai lunas saat staf memverifikasi, tautan PDF tampil di halaman peserta
-- [ ] Kedaluwarsa pembayaran otomatis (job terjadwal)
+- [x] Kedaluwarsa pembayaran otomatis (job terjadwal tiap jam; tagihan yang menunggu verifikasi dikecualikan)
 
 ### Dashboard Peserta
 
@@ -225,25 +225,25 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 ### Admin
 
 - [x] Daftar & detail pendaftaran dengan filter
-- [ ] Pendaftaran manual oleh staff
-- [ ] Impor peserta massal via CSV (untuk in-house)
-- [ ] Manajemen perusahaan (baru ada antrean permintaan korporat, belum CRUD perusahaan)
+- [x] Pendaftaran manual oleh staff (akun peserta dibuatkan otomatis; boleh melebihi kuota dan setelah pendaftaran ditutup)
+- [x] Impor peserta massal via CSV (pemisah titik koma dan BOM dari Excel diterima; baris gagal dilaporkan tanpa membatalkan yang lain)
+- [x] Manajemen perusahaan (CRUD, pencarian, penghapusan ditolak bila masih menaungi pendaftaran)
 - [x] Ekspor daftar peserta per batch (CSV); daftar hadir menyusul di F3
 
 ### Notifikasi
 
 - [x] Notifikasi pendaftaran dibuat, berkas ditinjau, pembayaran diterima
 - [x] Pelacakan status pengiriman email lewat webhook kirim.id; pantulan dan laporan spam muncul sebagai peringatan di detail pendaftaran
-- [ ] Pengingat batas pembayaran & jadwal batch (job terjadwal)
+- [x] Pengingat batas pembayaran (H-1) & jadwal batch (H-3), masing-masing sekali per tagihan/pendaftaran
 
 ### Pengujian
 
-- [ ] **Tes konkurensi:** dua pendaftaran bersamaan pada kursi terakhir → hanya satu berhasil
+- [x] **Tes konkurensi:** kursi terakhir hanya direbut satu pendaftar. SQLite mengabaikan `lockForUpdate`, sehingga penguncian barisnya dijaga ConcurrencyGuardTest pada sumbernya
 - [ ] **Tes idempotensi:** callback ganda → pendaftaran hanya berubah sekali
 - [x] **Tes keamanan:** bukti transfer dengan nominal tidak cocok ditandai staf
 - [x] **Tes keamanan:** peserta A tidak bisa membuka berkas peserta B (403)
 - [x] **Tes keamanan:** URL berkas tanpa tanda tangan, kedaluwarsa, atau diakses tamu ditolak
-- [ ] Tes transisi status pendaftaran yang tidak sah ditolak
+- [x] Tes transisi status pendaftaran yang tidak sah ditolak
 
 ---
 

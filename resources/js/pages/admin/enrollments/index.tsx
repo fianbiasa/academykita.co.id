@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { ClipboardCheck, CreditCard, FileCheck2 } from 'lucide-react';
+import { ClipboardCheck, CreditCard, FileCheck2, UserPlus } from 'lucide-react';
 import { DataTable, StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
 import { Pagination } from '@/components/public/pagination';
@@ -9,6 +9,7 @@ import { formatDate, formatRupiah } from '@/lib/format';
 import { ENROLLMENT_TONE, layout, surface, text } from '@/lib/theme';
 import { index, show } from '@/routes/admin/enrollments';
 import { index as documentsIndex } from '@/routes/admin/documents';
+import { create as manualCreate } from '@/routes/admin/enrollments/manual';
 import type { Paginated } from '@/types/public';
 
 interface Row {
@@ -79,11 +80,20 @@ export default function EnrollmentAdminIndex({
             <div className={layout.page}>
                 <Flash />
 
-                <div>
-                    <h1 className={text.pageTitle}>Pendaftaran Peserta</h1>
-                    <p className={`mt-1 ${text.muted}`}>
-                        {enrollments.total} pendaftaran
-                    </p>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <h1 className={text.pageTitle}>Pendaftaran Peserta</h1>
+                        <p className={`mt-1 ${text.muted}`}>
+                            {enrollments.total} pendaftaran
+                        </p>
+                    </div>
+                    <Link
+                        href={manualCreate()}
+                        className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+                    >
+                        <UserPlus className="size-4" aria-hidden />
+                        Pendaftaran Manual
+                    </Link>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-3">

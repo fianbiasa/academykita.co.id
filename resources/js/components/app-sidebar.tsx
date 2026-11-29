@@ -4,6 +4,7 @@ import {
     CalendarDays,
     ClipboardList,
     FileCheck2,
+    Factory,
     GraduationCap,
     Inbox,
     LayoutGrid,
@@ -35,6 +36,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { index as batchesIndex } from '@/routes/admin/batches';
+import { index as companiesIndex } from '@/routes/admin/companies';
 import { index as adminDocumentsIndex } from '@/routes/admin/documents';
 import { index as adminEnrollmentsIndex } from '@/routes/admin/enrollments';
 import { index as faqsIndex } from '@/routes/admin/faqs';
@@ -82,6 +84,7 @@ const staffNavItems: NavItem[] = [
         icon: Receipt,
     },
     { title: 'Permintaan Korporat', href: inquiriesIndex(), icon: Building2 },
+    { title: 'Perusahaan', href: companiesIndex(), icon: Factory },
     { title: 'Artikel', href: postsIndex(), icon: Newspaper },
     { title: 'Kategori & Tag', href: taxonomyIndex(), icon: Tags },
     { title: 'Testimoni', href: testimonialsIndex(), icon: Quote },

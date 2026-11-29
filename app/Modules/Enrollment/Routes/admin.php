@@ -9,6 +9,7 @@
 
 use App\Modules\Enrollment\Http\Controllers\Admin\DocumentReviewController;
 use App\Modules\Enrollment\Http\Controllers\Admin\EnrollmentController;
+use App\Modules\Enrollment\Http\Controllers\Admin\ManualEnrollmentController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -20,6 +21,16 @@ Route::middleware(['web', 'auth', 'verified', 'role:owner,staff'])
     ->name('admin.')
     ->group(function (): void {
         Route::get('pendaftaran', [EnrollmentController::class, 'index'])->name('enrollments.index');
+
+        /*
+         * Didaftarkan sebelum 'pendaftaran/{enrollment}' karena URI statis
+         * harus menang atas parameter — kalau tidak, '/pendaftaran/manual'
+         * akan dicari sebagai nomor pendaftaran dan selalu 404.
+         */
+        Route::get('pendaftaran/manual', [ManualEnrollmentController::class, 'create'])->name('enrollments.manual.create');
+        Route::post('pendaftaran/manual', [ManualEnrollmentController::class, 'store'])->name('enrollments.manual.store');
+        Route::post('pendaftaran/impor', [ManualEnrollmentController::class, 'import'])->name('enrollments.manual.import');
+
         Route::get('pendaftaran/{enrollment}', [EnrollmentController::class, 'show'])->name('enrollments.show');
         Route::post('pendaftaran/{enrollment}/verifikasi', [EnrollmentController::class, 'verify'])->name('enrollments.verify');
         Route::post('pendaftaran/{enrollment}/batal', [EnrollmentController::class, 'cancel'])->name('enrollments.cancel');
