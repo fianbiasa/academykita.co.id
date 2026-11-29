@@ -41,6 +41,8 @@ class ConcurrencyGuardTest extends TestCase
         'app/Modules/Billing/Actions/VerifyManualPayment.php' => 'Payment',
         'app/Modules/Billing/Actions/RecordGatewayCallback.php' => 'Payment',
         'app/Modules/Billing/Jobs/SyncPaymentStatus.php' => 'Payment',
+        'app/Modules/Learning/Actions/StartQuizAttempt.php' => 'QuizAttempt',
+        'app/Modules/Learning/Actions/RecalculateCourseProgress.php' => 'CourseEnrollment',
     ];
 
     #[Test]

@@ -4,7 +4,7 @@
 | ----------------------- | ------------------------------- |
 | **Versi**               | 1.0                             |
 | **Terakhir diperbarui** | 29 November 2026                |
-| **Fase aktif**          | F3 — LMS / Kelas Online (12/33) |
+| **Fase aktif**          | F3 — LMS / Kelas Online (14/33) |
 
 **Legenda:** `[ ]` belum · `[~]` sedang dikerjakan · `[x]` selesai · `[!]` terblokir
 
@@ -19,11 +19,11 @@
 | **F0** | Fondasi                  | Kerangka modul, peran, layout, pengaturan, seeder data perusahaan & 17 skema | **Selesai**     | 26 / 27       |
 | **F1** | Web Publik               | Landing, katalog, jadwal, blog, kontak, inquiry korporat, admin dasar        | **Selesai**     | 45 / 45       |
 | **F2** | Pendaftaran & Pembayaran | Enrollment, berkas, pembayaran manual, invoice & notifikasi kirim.id         | **Selesai**     | 46 / 46       |
-| **F3** | LMS                      | Course, modul, pelajaran, progres, kuis, presensi                            | Sedang berjalan | 12 / 33       |
+| **F3** | LMS                      | Course, modul, pelajaran, progres, kuis, presensi                            | Sedang berjalan | 14 / 33       |
 | **F4** | Sertifikat & Asesmen     | Asesmen, penerbitan sertifikat, verifikasi publik                            | Belum dimulai   | 0 / 22        |
 | **F5** | Event & Seminar          | Event, pendaftaran, tiket QR, check-in                                       | Belum dimulai   | 0 / 12        |
 | **F6** | Laporan & Penyempurnaan  | Dashboard eksekutif, laporan, audit log, dwibahasa                           | Belum dimulai   | 0 / 14        |
-|        |                          |                                                                              | **Total**       | **144 / 214** |
+|        |                          |                                                                              | **Total**       | **146 / 214** |
 
 ---
 
@@ -271,10 +271,10 @@ Belum ada: kerangka modul, model domain, migrasi domain, halaman publik, logika 
 
 ### Kuis
 
-- [ ] Migrasi + model `Quiz`, `Question`, `QuestionOption`, `QuizAttempt`, `QuizAnswer`
+- [x] Migrasi + model `Quiz`, `Question`, `QuestionOption`, `QuizAttempt`, `QuizAnswer`
 - [ ] Penyusun kuis untuk mentor (termasuk soal bergambar)
 - [ ] Pengerjaan kuis: pewaktu, pengacakan, batas percobaan
-- [ ] Penilaian otomatis soal objektif
+- [x] Penilaian otomatis soal objektif (pilihan jamak dinilai utuh, bukan sebagian)
 - [ ] Antrean penilaian esai untuk mentor + umpan balik
 - [ ] Halaman hasil + pembahasan + riwayat percobaan
 
