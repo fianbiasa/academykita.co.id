@@ -20,7 +20,19 @@ git --version
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Node.js**           | Aset frontend (`public/assets`) tidak ikut git dan harus dibangun di server. Tanpa Node: jalankan `npm run build` di mesin sendiri, lalu unggah direktori `public/assets` lewat SFTP. |
 | **Ekstensi `redis`**  | `composer require predis/predis`, lalu ubah `REDIS_CLIENT=predis` di `.env`.                                                                                                          |
+| **Server Redis**      | Ekstensinya ada bukan berarti servernya terjangkau. Uji dengan perintah di bawah. Bila tidak ada, pakai `database` untuk cache, sesi, dan antrean — situs berjalan penuh tanpa Redis. |
 | **Symlink diizinkan** | `php artisan storage:link` akan gagal. Sebagian hosting bersama memblokirnya; tanyakan ke penyedia.                                                                                   |
+
+---
+
+Redis sering dibuka lewat Unix socket per pengguna, bukan TCP. Perintah ini menunjukkan yang mana:
+
+```bash
+find "$HOME" -maxdepth 3 -type s -name '*.sock' 2>/dev/null   # socket per pengguna
+(timeout 3 bash -c 'exec 3<>/dev/tcp/127.0.0.1/6379') && echo TCP-terbuka
+```
+
+Bila yang muncul sebuah socket, isi path-nya sebagai `REDIS_HOST` dan setel `REDIS_PORT=0`. Tanpa port nol, phpredis tetap mencoba TCP.
 
 ---
 
@@ -154,16 +166,19 @@ php artisan up
 
 ## 8. Masalah yang sering muncul
 
-| Gejala                                                | Sebab                                                              | Tindakan                                                                             |
-| ----------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| Situs polos tanpa CSS                                 | `public/assets` belum dibangun                                     | `npm run build`                                                                      |
-| `Unable to locate file in Vite manifest`              | Ada halaman React baru yang belum ikut build                       | `npm run build`                                                                      |
-| `500` tanpa keterangan                                | `storage/` tidak dapat ditulis                                     | `chmod -R 775 storage bootstrap/cache`                                               |
-| `/.env` dapat diunduh                                 | Document root menunjuk ke akar proyek, dan mod_rewrite tidak aktif | Perbaiki document root ke `public/`                                                  |
-| Email tidak terkirim                                  | Pekerja antrean tidak berjalan                                     | Periksa cron antrean; `php artisan queue:failed`                                     |
-| Pembayaran online lunas di Duitku tapi tidak di situs | Callback tidak sampai                                              | Lihat tabel `payment_callbacks`; rekonsiliasi otomatis menyusul paling lama 15 menit |
-| Gambar unggahan 404                                   | `storage:link` gagal atau symlink diblokir                         | Ulangi `php artisan storage:link`                                                    |
-| Perubahan kode tidak tampak                           | Konfigurasi masih ter-cache                                        | `php artisan optimize:clear` lalu cache ulang                                        |
+| Gejala                                                                          | Sebab                                                                   | Tindakan                                                                                     |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Situs polos tanpa CSS                                                           | `public/assets` belum dibangun                                          | `npm run build`                                                                              |
+| `Unable to locate file in Vite manifest`                                        | Ada halaman React baru yang belum ikut build                            | `npm run build`                                                                              |
+| `500` tanpa keterangan                                                          | `storage/` tidak dapat ditulis                                          | `chmod -R 775 storage bootstrap/cache`                                                       |
+| `/.env` dapat diunduh                                                           | Document root menunjuk ke akar proyek, dan mod_rewrite tidak aktif      | Perbaiki document root ke `public/`                                                          |
+| Email tidak terkirim                                                            | Pekerja antrean tidak berjalan                                          | Periksa cron antrean; `php artisan queue:failed`                                             |
+| `PhpRedisConnector ... No such file or directory` pada perintah artisan apa pun | `REDIS_HOST` menunjuk Unix socket yang tidak ada, atau dibiarkan kosong | Isi path socket + `REDIS_PORT=0`, atau pindah ke `database`; lalu `php artisan config:clear` |
+| Pembayaran online lunas di Duitku tapi tidak di situs                           | Callback tidak sampai                                                   | Lihat tabel `payment_callbacks`; rekonsiliasi otomatis menyusul paling lama 15 menit         |
+| Gambar unggahan 404                                                             | `storage:link` gagal atau symlink diblokir                              | Ulangi `php artisan storage:link`                                                            |
+| Perubahan kode tidak tampak                                                     | Konfigurasi masih ter-cache                                             | `php artisan optimize:clear` lalu cache ulang                                                |
+
+Satu catatan tentang baris terakhir dan Redis: selama sambungan Redis belum beres, **jangan** memakai `optimize:clear` atau `cache:clear`. Keduanya menyentuh cache store dan gagal dengan galat yang sama, sehingga tampak seperti masalah baru. `config:clear`, `route:clear`, dan `view:clear` aman — ketiganya hanya menghapus berkas di `bootstrap/cache/`.
 
 Membaca log:
 
