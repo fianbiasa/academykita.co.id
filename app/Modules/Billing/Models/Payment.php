@@ -31,6 +31,7 @@ use Illuminate\Support\Carbon;
  * @property string $total_amount
  * @property Carbon|null $expires_at
  * @property Carbon|null $paid_at
+ * @property Carbon|null $reminder_sent_at
  * @property Carbon|null $created_at
  * @property int|null $external_invoice_id
  * @property string|null $external_invoice_url
@@ -61,6 +62,7 @@ class Payment extends Model
             'total_amount' => 'decimal:2',
             'expires_at' => 'datetime',
             'paid_at' => 'datetime',
+            'reminder_sent_at' => 'datetime',
             'refunded_at' => 'datetime',
             'raw_response' => 'array',
         ];

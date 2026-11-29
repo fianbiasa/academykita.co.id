@@ -60,6 +60,7 @@ class Enrollment extends Model implements Invoiceable
             'verified_at' => 'datetime',
             'cancelled_at' => 'datetime',
             'completed_at' => 'datetime',
+            'batch_reminder_sent_at' => 'datetime',
         ];
     }
 

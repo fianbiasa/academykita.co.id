@@ -7,9 +7,45 @@
  * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
  */
 
+use App\Modules\Billing\Jobs\ExpireStalePayments;
+use App\Modules\Billing\Jobs\SendPaymentDueReminders;
+use App\Modules\Enrollment\Jobs\SendBatchStartReminders;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+/*
+ * Pekerjaan terjadwal.
+ *
+ * Seluruhnya dikirim sebagai job, bukan perintah Artisan, agar beban kerjanya
+ * berpindah ke antrean dan penjadwal tidak tertahan oleh layanan luar yang
+ * lambat. Jamnya mengikuti zona waktu aplikasi (Asia/Jakarta), sehingga
+ * "08:00" berarti pagi menurut peserta, bukan menurut server.
+ *
+ * withoutOverlapping() menjaga agar detak yang menumpuk — misalnya setelah
+ * server sempat mati — tidak menjalankan pekerjaan yang sama berbarengan.
+ */
+
+// Tagihan basi ditutup tiap jam. Lebih jarang dari itu membuat laporan staf
+// terus menampilkan kursi yang sebenarnya sudah dilepas.
+Schedule::job(new ExpireStalePayments)
+    ->hourly()
+    ->withoutOverlapping()
+    ->name('billing:expire-stale-payments');
+
+// Pengingat cukup sekali sehari pada jam kerja. Menjalankannya tiap jam tidak
+// menambah apa pun — penandanya sudah memastikan satu pengingat per tagihan —
+// dan email tengah malam hanya mengganggu.
+Schedule::job(new SendPaymentDueReminders)
+    ->dailyAt('09:00')
+    ->withoutOverlapping()
+    ->name('billing:payment-due-reminders');
+
+Schedule::job(new SendBatchStartReminders)
+    ->dailyAt('08:00')
+    ->withoutOverlapping()
+    ->name('enrollment:batch-start-reminders');

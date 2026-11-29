@@ -19,6 +19,8 @@ use App\Modules\Scheduling\Enums\BatchStatus;
 use App\Modules\Scheduling\Models\Batch;
 use App\Modules\Shared\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use LogicException;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -81,6 +83,42 @@ class CreateEnrollmentTest extends TestCase
 
         $this->expectException(SeatUnavailable::class);
         $this->creator()->create($batch, User::factory()->participant()->create());
+    }
+
+    /**
+     * Tabel transisinya sudah diuji terpisah di EnrollmentStatusTest. Yang
+     * dijaga di sini penegakannya pada model: transisi yang ditolak tidak
+     * boleh meninggalkan perubahan apa pun di basis data.
+     */
+    #[Test]
+    public function transisi_status_yang_tidak_sah_ditolak_dan_tidak_mengubah_basis_data(): void
+    {
+        $batch = Batch::factory()->create(['status' => BatchStatus::Open, 'quota' => 5]);
+        $enrollment = $this->creator()->create($batch, User::factory()->participant()->create());
+
+        try {
+            $enrollment->transitionTo(EnrollmentStatus::Completed);
+            $this->fail('Transisi dari "menunggu berkas" ke "selesai" seharusnya ditolak.');
+        } catch (LogicException $exception) {
+            $this->assertStringContainsString($enrollment->registration_number, $exception->getMessage());
+        }
+
+        $this->assertSame(
+            EnrollmentStatus::PendingDocuments->value,
+            DB::table('enrollments')->where('id', $enrollment->id)->value('status'),
+        );
+    }
+
+    #[Test]
+    public function status_akhir_tidak_dapat_dibuka_kembali(): void
+    {
+        $batch = Batch::factory()->create(['status' => BatchStatus::Open, 'quota' => 5]);
+        $enrollment = $this->creator()->create($batch, User::factory()->participant()->create());
+
+        $enrollment->transitionTo(EnrollmentStatus::Cancelled);
+
+        $this->expectException(LogicException::class);
+        $enrollment->transitionTo(EnrollmentStatus::PendingPayment);
     }
 
     #[Test]
