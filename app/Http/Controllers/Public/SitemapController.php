@@ -13,6 +13,7 @@ use App\Modules\Catalog\Models\TrainingField;
 use App\Modules\Catalog\Models\TrainingScheme;
 use App\Modules\Content\Models\Page;
 use App\Modules\Content\Models\Post;
+use App\Modules\Learning\Models\Course;
 use App\Modules\Scheduling\Models\Batch;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
@@ -47,6 +48,7 @@ class SitemapController
             ['corporate.index', '0.8', 'monthly'],
             ['contact.index', '0.6', 'monthly'],
             ['faq', '0.5', 'monthly'],
+            ['courses.index', '0.8', 'weekly'],
         ] as [$name, $priority, $frequency]) {
             $urls[] = [
                 'loc' => route($name),
@@ -60,6 +62,15 @@ class SitemapController
             $urls[] = [
                 'loc' => route('schemes.index', ['bidang' => $field->slug]),
                 'lastmod' => $field->updated_at,
+                'priority' => '0.7',
+                'changefreq' => 'weekly',
+            ];
+        }
+
+        foreach (Course::published()->get() as $course) {
+            $urls[] = [
+                'loc' => route('courses.show', $course->slug),
+                'lastmod' => $course->updated_at,
                 'priority' => '0.7',
                 'changefreq' => 'weekly',
             ];

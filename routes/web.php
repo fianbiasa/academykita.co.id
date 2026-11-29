@@ -12,6 +12,7 @@ use App\Http\Controllers\Public\BatchController;
 use App\Http\Controllers\Public\BlogController;
 use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\CorporateController;
+use App\Http\Controllers\Public\CourseController;
 use App\Http\Controllers\Public\FaqController;
 use App\Http\Controllers\Public\FeedController;
 use App\Http\Controllers\Public\HomeController;
@@ -37,6 +38,11 @@ Route::get('tentang-kami', AboutController::class)->name('about');
 
 Route::get('pelatihan', [TrainingSchemeController::class, 'index'])->name('schemes.index');
 Route::get('pelatihan/{scheme}', [TrainingSchemeController::class, 'show'])->name('schemes.show');
+
+Route::get('kelas', [CourseController::class, 'index'])->name('courses.index');
+Route::get('kelas/{course}', [CourseController::class, 'show'])->name('courses.show');
+Route::get('kelas/{course}/pratinjau/{lesson}', [CourseController::class, 'preview'])
+    ->name('courses.preview');
 
 Route::get('jadwal', [BatchController::class, 'index'])->name('batches.index');
 Route::get('jadwal/{batch}', [BatchController::class, 'show'])->name('batches.show');

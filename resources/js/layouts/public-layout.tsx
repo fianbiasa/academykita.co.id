@@ -15,6 +15,7 @@ import { type PropsWithChildren, useState } from 'react';
 import { about, faq, home } from '@/routes';
 import { index as batchIndex } from '@/routes/batches';
 import { index as blogIndex } from '@/routes/blog';
+import { index as coursesIndex } from '@/routes/courses';
 import { index as contactIndex } from '@/routes/contact';
 import { index as corporateIndex } from '@/routes/corporate';
 import { index as mentorsIndex } from '@/routes/mentors';
@@ -29,6 +30,7 @@ const NAV_ITEMS = [
     { label: 'Beranda', href: () => home() },
     { label: 'Pelatihan', href: () => schemesIndex() },
     { label: 'Jadwal', href: () => batchIndex() },
+    { label: 'Kelas Online', href: () => coursesIndex() },
     { label: 'Pengajar', href: () => mentorsIndex() },
     { label: 'Mitra', href: () => partnersIndex() },
     { label: 'Blog', href: () => blogIndex() },
