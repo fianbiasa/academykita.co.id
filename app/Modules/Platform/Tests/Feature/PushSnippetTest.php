@@ -75,40 +75,42 @@ class PushSnippetTest extends TestCase
     }
 
     /**
-     * Berkas service worker harus diunduh dari dasbor kirim.id — isinya
-     * tidak didokumentasikan. Halaman integrasi memberi tahu Owner ketika
-     * berkas itu belum ada, karena tanpanya snippet di atas tidak berguna.
+     * Berkas service worker ikut dalam repositori, bukan diunggah langsung
+     * ke server: yang hanya ada di server akan hilang pada pemasangan ulang
+     * berikutnya, dan notifikasi diam-diam berhenti bekerja.
      */
     #[Test]
-    public function halaman_integrasi_melaporkan_service_worker_yang_belum_ada(): void
+    public function berkas_service_worker_ikut_dalam_repositori(): void
     {
-        $path = public_path(KirimPushNotifier::SERVICE_WORKER);
+        $this->assertFileExists(public_path(KirimPushNotifier::SERVICE_WORKER));
+    }
 
-        $this->assertFileDoesNotExist($path, 'Tes ini mengandaikan berkasnya belum terpasang.');
+    /**
+     * Berkas ini hanya bisa diunduh dari dasbor kirim.id yang menuntut
+     * login. Mengambilnya tanpa sesi mengembalikan halaman login — HTML
+     * 5 KB yang mendarat dengan nama berakhiran .js. Peramban menolak
+     * mendaftarkannya, tetapi pemeriksa kirim.id tetap melihat ada berkas
+     * di sana, sehingga dasbor hijau sementara notifikasi tidak pernah
+     * sampai. Tes ini menangkap berkas yang salah unduh.
+     */
+    #[Test]
+    public function berkas_service_worker_berisi_javascript_bukan_halaman_login(): void
+    {
+        $contents = (string) file_get_contents(public_path(KirimPushNotifier::SERVICE_WORKER));
 
-        $this->actingAs(User::factory()->owner()->create())
-            ->get('/admin/integrasi')
-            ->assertInertia(fn (Assert $page): Assert => $page
-                ->where('pushServiceWorkerInstalled', false)
-                ->where('pushServiceWorkerUrl', url('/'.KirimPushNotifier::SERVICE_WORKER)),
-            );
+        $this->assertStringContainsString('importScripts(', $contents);
+        $this->assertStringNotContainsString('<!DOCTYPE', $contents);
+        $this->assertStringNotContainsString('<html', $contents);
     }
 
     #[Test]
-    public function halaman_integrasi_mengenali_service_worker_yang_sudah_terpasang(): void
+    public function halaman_integrasi_melaporkan_service_worker_terpasang(): void
     {
-        $path = public_path(KirimPushNotifier::SERVICE_WORKER);
-
-        file_put_contents($path, '// berkas uji');
-
-        try {
-            $this->actingAs(User::factory()->owner()->create())
-                ->get('/admin/integrasi')
-                ->assertInertia(fn (Assert $page): Assert => $page
-                    ->where('pushServiceWorkerInstalled', true),
-                );
-        } finally {
-            @unlink($path);
-        }
+        $this->actingAs(User::factory()->owner()->create())
+            ->get('/admin/integrasi')
+            ->assertInertia(fn (Assert $page): Assert => $page
+                ->where('pushServiceWorkerInstalled', true)
+                ->where('pushServiceWorkerUrl', url('/'.KirimPushNotifier::SERVICE_WORKER)),
+            );
     }
 }
