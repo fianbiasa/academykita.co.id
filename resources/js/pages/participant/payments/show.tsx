@@ -25,6 +25,7 @@ import { reportConversion } from '@/lib/conversion';
 import { formatDate, formatRupiah } from '@/lib/format';
 import { PAYMENT_TONE, REVIEW_TONE, layout, surface, text } from '@/lib/theme';
 import * as proof from '@/routes/peserta/payments/proof';
+import { provider as providerRoute } from '@/routes/peserta/payments';
 
 interface Proof {
     id: number;
@@ -58,6 +59,9 @@ interface Props {
         qrisPayload: string | null;
         note: string | null;
     };
+    providers: { value: string; label: string; description: string }[];
+    currentProvider: string;
+    canChooseProvider: boolean;
 }
 
 /** Ikon per baris instruksi, dipetakan dari labelnya. */
@@ -69,10 +73,22 @@ const PILL_ICONS: Record<string, typeof Wallet> = {
     'Kode Invoice': Hash,
 };
 
-export default function PaymentShow({ payment, instruction }: Props) {
+export default function PaymentShow({
+    payment,
+    instruction,
+    providers,
+    currentProvider,
+    canChooseProvider,
+}: Props) {
     const [copied, setCopied] = useState<string | null>(null);
     const isPaid = payment.status === 'paid';
-    const canUpload = !isPaid && !payment.isExpired;
+    const isManual = currentProvider === 'manual';
+    /*
+     * Bukti transfer hanya untuk transfer manual. Pembayaran lewat
+     * gateway diakui sendiri oleh callback-nya; meminta buktinya hanya
+     * membuat peserta mengira pembayarannya belum terhitung.
+     */
+    const canUpload = !isPaid && !payment.isExpired && isManual;
 
     // Tagihan yang sudah lunas dilaporkan sebagai konversi kirim.id.
     // Nomor invoice dipakai sebagai penanda pesanan, jadi membuka halaman
@@ -146,6 +162,66 @@ export default function PaymentShow({ payment, instruction }: Props) {
                     </p>
                 )}
 
+                {canChooseProvider && (
+                    <section className={`${surface.card} p-5`}>
+                        <h2 className={text.sectionTitle}>Cara Pembayaran</h2>
+                        <p className={`mt-1 ${text.muted}`}>
+                            Masih bisa diganti selama tagihan belum lunas. Nomor
+                            invoice dan nominalnya tetap.
+                        </p>
+
+                        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                            {providers.map((item) => {
+                                const dipilih = item.value === currentProvider;
+
+                                return (
+                                    <Form
+                                        key={item.value}
+                                        {...providerRoute.form(
+                                            payment.invoiceNumber,
+                                        )}
+                                    >
+                                        {({ processing }) => (
+                                            <>
+                                                <input
+                                                    type="hidden"
+                                                    name="provider"
+                                                    value={item.value}
+                                                />
+                                                <button
+                                                    type="submit"
+                                                    disabled={
+                                                        processing || dipilih
+                                                    }
+                                                    aria-pressed={dipilih}
+                                                    className={`w-full rounded-xl border p-4 text-left transition-colors disabled:cursor-default ${
+                                                        dipilih
+                                                            ? 'border-kita-green-500 bg-kita-green-50'
+                                                            : 'border-kita-navy-200 hover:border-kita-navy-400'
+                                                    }`}
+                                                >
+                                                    <span className="flex items-center gap-2 text-sm font-bold text-kita-navy-900">
+                                                        {dipilih && (
+                                                            <CheckCircle2
+                                                                className="size-4 text-kita-green-600"
+                                                                aria-hidden
+                                                            />
+                                                        )}
+                                                        {item.label}
+                                                    </span>
+                                                    <span className="mt-1 block text-xs text-kita-navy-600">
+                                                        {item.description}
+                                                    </span>
+                                                </button>
+                                            </>
+                                        )}
+                                    </Form>
+                                );
+                            })}
+                        </div>
+                    </section>
+                )}
+
                 <div className="grid gap-6 lg:grid-cols-2">
                     {!isPaid && (
                         <section className="rounded-2xl bg-kita-navy-900 p-6">
@@ -188,6 +264,30 @@ export default function PaymentShow({ payment, instruction }: Props) {
                                     ),
                                 )}
                             </div>
+
+                            {/*
+                                Sebelumnya redirectUrl tidak pernah dirender
+                                sama sekali, sehingga tagihan gateway berakhir
+                                di halaman tanpa satu pun cara membayarnya.
+                            */}
+                            {instruction.redirectUrl && (
+                                <Button
+                                    asChild
+                                    className="mt-5 w-full bg-kita-green-500 font-bold text-kita-navy-950 hover:bg-kita-green-hover"
+                                >
+                                    <a
+                                        href={instruction.redirectUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        Bayar Sekarang
+                                        <ExternalLink
+                                            className="size-4"
+                                            aria-hidden
+                                        />
+                                    </a>
+                                </Button>
+                            )}
 
                             {instruction.note && (
                                 <p className="mt-5 border-t border-white/15 pt-4 text-xs text-kita-navy-100">

@@ -140,12 +140,20 @@ class NotificationFlowTest extends TestCase
         Queue::assertPushed(SendKirimEmail::class);
     }
 
+    /**
+     * Pembayaran bersifat polimorfik dan juga melayani tiket acara serta
+     * kelas online. Listener modul Enrollment harus melewatinya begitu
+     * saja — modul pemilik objeknyalah yang bertanggung jawab memberi
+     * tahu peserta.
+     *
+     * Yang diperiksa adalah surat milik Enrollment, bukan semua surat.
+     * Sejak Billing mengabari tim KITA atas setiap tagihan yang lunas,
+     * selalu ada satu job email yang terantre di sini — dan itu memang
+     * seharusnya.
+     */
     #[Test]
     public function pembayaran_bukan_pendaftaran_diabaikan_tanpa_error(): void
     {
-        // Pembayaran bersifat polimorfik dan kelak juga melayani tiket event.
-        // Listener modul Enrollment harus melewatinya begitu saja — modul
-        // pemilik objeknya yang bertanggung jawab memberi tahu.
         $payment = Payment::factory()->create();
         $proof = app(SubmitPaymentProof::class)->handle(
             $payment,
@@ -159,6 +167,15 @@ class NotificationFlowTest extends TestCase
             ->post("/admin/pembayaran/bukti/{$proof->id}/setujui")
             ->assertSessionHasNoErrors();
 
-        Queue::assertNotPushed(SendKirimEmail::class);
+        Queue::assertNotPushed(
+            SendKirimEmail::class,
+            fn (SendKirimEmail $job): bool => $job->purpose === 'payment.verified',
+        );
+
+        // Dan tim KITA tetap diberi tahu, oleh modul Billing.
+        Queue::assertPushed(
+            SendKirimEmail::class,
+            fn (SendKirimEmail $job): bool => $job->purpose === 'payment.staff',
+        );
     }
 }

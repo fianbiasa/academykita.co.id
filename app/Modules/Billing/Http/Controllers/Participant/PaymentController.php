@@ -10,13 +10,18 @@
 namespace App\Modules\Billing\Http\Controllers\Participant;
 
 use App\Modules\Billing\Actions\SubmitPaymentProof;
+use App\Modules\Billing\Enums\PaymentProvider;
+use App\Modules\Billing\Enums\PaymentStatus;
+use App\Modules\Billing\Exceptions\DuitkuRequestFailed;
 use App\Modules\Billing\Models\Payment;
 use App\Modules\Billing\Services\PaymentGatewayManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\File;
 use Inertia\Response;
+use InvalidArgumentException;
 
 class PaymentController
 {
@@ -83,7 +88,86 @@ class PaymentController
                 ])->all(),
             ],
             'instruction' => $this->instruction($payment),
+            'providers' => $this->providerOptions(),
+            'currentProvider' => $payment->provider->value,
+            'canChooseProvider' => $this->mayChooseProvider($payment)
+                && count($this->gateways->available()) > 1,
         ]);
+    }
+
+    /**
+     * Mengganti cara membayar sebuah tagihan yang belum lunas.
+     *
+     * Tagihannya sendiri tidak diterbitkan ulang: nomor invoice, nominal,
+     * dan tenggatnya tetap. Yang berganti hanyalah cara membayarnya —
+     * seseorang yang terlanjur memilih transfer manual lalu sadar sedang
+     * tidak di depan m-banking tidak perlu mendaftar ulang dari awal.
+     */
+    public function chooseProvider(Request $request, Payment $payment): RedirectResponse
+    {
+        abort_unless($payment->user_id === $request->user()->id, 403);
+        abort_unless($this->mayChooseProvider($payment), 403);
+
+        $validated = $request->validate([
+            'provider' => [
+                'required',
+                Rule::enum(PaymentProvider::class),
+                /*
+                 * Tidak cukup memeriksa bahwa nilainya ada di enum.
+                 * Duitku hanya boleh dipilih ketika kredensialnya sudah
+                 * diisi; tanpa penyaring ini peserta dapat mengirim
+                 * "duitku" sendiri dan menabrak galat dari gateway.
+                 */
+                Rule::in(array_map(
+                    fn (PaymentProvider $provider): string => $provider->value,
+                    $this->gateways->available(),
+                )),
+            ],
+        ], [], ['provider' => 'cara pembayaran']);
+
+        $provider = PaymentProvider::from($validated['provider']);
+
+        if ($provider !== $payment->provider) {
+            /*
+             * Tautan pembayaran lama ikut dibuang. Tautan Duitku terikat
+             * pada tagihan yang diterbitkannya; menyimpannya setelah
+             * peserta kembali ke transfer manual berarti dua jalan
+             * pembayaran hidup sekaligus untuk satu tagihan.
+             */
+            $payment->update([
+                'provider' => $provider,
+                'payment_url' => null,
+                'gateway_reference' => null,
+            ]);
+        }
+
+        return back();
+    }
+
+    /**
+     * Cara pembayaran hanya boleh diganti selama tagihannya masih
+     * terbuka dan belum kedaluwarsa. Bukti transfer yang sudah menunggu
+     * verifikasi pun menutup pilihan: staf sedang memeriksanya.
+     */
+    private function mayChooseProvider(Payment $payment): bool
+    {
+        return $payment->status === PaymentStatus::Pending
+            && ! $payment->isExpired();
+    }
+
+    /**
+     * @return list<array{value: string, label: string, description: string}>
+     */
+    private function providerOptions(): array
+    {
+        return array_map(
+            fn (PaymentProvider $provider): array => [
+                'value' => $provider->value,
+                'label' => $provider->label(),
+                'description' => $provider->description(),
+            ],
+            $this->gateways->available(),
+        );
     }
 
     public function storeProof(Request $request, Payment $payment): RedirectResponse
@@ -122,7 +206,27 @@ class PaymentController
      */
     private function instruction(Payment $payment): array
     {
-        $instruction = $this->gateways->for($payment->provider)->createPayment($payment);
+        try {
+            $instruction = $this->gateways->for($payment->provider)->createPayment($payment);
+        } catch (DuitkuRequestFailed|InvalidArgumentException $e) {
+            /*
+             * Gateway yang sedang bermasalah tidak boleh ikut menjatuhkan
+             * halaman tagihan. Tanpa penangkapan ini, peserta yang
+             * terlanjur memilih pembayaran online akan menghadapi layar
+             * galat — dan kehilangan satu-satunya tempat untuk kembali ke
+             * transfer manual.
+             */
+            report($e);
+
+            return [
+                'kind' => 'unavailable',
+                'details' => [],
+                'redirectUrl' => null,
+                'qrisPayload' => null,
+                'note' => 'Pembayaran online sedang tidak dapat dihubungi. '
+                    .'Coba beberapa saat lagi, atau pilih transfer manual di atas.',
+            ];
+        }
 
         return [
             'kind' => $instruction->kind,
