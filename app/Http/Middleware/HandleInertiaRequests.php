@@ -50,7 +50,13 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => [
-                'user' => $request->user(),
+                /*
+                 * append('avatar') tegas, bukan lewat $appends di model.
+                 * Atributnya memeriksa keberadaan Gravatar lewat jaringan
+                 * pada pemanggilan pertama untuk sebuah alamat; di sini ia
+                 * hanya dipanggil sekali, untuk pengguna yang sedang masuk.
+                 */
+                'user' => $request->user()?->append('avatar'),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'company' => fn (): array => $this->company(),

@@ -9,6 +9,7 @@
 
 namespace App\Modules\Shared\Models;
 
+use App\Modules\Platform\Contracts\AvatarResolver;
 use App\Modules\Platform\Contracts\OperationalMail;
 use App\Modules\Shared\Database\Factories\UserFactory;
 use App\Modules\Shared\Enums\UserRole;
@@ -56,53 +57,28 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     use HasFactory, Notifiable, PasskeyAuthenticatable, SoftDeletes, TwoFactorAuthenticatable;
 
     /**
-     * Atribut turunan yang ikut setiap kali model ini diserialkan.
+     * Alamat gambar profil, atau null bila tidak ada.
      *
-     * `avatar` dibutuhkan di hampir setiap halaman area kerja — bilah
-     * samping, bilah atas, menu pengguna — dan prop `auth.user` memang
-     * sudah dikirim ke semuanya.
+     * Berkas yang diunggah menang bila ada; selebihnya Gravatar — dan
+     * Gravatar hanya dikembalikan bila gambarnya memang ADA. Alamat yang
+     * tidak punya Gravatar mengembalikan null, dan komponen Avatar
+     * menampilkan inisial bermerek kita tanpa satu pun permintaan
+     * jaringan yang gagal.
      *
-     * @var list<string>
-     */
-    protected $appends = ['avatar'];
-
-    /**
-     * Alamat gambar profil.
+     * TIDAK dipasang di `$appends`. Pemeriksaan keberadaannya menyentuh
+     * jaringan pada pemanggilan pertama untuk sebuah alamat; bila ikut
+     * setiap serialisasi, satu halaman daftar pengguna berisi dua puluh
+     * baris akan menembakkan dua puluh permintaan. Yang membutuhkannya
+     * hanya prop `auth.user`, dan di sana ia dipanggil dengan append()
+     * secara tegas — satu kali, untuk satu orang.
      *
-     * Berkas yang diunggah menang bila ada; selebihnya Gravatar.
-     *
-     * @return Attribute<string, never>
+     * @return Attribute<string|null, never>
      */
     protected function avatar(): Attribute
     {
-        return Attribute::get(fn (): string => $this->avatar_path === null
-            ? $this->gravatarUrl()
+        return Attribute::get(fn (): ?string => $this->avatar_path === null
+            ? app(AvatarResolver::class)->urlFor($this->email)
             : '/storage/'.$this->avatar_path);
-    }
-
-    /**
-     * Gravatar berdasarkan alamat email.
-     *
-     * SHA-256, bukan MD5. Keduanya masih dilayani Gravatar — sudah
-     * diperiksa langsung ke layanannya — tetapi MD5 adalah fungsi hash
-     * yang sudah patah dan rutin ditandai pemindai keamanan; tidak ada
-     * alasan memakainya untuk hash baru.
-     *
-     * `d=404` disengaja. Gravatar membalas 404 bila alamatnya belum
-     * terdaftar, komponen Avatar menangkap kegagalan itu, lalu
-     * menampilkan inisial bermerek kita. Pilihan lain seperti `d=mp`
-     * akan mengembalikan siluet abu-abu generik dan inisial itu tidak
-     * akan pernah terlihat.
-     *
-     * Catatan privasi: hash alamat email ini tertanam di HTML dan
-     * diminta peramban pengguna langsung ke gravatar.com. Hash alamat
-     * email bukan anonim — alamat yang umum mudah dicocokkan kembali.
-     */
-    public function gravatarUrl(int $size = 160): string
-    {
-        $hash = hash('sha256', Str::lower(trim($this->email)));
-
-        return sprintf('https://www.gravatar.com/avatar/%s?s=%d&d=404', $hash, $size);
     }
 
     /**

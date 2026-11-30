@@ -18,6 +18,10 @@ return [
         'key' => env('POSTMARK_API_KEY'),
     ],
 
+    'gravatar' => [
+        'enabled' => (bool) env('GRAVATAR_ENABLED', true),
+    ],
+
     'resend' => [
         'key' => env('RESEND_API_KEY'),
     ],

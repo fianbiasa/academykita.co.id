@@ -46,6 +46,14 @@
             kodenya.
         -->
         <env name="APP_LOCALE" value="id"/>
+        <!--
+            Gravatar dimatikan di pengujian. Tanpa ini, setiap tes yang
+            menyerialkan pengguna yang sedang masuk menembak gravatar.com
+            sungguhan — suite melambat dari 14 detik menjadi 83, dan
+            hasilnya bergantung pada sambungan internet mesinnya.
+            GravatarTest menyalakannya kembali untuk dirinya sendiri.
+        -->
+        <env name="GRAVATAR_ENABLED" value="false"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>

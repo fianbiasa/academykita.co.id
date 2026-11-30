@@ -10,6 +10,7 @@
 namespace App\Modules\Platform;
 
 use App\Modules\Platform\Contracts\ActivityRecorder;
+use App\Modules\Platform\Contracts\AvatarResolver;
 use App\Modules\Platform\Contracts\ConversionTracker;
 use App\Modules\Platform\Contracts\EmailSender;
 use App\Modules\Platform\Contracts\InvoiceIssuer;
@@ -20,6 +21,7 @@ use App\Modules\Platform\Contracts\PushNotifier;
 use App\Modules\Platform\Contracts\SettingStore;
 use App\Modules\Platform\Services\CachedSettingStore;
 use App\Modules\Platform\Services\DatabaseActivityRecorder;
+use App\Modules\Platform\Services\GravatarResolver;
 use App\Modules\Platform\Services\ImageUploader;
 use App\Modules\Platform\Services\Kirim\KirimConversionTracker;
 use App\Modules\Platform\Services\Kirim\KirimEmailSender;
@@ -30,6 +32,7 @@ use App\Modules\Platform\Services\Kirim\NullEmailSender;
 use App\Modules\Platform\Services\Kirim\NullInvoiceIssuer;
 use App\Modules\Platform\Services\Kirim\NullPushNotifier;
 use App\Modules\Platform\Services\LocalPrivateFileStorage;
+use App\Modules\Platform\Services\NullAvatarResolver;
 use App\Modules\Platform\Services\OperationalMailer;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\View as ViewFactory;
@@ -59,6 +62,17 @@ class PlatformServiceProvider extends ServiceProvider
      */
     protected function registerNotificationServices(): void
     {
+        /*
+         * Gravatar dapat dimatikan lewat GRAVATAR_ENABLED. Layanan luar
+         * yang diminta pada permintaan web membutuhkan sakelar: bila
+         * gravatar.com tidak dapat dihubungi dari server, setiap alamat
+         * membayar tenggat koneksi sekali sehari tanpa pernah berhasil.
+         * Di lingkungan pengujian sakelar ini mati.
+         */
+        $this->app->singleton(AvatarResolver::class, fn ($app): AvatarResolver => config('services.gravatar.enabled')
+            ? $app->make(GravatarResolver::class)
+            : new NullAvatarResolver);
+
         $this->app->singleton(EmailSender::class, function ($app): EmailSender {
             $sender = $app->make(KirimEmailSender::class);
 
