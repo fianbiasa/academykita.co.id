@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use RuntimeException;
 
 /**
  * Penyelenggaraan konkret dari sebuah skema. Objek yang didaftari peserta.
@@ -130,9 +131,32 @@ class Batch extends Model
         $query->where('start_date', '>=', today())->orderBy('start_date');
     }
 
+    /**
+     * Sisa kursi.
+     *
+     * `seats_taken` BUKAN kolom tabel ini; jumlah kursi terpakai ada di
+     * tabel milik modul Enrollment, yang tidak boleh diimpor Scheduling —
+     * Enrollment sudah bergantung ke arah sini, dan relasi sebaliknya
+     * membuat grafik modulnya melingkar. Angkanya karena itu diisi dari
+     * composition root lewat App\Concerns\CountsBatchSeats.
+     *
+     * Melempar bila belum diisi, alih-alih menganggapnya nol. Pernah
+     * dianggap nol, dan akibatnya tidak terlihat oleh siapa pun: setiap
+     * batch tampak kosong di seluruh halaman publik, tombolnya berbunyi
+     * "Daftar" untuk batch yang sudah penuh, dan calon peserta baru
+     * ditolak di langkah terakhir. Lebih baik berisik di pengembangan
+     * daripada salah diam-diam di hadapan pengunjung.
+     */
     public function seatsLeft(): int
     {
-        return max(0, $this->quota - ($this->seats_taken ?? 0));
+        if ($this->seats_taken === null) {
+            throw new RuntimeException(
+                "Jumlah kursi terpakai batch {$this->code} belum dimuat. "
+                .'Pakai App\Concerns\CountsBatchSeats pada kueri yang membacanya.',
+            );
+        }
+
+        return max(0, $this->quota - $this->seats_taken);
     }
 
     public function isFull(): bool

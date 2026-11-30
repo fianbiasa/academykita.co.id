@@ -73,6 +73,8 @@ class BatchController
             ->with('participant:id,name,email,phone')
             ->get();
 
+        $summaries = $this->summary->forEnrollments(array_values($enrollments->modelKeys()));
+
         $attendance = Attendance::query()
             ->whereIn('enrollment_id', $enrollments->pluck('id'))
             ->get()
@@ -98,7 +100,7 @@ class BatchController
                 'name' => $e->participant?->name,
                 'email' => $e->participant?->email,
                 'phone' => $e->participant?->phone,
-                'attendance' => $this->summary->forEnrollment($e),
+                'attendance' => $summaries[$e->id],
             ])->all(),
             'sessions' => $batch->sessions->map(fn (BatchSession $s): array => [
                 'id' => $s->id,

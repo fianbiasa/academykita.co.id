@@ -9,6 +9,7 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Concerns\CountsBatchSeats;
 use App\Modules\Catalog\Models\TrainingField;
 use App\Modules\Platform\Support\PageMeta;
 use App\Modules\Scheduling\Models\Batch;
@@ -21,6 +22,8 @@ use Inertia\Response;
 
 class BatchController
 {
+    use CountsBatchSeats;
+
     public function index(Request $request): Response
     {
         $filters = $request->validate([
@@ -29,7 +32,7 @@ class BatchController
             'bulan' => ['nullable', 'date_format:Y-m'],
         ]);
 
-        $batches = Batch::publiclyVisible()
+        $batches = $this->withSeatsTaken(Batch::publiclyVisible())
             ->upcoming()
             ->with('scheme:id,name,slug,training_field_id', 'scheme.field:id,name,slug')
             ->when($filters['bidang'] ?? null, fn ($q, $slug) => $q->whereHas(
@@ -97,7 +100,7 @@ class BatchController
      */
     private function calendar(array $filters): array
     {
-        return Batch::publiclyVisible()
+        return $this->withSeatsTaken(Batch::publiclyVisible())
             ->upcoming()
             ->with('scheme:id,name,slug,training_field_id')
             ->when($filters['bidang'] ?? null, fn ($q, $slug) => $q->whereHas(
@@ -127,6 +130,7 @@ class BatchController
         );
 
         $batch->load(['scheme.field', 'sessions.mentor:id,name', 'mentors']);
+        $this->loadSeatsTaken($batch);
 
         return inertia('public/batches/show', [
             'seo' => PageMeta::make(

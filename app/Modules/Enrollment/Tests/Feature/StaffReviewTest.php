@@ -367,4 +367,47 @@ class StaffReviewTest extends TestCase
             ->assertOk()
             ->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
     }
+
+    /**
+     * Pendaftaran yang sudah Selesai berarti pesertanya lulus dan
+     * memegang sertifikat. Membatalkannya membuat catatan kelulusan dan
+     * status pendaftaran saling bertentangan.
+     */
+    #[Test]
+    public function pendaftaran_yang_sudah_selesai_tidak_dapat_dibatalkan_staf(): void
+    {
+        $enrollment = Enrollment::factory()->create([
+            'status' => EnrollmentStatus::Completed,
+        ]);
+
+        $this->actingAs(User::factory()->staff()->create())
+            ->post(route('admin.enrollments.cancel', $enrollment), [
+                'reason' => 'Permintaan peserta lewat telepon.',
+            ])
+            ->assertSessionHasErrors('reason');
+
+        $this->assertSame(
+            EnrollmentStatus::Completed,
+            $enrollment->refresh()->status,
+        );
+    }
+
+    #[Test]
+    public function pendaftaran_yang_masih_berjalan_tetap_dapat_dibatalkan(): void
+    {
+        $enrollment = Enrollment::factory()->create([
+            'status' => EnrollmentStatus::PendingPayment,
+        ]);
+
+        $this->actingAs(User::factory()->staff()->create())
+            ->post(route('admin.enrollments.cancel', $enrollment), [
+                'reason' => 'Peserta mengundurkan diri sebelum pelatihan.',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(
+            EnrollmentStatus::Cancelled,
+            $enrollment->refresh()->status,
+        );
+    }
 }

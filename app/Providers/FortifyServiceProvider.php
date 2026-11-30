@@ -53,12 +53,40 @@ class FortifyServiceProvider extends ServiceProvider
     /**
      * Configure Fortify views.
      */
+    /**
+     * Menyimpan halaman asal agar pengguna kembali ke sana setelah masuk.
+     *
+     * Dipakai tombol "Masuk untuk Mendaftar" di halaman batch: tanpa ini
+     * pengunjung yang menekannya mendarat di dasbor dan harus mencari
+     * sendiri batch yang tadi dilihatnya — persis kebalikan dari janji
+     * tombolnya.
+     *
+     * Hanya path relatif yang diterima. URL absolut dari luar akan
+     * menjadikan halaman login kita batu loncatan ke situs mana pun
+     * (open redirect), dan "//jahat.test" adalah URL absolut meski
+     * tampak seperti path.
+     */
+    private function rememberIntendedUrl(Request $request): void
+    {
+        $target = (string) $request->query('redirect', '');
+
+        if ($target === '' || ! str_starts_with($target, '/') || str_starts_with($target, '//')) {
+            return;
+        }
+
+        $request->session()->put('url.intended', url($target));
+    }
+
     private function configureViews(): void
     {
-        Fortify::loginView(fn (Request $request) => Inertia::render('auth/login', [
-            'canResetPassword' => Features::enabled(Features::resetPasswords()),
-            'status' => $request->session()->get('status'),
-        ]));
+        Fortify::loginView(function (Request $request) {
+            $this->rememberIntendedUrl($request);
+
+            return Inertia::render('auth/login', [
+                'canResetPassword' => Features::enabled(Features::resetPasswords()),
+                'status' => $request->session()->get('status'),
+            ]);
+        });
 
         Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/reset-password', [
             'email' => $request->email,

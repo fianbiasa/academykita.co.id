@@ -224,11 +224,26 @@ class EnrollmentController
             'reason' => ['required', 'string', 'max:250'],
         ], [], ['reason' => 'alasan pembatalan']);
 
+        /*
+         * Lewat mesin status, bukan update() langsung. Enrollment punya
+         * daftar transisi yang sah justru untuk menolak lompatan yang
+         * tidak masuk akal, dan update() langsung melewatinya: staf dapat
+         * membatalkan pendaftaran yang sudah Selesai — peserta yang sudah
+         * lulus dan memegang sertifikat. Sisi peserta sudah dijaga
+         * EnrollmentPolicy::cancel; jalur admin tidak punya padanannya.
+         */
+        if (! $enrollment->status->canTransitionTo(EnrollmentStatus::Cancelled)) {
+            return back()->withErrors([
+                'reason' => "Pendaftaran berstatus {$enrollment->status->label()} tidak dapat dibatalkan.",
+            ]);
+        }
+
         $enrollment->update([
-            'status' => EnrollmentStatus::Cancelled,
             'cancelled_at' => now(),
             'cancellation_reason' => $validated['reason'],
         ]);
+
+        $enrollment->transitionTo(EnrollmentStatus::Cancelled);
 
         return back()->with('success', 'Pendaftaran dibatalkan dan kursinya dilepaskan.');
     }

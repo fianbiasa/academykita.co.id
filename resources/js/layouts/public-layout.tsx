@@ -12,7 +12,7 @@ import {
     X,
 } from 'lucide-react';
 import { type PropsWithChildren, useState } from 'react';
-import { about, faq, home } from '@/routes';
+import { about, dashboard, faq, home } from '@/routes';
 import { form as verifyForm } from '@/routes/certificates/verify';
 import { index as eventsIndex } from '@/routes/events';
 import { index as batchIndex } from '@/routes/batches';
@@ -172,7 +172,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
 
                         {auth?.user ? (
                             <Link
-                                href="/dashboard"
+                                href={dashboard()}
                                 className="rounded-full bg-kita-green-500 px-5 py-2 text-sm font-bold text-white transition-colors hover:bg-kita-green-600"
                             >
                                 Dashboard

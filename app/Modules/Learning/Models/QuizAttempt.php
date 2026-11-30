@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $score
  * @property string|null $max_score
  * @property bool|null $is_passed
+ * @property int|null $pending_count
  */
 #[Fillable([
     'quiz_id', 'user_id', 'attempt_number', 'started_at', 'submitted_at',

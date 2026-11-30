@@ -36,6 +36,26 @@ class VerifyManualPayment
                 'reviewed_at' => now(),
             ]);
 
+            /*
+             * Tagihan yang sudah lunas tidak dilunasi ulang.
+             *
+             * Satu tagihan kerap punya lebih dari satu bukti — peserta
+             * yang salah unggah mengunggah lagi tanpa menghapus yang
+             * pertama — dan staf meninjau keduanya. Tanpa penjagaan ini,
+             * persetujuan kedua menimpa waktu pelunasan dan memancarkan
+             * PaymentSucceeded sekali lagi; pendengarnya melaporkan
+             * konversi dan melunasi invoice eksternal dua kali.
+             *
+             * Buktinya tetap ditandai disetujui: staf memang menyatakan
+             * bukti itu sah, dan itu catatan yang benar.
+             *
+             * Jalur gateway sudah lama menjaga hal yang sama di
+             * RecordGatewayCallback::resolve().
+             */
+            if ($payment->status === PaymentStatus::Paid) {
+                return $payment;
+            }
+
             $payment->update([
                 'status' => PaymentStatus::Paid,
                 'paid_at' => now(),
@@ -60,9 +80,20 @@ class VerifyManualPayment
                 'reviewed_at' => now(),
             ]);
 
-            // Kembali ke "menunggu pembayaran" agar peserta dapat mengunggah
-            // bukti yang benar.
-            $payment->update(['status' => PaymentStatus::Pending]);
+            /*
+             * Hanya tagihan yang BELUM lunas yang dibuka kembali.
+             *
+             * Menolak satu bukti yang salah pada tagihan yang sudah lunas
+             * lewat bukti lain adalah tindakan wajar, dan dulu tindakan itu
+             * mengembalikan tagihannya ke "menunggu pembayaran" — padahal
+             * uangnya sudah masuk dan paid_at tetap terisi. Tagihan itu
+             * muncul lagi di dasbor peserta dan di antrean pengingat;
+             * peserta yang sudah membayar ditagih ulang, lalu membayar dua
+             * kali.
+             */
+            if (! $payment->status->isSettled()) {
+                $payment->update(['status' => PaymentStatus::Pending]);
+            }
 
             return $payment;
         });

@@ -194,13 +194,20 @@ class EnrollmentController
             $enrollment->transitionTo(EnrollmentStatus::PendingPayment);
         }
 
-        $this->payments->handle(
+        /*
+         * Objek Payment-nya dipakai, bukan dibuang. Route pembayaran
+         * terikat pada nomor invoice; sebelumnya yang dikirim justru nomor
+         * pendaftaran, sehingga peserta yang menekan "Lanjut ke
+         * Pembayaran" mendarat di 404 dan tidak pernah melihat instruksi
+         * transfernya — padahal tagihannya sudah terbit.
+         */
+        ['payment' => $payment] = $this->payments->handle(
             $enrollment,
             $request->user(),
             (float) $enrollment->total_amount,
         );
 
-        return to_route('peserta.payments.show', $enrollment->registration_number);
+        return to_route('peserta.payments.show', $payment);
     }
 
     public function cancel(Request $request, Enrollment $enrollment): RedirectResponse

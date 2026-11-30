@@ -237,4 +237,27 @@ class ParticipantFlowTest extends TestCase
                 ->where('stats.awaitingAction', 1)
                 ->has('actionItems', 1));
     }
+
+    /**
+     * Tombol "Lanjut ke Pembayaran" harus benar-benar sampai ke halaman
+     * tagihannya. Pengujian lain di berkas ini merakit sendiri URL-nya
+     * dari invoice_number, sehingga redirect aplikasinya tidak pernah
+     * ikut teruji — dan selama itu tombolnya mendarat di 404.
+     */
+    #[Test]
+    public function lanjut_ke_pembayaran_membuka_halaman_tagihan(): void
+    {
+        $user = $this->participant();
+        $batch = $this->openBatch();
+
+        $this->actingAs($user)->post("/jadwal/{$batch->code}/daftar");
+        $enrollment = Enrollment::sole();
+        $this->uploadAllRequired($user, $enrollment);
+
+        $this->actingAs($user)
+            ->followingRedirects()
+            ->post("/peserta/pendaftaran/{$enrollment->registration_number}/lanjut-bayar")
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('participant/payments/show'));
+    }
 }

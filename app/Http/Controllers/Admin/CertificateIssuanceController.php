@@ -149,10 +149,12 @@ class CertificateIssuanceController
             ->pluck('enrollment_id')
             ->all();
 
+        $summaries = $this->attendance->forEnrollments(array_values($ids));
+
         $rows = [];
 
         foreach ($enrollments as $enrollment) {
-            $summary = $this->attendance->forEnrollment($enrollment);
+            $summary = $summaries[$enrollment->getKey()];
             $certificate = $issued->get($enrollment->getKey());
 
             $blockers = $this->eligibility->blockers(

@@ -30,23 +30,35 @@ class GradingController
     {
         $courseIds = $this->taughtCourseIds($request->user());
 
+        /*
+         * Jumlah esai tertunda dihitung lewat withCount, bukan dengan
+         * memanggil relasinya di dalam map(): relasi yang dipanggil
+         * sebagai query-builder selalu menembak satu SELECT per baris,
+         * dan with() tidak menolong. Antrean skema populer berisi ratusan
+         * percobaan, jadi satu pembukaan halaman berarti ratusan kueri.
+         *
+         * Dipaginasi pula — daftarnya tidak punya batas alami.
+         */
         $attempts = QuizAttempt::query()
             ->whereNotNull('submitted_at')
             ->whereHas('answers', fn ($q) => $q->whereNull('is_correct'))
             ->whereHas('quiz', fn ($q) => $q->whereIn('course_id', $courseIds))
             ->with(['quiz:id,title', 'participant:id,name'])
+            ->withCount([
+                'answers as pending_count' => fn ($q) => $q->whereNull('is_correct'),
+            ])
             ->orderBy('submitted_at')
-            ->get();
+            ->paginate(25);
 
         return inertia('mentor/grading/index', [
-            'attempts' => $attempts->map(fn (QuizAttempt $a): array => [
+            'attempts' => $attempts->through(fn (QuizAttempt $a): array => [
                 'id' => $a->id,
                 'quizTitle' => $a->quiz?->title,
                 'participantName' => $a->participant?->name,
                 'attemptNumber' => $a->attempt_number,
                 'submittedAt' => $a->submitted_at?->toDateTimeString(),
-                'pendingCount' => $a->answers()->whereNull('is_correct')->count(),
-            ])->all(),
+                'pendingCount' => $a->pending_count,
+            ]),
         ]);
     }
 

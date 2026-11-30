@@ -9,6 +9,7 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Concerns\CountsBatchSeats;
 use App\Modules\Catalog\Models\TrainingField;
 use App\Modules\Catalog\Models\TrainingScheme;
 use App\Modules\Content\Models\Faq;
@@ -21,6 +22,8 @@ use Inertia\Response;
 
 class TrainingSchemeController
 {
+    use CountsBatchSeats;
+
     public function index(Request $request): Response
     {
         $filters = $request->validate([
@@ -152,7 +155,7 @@ class TrainingSchemeController
                 'field' => $scheme->field?->only(['name', 'slug']),
                 'units' => $scheme->units->map->only(['code', 'title'])->all(),
             ],
-            'batches' => fn () => Batch::publiclyVisible()
+            'batches' => fn () => $this->withSeatsTaken(Batch::publiclyVisible())
                 ->upcoming()
                 ->where('training_scheme_id', $scheme->id)
                 ->get()

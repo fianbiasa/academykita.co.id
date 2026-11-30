@@ -133,11 +133,32 @@ export default function TaxonomyIndex({
                                 : 'Tambah kategori'}
                         </h3>
 
+                        {/*
+                            key memaksa form ini dipasang ulang setiap kali
+                            kategori yang diedit berganti.
+
+                            Berbeda dari panel admin lain, form ini SELALU
+                            ter-mount sejak halaman dibuka — saat itu
+                            editingCategory masih null, sehingga "Urutan"
+                            terpasang dengan nilai 0. Nilai defaultValue
+                            hanya berlaku saat pemasangan pertama, jadi
+                            menekan "Ubah" pada kategori berurutan 7 tetap
+                            menampilkan 0, dan Simpan menuliskannya kembali
+                            sebagai 0 — urutan kategori di situs publik
+                            berubah tanpa ada yang menyentuhnya.
+
+                            resetOnSuccess kini selalu aktif: tanpa itu,
+                            setelah menyimpan sebuah suntingan judulnya
+                            kembali menjadi "Tambah kategori" sementara
+                            seluruh isiannya masih terisi data tadi, dan
+                            satu klik membuat kategori kembar.
+                        */}
                         <Form
+                            key={editingCategory?.id ?? 'baru'}
                             {...(editingCategory
                                 ? categoryRoutes.update.form(editingCategory.id)
                                 : categoryRoutes.store.form())}
-                            resetOnSuccess={!editingCategory}
+                            resetOnSuccess
                             onSuccess={() => setEditingCategory(null)}
                             className="mt-3 space-y-4"
                         >

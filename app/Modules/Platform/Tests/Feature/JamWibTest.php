@@ -9,6 +9,7 @@
 
 namespace App\Modules\Platform\Tests\Feature;
 
+use App\Concerns\CountsBatchSeats;
 use App\Modules\Catalog\Models\TrainingScheme;
 use App\Modules\Certification\Models\Certificate;
 use App\Modules\Scheduling\Models\Batch;
@@ -28,7 +29,7 @@ use Tests\TestCase;
  */
 class JamWibTest extends TestCase
 {
-    use RefreshDatabase;
+    use CountsBatchSeats, RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -56,7 +57,7 @@ class JamWibTest extends TestCase
         $this->travelTo(today()->setTime(17, 30));
 
         $this->assertTrue(
-            $batch->fresh()->acceptsRegistration(),
+            $this->loadSeatsTaken($batch->fresh())->acceptsRegistration(),
             'Batch yang diiklankan ditutup hari ini seharusnya masih menerima pendaftar sampai tengah malam.',
         );
     }
@@ -72,7 +73,7 @@ class JamWibTest extends TestCase
 
         $this->travelTo(today()->addDay()->setTime(8, 0));
 
-        $this->assertFalse($batch->fresh()->acceptsRegistration());
+        $this->assertFalse($this->loadSeatsTaken($batch->fresh())->acceptsRegistration());
     }
 
     #[Test]

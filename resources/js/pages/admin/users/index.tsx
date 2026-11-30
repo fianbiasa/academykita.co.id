@@ -257,8 +257,20 @@ export default function UserIndex({
                         <h2 className="text-base font-semibold">
                             Ubah Akun: {editing.name}
                         </h2>
+                        {/*
+                            key memaksa panel ini dipasang ulang saat baris
+                            yang diedit berganti. Seluruh field di sini tak
+                            terkendali (defaultValue / defaultChecked), dan
+                            nilai itu hanya berlaku saat elemen pertama
+                            dipasang. Tanpa key, menekan "Ubah" pada baris
+                            lain hanya mengganti judulnya: isiannya tetap
+                            milik baris sebelumnya, dan Simpan menuliskannya
+                            ke record yang salah — termasuk peran akun.
+                        */}
                         <Form
+                            key={editing.id}
                             {...update.form(editing.id)}
+                            onSuccess={() => setEditing(null)}
                             className="mt-4 space-y-4"
                         >
                             {({ processing, errors }) => (

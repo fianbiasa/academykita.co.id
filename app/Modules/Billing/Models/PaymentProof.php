@@ -9,10 +9,12 @@
 
 namespace App\Modules\Billing\Models;
 
+use App\Modules\Billing\Database\Factories\PaymentProofFactory;
 use App\Modules\Shared\Enums\ReviewStatus;
 use App\Modules\Shared\Models\User;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -29,6 +31,9 @@ use Illuminate\Support\Carbon;
 #[Hidden(['file_path'])]
 class PaymentProof extends Model
 {
+    /** @use HasFactory<PaymentProofFactory> */
+    use HasFactory;
+
     /**
      * @return array<string, string>
      */

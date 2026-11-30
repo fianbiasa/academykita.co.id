@@ -7,7 +7,8 @@ import {
     formatRupiah,
     seatLabel,
 } from '@/lib/format';
-import { index as batchIndex } from '@/routes/batches';
+import { login } from '@/routes';
+import { index as batchIndex, show as batchShow } from '@/routes/batches';
 import { show as schemeShow } from '@/routes/schemes';
 import { enroll } from '@/routes/batches';
 import type { Auth } from '@/types/auth';
@@ -267,7 +268,14 @@ export default function BatchShow({ batch }: Props) {
                                 </button>
                             ) : (
                                 <Link
-                                    href={`/login?redirect=${encodeURIComponent(`/jadwal/${batch.code}`)}`}
+                                    href={
+                                        login({
+                                            query: {
+                                                redirect: batchShow(batch.code)
+                                                    .url,
+                                            },
+                                        }).url
+                                    }
                                     className="mt-5 block w-full rounded-full bg-kita-green-500 px-5 py-3 text-center text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-600"
                                 >
                                     Masuk untuk Mendaftar

@@ -159,7 +159,18 @@ export default function InquiryIndex({
                             </p>
                         )}
 
+                        {/*
+                            key memaksa panel ini dipasang ulang saat baris
+                            yang diedit berganti. Seluruh field di sini tak
+                            terkendali (defaultValue / defaultChecked), dan
+                            nilai itu hanya berlaku saat elemen pertama
+                            dipasang. Tanpa key, menekan "Ubah" pada baris
+                            lain hanya mengganti judulnya: isiannya tetap
+                            milik baris sebelumnya, dan Simpan menuliskannya
+                            ke record yang salah.
+                        */}
                         <Form
+                            key={editing.id}
                             {...update.form(editing.id)}
                             className="mt-4 space-y-4"
                         >

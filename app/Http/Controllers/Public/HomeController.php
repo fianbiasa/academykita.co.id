@@ -9,6 +9,7 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Concerns\CountsBatchSeats;
 use App\Modules\Catalog\Models\TrainingField;
 use App\Modules\Catalog\Models\TrainingScheme;
 use App\Modules\Content\Models\Partner;
@@ -30,6 +31,8 @@ use Inertia\Response;
  */
 class HomeController
 {
+    use CountsBatchSeats;
+
     public function __invoke(): Response
     {
         return inertia('public/home', [
@@ -71,7 +74,7 @@ class HomeController
                 ->get()
                 ->map($this->schemeCard(...))
                 ->all(), 'utama'),
-            'upcomingBatches' => Inertia::defer(fn () => Batch::publiclyVisible()
+            'upcomingBatches' => Inertia::defer(fn () => $this->withSeatsTaken(Batch::publiclyVisible())
                 ->upcoming()
                 ->with('scheme:id,name,slug')
                 ->limit(4)

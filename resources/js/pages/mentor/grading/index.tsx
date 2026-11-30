@@ -1,6 +1,8 @@
 import { Head, Link } from '@inertiajs/react';
 import { DataTable } from '@/components/admin/data-table';
+import { Pagination } from '@/components/public/pagination';
 import AppLayout from '@/layouts/app-layout';
+import type { Paginated } from '@/types/public';
 import { layout, text } from '@/lib/theme';
 import { show } from '@/routes/mentor/grading';
 
@@ -13,7 +15,11 @@ interface Row {
     pendingCount: number;
 }
 
-export default function GradingIndex({ attempts }: { attempts: Row[] }) {
+export default function GradingIndex({
+    attempts,
+}: {
+    attempts: Paginated<Row>;
+}) {
     return (
         <>
             <Head title="Penilaian" />
@@ -28,7 +34,7 @@ export default function GradingIndex({ attempts }: { attempts: Row[] }) {
                 </div>
 
                 <DataTable
-                    rows={attempts}
+                    rows={attempts.data}
                     rowKey={(row) => row.id}
                     empty="Tidak ada yang menunggu penilaian."
                     columns={[
@@ -58,6 +64,8 @@ export default function GradingIndex({ attempts }: { attempts: Row[] }) {
                         },
                     ]}
                 />
+
+                <Pagination meta={attempts} />
             </div>
         </>
     );
