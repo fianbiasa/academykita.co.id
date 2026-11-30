@@ -193,21 +193,33 @@ Perintah yang ditempel ke shell berjalan sendiri-sendiri: kalau `npm run build` 
 - **tidak menjalankan `php artisan up`**, sehingga situs tetap di halaman pemeliharaan alih-alih menyajikan keadaan campuran;
 - **aman diulang** — jalankan lagi setelah penyebabnya diperbaiki.
 
-Urutan yang dijalankannya sama persis dengan yang dulu ditulis di sini:
+Urutan yang dijalankannya sama persis dengan yang dulu ditulis di sini, dan **setiap baris adalah perintah utuh** — boleh ditempel apa adanya bila suatu saat perlu mengulang satu langkah saja:
 
-```
+```bash
 php artisan down
 git pull
 composer install --no-dev --optimize-autoloader
-php artisan config:clear  route:clear  view:clear     ← wajib sebelum build, lihat di bawah
-npm ci  &&  npm run build
-php artisan migrate --force
-php artisan config:cache  route:cache  view:cache
-php artisan queue:restart
-php artisan up                                         ← hanya bila semuanya berhasil
-```
 
-Bila suatu saat perlu dijalankan manual — misalnya untuk mengulang satu langkah saja — salin barisnya dari `deploy.sh`.
+# Wajib sebelum build — penjelasannya di bawah.
+# Tiga perintah terpisah: `artisan` hanya menerima satu perintah sekali jalan.
+php artisan config:clear
+php artisan route:clear
+php artisan view:clear
+
+npm ci
+npm run build
+
+php artisan migrate --force
+
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+
+php artisan queue:restart
+
+# Hanya bila semua langkah di atas berhasil.
+php artisan up
+```
 
 ### Mengapa cache dibersihkan sebelum `npm run build`
 
