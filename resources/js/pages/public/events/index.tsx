@@ -1,12 +1,13 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { ArrowRight, CalendarDays, MapPin, Ticket } from 'lucide-react';
 import { EmptyState } from '@/components/public/empty-state';
 import { MediaImage } from '@/components/public/media-image';
 import { Pagination } from '@/components/public/pagination';
 import PublicLayout from '@/layouts/public-layout';
 import { formatRupiah } from '@/lib/format';
+import { useTranslation } from '@/lib/i18n';
 import { index, show } from '@/routes/events';
-import type { Paginated } from '@/types/public';
+import type { CompanyInfo, Paginated } from '@/types/public';
 
 interface EventCard {
     title: string;
@@ -34,12 +35,14 @@ interface Props {
 }
 
 function Card({ event }: { event: EventCard }) {
+    const { t } = useTranslation();
+
     const seatNote =
         event.seatsLeft === null
-            ? 'Kuota tidak dibatasi'
+            ? t('event.seats_unlimited')
             : event.seatsLeft === 0
-              ? 'Kuota penuh'
-              : `Sisa ${event.seatsLeft} kursi`;
+              ? t('format.seats_full')
+              : t('format.seats_left', { count: event.seatsLeft });
 
     return (
         <article className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-kita-navy-100 transition-shadow hover:shadow-xl">
@@ -77,7 +80,7 @@ function Card({ event }: { event: EventCard }) {
                             className="mt-0.5 size-3.5 shrink-0 text-kita-green-600"
                             aria-hidden
                         />
-                        <dt className="sr-only">Waktu</dt>
+                        <dt className="sr-only">{t('event.time')}</dt>
                         <dd>{event.startsAtLabel} WIB</dd>
                     </div>
                     <div className="flex items-center gap-2">
@@ -85,9 +88,9 @@ function Card({ event }: { event: EventCard }) {
                             className="size-3.5 shrink-0 text-kita-green-600"
                             aria-hidden
                         />
-                        <dt className="sr-only">Lokasi</dt>
+                        <dt className="sr-only">{t('common.location')}</dt>
                         <dd className="truncate">
-                            {event.locationName ?? 'Daring'}
+                            {event.locationName ?? t('common.online')}
                         </dd>
                     </div>
                     <div className="flex items-center gap-2">
@@ -95,21 +98,25 @@ function Card({ event }: { event: EventCard }) {
                             className="size-3.5 shrink-0 text-kita-green-600"
                             aria-hidden
                         />
-                        <dt className="sr-only">Kuota</dt>
+                        <dt className="sr-only">{t('event.quota')}</dt>
                         <dd>{seatNote}</dd>
                     </div>
                 </dl>
 
                 <div className="mt-auto flex items-end justify-between gap-3 pt-5">
                     <p className="text-base font-extrabold text-kita-navy-900">
-                        {event.isFree ? 'Gratis' : formatRupiah(event.price)}
+                        {event.isFree
+                            ? t('event.free')
+                            : formatRupiah(event.price)}
                     </p>
 
                     <Link
                         href={show(event.slug)}
                         className="flex items-center gap-1.5 rounded-full bg-kita-green-500 px-4 py-2 text-xs font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-hover"
                     >
-                        {event.acceptsRegistration ? 'Daftar' : 'Detail'}
+                        {event.acceptsRegistration
+                            ? t('common.register')
+                            : t('common.detail')}
                         <ArrowRight className="size-3.5" aria-hidden />
                     </Link>
                 </div>
@@ -124,6 +131,8 @@ export default function EventIndex({
     filters,
     showArchive,
 }: Props) {
+    const { t } = useTranslation();
+    const { company } = usePage<{ company: CompanyInfo }>().props;
     const apply = (next: Record<string, string | undefined>) =>
         router.get(
             index().url,
@@ -138,18 +147,23 @@ export default function EventIndex({
 
     return (
         <>
-            <Head title={showArchive ? 'Arsip Event' : 'Seminar & Event'} />
+            <Head
+                title={
+                    showArchive ? t('event.head_archive') : t('event.heading')
+                }
+            />
 
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
                     <h1 className="text-3xl font-bold text-white">
                         {showArchive
-                            ? 'Arsip Seminar & Event'
-                            : 'Seminar & Event'}
+                            ? t('event.archive_heading')
+                            : t('event.heading')}
                     </h1>
                     <p className="mt-2 max-w-2xl text-sm text-white/70">
-                        Seminar, workshop, webinar, dan gathering K3 yang
-                        diselenggarakan Kompetensi Indonesia Training Academy.
+                        {t('event.lead', {
+                            company: company?.legalName ?? '',
+                        })}
                     </p>
                 </div>
             </div>
@@ -161,10 +175,10 @@ export default function EventIndex({
                         onChange={(event) =>
                             apply({ jenis: event.target.value || undefined })
                         }
-                        aria-label="Saring berdasarkan jenis acara"
+                        aria-label={t('event.filter_type')}
                         className="h-9 rounded-md border border-kita-navy-200 bg-transparent px-3 text-sm"
                     >
-                        <option value="">Semua jenis</option>
+                        <option value="">{t('event.all_types')}</option>
                         {types.map((type) => (
                             <option key={type.value} value={type.value}>
                                 {type.label}
@@ -182,7 +196,7 @@ export default function EventIndex({
                                     : 'bg-kita-navy-950 px-4 py-1.5 font-medium text-white'
                             }
                         >
-                            Mendatang
+                            {t('event.upcoming')}
                         </button>
                         <button
                             type="button"
@@ -193,7 +207,7 @@ export default function EventIndex({
                                     : 'px-4 py-1.5 text-kita-navy-500'
                             }
                         >
-                            Arsip
+                            {t('event.archive')}
                         </button>
                     </div>
                 </div>
@@ -209,10 +223,10 @@ export default function EventIndex({
                         <EmptyState
                             title={
                                 showArchive
-                                    ? 'Belum ada acara di arsip'
-                                    : 'Belum ada acara terjadwal'
+                                    ? t('event.empty_archive_title')
+                                    : t('event.empty_title')
                             }
-                            description="Ikuti kanal resmi KITA untuk kabar seminar dan workshop berikutnya."
+                            description={t('event.empty_description')}
                         />
                     </div>
                 )}

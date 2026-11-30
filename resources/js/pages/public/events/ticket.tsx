@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { CalendarDays, CheckCircle2, MapPin, Video } from 'lucide-react';
 import PublicLayout from '@/layouts/public-layout';
+import { useTranslation } from '@/lib/i18n';
 import { show } from '@/routes/events';
 
 interface Props {
@@ -29,15 +30,17 @@ interface Props {
 }
 
 export default function EventTicket({ ticket, event }: Props) {
+    const { t } = useTranslation();
+
     return (
         <>
-            <Head title={`E-tiket ${event.title}`} />
+            <Head title={t('ticket.head_title', { event: event.title })} />
 
             <div className="mx-auto max-w-xl px-4 py-12">
                 <div className="overflow-hidden rounded-2xl border border-kita-navy-100">
                     <div className="bg-kita-navy-950 px-6 py-5 text-white">
                         <p className="text-[11px] font-semibold tracking-wide text-kita-green-500 uppercase">
-                            E-tiket {event.typeLabel}
+                            {t('ticket.eyebrow', { type: event.typeLabel })}
                         </p>
                         <h1 className="mt-1 text-xl font-bold">
                             {event.title}
@@ -53,7 +56,9 @@ export default function EventTicket({ ticket, event }: Props) {
                     {ticket.checkedInLabel && (
                         <p className="text-kita-green-900 flex items-center gap-2 bg-kita-green-100 px-6 py-3 text-sm font-medium">
                             <CheckCircle2 className="size-4" aria-hidden />
-                            Sudah check-in pada {ticket.checkedInLabel} WIB
+                            {t('ticket.checked_in', {
+                                time: ticket.checkedInLabel,
+                            })}
                         </p>
                     )}
 
@@ -62,7 +67,9 @@ export default function EventTicket({ ticket, event }: Props) {
                             <>
                                 <img
                                     src={ticket.qrUrl}
-                                    alt={`Kode QR tiket ${ticket.code}`}
+                                    alt={t('ticket.qr_alt', {
+                                        code: ticket.code,
+                                    })}
                                     width={220}
                                     height={220}
                                     className="mx-auto size-[220px]"
@@ -71,20 +78,21 @@ export default function EventTicket({ ticket, event }: Props) {
                                     {ticket.code}
                                 </p>
                                 <p className="mt-1 text-xs text-kita-navy-500">
-                                    Tunjukkan kode ini di meja registrasi.
+                                    {t('ticket.show_at_desk')}
                                 </p>
                             </>
                         ) : (
                             <p className="py-10 text-sm text-kita-navy-500">
-                                Kode QR tidak ditampilkan untuk tiket yang tidak
-                                berlaku.
+                                {t('ticket.qr_hidden')}
                             </p>
                         )}
                     </div>
 
                     <dl className="border-t border-kita-navy-100 px-6 py-5 text-sm">
                         <div className="flex justify-between gap-4 py-2">
-                            <dt className="text-kita-navy-500">Atas nama</dt>
+                            <dt className="text-kita-navy-500">
+                                {t('ticket.holder')}
+                            </dt>
                             <dd className="font-medium text-kita-navy-900">
                                 {ticket.name}
                             </dd>
@@ -92,7 +100,7 @@ export default function EventTicket({ ticket, event }: Props) {
                         <div className="flex items-start justify-between gap-4 py-2">
                             <dt className="flex items-center gap-1.5 text-kita-navy-500">
                                 <CalendarDays className="size-4" aria-hidden />
-                                Waktu
+                                {t('event.time')}
                             </dt>
                             <dd className="text-right font-medium text-kita-navy-900">
                                 {event.startsAtLabel} – {event.endsTimeLabel}{' '}
@@ -106,7 +114,7 @@ export default function EventTicket({ ticket, event }: Props) {
                                 ) : (
                                     <MapPin className="size-4" aria-hidden />
                                 )}
-                                Lokasi
+                                {t('common.location')}
                             </dt>
                             <dd className="text-right font-medium text-kita-navy-900">
                                 {event.locationName ?? event.deliveryLabel}
@@ -122,7 +130,7 @@ export default function EventTicket({ ticket, event }: Props) {
                                         rel="noreferrer"
                                         className="block text-xs font-normal text-kita-green-700 underline"
                                     >
-                                        Buka di peta
+                                        {t('event.open_map')}
                                     </a>
                                 )}
                                 {event.onlineUrl && (
@@ -132,7 +140,7 @@ export default function EventTicket({ ticket, event }: Props) {
                                         rel="noreferrer"
                                         className="block text-xs font-normal text-kita-green-700 underline"
                                     >
-                                        Masuk ruang daring
+                                        {t('ticket.enter_online')}
                                     </a>
                                 )}
                             </dd>
@@ -144,7 +152,7 @@ export default function EventTicket({ ticket, event }: Props) {
                     href={show(event.slug)}
                     className="mt-6 inline-block text-sm text-kita-navy-600 underline"
                 >
-                    Lihat detail acara
+                    {t('ticket.see_event')}
                 </Link>
             </div>
         </>

@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import { LanguageSwitcher } from '@/components/public/language-switcher';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
@@ -18,7 +19,7 @@ export default function AuthSimpleLayout({
                             className="flex flex-col items-center gap-2 font-medium"
                         >
                             <div className="mb-1 flex h-9 w-9 items-center justify-center rounded-md">
-                                <AppLogoIcon className="size-9 fill-current text-[var(--foreground)] dark:text-white" />
+                                <AppLogoIcon className="size-9" />
                             </div>
                             <span className="sr-only">{title}</span>
                         </Link>
@@ -31,6 +32,12 @@ export default function AuthSimpleLayout({
                         </div>
                     </div>
                     {children}
+
+                    {/* Pengalih bahasa diulang di sini karena halaman
+                        autentikasi tidak memakai kerangka publik. Tanpa ini,
+                        orang yang membuka /login langsung dari tautan tidak
+                        punya cara mengganti bahasa sama sekali. */}
+                    <LanguageSwitcher className="justify-center text-muted-foreground" />
                 </div>
             </div>
         </div>

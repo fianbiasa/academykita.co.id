@@ -3,6 +3,7 @@ import { CalendarDays, Clock, MapPin, Mic, Ticket, Video } from 'lucide-react';
 import { MediaImage } from '@/components/public/media-image';
 import PublicLayout from '@/layouts/public-layout';
 import { formatRupiah } from '@/lib/format';
+import { useTranslation } from '@/lib/i18n';
 import { index, register } from '@/routes/events';
 
 interface Speaker {
@@ -42,12 +43,14 @@ export default function EventShow({
     event: EventDetail;
     canRegister: boolean;
 }) {
+    const { t } = useTranslation();
+
     const seatNote =
         event.seatsLeft === null
-            ? 'Kuota tidak dibatasi'
+            ? t('event.seats_unlimited')
             : event.seatsLeft === 0
-              ? 'Kuota penuh'
-              : `Sisa ${event.seatsLeft} kursi`;
+              ? t('format.seats_full')
+              : t('format.seats_left', { count: event.seatsLeft });
 
     return (
         <>
@@ -59,7 +62,7 @@ export default function EventShow({
                         href={index()}
                         className="text-sm text-white/70 hover:text-white"
                     >
-                        &larr; Seminar &amp; Event
+                        {t('event.back')}
                     </Link>
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                         <span className="rounded-full bg-kita-green-500 px-3 py-1 text-[11px] font-bold text-kita-navy-950">
@@ -109,7 +112,7 @@ export default function EventShow({
                     {event.speakers.length > 0 && (
                         <section className="mt-10">
                             <h2 className="text-lg font-bold text-kita-navy-900">
-                                Pembicara
+                                {t('event.speakers')}
                             </h2>
                             <ul className="mt-4 space-y-4">
                                 {event.speakers.map((speaker, index) => (
@@ -153,7 +156,7 @@ export default function EventShow({
                     <div className="rounded-2xl border border-kita-navy-100 p-6">
                         <p className="text-2xl font-extrabold text-kita-navy-900">
                             {event.isFree
-                                ? 'Gratis'
+                                ? t('event.free')
                                 : formatRupiah(event.price)}
                         </p>
 
@@ -164,7 +167,9 @@ export default function EventShow({
                                     aria-hidden
                                 />
                                 <div>
-                                    <dt className="sr-only">Tanggal</dt>
+                                    <dt className="sr-only">
+                                        {t('common.date')}
+                                    </dt>
                                     <dd>{event.startsDateLabel}</dd>
                                     <dd className="text-xs text-kita-navy-500">
                                         {event.startsTimeLabel} –{' '}
@@ -186,10 +191,12 @@ export default function EventShow({
                                     />
                                 )}
                                 <div>
-                                    <dt className="sr-only">Lokasi</dt>
+                                    <dt className="sr-only">
+                                        {t('common.location')}
+                                    </dt>
                                     <dd>
                                         {event.locationName ??
-                                            'Daring — tautan dikirim bersama e-tiket'}
+                                            t('event.online_location')}
                                     </dd>
                                     {event.address && (
                                         <dd className="text-xs text-kita-navy-500">
@@ -204,7 +211,7 @@ export default function EventShow({
                                                 rel="noreferrer"
                                                 className="text-xs text-kita-green-700 underline"
                                             >
-                                                Buka di peta
+                                                {t('event.open_map')}
                                             </a>
                                         </dd>
                                     )}
@@ -217,7 +224,9 @@ export default function EventShow({
                                     aria-hidden
                                 />
                                 <div>
-                                    <dt className="sr-only">Kuota</dt>
+                                    <dt className="sr-only">
+                                        {t('event.quota')}
+                                    </dt>
                                     <dd>{seatNote}</dd>
                                 </div>
                             </div>
@@ -230,11 +239,14 @@ export default function EventShow({
                                     />
                                     <div>
                                         <dt className="sr-only">
-                                            Penutupan pendaftaran
+                                            {t(
+                                                'event.registration_closes_label',
+                                            )}
                                         </dt>
                                         <dd className="text-xs text-kita-navy-500">
-                                            Pendaftaran ditutup{' '}
-                                            {event.registrationClosesLabel} WIB
+                                            {t('event.registration_closes', {
+                                                time: event.registrationClosesLabel,
+                                            })}
                                         </dd>
                                     </div>
                                 </div>
@@ -250,20 +262,36 @@ export default function EventShow({
                             {({ processing, errors }) => (
                                 <>
                                     <h2 className="text-base font-bold text-kita-navy-900">
-                                        Formulir Pendaftaran
+                                        {t('event.form_title')}
                                     </h2>
 
                                     {(
                                         [
-                                            ['name', 'Nama lengkap', true],
-                                            ['email', 'Email', true],
-                                            ['phone', 'Nomor WhatsApp', false],
                                             [
-                                                'company_name',
-                                                'Instansi / perusahaan',
+                                                'name',
+                                                t('event.form_name'),
+                                                true,
+                                            ],
+                                            [
+                                                'email',
+                                                t('event.form_email'),
+                                                true,
+                                            ],
+                                            [
+                                                'phone',
+                                                t('event.form_phone'),
                                                 false,
                                             ],
-                                            ['job_title', 'Jabatan', false],
+                                            [
+                                                'company_name',
+                                                t('event.form_company'),
+                                                false,
+                                            ],
+                                            [
+                                                'job_title',
+                                                t('event.form_job_title'),
+                                                false,
+                                            ],
                                         ] as [string, string, boolean][]
                                     ).map(([name, label, required]) => (
                                         <div key={name}>
@@ -299,21 +327,21 @@ export default function EventShow({
                                         className="mt-2 w-full rounded-md bg-kita-green-500 px-5 py-2.5 text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-hover disabled:opacity-60"
                                     >
                                         {event.isFree
-                                            ? 'Daftar Sekarang'
-                                            : 'Daftar & Bayar'}
+                                            ? t('event.submit_free')
+                                            : t('event.submit_paid')}
                                     </button>
 
                                     <p className="text-[11px] text-kita-navy-500">
                                         {event.isFree
-                                            ? 'E-tiket beserta kode QR dikirim ke email yang Anda isi.'
-                                            : 'Kursi Anda ditahan setelah formulir dikirim. E-tiket beserta kode QR menyusul begitu pembayaran dikonfirmasi.'}
+                                            ? t('event.note_free')
+                                            : t('event.note_paid')}
                                     </p>
                                 </>
                             )}
                         </Form>
                     ) : (
                         <p className="mt-6 rounded-2xl bg-kita-navy-50 p-6 text-sm text-kita-navy-600">
-                            Pendaftaran untuk acara ini sudah ditutup.
+                            {t('event.closed')}
                         </p>
                     )}
                 </aside>
