@@ -9,11 +9,13 @@
 
 namespace App\Modules\Enrollment\Models;
 
+use App\Modules\Enrollment\Database\Factories\EnrollmentDocumentFactory;
 use App\Modules\Enrollment\Enums\DocumentType;
 use App\Modules\Shared\Enums\ReviewStatus;
 use App\Modules\Shared\Models\User;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -35,6 +37,9 @@ use Illuminate\Support\Carbon;
 #[Hidden(['file_path'])]
 class EnrollmentDocument extends Model
 {
+    /** @use HasFactory<EnrollmentDocumentFactory> */
+    use HasFactory;
+
     /**
      * @return array<string, string>
      */
