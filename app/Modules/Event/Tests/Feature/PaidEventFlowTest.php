@@ -18,6 +18,7 @@ use App\Modules\Event\Models\Event;
 use App\Modules\Event\Models\EventRegistration;
 use App\Modules\Shared\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -280,5 +281,37 @@ class PaidEventFlowTest extends TestCase
             ->assertInertia(fn ($page) => $page->has('error'));
 
         $this->assertNull($registration->refresh()->checked_in_at);
+    }
+
+    /**
+     * Baris pendaftaran yang dibatalkan dipakai ulang berdasarkan
+     * emailnya. Siapa pun yang mengetahui email seseorang dapat mendaftar
+     * ulang sebagai tamu — pendaftarannya tidak boleh ikut tercatat atas
+     * nama akun orang itu.
+     */
+    #[Test]
+    public function a_reused_registration_row_does_not_keep_the_previous_owner(): void
+    {
+        $event = Event::factory()->free()->create();
+        $owner = User::factory()->participant()->create(['email' => 'korban@contoh.test']);
+
+        $this->actingAs($owner)
+            ->post(route('events.register', $event), $this->payload('korban@contoh.test'));
+
+        $registration = EventRegistration::firstOrFail();
+        $this->assertSame($owner->getKey(), $registration->user_id);
+
+        $registration->update(['status' => EventRegistrationStatus::Cancelled]);
+
+        // actingAs bertahan untuk sisa pengujian; tanpa ini "tamu" di
+        // bawah sebenarnya masih masuk sebagai pemilik akunnya sendiri.
+        Auth::logout();
+
+        $this->post(route('events.register', $event), [
+            'name' => 'Orang Asing',
+            'email' => 'korban@contoh.test',
+        ])->assertRedirect();
+
+        $this->assertNull($registration->refresh()->user_id);
     }
 }

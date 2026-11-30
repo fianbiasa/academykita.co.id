@@ -58,7 +58,14 @@ class RegisterForEvent
             $this->guardSeatAvailable($locked);
 
             $attributes = [
-                'user_id' => $user?->getKey() ?? $existing?->user_id,
+                /*
+                 * TIDAK mewarisi user_id baris lama. Baris pendaftaran
+                 * yang dibatalkan dipakai ulang berdasarkan emailnya, dan
+                 * siapa pun yang mengetahui email itu dapat mendaftar
+                 * ulang sebagai tamu — mewarisi pemiliknya akan
+                 * mengaitkan pendaftaran orang asing ke akun korban.
+                 */
+                'user_id' => $user?->getKey(),
                 'name' => trim($data['name']),
                 'email' => $email,
                 'phone' => $data['phone'] ?? null,

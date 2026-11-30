@@ -50,6 +50,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  * @property int|null $seats_taken
  * @property int|null $attended_count
+ * @property int|null $registration_count
  */
 #[Fillable([
     'title', 'slug', 'type', 'description', 'cover_path', 'delivery_mode',

@@ -12,6 +12,7 @@ namespace App\Modules\Event\Actions;
 use App\Modules\Event\Enums\EventRegistrationStatus;
 use App\Modules\Event\Models\EventRegistration;
 use App\Modules\Shared\Models\User;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Mencatat kehadiran di meja registrasi.
@@ -22,6 +23,28 @@ class CheckInRegistration
      * @return array{registration: EventRegistration, alreadyCheckedIn: bool}
      */
     public function handle(EventRegistration $registration, User $officer): array
+    {
+        /*
+         * Barisnya dikunci di dalam transaksi. ConfirmRegistrationOnPayment
+         * juga mengunci baris yang sama; tanpa kunci di sisi ini, kuncinya
+         * di sana tidak menjaga apa pun. Callback pembayaran yang tiba
+         * tepat saat petugas menekan tombol dapat menimpa status "Hadir"
+         * kembali menjadi "Terkonfirmasi", sehingga daftar hadir tidak
+         * lagi cocok dengan siapa yang benar-benar datang.
+         */
+        return DB::transaction(function () use ($registration, $officer): array {
+            $locked = EventRegistration::whereKey($registration->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            return $this->record($locked, $officer);
+        });
+    }
+
+    /**
+     * @return array{registration: EventRegistration, alreadyCheckedIn: bool}
+     */
+    private function record(EventRegistration $registration, User $officer): array
     {
         /*
          * Pemindaian kedua TIDAK menimpa waktu kedatangan yang pertama.

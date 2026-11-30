@@ -37,6 +37,8 @@ class ConcurrencyGuardTest extends TestCase
     private const CRITICAL_SECTIONS = [
         'app/Modules/Enrollment/Actions/CreateEnrollment.php' => 'Batch',
         'app/Modules/Event/Actions/RegisterForEvent.php' => 'Event',
+        'app/Modules/Event/Actions/CheckInRegistration.php' => 'EventRegistration',
+        'app/Modules/Event/Listeners/ConfirmRegistrationOnPayment.php' => 'EventRegistration',
         'app/Modules/Enrollment/Listeners/MarkEnrollmentPaid.php' => 'Enrollment',
         'app/Modules/Billing/Actions/CreatePayment.php' => 'Payment',
         'app/Modules/Billing/Actions/VerifyManualPayment.php' => 'Payment',

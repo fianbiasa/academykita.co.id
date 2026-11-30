@@ -38,6 +38,7 @@ class EventController
                 ->withCount([
                     'registrations as seats_taken' => fn ($q) => $q->occupyingSeat(),
                     'registrations as attended_count' => fn ($q) => $q->whereNotNull('checked_in_at'),
+                    'registrations as registration_count',
                 ])
                 ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
                 ->when($filters['cari'] ?? null, fn ($q, $term) => $q->where('title', 'like', "%{$term}%"))
@@ -57,7 +58,13 @@ class EventController
                     'quota' => $event->quota,
                     'seatsTaken' => $event->seats_taken,
                     'attendedCount' => $event->attended_count,
-                    'canDelete' => $event->seats_taken === 0,
+                    /*
+                     * Memakai hitungan seluruh pendaftar, bukan yang
+                     * menempati kuota. Harus sama persis dengan
+                     * EventPolicy::delete() — kalau tidak, tombolnya
+                     * tampil lalu menabrak 403.
+                     */
+                    'canDelete' => $event->registration_count === 0,
                 ]),
             'statuses' => $this->statusOptions(),
             'filters' => $filters,

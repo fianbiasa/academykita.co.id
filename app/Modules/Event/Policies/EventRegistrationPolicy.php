@@ -9,7 +9,6 @@
 
 namespace App\Modules\Event\Policies;
 
-use App\Modules\Event\Models\EventRegistration;
 use App\Modules\Shared\Enums\UserRole;
 use App\Modules\Shared\Models\User;
 
@@ -20,20 +19,14 @@ class EventRegistrationPolicy
         return $user->hasRole(UserRole::Owner, UserRole::Staff);
     }
 
-    /**
-     * Melihat e-tiket.
+    /*
+     * Sengaja tidak ada view() maupun cancel() di sini.
      *
-     * Pendaftaran tamu tidak punya user_id sama sekali; tiketnya dibuka
-     * lewat kode tiket pada tautan e-mail, bukan lewat akun. Di sini yang
-     * diperiksa hanya pemilik akun dan staf.
+     * E-tiket dibuka tanpa login — sebagian pendaftar adalah tamu tanpa
+     * akun — dan yang menjaganya adalah kode tiket acak 16 karakter
+     * beserta batas lajunya, bukan Policy. Pembatalan hanya dilakukan
+     * staf lewat RegistrantController, yang memakai viewAny(). Metode
+     * yang tidak pernah dipanggil hanya membuat pembaca berikutnya
+     * mengira ada penjagaan per-baris yang sebenarnya tidak ada.
      */
-    public function view(User $user, EventRegistration $registration): bool
-    {
-        return $this->viewAny($user) || $registration->user_id === $user->getKey();
-    }
-
-    public function cancel(User $user, EventRegistration $registration): bool
-    {
-        return $this->view($user, $registration);
-    }
 }
