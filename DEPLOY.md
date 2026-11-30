@@ -180,6 +180,10 @@ php artisan down
 
 git pull
 composer install --no-dev --optimize-autoloader
+
+# WAJIB sebelum build — lihat penjelasan di bawah.
+php artisan config:clear && php artisan route:clear && php artisan view:clear
+
 npm ci && npm run build
 php artisan migrate --force
 
@@ -188,6 +192,21 @@ php artisan queue:restart
 
 php artisan up
 ```
+
+### Mengapa cache dibersihkan sebelum `npm run build`
+
+`npm run build` menjalankan `php artisan wayfinder:generate`, yang membaca daftar route aplikasi lalu menuliskannya sebagai berkas TypeScript di `resources/js/routes/`. Berkas itu **tidak ikut git** — ia selalu dibuat ulang di server.
+
+Masalahnya, `bootstrap/cache/routes-v7.php` yang ditulis `route:cache` pada deploy SEBELUMNYA masih ada setelah `git pull`. Selama berkas itu ada, Laravel membaca route dari sana dan tidak pernah menyentuh `routes/web.php` maupun berkas route milik modul. Akibatnya route yang baru lahir di rilis ini tidak terlihat, berkas TypeScript-nya tidak dibuat, dan build berhenti:
+
+```
+[UNLOADABLE_DEPENDENCY] Could not load ../../../../../resources/js/routes/admin/reports
+ 10 │ import { exportMethod, finance } from "@/routes/admin/reports";
+```
+
+Yang membingungkan: **menjalankan ulang deploy biasanya berhasil.** Bukan karena masalahnya hilang sendiri, melainkan karena `route:cache` di baris terakhir deploy pertama sudah menulis ulang cache-nya dengan route yang baru. Deploy kedua berangkat dari cache yang sudah benar. Gejalanya menyembunyikan sebabnya, dan akan muncul lagi persis seperti itu pada rilis berikutnya yang menambah route.
+
+Tiga perintah `*:clear` di atas aman dijalankan kapan pun: ketiganya hanya menghapus berkas di `bootstrap/cache/`. Jangan menggantinya dengan `optimize:clear` — perintah itu ikut menyentuh cache store, dan akan gagal selama sambungan Redis belum beres.
 
 > **Pembaruan ini sekali saja: perpindahan zona waktu.** Aplikasi pindah dari UTC ke `Asia/Jakarta`, dan migrasi `2026_01_01_002000_shift_stored_timestamps_to_jakarta` menggeser seluruh cap waktu yang sudah tersimpan sebanyak +7 jam. Jadwal acara, tanggal asesmen, dan tanggal transfer yang diketik manusia **tidak** ikut digeser — nilainya memang sudah WIB sejak awal.
 >
@@ -208,6 +227,7 @@ php artisan up
 | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | Situs polos tanpa CSS                                                           | `public/assets` belum dibangun                                          | `npm run build`                                                                              |
 | `Unable to locate file in Vite manifest`                                        | Ada halaman React baru yang belum ikut build                            | `npm run build`                                                                              |
+| `UNLOADABLE_DEPENDENCY: Could not load .../resources/js/routes/...` saat build  | Cache route deploy sebelumnya menyembunyikan route baru dari Wayfinder  | `php artisan route:clear` lalu `npm run build` — lihat bagian 7                              |
 | `500` tanpa keterangan                                                          | `storage/` tidak dapat ditulis                                          | `chmod -R 775 storage bootstrap/cache`                                                       |
 | `/.env` dapat diunduh                                                           | Document root menunjuk ke akar proyek, dan mod_rewrite tidak aktif      | Perbaiki document root ke `public/`                                                          |
 | Email tidak terkirim                                                            | Pekerja antrean tidak berjalan                                          | Periksa cron antrean; `php artisan queue:failed`                                             |
