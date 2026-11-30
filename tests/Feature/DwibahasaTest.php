@@ -12,6 +12,8 @@ namespace Tests\Feature;
 use App\Http\Middleware\SetLocale;
 use App\Modules\Catalog\Enums\CertificationBody;
 use App\Modules\Catalog\Enums\DeliveryMode;
+use App\Modules\Catalog\Models\TrainingField;
+use App\Modules\Catalog\Models\TrainingScheme;
 use App\Modules\Certification\Enums\CertificateIssuer;
 use App\Modules\Certification\Enums\CertificateStatus;
 use App\Modules\Certification\Enums\CertificateType;
@@ -133,6 +135,60 @@ class DwibahasaTest extends TestCase
     {
         $this->get(route('locale.switch', 'en'), ['referer' => route('schemes.index')])
             ->assertRedirect(route('schemes.index'));
+    }
+
+    // --- Isi katalog ---------------------------------------------------------
+
+    #[Test]
+    public function nama_skema_mengikuti_bahasa_aktif(): void
+    {
+        TrainingScheme::factory()->create([
+            'name' => 'Ahli K3 Umum',
+            'name_en' => 'General OHS Expert',
+            'is_published' => true,
+        ]);
+
+        $this->get(route('schemes.index'))
+            ->assertInertia(fn ($page) => $page
+                ->where('schemes.data.0.name', 'Ahli K3 Umum')
+                ->where('schemes.data.0.nameEn', 'General OHS Expert'));
+
+        $this->get(route('locale.switch', 'en'));
+
+        /*
+         * Terbalik, bukan hilang: nama Indonesialah yang tercetak di
+         * sertifikatnya, jadi pembacanya tetap perlu melihatnya — kini
+         * sebagai anak judul.
+         */
+        $this->get(route('schemes.index'))
+            ->assertInertia(fn ($page) => $page
+                ->where('schemes.data.0.name', 'General OHS Expert')
+                ->where('schemes.data.0.nameEn', 'Ahli K3 Umum'));
+    }
+
+    /**
+     * Daftar bidang di beranda disimpan di cache selama satu jam. Tanpa
+     * kode bahasa di kunci cache-nya, nama yang pertama kali mengisi cache
+     * akan disajikan kepada semua orang — termasuk kepada pembaca yang
+     * memilih bahasa satunya.
+     */
+    #[Test]
+    public function cache_bidang_di_beranda_dipisah_per_bahasa(): void
+    {
+        TrainingField::factory()->create([
+            'name' => 'K3 Umum & Migas',
+            'name_en' => 'General & Oil Gas OHS',
+            'is_published' => true,
+        ]);
+
+        // Mengisi cache dalam bahasa Indonesia lebih dahulu.
+        $this->get(route('home'))
+            ->assertInertia(fn ($page) => $page->where('fields.0.name', 'K3 Umum & Migas'));
+
+        $this->get(route('locale.switch', 'en'));
+
+        $this->get(route('home'))
+            ->assertInertia(fn ($page) => $page->where('fields.0.name', 'General & Oil Gas OHS'));
     }
 
     // --- Kamus ---------------------------------------------------------------

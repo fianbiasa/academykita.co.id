@@ -109,7 +109,7 @@ class SearchController
                 'url' => route('schemes.show', $s->slug),
             ])->all(),
             'batches' => $batches->map(fn (Batch $b): array => [
-                'title' => $b->scheme->name,
+                'title' => $b->scheme->localizedName(),
                 'subtitle' => $b->code.' · '.$b->start_date->translatedFormat('d M Y'),
                 'excerpt' => $b->seatsLeft() === 0
                     ? 'Kuota penuh'

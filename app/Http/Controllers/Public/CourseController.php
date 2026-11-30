@@ -53,7 +53,7 @@ class CourseController
                     'price' => $course->price,
                     'estimatedMinutes' => $course->estimated_minutes,
                     'modulesCount' => $course->modules_count,
-                    'schemeName' => $course->scheme?->name,
+                    'schemeName' => $course->scheme?->localizedName(),
                 ]),
             'filters' => ['cari' => $request->string('cari')->toString()],
         ]);

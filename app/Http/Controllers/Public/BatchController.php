@@ -63,9 +63,9 @@ class BatchController
             ->withQueryString()
             ->through(fn (Batch $batch): array => [
                 'code' => $batch->code,
-                'schemeName' => $batch->scheme->name,
+                'schemeName' => $batch->scheme->localizedName(),
                 'schemeSlug' => $batch->scheme->slug,
-                'fieldName' => $batch->scheme->field?->name,
+                'fieldName' => $batch->scheme->field?->localizedName(),
                 'startDate' => $batch->start_date->toDateString(),
                 'endDate' => $batch->end_date->toDateString(),
                 'locationName' => $batch->location_name,
@@ -114,7 +114,7 @@ class BatchController
             ->map(fn ($items): array => $items
                 ->map(fn (Batch $batch): array => [
                     'code' => $batch->code,
-                    'schemeName' => $batch->scheme->name,
+                    'schemeName' => $batch->scheme->localizedName(),
                     'seatsLeft' => $batch->seatsLeft(),
                     'acceptsRegistration' => $batch->acceptsRegistration(),
                 ])
@@ -134,8 +134,8 @@ class BatchController
 
         return inertia('public/batches/show', [
             'seo' => PageMeta::make(
-                title: $batch->title ?? $batch->scheme->name,
-                description: $batch->scheme->summary,
+                title: $batch->title ?? $batch->scheme->localizedName(),
+                description: $batch->scheme->localizedSummary(),
                 breadcrumbs: [
                     __('ui.nav.batches') => route('batches.index'),
                     $batch->code => route('batches.show', $batch),
@@ -159,11 +159,11 @@ class BatchController
                 'status' => $batch->status->label(),
                 'acceptsRegistration' => $batch->acceptsRegistration(),
                 'scheme' => [
-                    'name' => $batch->scheme->name,
+                    'name' => $batch->scheme->localizedName(),
                     'slug' => $batch->scheme->slug,
-                    'summary' => $batch->scheme->summary,
+                    'summary' => $batch->scheme->localizedSummary(),
                     'certificationBody' => $batch->scheme->certification_body->label(),
-                    'fieldName' => $batch->scheme->field?->name,
+                    'fieldName' => $batch->scheme->field?->localizedName(),
                 ],
                 'sessions' => $batch->sessions->map(fn (BatchSession $session): array => [
                     'title' => $session->title,

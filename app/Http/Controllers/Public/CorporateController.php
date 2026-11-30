@@ -28,9 +28,19 @@ class CorporateController
                 description: __('ui.seo.corporate.description'),
                 breadcrumbs: [__('ui.nav.corporate') => route('corporate.index')],
             ),
+            /*
+             * name_en ikut dipilih karena localizedName() membacanya.
+             * Select berkolom terbatas adalah cara metode itu gagal tanpa
+             * suara: kolomnya tidak ada di model, dan yang terbaca null.
+             */
             'schemes' => TrainingScheme::published()
                 ->orderBy('name')
-                ->get(['id', 'name', 'code'])
+                ->get(['id', 'name', 'name_en', 'code'])
+                ->map(fn (TrainingScheme $scheme): array => [
+                    'id' => $scheme->id,
+                    'name' => $scheme->localizedName(),
+                    'code' => $scheme->code,
+                ])
                 ->all(),
             'clients' => fn () => Company::partners()
                 ->get(['name', 'logo_path', 'industry'])

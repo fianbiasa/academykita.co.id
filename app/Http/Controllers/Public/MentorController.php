@@ -109,9 +109,9 @@ class MentorController
                 ->unique('id')
                 ->values()
                 ->map(fn ($scheme): array => [
-                    'name' => $scheme->name,
+                    'name' => $scheme->localizedName(),
                     'slug' => $scheme->slug,
-                    'summary' => $scheme->summary,
+                    'summary' => $scheme->localizedSummary(),
                 ])
                 ->all()),
             'upcomingBatches' => Inertia::defer(fn () => Batch::publiclyVisible()
@@ -122,7 +122,7 @@ class MentorController
                 ->get()
                 ->map(fn (Batch $batch): array => [
                     'code' => $batch->code,
-                    'schemeName' => $batch->scheme->name,
+                    'schemeName' => $batch->scheme->localizedName(),
                     'startDate' => $batch->start_date->toDateString(),
                     'endDate' => $batch->end_date->toDateString(),
                 ])

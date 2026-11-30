@@ -51,14 +51,20 @@ class HomeController
                 ],
                 'taxID' => setting('company.npwp'),
             ]),
+            /*
+             * Kode bahasa masuk ke kunci cache. Tanpa itu, nama bidang
+             * yang pertama kali mengisi cache akan disajikan kepada semua
+             * orang selama satu jam — termasuk kepada pembaca yang
+             * memilih bahasa satunya.
+             */
             'fields' => fn () => Cache::remember(
-                'home.fields',
+                'home.fields.'.app()->getLocale(),
                 now()->addHour(),
                 fn () => TrainingField::published()
                     ->withCount(['schemes' => fn ($q) => $q->where('is_published', true)])
                     ->get()
                     ->map(fn (TrainingField $field): array => [
-                        'name' => $field->name,
+                        'name' => $field->localizedName(),
                         'slug' => $field->slug,
                         'description' => $field->description,
                         'icon' => $field->icon,
@@ -118,15 +124,18 @@ class HomeController
     {
         return [
             'code' => $scheme->code,
-            'name' => $scheme->name,
-            'nameEn' => $scheme->name_en,
+            'name' => $scheme->localizedName(),
+            'nameEn' => $scheme->alternateName(),
             'slug' => $scheme->slug,
-            'summary' => $scheme->summary,
+            'summary' => $scheme->localizedSummary(),
             'thumbnailPath' => $scheme->thumbnail_path,
             'durationDays' => $scheme->duration_days,
             'certificationBody' => $scheme->certification_body->label(),
             'basePrice' => $scheme->base_price,
-            'field' => $scheme->field?->only(['name', 'slug']),
+            'field' => $scheme->field === null ? null : [
+                'name' => $scheme->field->localizedName(),
+                'slug' => $scheme->field->slug,
+            ],
         ];
     }
 
@@ -137,7 +146,7 @@ class HomeController
     {
         return [
             'code' => $batch->code,
-            'schemeName' => $batch->scheme->name,
+            'schemeName' => $batch->scheme->localizedName(),
             'schemeSlug' => $batch->scheme->slug,
             'startDate' => $batch->start_date->toDateString(),
             'endDate' => $batch->end_date->toDateString(),
