@@ -47,9 +47,9 @@ class BlogController
 
         return inertia('public/blog/index', [
             'seo' => PageMeta::make(
-                title: 'Blog & Artikel K3',
-                description: 'Artikel, regulasi, dan panduan praktis seputar keselamatan dan kesehatan kerja.',
-                breadcrumbs: ['Blog' => route('blog.index')],
+                title: __('ui.seo.blog.title'),
+                description: __('ui.seo.blog.description'),
+                breadcrumbs: [__('ui.nav.blog') => route('blog.index')],
             ),
             'posts' => $posts,
             'categories' => PostCategory::orderBy('sort_order')->get(['name', 'slug'])->all(),
@@ -91,7 +91,7 @@ class BlogController
                     ],
                 ],
                 breadcrumbs: [
-                    'Blog' => route('blog.index'),
+                    __('ui.nav.blog') => route('blog.index'),
                     $post->title => route('blog.show', $post),
                 ],
             ),

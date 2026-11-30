@@ -21,9 +21,9 @@ class FaqController
 
         return inertia('public/faq', [
             'seo' => PageMeta::make(
-                title: 'Pertanyaan yang Sering Diajukan',
-                description: 'Jawaban atas pertanyaan seputar pendaftaran, pembayaran, pelaksanaan pelatihan, dan sertifikat.',
-                breadcrumbs: ['FAQ' => route('faq')],
+                title: __('ui.seo.faq.title'),
+                description: __('ui.seo.faq.description'),
+                breadcrumbs: [__('ui.nav.faq') => route('faq')],
                 /*
                  * FAQPage memenuhi syarat rich result Google: pertanyaannya
                  * dapat tampil langsung di halaman hasil pencarian. Syaratnya
@@ -47,13 +47,12 @@ class FaqController
                 ->groupBy('group')
                 ->map(fn ($items): array => $items->map->only(['question', 'answer'])->all())
                 ->all(),
-            'groupLabels' => [
-                'umum' => 'Umum',
-                'pendaftaran' => 'Pendaftaran',
-                'pembayaran' => 'Pembayaran',
-                'pelatihan' => 'Pelaksanaan Pelatihan',
-                'sertifikat' => 'Sertifikat',
-            ],
+            /*
+             * Label grup dibaca dari kamus, bukan ditulis di sini. Kolom
+             * `group` di basis data tetap bernilai Indonesia — itu kunci,
+             * bukan teks yang dibaca pengunjung.
+             */
+            'groupLabels' => __('ui.faq.groups'),
         ]);
     }
 }

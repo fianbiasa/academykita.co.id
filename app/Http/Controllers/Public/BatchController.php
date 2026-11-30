@@ -78,9 +78,9 @@ class BatchController
 
         return inertia('public/batches/index', [
             'seo' => PageMeta::make(
-                title: 'Jadwal Pelatihan',
-                description: 'Jadwal batch pelatihan dan uji kompetensi K3 terdekat, lengkap dengan lokasi, biaya, dan sisa kursi.',
-                breadcrumbs: ['Jadwal' => route('batches.index')],
+                title: __('ui.seo.batches.title'),
+                description: __('ui.seo.batches.description'),
+                breadcrumbs: [__('ui.nav.batches') => route('batches.index')],
             ),
             'batches' => $batches,
             'fields' => TrainingField::published()->get(['name', 'slug'])->all(),
@@ -137,7 +137,7 @@ class BatchController
                 title: $batch->title ?? $batch->scheme->name,
                 description: $batch->scheme->summary,
                 breadcrumbs: [
-                    'Jadwal' => route('batches.index'),
+                    __('ui.nav.batches') => route('batches.index'),
                     $batch->code => route('batches.show', $batch),
                 ],
             ),

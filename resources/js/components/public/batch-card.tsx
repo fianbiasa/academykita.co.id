@@ -1,10 +1,12 @@
 import { Link } from '@inertiajs/react';
 import { ArrowRight, CalendarDays, MapPin } from 'lucide-react';
 import { formatDateRange, formatRupiah, seatLabel } from '@/lib/format';
+import { useTranslation } from '@/lib/i18n';
 import { show } from '@/routes/batches';
 import type { BatchCard as BatchCardData } from '@/types/public';
 
 export function BatchCard({ batch }: { batch: BatchCardData }) {
+    const { t } = useTranslation();
     const urgent = batch.seatsLeft > 0 && batch.seatsLeft <= 3;
     const full = batch.seatsLeft === 0;
 
@@ -32,7 +34,7 @@ export function BatchCard({ batch }: { batch: BatchCardData }) {
                         className="size-3.5 shrink-0 text-kita-green-600"
                         aria-hidden
                     />
-                    <dt className="sr-only">Tanggal</dt>
+                    <dt className="sr-only">{t('common.date')}</dt>
                     <dd>{formatDateRange(batch.startDate, batch.endDate)}</dd>
                 </div>
                 <div className="flex items-center gap-2">
@@ -40,9 +42,10 @@ export function BatchCard({ batch }: { batch: BatchCardData }) {
                         className="size-3.5 shrink-0 text-kita-green-600"
                         aria-hidden
                     />
-                    <dt className="sr-only">Lokasi</dt>
+                    <dt className="sr-only">{t('common.location')}</dt>
                     <dd className="truncate">
-                        {batch.locationName ?? 'Daring'} · {batch.deliveryMode}
+                        {batch.locationName ?? t('common.online')} ·{' '}
+                        {batch.deliveryMode}
                     </dd>
                 </div>
             </dl>
@@ -56,7 +59,9 @@ export function BatchCard({ batch }: { batch: BatchCardData }) {
                     href={show(batch.code)}
                     className="flex items-center gap-1.5 rounded-full bg-kita-green-500 px-4 py-2 text-xs font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-hover"
                 >
-                    {batch.acceptsRegistration ? 'Daftar' : 'Detail'}
+                    {batch.acceptsRegistration
+                        ? t('common.register')
+                        : t('common.detail')}
                     <ArrowRight className="size-3.5" aria-hidden />
                 </Link>
             </div>

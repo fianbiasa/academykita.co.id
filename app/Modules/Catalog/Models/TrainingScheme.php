@@ -9,6 +9,7 @@
 
 namespace App\Modules\Catalog\Models;
 
+use App\Modules\Catalog\Concerns\HasLocalizedText;
 use App\Modules\Catalog\Database\Factories\TrainingSchemeFactory;
 use App\Modules\Catalog\Enums\CertificationBody;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -41,7 +42,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class TrainingScheme extends Model
 {
     /** @use HasFactory<TrainingSchemeFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, HasLocalizedText, SoftDeletes;
 
     /**
      * @return array<string, string>

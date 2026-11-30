@@ -3,6 +3,7 @@ import { Search } from 'lucide-react';
 import { EmptyState } from '@/components/public/empty-state';
 import { SearchGroup, type SearchHit } from '@/components/search-results';
 import PublicLayout from '@/layouts/public-layout';
+import { useTranslation } from '@/lib/i18n';
 import { search } from '@/routes';
 
 interface Props {
@@ -18,13 +19,23 @@ interface Props {
 }
 
 export default function PublicSearch({ keyword, results }: Props) {
+    const { t } = useTranslation();
+
     return (
         <>
-            <Head title={keyword ? `Pencarian: ${keyword}` : 'Pencarian'} />
+            <Head
+                title={
+                    keyword
+                        ? t('search.head_title', { keyword })
+                        : t('search.heading')
+                }
+            />
 
             <div className="bg-kita-navy-950 py-12">
                 <div className="mx-auto max-w-3xl px-4">
-                    <h1 className="text-3xl font-bold text-white">Pencarian</h1>
+                    <h1 className="text-3xl font-bold text-white">
+                        {t('search.heading')}
+                    </h1>
 
                     <form
                         onSubmit={(event) => {
@@ -37,7 +48,7 @@ export default function PublicSearch({ keyword, results }: Props) {
                         className="mt-5 flex gap-2"
                     >
                         <label htmlFor="q" className="sr-only">
-                            Kata kunci pencarian
+                            {t('search.input_label')}
                         </label>
                         <input
                             id="q"
@@ -45,7 +56,7 @@ export default function PublicSearch({ keyword, results }: Props) {
                             defaultValue={keyword}
                             autoFocus
                             maxLength={100}
-                            placeholder="Cari pelatihan, jadwal, kelas, seminar, atau artikel"
+                            placeholder={t('search.placeholder')}
                             className="w-full rounded-full border border-white/20 bg-white/10 px-5 py-3 text-sm text-white placeholder:text-white/50"
                         />
                         <button
@@ -53,7 +64,9 @@ export default function PublicSearch({ keyword, results }: Props) {
                             className="shrink-0 rounded-full bg-kita-green-500 px-6 py-3 text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-hover"
                         >
                             <Search className="size-4" aria-hidden />
-                            <span className="sr-only">Cari</span>
+                            <span className="sr-only">
+                                {t('search.submit')}
+                            </span>
                         </button>
                     </form>
                 </div>
@@ -62,37 +75,40 @@ export default function PublicSearch({ keyword, results }: Props) {
             <div className="mx-auto max-w-3xl space-y-8 px-4 py-12">
                 {results === null ? (
                     <p className="text-sm text-kita-navy-500">
-                        Ketik kata kunci untuk mulai mencari.
+                        {t('search.prompt')}
                     </p>
                 ) : results.total === 0 ? (
                     <EmptyState
-                        title={`Tidak ada hasil untuk "${keyword}"`}
-                        description="Coba kata kunci yang lebih umum, misalnya nama bidang pelatihan atau kode skema."
+                        title={t('search.empty_title', { keyword })}
+                        description={t('search.empty_description')}
                     />
                 ) : (
                     <>
                         <p className="text-sm text-kita-navy-500">
-                            {results.total} hasil untuk{' '}
+                            {t('search.total', { count: results.total })}{' '}
                             <strong>&ldquo;{keyword}&rdquo;</strong>
                         </p>
 
                         <SearchGroup
-                            label="Skema Pelatihan"
+                            label={t('search.group_schemes')}
                             hits={results.schemes}
                         />
                         <SearchGroup
-                            label="Jadwal Batch"
+                            label={t('search.group_batches')}
                             hits={results.batches}
                         />
                         <SearchGroup
-                            label="Kelas Online"
+                            label={t('search.group_courses')}
                             hits={results.courses}
                         />
                         <SearchGroup
-                            label="Seminar & Event"
+                            label={t('search.group_events')}
                             hits={results.events}
                         />
-                        <SearchGroup label="Artikel" hits={results.posts} />
+                        <SearchGroup
+                            label={t('search.group_posts')}
+                            hits={results.posts}
+                        />
                     </>
                 )}
             </div>

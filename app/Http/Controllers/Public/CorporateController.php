@@ -24,9 +24,9 @@ class CorporateController
     {
         return inertia('public/corporate', [
             'seo' => PageMeta::make(
-                title: 'In-House Corporate Training',
-                description: 'Pelatihan K3 di lokasi perusahaan Anda, dengan jadwal dan materi yang disesuaikan kebutuhan operasional.',
-                breadcrumbs: ['Pelatihan Perusahaan' => route('corporate.index')],
+                title: __('ui.seo.corporate.title'),
+                description: __('ui.seo.corporate.description'),
+                breadcrumbs: [__('ui.nav.corporate') => route('corporate.index')],
             ),
             'schemes' => TrainingScheme::published()
                 ->orderBy('name')

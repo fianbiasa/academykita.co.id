@@ -1,6 +1,7 @@
 import { usePage } from '@inertiajs/react';
 import { Section } from '@/components/public/section';
 import PublicLayout from '@/layouts/public-layout';
+import { useTranslation } from '@/lib/i18n';
 import type { CompanyInfo } from '@/types/public';
 
 interface Props {
@@ -11,15 +12,16 @@ interface Props {
 
 export default function About({ personnel, coreValues }: Props) {
     const { company } = usePage<{ company: CompanyInfo }>().props;
+    const { t } = useTranslation();
 
     const legality = [
-        ['Nama kelembagaan', company.name],
-        ['Badan hukum', company.legalName],
-        ['Status operasional', company.operationalStatus],
-        ['Pengesahan SK AHU', company.ahuNumber],
-        ['Nomor Induk Berusaha (NIB)', company.nib],
-        ['NPWP perusahaan', company.npwp],
-        ['Alamat sarana uji & kantor', company.address],
+        ['name', company.name],
+        ['legal_name', company.legalName],
+        ['operational_status', company.operationalStatus],
+        ['ahu', company.ahuNumber],
+        ['nib', company.nib],
+        ['npwp', company.npwp],
+        ['address', company.address],
     ];
 
     return (
@@ -27,21 +29,15 @@ export default function About({ personnel, coreValues }: Props) {
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
                     <h1 className="text-3xl font-bold text-white">
-                        Tentang KITA
+                        {t('about.heading')}
                     </h1>
                     <p className="mt-4 max-w-3xl text-sm leading-relaxed text-kita-navy-100">
-                        {company.name} adalah lembaga pelatihan profesional yang
-                        berdedikasi untuk mencetak talenta-talenta unggul di
-                        Indonesia. Kami hadir sebagai solusi atas kesenjangan
-                        antara dunia pendidikan dan kebutuhan industri nyata.
-                        Dengan kurikulum yang adaptif dan berbasis praktik, KITA
-                        membantu individu serta organisasi mencapai standar
-                        kompetensi tertinggi di bidangnya.
+                        {t('about.lead', { company: company.name })}
                     </p>
                 </div>
             </div>
 
-            <Section title="Nilai-Nilai Utama" subtitle="Core Values">
+            <Section title={t('about.values_title')} subtitle="Core Values">
                 <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     {coreValues.map((value) => (
                         <div
@@ -63,18 +59,18 @@ export default function About({ personnel, coreValues }: Props) {
             </Section>
 
             <Section
-                title="Data Profil & Legalitas"
+                title={t('about.legality_title')}
                 subtitle="Profile & Legality"
-                description="Seluruh kegiatan pelatihan dan uji kompetensi KITA diselenggarakan di bawah badan hukum yang terdaftar resmi."
+                description={t('about.legality_description')}
             >
                 <dl className="divide-y divide-kita-navy-100 overflow-hidden rounded-xl border border-kita-navy-100">
-                    {legality.map(([label, value]) => (
+                    {legality.map(([key, value]) => (
                         <div
-                            key={label}
+                            key={key}
                             className="grid gap-1 px-5 py-4 sm:grid-cols-3 sm:gap-4"
                         >
                             <dt className="text-sm font-medium text-kita-navy-500">
-                                {label}
+                                {t(`about.legality.${key}`)}
                             </dt>
                             <dd className="text-sm text-kita-navy-900 sm:col-span-2">
                                 {value}
@@ -86,9 +82,9 @@ export default function About({ personnel, coreValues }: Props) {
 
             {personnel.length > 0 && (
                 <Section
-                    title="Personil"
+                    title={t('about.personnel_title')}
                     subtitle="Personnel"
-                    description="Struktur manajemen dan verifikator yang bertanggung jawab atas kelancaran operasional pelatihan serta pelaksanaan uji kompetensi."
+                    description={t('about.personnel_description')}
                     tone="dark"
                 >
                     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

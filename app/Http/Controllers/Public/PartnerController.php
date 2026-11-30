@@ -19,9 +19,9 @@ class PartnerController
     {
         return inertia('public/partners', [
             'seo' => PageMeta::make(
-                title: 'Mitra & Kerja Sama',
-                description: 'Lembaga sertifikasi, perusahaan, dan institusi yang bekerja sama dengan '.setting('company.short_name').'.',
-                breadcrumbs: ['Mitra' => route('partners.index')],
+                title: __('ui.seo.partners.title'),
+                description: __('ui.seo.partners.description', ['company' => setting('company.short_name')]),
+                breadcrumbs: [__('ui.nav.partners') => route('partners.index')],
             ),
             'partners' => Partner::published()
                 ->get()
@@ -35,15 +35,7 @@ class PartnerController
                     'mouSignedAt' => $partner->mou_signed_at?->toDateString(),
                 ])
                 ->all(),
-            'cooperationScopes' => [
-                'Penunjukan lokasi TUK Sewaktu & Tempat Kerja resmi',
-                'Penyediaan Asesor Kompetensi terlisensi BNSP',
-                'Pengawasan mutu ujian dan rekomendasi penerbitan Sertifikat Kompetensi',
-                'Pemanfaatan bersama fasilitas praktikum alat berat, simulator K3, dan laboratorium teknis',
-                'Penyelenggaraan Pra-Asesmen bagi peserta pelatihan',
-                'Penyediaan, verifikasi, dan pemeliharaan alat uji kompetensi',
-                'Sertifikasi Jarak Jauh (SJJ) / Paperless Assessment System',
-            ],
+            'cooperationScopes' => array_values(__('ui.partners.scopes')),
         ]);
     }
 }

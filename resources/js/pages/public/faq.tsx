@@ -1,5 +1,6 @@
 import { EmptyState } from '@/components/public/empty-state';
 import PublicLayout from '@/layouts/public-layout';
+import { useTranslation } from '@/lib/i18n';
 
 interface Props {
     groups: Record<string, { question: string; answer: string }[]>;
@@ -7,6 +8,7 @@ interface Props {
 }
 
 export default function Faq({ groups, groupLabels }: Props) {
+    const { t } = useTranslation();
     const entries = Object.entries(groups);
 
     return (
@@ -14,7 +16,7 @@ export default function Faq({ groups, groupLabels }: Props) {
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
                     <h1 className="text-3xl font-bold text-white">
-                        Pertanyaan Umum
+                        {t('faq.heading')}
                     </h1>
                 </div>
             </div>
@@ -42,8 +44,8 @@ export default function Faq({ groups, groupLabels }: Props) {
                     ))
                 ) : (
                     <EmptyState
-                        title="Belum ada pertanyaan terdaftar"
-                        description="Hubungi tim KITA untuk pertanyaan apa pun seputar pelatihan dan sertifikasi."
+                        title={t('faq.empty_title')}
+                        description={t('faq.empty_description')}
                     />
                 )}
             </div>

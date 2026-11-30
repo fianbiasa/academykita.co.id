@@ -2,17 +2,22 @@ import { Link } from '@inertiajs/react';
 import { ArrowRight, Clock, HardHat, ShieldCheck } from 'lucide-react';
 import { MediaImage } from '@/components/public/media-image';
 import { formatRupiah } from '@/lib/format';
+import { useTranslation } from '@/lib/i18n';
 import { show } from '@/routes/schemes';
 import type { SchemeCard as SchemeCardData } from '@/types/public';
 
 export function SchemeCard({ scheme }: { scheme: SchemeCardData }) {
+    const { t } = useTranslation();
+
     return (
         <article className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-kita-navy-100 transition-shadow hover:shadow-xl">
             <div className="relative">
                 {scheme.thumbnailPath ? (
                     <MediaImage
                         path={scheme.thumbnailPath}
-                        alt={`Ilustrasi program ${scheme.name}`}
+                        alt={t('common.scheme_illustration', {
+                            name: scheme.name,
+                        })}
                         width={640}
                         height={360}
                         className="aspect-video w-full object-cover"
@@ -54,7 +59,9 @@ export function SchemeCard({ scheme }: { scheme: SchemeCardData }) {
                             className="size-3.5 text-kita-green-600"
                             aria-hidden
                         />
-                        <dt className="sr-only">Lembaga sertifikasi</dt>
+                        <dt className="sr-only">
+                            {t('common.certification_body')}
+                        </dt>
                         <dd>{scheme.certificationBody}</dd>
                     </div>
                     {scheme.durationDays && (
@@ -63,8 +70,12 @@ export function SchemeCard({ scheme }: { scheme: SchemeCardData }) {
                                 className="size-3.5 text-kita-green-600"
                                 aria-hidden
                             />
-                            <dt className="sr-only">Durasi</dt>
-                            <dd>{scheme.durationDays} hari</dd>
+                            <dt className="sr-only">{t('common.duration')}</dt>
+                            <dd>
+                                {t('common.days', {
+                                    count: scheme.durationDays,
+                                })}
+                            </dd>
                         </div>
                     )}
                 </dl>
@@ -72,7 +83,7 @@ export function SchemeCard({ scheme }: { scheme: SchemeCardData }) {
                 <div className="mt-auto flex items-end justify-between gap-3 pt-5">
                     <div>
                         <p className="text-[11px] text-kita-navy-400">
-                            Mulai dari
+                            {t('common.from_price')}
                         </p>
                         <p className="text-lg font-extrabold text-kita-navy-900">
                             {formatRupiah(scheme.basePrice)}
@@ -83,7 +94,7 @@ export function SchemeCard({ scheme }: { scheme: SchemeCardData }) {
                         href={show(scheme.slug)}
                         className="flex items-center gap-1.5 rounded-full bg-kita-green-500 px-4 py-2 text-xs font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-hover"
                     >
-                        Lihat Detail
+                        {t('common.detail')}
                         <ArrowRight className="size-3.5" aria-hidden />
                     </Link>
                 </div>
@@ -91,7 +102,9 @@ export function SchemeCard({ scheme }: { scheme: SchemeCardData }) {
                 {scheme.openBatchesCount !== undefined &&
                     scheme.openBatchesCount > 0 && (
                         <p className="mt-3 border-t border-kita-navy-100 pt-3 text-xs font-medium text-kita-green-700">
-                            {scheme.openBatchesCount} jadwal dibuka
+                            {t('common.open_batches', {
+                                count: scheme.openBatchesCount,
+                            })}
                         </p>
                     )}
             </div>

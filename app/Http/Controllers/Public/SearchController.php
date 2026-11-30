@@ -48,9 +48,11 @@ class SearchController
 
         return inertia('public/search', [
             'seo' => PageMeta::make(
-                title: $keyword === '' ? 'Pencarian' : "Hasil pencarian: {$keyword}",
-                description: 'Cari skema pelatihan, jadwal batch, kelas online, seminar, dan artikel KITA.',
-                breadcrumbs: ['Pencarian' => route('search')],
+                title: $keyword === ''
+                    ? __('ui.seo.search.title')
+                    : __('ui.seo.search.title_with_keyword', ['keyword' => $keyword]),
+                description: __('ui.seo.search.description'),
+                breadcrumbs: [__('ui.nav.search_label') => route('search')],
                 // Halaman hasil pencarian tidak layak diindeks: isinya
                 // bergantung pada kata kunci dan menggandakan halaman
                 // yang sudah punya alamatnya sendiri.

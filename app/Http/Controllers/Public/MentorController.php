@@ -22,9 +22,9 @@ class MentorController
     {
         return inertia('public/mentors/index', [
             'seo' => PageMeta::make(
-                title: 'Pengajar & Asesor',
-                description: 'Praktisi dan asesor kompetensi yang mengampu pelatihan di '.setting('company.short_name').'.',
-                breadcrumbs: ['Pengajar' => route('mentors.index')],
+                title: __('ui.seo.mentors.title'),
+                description: __('ui.seo.mentors.description', ['company' => setting('company.short_name')]),
+                breadcrumbs: [__('ui.nav.mentors') => route('mentors.index')],
             ),
             'mentors' => User::query()
                 ->where('role', UserRole::Mentor->value)
@@ -60,7 +60,10 @@ class MentorController
         return inertia('public/mentors/show', [
             'seo' => PageMeta::make(
                 title: $mentor->name,
-                description: $profile->headline ?? 'Profil pengajar '.$mentor->name.' di '.setting('company.short_name').'.',
+                description: $profile->headline ?? __('ui.seo.mentors.profile_description', [
+                    'name' => $mentor->name,
+                    'company' => setting('company.short_name'),
+                ]),
                 image: $mentor->avatar_path === null ? null : '/storage/'.$mentor->avatar_path,
                 schema: [
                     '@context' => 'https://schema.org',
@@ -75,7 +78,7 @@ class MentorController
                     ],
                 ],
                 breadcrumbs: [
-                    'Pengajar' => route('mentors.index'),
+                    __('ui.nav.mentors') => route('mentors.index'),
                     $mentor->name => route('mentors.show', $mentor),
                 ],
             ),

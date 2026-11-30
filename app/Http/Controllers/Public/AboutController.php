@@ -21,9 +21,9 @@ class AboutController
     {
         return inertia('public/about', [
             'seo' => PageMeta::make(
-                title: 'Tentang Kami',
-                description: 'Profil, legalitas, dan rekam jejak '.setting('company.legal_name').' sebagai lembaga pelatihan dan Tempat Uji Kompetensi K3.',
-                breadcrumbs: ['Tentang Kami' => route('about')],
+                title: __('ui.seo.about.title'),
+                description: __('ui.seo.about.description', ['company' => setting('company.legal_name')]),
+                breadcrumbs: [__('ui.footer.about_us') => route('about')],
             ),
             'personnel' => User::query()
                 ->whereIn('role', [UserRole::Owner->value, UserRole::Staff->value])
@@ -39,12 +39,20 @@ class AboutController
             'partners' => fn () => Partner::published()
                 ->get(['name', 'type', 'logo_path', 'description'])
                 ->all(),
-            'coreValues' => [
-                ['letter' => 'K', 'title' => 'Kompeten', 'description' => 'Mengedepankan kualitas dan keahlian tinggi.'],
-                ['letter' => 'I', 'title' => 'Inovatif', 'description' => 'Memperbarui metode sesuai perkembangan teknologi.'],
-                ['letter' => 'T', 'title' => 'Terpercaya', 'description' => 'Menjaga integritas seluruh proses pembelajaran.'],
-                ['letter' => 'A', 'title' => 'Adaptif', 'description' => 'Menyesuaikan diri dengan kebutuhan pasar kerja.'],
-            ],
+            /*
+             * Huruf K-I-T-A adalah akronim nama lembaganya dan karena itu
+             * tidak diterjemahkan; yang diterjemahkan hanya judul dan
+             * uraiannya. Kuncinya tetap berbahasa Indonesia agar pasangan
+             * huruf dan nilainya tidak putus saat bahasanya berganti.
+             */
+            'coreValues' => collect(['K' => 'kompeten', 'I' => 'inovatif', 'T' => 'terpercaya', 'A' => 'adaptif'])
+                ->map(fn (string $key, string $letter): array => [
+                    'letter' => $letter,
+                    'title' => __('ui.about.core_value_titles.'.$key),
+                    'description' => __('ui.about.core_values.'.$key),
+                ])
+                ->values()
+                ->all(),
         ]);
     }
 }

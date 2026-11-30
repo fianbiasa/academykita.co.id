@@ -37,8 +37,8 @@ class TicketController
 
         return inertia('public/events/ticket', [
             'seo' => PageMeta::make(
-                title: 'E-tiket '.$event->title,
-                description: 'E-tiket untuk '.$event->title.'.',
+                title: __('ui.seo.ticket.title', ['event' => $event->title]),
+                description: __('ui.seo.ticket.description', ['event' => $event->title]),
                 // Tiket bukan untuk mesin pencari.
                 robots: 'noindex, nofollow',
             ),

@@ -1,19 +1,25 @@
-import { Form } from '@inertiajs/react';
+import { Form, usePage } from '@inertiajs/react';
 import { ScanLine, ShieldCheck } from 'lucide-react';
 import PublicLayout from '@/layouts/public-layout';
+import { useTranslation } from '@/lib/i18n';
 import { lookup } from '@/routes/certificates/verify';
+import type { CompanyInfo } from '@/types/public';
 
 export default function VerificationForm() {
+    const { t } = useTranslation();
+    const { company } = usePage<{ company: CompanyInfo }>().props;
+
     return (
         <>
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
                     <h1 className="text-3xl font-bold text-white">
-                        Verifikasi Sertifikat
+                        {t('verify.heading')}
                     </h1>
                     <p className="mt-2 max-w-2xl text-sm text-white/70">
-                        Periksa keaslian dan masa berlaku sertifikat yang
-                        diterbitkan Kompetensi Indonesia Training Academy.
+                        {t('verify.lead', {
+                            company: company?.legalName ?? '',
+                        })}
                     </p>
                 </div>
             </div>
@@ -29,7 +35,7 @@ export default function VerificationForm() {
                                 htmlFor="certificate_number"
                                 className="text-sm font-semibold text-kita-navy-900"
                             >
-                                Nomor sertifikat
+                                {t('verify.number_label')}
                             </label>
                             <input
                                 id="certificate_number"
@@ -52,7 +58,7 @@ export default function VerificationForm() {
                                 className="mt-4 inline-flex items-center gap-2 rounded-md bg-kita-navy-950 px-5 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60"
                             >
                                 <ShieldCheck className="size-4" aria-hidden />
-                                Periksa Sertifikat
+                                {t('verify.submit')}
                             </button>
                         </>
                     )}
@@ -63,11 +69,7 @@ export default function VerificationForm() {
                         className="size-5 shrink-0 text-kita-green-700"
                         aria-hidden
                     />
-                    <p>
-                        Setiap sertifikat KITA memuat kode QR. Memindainya
-                        membuka halaman hasil verifikasi secara langsung tanpa
-                        perlu mengetik nomornya.
-                    </p>
+                    <p>{t('verify.qr_hint')}</p>
                 </div>
             </div>
         </>

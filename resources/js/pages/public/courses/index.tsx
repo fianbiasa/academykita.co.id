@@ -6,6 +6,7 @@ import { SectionHeading } from '@/components/public/section-heading';
 import { Input } from '@/components/ui/input';
 import PublicLayout from '@/layouts/public-layout';
 import { formatRupiah } from '@/lib/format';
+import { useTranslation } from '@/lib/i18n';
 import { index, show } from '@/routes/courses';
 import type { Paginated } from '@/types/public';
 
@@ -29,12 +30,14 @@ export default function PublicCourseIndex({
     courses: Paginated<Row>;
     filters: { cari: string };
 }) {
+    const { t } = useTranslation();
+
     return (
         <div className="mx-auto max-w-6xl px-4 py-12">
             <SectionHeading
-                title="Kelas"
-                accent="Online"
-                subtitle="Materi K3 yang dapat dipelajari kapan saja. Pelajaran bertanda pratinjau bisa dicoba tanpa mendaftar."
+                title={t('courses.heading')}
+                accent={t('courses.heading_accent')}
+                subtitle={t('courses.subtitle')}
                 align="left"
             />
 
@@ -53,15 +56,15 @@ export default function PublicCourseIndex({
                 <Input
                     name="cari"
                     defaultValue={filters.cari}
-                    placeholder="Cari kelas"
+                    placeholder={t('courses.search_placeholder')}
                 />
             </form>
 
             {courses.data.length === 0 ? (
                 <div className="mt-8">
                     <EmptyState
-                        title="Belum ada kelas online"
-                        description="Kelas online KITA sedang disiapkan. Sementara itu, lihat katalog pelatihan tatap muka kami."
+                        title={t('courses.empty_title')}
+                        description={t('courses.empty_description')}
                     />
                 </div>
             ) : (
@@ -78,7 +81,7 @@ export default function PublicCourseIndex({
                                 width={480}
                                 height={270}
                                 className="aspect-video w-full object-cover"
-                                fallback="Kelas Online"
+                                fallback={t('courses.thumbnail_fallback')}
                             />
 
                             <div className="p-4">
@@ -94,9 +97,11 @@ export default function PublicCourseIndex({
                                     </p>
                                 )}
                                 <p className="mt-3 text-xs text-kita-navy-500">
-                                    {course.modulesCount} modul
+                                    {t('courses.modules', {
+                                        count: course.modulesCount,
+                                    })}
                                     {course.estimatedMinutes !== null &&
-                                        ` · ±${course.estimatedMinutes} menit`}
+                                        ` · ${t('courses.minutes', { count: course.estimatedMinutes })}`}
                                     {course.price &&
                                         ` · ${formatRupiah(course.price)}`}
                                 </p>

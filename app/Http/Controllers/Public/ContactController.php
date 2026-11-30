@@ -21,9 +21,9 @@ class ContactController
     {
         return inertia('public/contact', [
             'seo' => PageMeta::make(
-                title: 'Kontak',
-                description: 'Alamat, telepon, WhatsApp, dan email '.setting('company.legal_name').'.',
-                breadcrumbs: ['Kontak' => route('contact.index')],
+                title: __('ui.seo.contact.title'),
+                description: __('ui.seo.contact.description', ['company' => setting('company.legal_name')]),
+                breadcrumbs: [__('ui.nav.contact') => route('contact.index')],
             ),
         ]);
     }

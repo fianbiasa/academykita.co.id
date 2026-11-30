@@ -1,7 +1,10 @@
 import { Link } from '@inertiajs/react';
+import { useTranslation } from '@/lib/i18n';
 import type { Paginated } from '@/types/public';
 
 export function Pagination<T>({ meta }: { meta: Paginated<T> }) {
+    const { t } = useTranslation();
+
     if (meta.last_page <= 1) {
         return null;
     }
@@ -9,7 +12,7 @@ export function Pagination<T>({ meta }: { meta: Paginated<T> }) {
     return (
         <nav
             className="mt-10 flex flex-wrap items-center justify-center gap-1"
-            aria-label="Paginasi"
+            aria-label={t('common.pagination')}
         >
             {meta.links.map((link, index) =>
                 link.url ? (

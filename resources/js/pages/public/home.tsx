@@ -26,6 +26,7 @@ import { SkeletonGrid } from '@/components/public/skeleton-grid';
 import { HeroStat, StatCard } from '@/components/public/stat-card';
 import PublicLayout from '@/layouts/public-layout';
 import { formatDate } from '@/lib/format';
+import { useTranslation } from '@/lib/i18n';
 import { index as batchIndex } from '@/routes/batches';
 import { index as blogIndex, show as blogShow } from '@/routes/blog';
 import { index as corporateIndex } from '@/routes/corporate';
@@ -81,12 +82,17 @@ const FALLBACK_TINTS: CategoryTint[] = [
     'sand',
 ];
 
-const ADVANTAGES = [
-    'Kurikulum 70% berbasis praktik lapangan nyata',
-    'Diajar langsung oleh praktisi berpengalaman',
-    'Sertifikasi resmi BNSP, Kemnaker, dan Migas',
-    'Tempat Uji Kompetensi (TUK) dengan fasilitas lengkap',
-    'Melayani perorangan maupun in-house perusahaan',
+/*
+ * Keunggulan disimpan sebagai daftar kunci, bukan sebagai daftar kalimat.
+ * Nomornya ikut menjadi `key` React, sehingga urutannya tidak bergantung
+ * pada isi teks yang berganti saat bahasanya berganti.
+ */
+const ADVANTAGE_KEYS = [
+    'home.advantage_1',
+    'home.advantage_2',
+    'home.advantage_3',
+    'home.advantage_4',
+    'home.advantage_5',
 ];
 
 export default function Home({
@@ -97,6 +103,8 @@ export default function Home({
     latestPosts,
     stats,
 }: HomeProps) {
+    const { t } = useTranslation();
+
     return (
         <>
             {/* ---------------------------------------------------------- HERO */}
@@ -119,19 +127,18 @@ export default function Home({
                                     aria-hidden
                                 />
                             </span>
-                            Tempat Uji Kompetensi & Lembaga Pelatihan
+                            {t('home.badge')}
                         </span>
 
                         <h1 className="mt-5 text-3xl leading-[1.15] font-extrabold tracking-tight text-white md:text-5xl">
-                            Tingkatkan Kompetensi K3 Anda bersama{' '}
-                            <span className="text-kita-green-500">KITA</span>
+                            {t('home.headline')}{' '}
+                            <span className="text-kita-green-500">
+                                {t('home.headline_accent')}
+                            </span>
                         </h1>
 
                         <p className="mt-5 max-w-xl text-sm leading-relaxed text-kita-navy-100 md:text-base">
-                            Lembaga pelatihan profesional dan Tempat Uji
-                            Kompetensi bidang K3. Kurikulum berbasis praktik,
-                            diajar praktisi lapangan, diakhiri uji kompetensi
-                            bersertifikat nasional.
+                            {t('home.lead')}
                         </p>
 
                         <div className="mt-8 flex flex-wrap gap-3">
@@ -139,7 +146,7 @@ export default function Home({
                                 href={schemeIndex()}
                                 className="rounded-full bg-kita-green-500 px-6 py-3 text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-hover"
                             >
-                                Jelajahi Program
+                                {t('home.cta_programs')}
                             </Link>
                             <Link
                                 href={batchIndex()}
@@ -151,7 +158,7 @@ export default function Home({
                                         aria-hidden
                                     />
                                 </span>
-                                Lihat Jadwal
+                                {t('home.cta_schedule')}
                             </Link>
                         </div>
 
@@ -159,17 +166,17 @@ export default function Home({
                             <HeroStat
                                 icon={Layers}
                                 value={`${stats.schemes}+`}
-                                label="Skema sertifikasi"
+                                label={t('home.stat_schemes')}
                             />
                             <HeroStat
                                 icon={GraduationCap}
                                 value={`${stats.fields}`}
-                                label="Bidang unggulan"
+                                label={t('home.stat_fields')}
                             />
                             <HeroStat
                                 icon={CalendarDays}
                                 value={`${stats.openBatches}`}
-                                label="Jadwal dibuka"
+                                label={t('home.stat_open_batches')}
                             />
                         </dl>
                     </div>
@@ -202,22 +209,24 @@ export default function Home({
 
                         <StatCard
                             icon={Award}
-                            value={`${stats.schemes} Skema`}
-                            label="Sertifikasi kompetensi"
+                            value={t('home.card_schemes_value', {
+                                count: stats.schemes,
+                            })}
+                            label={t('home.card_schemes_label')}
                             tint="green"
                             className="absolute top-4 right-0"
                         />
                         <StatCard
                             icon={Users}
                             value="Public & In-House"
-                            label="Perorangan dan perusahaan"
+                            label={t('home.card_audience_label')}
                             tint="sky"
                             className="absolute top-1/2 left-0"
                         />
                         <StatCard
                             icon={BadgeCheck}
                             value="BNSP & Kemnaker"
-                            label="Sertifikat diakui nasional"
+                            label={t('home.card_recognised_label')}
                             tint="navy"
                             className="absolute right-8 bottom-6"
                         />
@@ -229,9 +238,9 @@ export default function Home({
             <section className="bg-white py-16">
                 <div className="mx-auto max-w-6xl px-4">
                     <SectionHeading
-                        title="Jelajahi Bidang"
-                        accent="Pelatihan Unggulan"
-                        subtitle="Tiga bidang keahlian yang menjadi fokus KITA, masing-masing dengan skema sertifikasi yang diakui nasional."
+                        title={t('home.fields_title')}
+                        accent={t('home.fields_accent')}
+                        subtitle={t('home.fields_subtitle')}
                     />
 
                     <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -243,7 +252,9 @@ export default function Home({
                                     key={field.slug}
                                     icon={style?.icon ?? HardHat}
                                     title={field.name}
-                                    caption={`${field.schemesCount} skema pelatihan`}
+                                    caption={t('home.field_caption', {
+                                        count: field.schemesCount,
+                                    })}
                                     href={
                                         schemeIndex({
                                             query: { bidang: field.slug },
@@ -273,26 +284,26 @@ export default function Home({
                         <div className="relative grid gap-4 sm:grid-cols-2">
                             <StatCard
                                 icon={HardHat}
-                                value="70% Praktik"
-                                label="Berbasis lapangan nyata"
+                                value={t('home.why_card_practice_value')}
+                                label={t('home.why_card_practice_label')}
                                 tint="green"
                             />
                             <StatCard
                                 icon={Users}
-                                value="Praktisi"
-                                label="Pengajar berpengalaman"
+                                value={t('home.why_card_mentor_value')}
+                                label={t('home.why_card_mentor_label')}
                                 tint="sky"
                             />
                             <StatCard
                                 icon={BadgeCheck}
-                                value="TUK Resmi"
-                                label="Tempat uji kompetensi"
+                                value={t('home.why_card_tuk_value')}
+                                label={t('home.why_card_tuk_label')}
                                 tint="navy"
                             />
                             <StatCard
                                 icon={Handshake}
-                                value="Mitra LSP"
-                                label="MoU lembaga sertifikasi"
+                                value={t('home.why_card_partner_value')}
+                                label={t('home.why_card_partner_label')}
                                 tint="rose"
                             />
                         </div>
@@ -300,14 +311,14 @@ export default function Home({
 
                     <div className="order-1 lg:order-2">
                         <SectionHeading
-                            title="Mengapa Belajar bersama"
-                            accent="KITA?"
+                            title={t('home.why_title')}
+                            accent={t('home.why_accent')}
                             align="left"
                         />
 
                         <ul className="mt-6 space-y-3.5">
-                            {ADVANTAGES.map((item) => (
-                                <li key={item} className="flex gap-3">
+                            {ADVANTAGE_KEYS.map((key) => (
+                                <li key={key} className="flex gap-3">
                                     <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-kita-green-500">
                                         <Check
                                             className="size-3 text-white"
@@ -315,7 +326,7 @@ export default function Home({
                                         />
                                     </span>
                                     <span className="text-sm text-kita-navy-700">
-                                        {item}
+                                        {t(key)}
                                     </span>
                                 </li>
                             ))}
@@ -325,7 +336,7 @@ export default function Home({
                             href={corporateIndex()}
                             className="mt-7 inline-block rounded-full bg-kita-navy-900 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-kita-navy-800"
                         >
-                            Pelatihan untuk Perusahaan
+                            {t('home.cta_corporate')}
                         </Link>
                     </div>
                 </div>
@@ -335,16 +346,16 @@ export default function Home({
             <section className="bg-white py-16">
                 <div className="mx-auto max-w-6xl px-4">
                     <SectionHeading
-                        title="Program"
-                        accent="Unggulan"
-                        subtitle="Skema pelatihan yang paling banyak diikuti peserta."
+                        title={t('home.featured_title')}
+                        accent={t('home.featured_accent')}
+                        subtitle={t('home.featured_subtitle')}
                         align="left"
                         action={
                             <Link
                                 href={schemeIndex()}
                                 className="rounded-full border border-kita-navy-200 px-5 py-2.5 text-sm font-semibold text-kita-navy-800 transition-colors hover:border-kita-green-500"
                             >
-                                Lihat Semua Program →
+                                {t('home.featured_all')}
                             </Link>
                         }
                     />
@@ -371,16 +382,16 @@ export default function Home({
             <section className="bg-kita-mist py-16">
                 <div className="mx-auto max-w-6xl px-4">
                     <SectionHeading
-                        title="Jadwal"
-                        accent="Terdekat"
-                        subtitle="Kuota terbatas. Pendaftaran ditutup beberapa hari sebelum pelaksanaan."
+                        title={t('home.batches_title')}
+                        accent={t('home.batches_accent')}
+                        subtitle={t('home.batches_subtitle')}
                         align="left"
                         action={
                             <Link
                                 href={batchIndex()}
                                 className="rounded-full border border-kita-navy-200 px-5 py-2.5 text-sm font-semibold text-kita-navy-800 transition-colors hover:border-kita-green-500"
                             >
-                                Semua Jadwal →
+                                {t('home.batches_all')}
                             </Link>
                         }
                     />
@@ -401,8 +412,10 @@ export default function Home({
                                 </div>
                             ) : (
                                 <EmptyState
-                                    title="Belum ada jadwal yang dibuka"
-                                    description="Jadwal batch terdekat akan diumumkan di halaman ini."
+                                    title={t('home.batches_empty_title')}
+                                    description={t(
+                                        'home.batches_empty_description',
+                                    )}
                                 />
                             )}
                         </Deferred>
@@ -415,7 +428,10 @@ export default function Home({
                 {(testimonials ?? []).length > 0 ? (
                     <section className="bg-white py-16">
                         <div className="mx-auto max-w-6xl px-4">
-                            <SectionHeading title="Kata" accent="Alumni" />
+                            <SectionHeading
+                                title={t('home.testimonials_title')}
+                                accent={t('home.testimonials_accent')}
+                            />
 
                             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                                 {(testimonials ?? []).map((item, index) => (
@@ -458,15 +474,15 @@ export default function Home({
                     <section className="bg-kita-mist py-16">
                         <div className="mx-auto max-w-6xl px-4">
                             <SectionHeading
-                                title="Artikel"
-                                accent="Terbaru"
+                                title={t('home.posts_title')}
+                                accent={t('home.posts_accent')}
                                 align="left"
                                 action={
                                     <Link
                                         href={blogIndex()}
                                         className="rounded-full border border-kita-navy-200 px-5 py-2.5 text-sm font-semibold text-kita-navy-800 transition-colors hover:border-kita-green-500"
                                     >
-                                        Semua Artikel →
+                                        {t('home.posts_all')}
                                     </Link>
                                 }
                             />
@@ -494,7 +510,7 @@ export default function Home({
                                         <p className="mt-4 text-xs text-kita-navy-400">
                                             {formatDate(post.publishedAt)}
                                             {post.readingMinutes &&
-                                                ` · ${post.readingMinutes} menit baca`}
+                                                ` · ${t('common.reading_minutes', { count: post.readingMinutes })}`}
                                         </p>
                                     </Link>
                                 ))}
@@ -517,11 +533,10 @@ export default function Home({
 
                         <div className="min-w-0 flex-1">
                             <h2 className="text-xl font-extrabold text-white md:text-2xl">
-                                Mulai Tingkatkan Kompetensi Anda Hari Ini
+                                {t('home.cta_title')}
                             </h2>
                             <p className="mt-1.5 text-sm text-kita-navy-100">
-                                Buat akun gratis, pilih jadwal, dan lengkapi
-                                berkas pendaftaran secara daring.
+                                {t('home.cta_lead')}
                             </p>
                         </div>
 
@@ -529,7 +544,7 @@ export default function Home({
                             href={register()}
                             className="rounded-full bg-kita-green-500 px-7 py-3 text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-hover"
                         >
-                            Buat Akun Gratis →
+                            {t('home.cta_register')}
                         </Link>
                     </div>
                 </div>

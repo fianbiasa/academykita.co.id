@@ -28,9 +28,9 @@ class CourseController
     {
         return inertia('public/courses/index', [
             'seo' => PageMeta::make(
-                title: 'Kelas Online',
-                description: 'Kelas online K3 yang dapat diikuti mandiri, lengkap dengan pelajaran pratinjau yang bisa dicoba tanpa mendaftar.',
-                breadcrumbs: ['Kelas Online' => route('courses.index')],
+                title: __('ui.seo.courses.title'),
+                description: __('ui.seo.courses.description'),
+                breadcrumbs: [__('ui.nav.courses') => route('courses.index')],
             ),
             'courses' => Course::query()
                 ->published()
@@ -83,7 +83,7 @@ class CourseController
                     ],
                 ],
                 breadcrumbs: [
-                    'Kelas Online' => route('courses.index'),
+                    __('ui.nav.courses') => route('courses.index'),
                     $course->title => route('courses.show', $course),
                 ],
             ),
@@ -134,10 +134,10 @@ class CourseController
 
         return inertia('public/courses/preview', [
             'seo' => PageMeta::make(
-                title: $lesson->title.' — Pratinjau',
+                title: __('ui.seo.courses.preview_suffix', ['lesson' => $lesson->title]),
                 description: $course->summary,
                 breadcrumbs: [
-                    'Kelas Online' => route('courses.index'),
+                    __('ui.nav.courses') => route('courses.index'),
                     $course->title => route('courses.show', $course),
                 ],
             ),

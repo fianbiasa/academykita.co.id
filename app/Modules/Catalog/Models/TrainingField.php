@@ -9,6 +9,7 @@
 
 namespace App\Modules\Catalog\Models;
 
+use App\Modules\Catalog\Concerns\HasLocalizedText;
 use App\Modules\Catalog\Database\Factories\TrainingFieldFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -29,7 +30,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class TrainingField extends Model
 {
     /** @use HasFactory<TrainingFieldFactory> */
-    use HasFactory;
+    use HasFactory, HasLocalizedText;
 
     /**
      * @return array<string, string>

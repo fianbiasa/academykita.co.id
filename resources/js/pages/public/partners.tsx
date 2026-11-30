@@ -4,6 +4,7 @@ import { MediaImage } from '@/components/public/media-image';
 import { Section } from '@/components/public/section';
 import PublicLayout from '@/layouts/public-layout';
 import { formatDate } from '@/lib/format';
+import { useTranslation } from '@/lib/i18n';
 
 interface Partner {
     name: string;
@@ -15,13 +16,6 @@ interface Partner {
     mouSignedAt: string | null;
 }
 
-const TYPE_LABELS: Record<string, string> = {
-    lsp: 'Lembaga Sertifikasi Profesi',
-    lpk: 'Lembaga Pelatihan Kerja',
-    corporate: 'Mitra Korporat',
-    instansi: 'Instansi',
-};
-
 export default function Partners({
     partners,
     cooperationScopes,
@@ -29,23 +23,23 @@ export default function Partners({
     partners: Partner[];
     cooperationScopes: string[];
 }) {
+    const { t } = useTranslation();
+
     return (
         <>
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
                     <h1 className="text-3xl font-bold text-white">
-                        Mitra & Kerja Sama
+                        {t('partners.heading')}
                     </h1>
                     <p className="mt-2 max-w-3xl text-sm text-kita-navy-100">
-                        KITA membangun sinergi dan kemitraan resmi melalui Nota
-                        Kesepahaman (MoU) bersama lembaga sertifikasi dan
-                        pelatihan terpercaya.
+                        {t('partners.lead')}
                     </p>
                 </div>
             </div>
 
             <Section
-                title="Ruang Lingkup Kerja Sama"
+                title={t('partners.scope_title')}
                 subtitle="Cooperation Scope"
             >
                 <ul className="grid gap-3 sm:grid-cols-2">
@@ -64,7 +58,7 @@ export default function Partners({
                 </ul>
             </Section>
 
-            <Section title="Mitra Kami" subtitle="Our Partners">
+            <Section title={t('partners.list_title')} subtitle="Our Partners">
                 {partners.length > 0 ? (
                     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                         {partners.map((partner) => (
@@ -75,7 +69,9 @@ export default function Partners({
                                 {partner.logoPath && (
                                     <MediaImage
                                         path={partner.logoPath}
-                                        alt={`Logo ${partner.name}`}
+                                        alt={t('partners.logo_alt', {
+                                            name: partner.name,
+                                        })}
                                         width={240}
                                         height={120}
                                         className="mb-4 h-12 w-auto object-contain"
@@ -83,7 +79,7 @@ export default function Partners({
                                 )}
 
                                 <span className="text-xs font-medium text-kita-navy-600">
-                                    {TYPE_LABELS[partner.type] ?? partner.type}
+                                    {t(`partners.types.${partner.type}`)}
                                 </span>
                                 <h3 className="mt-1.5 text-base font-semibold text-kita-navy-900">
                                     {partner.name}
@@ -95,8 +91,11 @@ export default function Partners({
                                 )}
                                 {partner.mouSignedAt && (
                                     <p className="mt-3 text-xs text-kita-navy-500">
-                                        MoU sejak{' '}
-                                        {formatDate(partner.mouSignedAt)}
+                                        {t('partners.mou_since', {
+                                            date: formatDate(
+                                                partner.mouSignedAt,
+                                            ),
+                                        })}
                                     </p>
                                 )}
                             </div>
@@ -104,8 +103,8 @@ export default function Partners({
                     </div>
                 ) : (
                     <EmptyState
-                        title="Daftar mitra sedang disiapkan"
-                        description="Informasi mitra LSP dan LPK akan segera ditampilkan di halaman ini."
+                        title={t('partners.empty_title')}
+                        description={t('partners.empty_description')}
                     />
                 )}
             </Section>

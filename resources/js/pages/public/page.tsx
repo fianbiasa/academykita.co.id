@@ -1,5 +1,6 @@
 import PublicLayout from '@/layouts/public-layout';
 import { formatDate } from '@/lib/format';
+import { useTranslation } from '@/lib/i18n';
 
 interface Props {
     page: {
@@ -12,6 +13,8 @@ interface Props {
 }
 
 export default function StaticPage({ page }: Props) {
+    const { t } = useTranslation();
+
     return (
         <>
             <div className="mx-auto max-w-3xl px-4 py-12">
@@ -20,7 +23,9 @@ export default function StaticPage({ page }: Props) {
                 </h1>
                 {page.updatedAt && (
                     <p className="mt-2 text-xs text-kita-navy-500">
-                        Terakhir diperbarui {formatDate(page.updatedAt)}
+                        {t('page.updated_at', {
+                            date: formatDate(page.updatedAt),
+                        })}
                     </p>
                 )}
                 <div

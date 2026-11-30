@@ -36,9 +36,9 @@ class EventController
 
         return inertia('public/events/index', [
             'seo' => PageMeta::make(
-                title: $showArchive ? 'Arsip Seminar & Event' : 'Seminar & Event',
-                description: 'Seminar, workshop, webinar, dan gathering K3 yang diselenggarakan Kompetensi Indonesia Training Academy.',
-                breadcrumbs: ['Seminar & Event' => route('events.index')],
+                title: $showArchive ? __('ui.seo.events.archive_title') : __('ui.seo.events.title'),
+                description: __('ui.seo.events.description', ['company' => setting('company.legal_name')]),
+                breadcrumbs: [__('ui.footer.events') => route('events.index')],
             ),
             'events' => $events,
             'types' => array_map(
@@ -63,7 +63,7 @@ class EventController
                 image: $event->cover_path,
                 type: 'article',
                 breadcrumbs: [
-                    'Seminar & Event' => route('events.index'),
+                    __('ui.footer.events') => route('events.index'),
                     $event->title => route('events.show', $event),
                 ],
                 schema: $this->schema($event),

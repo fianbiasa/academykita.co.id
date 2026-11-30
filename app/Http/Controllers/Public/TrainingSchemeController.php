@@ -47,7 +47,7 @@ class TrainingSchemeController
             ->pluck('total', 'training_scheme_id');
 
         $schemes = TrainingScheme::published()
-            ->with('field:id,name,slug')
+            ->with('field:id,name,name_en,slug')
             ->when($filters['bidang'] ?? null, fn ($q, $slug) => $q->whereHas(
                 'field',
                 fn ($f) => $f->where('slug', $slug),
@@ -72,26 +72,29 @@ class TrainingSchemeController
             ->withQueryString()
             ->through(fn (TrainingScheme $scheme): array => [
                 'code' => $scheme->code,
-                'name' => $scheme->name,
-                'nameEn' => $scheme->name_en,
+                'name' => $scheme->localizedName(),
+                'nameEn' => $scheme->alternateName(),
                 'slug' => $scheme->slug,
-                'summary' => $scheme->summary,
+                'summary' => $scheme->localizedSummary(),
                 'thumbnailPath' => $scheme->thumbnail_path,
                 'durationDays' => $scheme->duration_days,
                 'certificationBody' => $scheme->certification_body->label(),
                 'basePrice' => $scheme->base_price,
                 'openBatchesCount' => $openBatchCounts[$scheme->id] ?? 0,
-                'field' => $scheme->field?->only(['name', 'slug']),
+                'field' => $this->fieldPayload($scheme->field),
             ]);
 
         return inertia('public/schemes/index', [
             'seo' => PageMeta::make(
-                title: 'Program Pelatihan & Sertifikasi',
-                description: 'Katalog skema pelatihan dan uji kompetensi K3 bersertifikat, dikelompokkan menurut bidangnya.',
-                breadcrumbs: ['Pelatihan' => route('schemes.index')],
+                title: __('ui.seo.schemes.title'),
+                description: __('ui.seo.schemes.description'),
+                breadcrumbs: [__('ui.nav.schemes') => route('schemes.index')],
             ),
             'schemes' => $schemes,
-            'fields' => TrainingField::published()->get(['name', 'slug'])->all(),
+            'fields' => TrainingField::published()
+                ->get(['name', 'name_en', 'slug'])
+                ->map(fn (TrainingField $field): array => $this->fieldPayload($field))
+                ->all(),
             'filters' => $filters,
         ]);
     }
@@ -100,18 +103,18 @@ class TrainingSchemeController
     {
         abort_unless($scheme->is_published, 404);
 
-        $scheme->load(['field:id,name,slug', 'units']);
+        $scheme->load(['field:id,name,name_en,slug', 'units']);
 
         return inertia('public/schemes/show', [
             'seo' => PageMeta::make(
-                title: $scheme->meta_title ?? $scheme->name,
-                description: $scheme->meta_description ?? $scheme->summary,
+                title: $scheme->meta_title ?? $scheme->localizedName(),
+                description: $scheme->meta_description ?? $scheme->localizedSummary(),
                 image: $scheme->thumbnail_path === null ? null : '/storage/'.$scheme->thumbnail_path,
                 schema: [
                     '@context' => 'https://schema.org',
                     '@type' => 'Course',
-                    'name' => $scheme->name,
-                    'description' => $scheme->summary ?? $scheme->name,
+                    'name' => $scheme->localizedName(),
+                    'description' => $scheme->localizedSummary() ?? $scheme->localizedName(),
                     'url' => route('schemes.show', $scheme),
                     'provider' => [
                         '@type' => 'EducationalOrganization',
@@ -128,16 +131,16 @@ class TrainingSchemeController
                     ]),
                 ],
                 breadcrumbs: [
-                    'Pelatihan' => route('schemes.index'),
-                    $scheme->name => route('schemes.show', $scheme),
+                    __('ui.nav.schemes') => route('schemes.index'),
+                    $scheme->localizedName() => route('schemes.show', $scheme),
                 ],
             ),
             'scheme' => [
                 'code' => $scheme->code,
-                'name' => $scheme->name,
-                'nameEn' => $scheme->name_en,
+                'name' => $scheme->localizedName(),
+                'nameEn' => $scheme->alternateName(),
                 'slug' => $scheme->slug,
-                'summary' => $scheme->summary,
+                'summary' => $scheme->localizedSummary(),
                 'description' => $scheme->description,
                 'targetAudience' => $scheme->target_audience,
                 'requirements' => $scheme->requirements ?? [],
@@ -152,7 +155,7 @@ class TrainingSchemeController
                 'brochurePath' => $scheme->brochure_path,
                 'metaTitle' => $scheme->meta_title,
                 'metaDescription' => $scheme->meta_description,
-                'field' => $scheme->field?->only(['name', 'slug']),
+                'field' => $this->fieldPayload($scheme->field),
                 'units' => $scheme->units->map->only(['code', 'title'])->all(),
             ],
             'batches' => fn () => $this->withSeatsTaken(Batch::publiclyVisible())
@@ -176,7 +179,13 @@ class TrainingSchemeController
                 ->where('training_field_id', $scheme->training_field_id)
                 ->whereKeyNot($scheme->id)
                 ->limit(3)
-                ->get(['name', 'slug', 'summary', 'thumbnail_path'])
+                ->get(['name', 'name_en', 'slug', 'summary', 'summary_en', 'thumbnail_path'])
+                ->map(fn (TrainingScheme $related): array => [
+                    'name' => $related->localizedName(),
+                    'slug' => $related->slug,
+                    'summary' => $related->localizedSummary(),
+                    'thumbnail_path' => $related->thumbnail_path,
+                ])
                 ->all(),
             'testimonials' => fn () => Testimonial::published()
                 ->where('training_scheme_id', $scheme->id)
@@ -188,5 +197,22 @@ class TrainingSchemeController
                 ->get(['question', 'answer'])
                 ->all(),
         ]);
+    }
+
+    /**
+     * Bidang pelatihan untuk kartu dan penyaring.
+     *
+     * Dipakai di index maupun show, dan menangani bidang yang kosong —
+     * skema boleh tidak terikat bidang mana pun.
+     *
+     * @return array{name: string, slug: string}|null
+     */
+    private function fieldPayload(?TrainingField $field): ?array
+    {
+        if ($field === null) {
+            return null;
+        }
+
+        return ['name' => $field->localizedName(), 'slug' => $field->slug];
     }
 }
