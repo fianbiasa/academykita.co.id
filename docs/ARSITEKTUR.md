@@ -670,14 +670,14 @@ Satu sumber teks: `lang/id/ui.php` dan `lang/en/ui.php`. PHP membacanya lewat `_
 
 **Tanpa paket i18n tambahan.** Laravel sudah punya berkas terjemahan, dan pesan validasi serta autentikasi sudah tersimpan di sana dalam dua bahasa sejak F0. Menambah `react-i18next` berarti kamus kedua yang harus dijaga sejajar dengan yang pertama.
 
-| Potongan                                       | Perannya                                                                                     |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `Platform\Enums\SupportedLocale`              | Daftar bahasa, label, dan tag BCP 47. Namanya bukan `Locale` karena ekstensi intl sudah memakainya |
-| `Http\Middleware\SetLocale`                   | Membaca pilihan dari sesi, memvalidasinya ulang terhadap enum, menetapkannya ke App         |
-| `Http\Controllers\LocaleController`           | `GET /bahasa/{locale}` — menyimpan pilihan, lalu kembali ke halaman asal **yang hostnya diperiksa** |
-| `Platform\Services\UiTranslations`            | Menggabungkan kamus Inggris di atas kamus Indonesia                                          |
-| `HandleInertiaRequests`                         | Mengirim `locale` (kecil, setiap respons) dan `translations` (once prop)                     |
-| `Catalog\Concerns\HasLocalizedText`           | `localizedName()` / `localizedSummary()` untuk kolom `*_en` di katalog                       |
+| Potongan                            | Perannya                                                                                            |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `Platform\Enums\SupportedLocale`    | Daftar bahasa, label, dan tag BCP 47. Namanya bukan `Locale` karena ekstensi intl sudah memakainya  |
+| `Http\Middleware\SetLocale`         | Membaca pilihan dari sesi, memvalidasinya ulang terhadap enum, menetapkannya ke App                 |
+| `Http\Controllers\LocaleController` | `GET /bahasa/{locale}` — menyimpan pilihan, lalu kembali ke halaman asal **yang hostnya diperiksa** |
+| `Platform\Services\UiTranslations`  | Menggabungkan kamus Inggris di atas kamus Indonesia                                                 |
+| `HandleInertiaRequests`             | Mengirim `locale` (kecil, setiap respons) dan `translations` (once prop)                            |
+| `Catalog\Concerns\HasLocalizedText` | `localizedName()` / `localizedSummary()` untuk kolom `*_en` di katalog                              |
 
 Empat keputusan yang perlu diketahui sebelum menyentuhnya:
 
