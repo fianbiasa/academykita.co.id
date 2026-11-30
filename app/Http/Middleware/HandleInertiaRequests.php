@@ -9,6 +9,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Modules\Affiliate\Models\Affiliate;
 use App\Modules\Platform\Contracts\SettingStore;
 use App\Modules\Platform\Enums\SupportedLocale;
 use App\Modules\Platform\Services\UiTranslations;
@@ -57,6 +58,17 @@ class HandleInertiaRequests extends Middleware
                  * hanya dipanggil sekali, untuk pengguna yang sedang masuk.
                  */
                 'user' => $request->user()?->append('avatar'),
+                /*
+                 * Menu Afiliasi muncul karena ADANYA profil afiliat, bukan
+                 * karena peran: `users.role` hanya menampung satu nilai,
+                 * sehingga menjadikan afiliasi sebagai peran akan memaksa
+                 * mentor yang juga merujuk untuk memilih salah satu.
+                 *
+                 * Ditunda sebagai closure agar kuerinya tidak berjalan
+                 * pada permintaan tamu, yang merupakan mayoritas.
+                 */
+                'isAffiliate' => fn (): bool => $request->user() !== null
+                    && Affiliate::query()->where('user_id', $request->user()->id)->exists(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'company' => fn (): array => $this->company(),

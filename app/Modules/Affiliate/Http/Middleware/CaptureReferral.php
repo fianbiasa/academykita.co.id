@@ -51,12 +51,16 @@ class CaptureReferral
         $days = max(1, (int) (setting('affiliate.cookie_days') ?? 30));
 
         /*
-         * Cookie-nya tidak dienkripsi Laravel — nilainya hanya kode
-         * rujukan yang memang tercetak di URL publik, dan membiarkannya
-         * polos membuatnya tetap terbaca ketika pengguna membuka
-         * peramban lain dari tautan yang sama. Yang tidak boleh adalah
-         * JavaScript halaman pihak ketiga membacanya, karena itu
-         * httpOnly tetap menyala.
+         * Ikut terenkripsi oleh EncryptCookies seperti cookie lain —
+         * tidak dikecualikan. Isinya memang hanya kode yang tercetak di
+         * URL publik, jadi kerahasiaannya bukan inti persoalan; yang
+         * berguna adalah MAC-nya, yang membuat kode di dalam cookie tidak
+         * dapat dikarang tanpa kunci aplikasi.
+         *
+         * httpOnly menutup pembacaan oleh skrip pihak ketiga, dan SameSite
+         * Lax tetap mengizinkan cookie ikut saat pengunjung mengklik
+         * tautan afiliat dari situs atau aplikasi pesan lain — justru
+         * jalur utama datangnya rujukan.
          */
         $response->headers->setCookie(Cookie::create(
             name: self::COOKIE,

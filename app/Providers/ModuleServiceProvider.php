@@ -37,8 +37,15 @@ class ModuleServiceProvider extends ServiceProvider
         'Certification',
         'Corporate',
         'Event',
-        'Content',
         'Affiliate',
+        /*
+         * Content didaftarkan menjelang akhir dengan sengaja: route
+         * `{page}` miliknya menangkap satu segmen apa pun di akar, dan
+         * modul mana pun yang didaftarkan sesudahnya akan kehilangan
+         * route akarnya — ditelan sebagai "halaman statis yang tidak
+         * ditemukan". Dijaga ModuleRouteOrderTest.
+         */
+        'Content',
         'Platform',
     ];
 

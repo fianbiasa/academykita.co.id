@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import {
     Award,
     SearchIcon,
+    Share2,
     ChartNoAxesCombined,
     ScrollText,
     Stamp,
@@ -67,6 +68,7 @@ import { index as integrationsIndex } from '@/routes/admin/integrations';
 import { index as settingsIndex } from '@/routes/admin/settings';
 import { index as taxonomyIndex } from '@/routes/admin/taxonomy';
 import { index as testimonialsIndex } from '@/routes/admin/testimonials';
+import { index as affiliatesIndex } from '@/routes/admin/affiliates';
 import { index as coursesIndex } from '@/routes/admin/courses';
 import { index as usersIndex } from '@/routes/admin/users';
 import { index as mentorAssessmentsIndex } from '@/routes/mentor/assessments';
@@ -76,6 +78,7 @@ import { index as mentorQuizzesIndex } from '@/routes/mentor/quizzes';
 import { index as myCoursesIndex } from '@/routes/peserta/courses';
 import { index as enrollmentsIndex } from '@/routes/peserta/enrollments';
 import { index as paymentsIndex } from '@/routes/peserta/payments';
+import { dashboard as affiliateDashboard } from '@/routes/affiliate';
 import { dashboard, home } from '@/routes';
 import type { NavGroup, NavItem } from '@/types';
 import type { Auth } from '@/types/auth';
@@ -161,6 +164,7 @@ const staffNavGroups: NavGroup[] = [
                 icon: Building2,
             },
             { title: 'Perusahaan', href: companiesIndex(), icon: Factory },
+            { title: 'Afiliasi', href: affiliatesIndex(), icon: Share2 },
             { title: 'Pesan Masuk', href: messagesIndex(), icon: Inbox },
         ],
     },
@@ -247,6 +251,18 @@ const mentorNavGroups: NavGroup[] = [
     },
 ];
 
+/**
+ * Muncul untuk siapa pun yang punya profil afiliat, apa pun perannya.
+ * Afiliasi bukan peran kelima: seorang peserta maupun mentor dapat
+ * sekaligus menjadi afiliat tanpa kehilangan menu aslinya.
+ */
+const affiliateNavGroup: NavGroup = {
+    label: 'Afiliasi',
+    items: [
+        { title: 'Program Afiliasi', href: affiliateDashboard(), icon: Share2 },
+    ],
+};
+
 const footerNavItems: NavItem[] = [
     {
         title: 'Lihat Situs Publik',
@@ -259,7 +275,7 @@ export function AppSidebar() {
     const { auth } = usePage<{ auth: Auth }>().props;
     const role = auth?.user?.role;
 
-    const navGroups =
+    const baseGroups =
         role === 'owner'
             ? [...staffNavGroups, ownerNavGroup]
             : role === 'staff'
@@ -267,6 +283,16 @@ export function AppSidebar() {
               : role === 'mentor'
                 ? mentorNavGroups
                 : participantNavGroups;
+
+    /*
+     * Staf dan Owner sudah punya menu Afiliasi versi pengelola di grup
+     * Korporat & Prospek; menambahkan grup afiliat lagi hanya membuat dua
+     * pintu ke dua halaman berbeda dengan nama yang sama.
+     */
+    const navGroups =
+        auth?.isAffiliate && role !== 'owner' && role !== 'staff'
+            ? [...baseGroups, affiliateNavGroup]
+            : baseGroups;
 
     return (
         <Sidebar collapsible="icon" variant="inset">

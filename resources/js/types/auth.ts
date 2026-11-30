@@ -18,6 +18,12 @@ export type User = {
 
 export type Auth = {
     user: User;
+    /**
+     * Benar bila akun ini punya profil afiliat — dasar munculnya menu
+     * Afiliasi. Bukan peran: satu akun dapat sekaligus menjadi peserta
+     * atau mentor dan afiliat.
+     */
+    isAffiliate?: boolean;
 };
 
 export type Passkey = {
