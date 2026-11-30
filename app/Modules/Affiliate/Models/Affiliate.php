@@ -97,6 +97,14 @@ class Affiliate extends Model
     }
 
     /**
+     * @return HasMany<AffiliateClick, $this>
+     */
+    public function clicks(): HasMany
+    {
+        return $this->hasMany(AffiliateClick::class);
+    }
+
+    /**
      * @return HasMany<AffiliateReferral, $this>
      */
     public function referrals(): HasMany
