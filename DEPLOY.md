@@ -176,22 +176,38 @@ URL callback Duitku ditampilkan di halaman yang sama. URL itu ikut dikirim pada 
 
 ```bash
 cd ~/public_html
-php artisan down
+./deploy.sh
+```
 
+Itu saja. `deploy.sh` ada di akar repositori, ikut setiap `git pull`, dan bit executable-nya tersimpan di git — tidak perlu `chmod` apa pun.
+
+> **Sekali saja, untuk pembaruan pertama setelah catatan ini ditulis:** skrip itu baru datang bersama `git pull` ini, jadi di server belum ada. Jalankan `git pull` sekali secara manual lebih dahulu, lalu `./deploy.sh`. Pembaruan berikutnya cukup `./deploy.sh` saja — ia mengurus `git pull` sendiri.
+
+### Mengapa lewat skrip, bukan menempel perintah satu per satu
+
+Perintah yang ditempel ke shell berjalan sendiri-sendiri: kalau `npm run build` gagal, baris sesudahnya **tetap jalan**, termasuk `php artisan up` di akhir. Situsnya menyala kembali dengan kode PHP versi baru di atas aset versi lama — dan kegagalannya tersapu dari layar oleh keluaran perintah berikutnya.
+
+`deploy.sh` memakai `set -euo pipefail` dengan penangkap galat, sehingga:
+
+- **berhenti di langkah pertama yang gagal**, dan menyebut langkah mana;
+- **tidak menjalankan `php artisan up`**, sehingga situs tetap di halaman pemeliharaan alih-alih menyajikan keadaan campuran;
+- **aman diulang** — jalankan lagi setelah penyebabnya diperbaiki.
+
+Urutan yang dijalankannya sama persis dengan yang dulu ditulis di sini:
+
+```
+php artisan down
 git pull
 composer install --no-dev --optimize-autoloader
-
-# WAJIB sebelum build — lihat penjelasan di bawah.
-php artisan config:clear && php artisan route:clear && php artisan view:clear
-
-npm ci && npm run build
+php artisan config:clear  route:clear  view:clear     ← wajib sebelum build, lihat di bawah
+npm ci  &&  npm run build
 php artisan migrate --force
-
-php artisan config:cache && php artisan route:cache && php artisan view:cache
+php artisan config:cache  route:cache  view:cache
 php artisan queue:restart
-
-php artisan up
+php artisan up                                         ← hanya bila semuanya berhasil
 ```
+
+Bila suatu saat perlu dijalankan manual — misalnya untuk mengulang satu langkah saja — salin barisnya dari `deploy.sh`.
 
 ### Mengapa cache dibersihkan sebelum `npm run build`
 
