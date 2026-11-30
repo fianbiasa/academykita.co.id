@@ -132,14 +132,14 @@ export default function PaymentShow({ payment, instruction }: Props) {
                 </div>
 
                 {isPaid && (
-                    <p className="flex items-center gap-2 rounded-md bg-emerald-100 px-4 py-3 text-sm text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                    <p className="flex items-center gap-2 rounded-md bg-emerald-100 px-4 py-3 text-sm text-emerald-800">
                         <CheckCircle2 className="size-4" aria-hidden />
                         Pembayaran lunas pada {formatDate(payment.paidAt)}.
                     </p>
                 )}
 
                 {payment.isExpired && (
-                    <p className="flex items-center gap-2 rounded-md bg-amber-100 px-4 py-3 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                    <p className="flex items-center gap-2 rounded-md bg-amber-100 px-4 py-3 text-sm text-amber-800">
                         <Clock className="size-4" aria-hidden />
                         Batas waktu pembayaran terlewat. Hubungi tim KITA untuk
                         penerbitan tagihan baru.

@@ -41,7 +41,7 @@ export default function FieldIndex({ fields }: { fields: Field[] }) {
                 <Flash />
 
                 {errors.delete && (
-                    <p className="rounded-md bg-rose-100 px-4 py-3 text-sm text-rose-800 dark:bg-rose-950 dark:text-rose-300">
+                    <p className="rounded-md bg-rose-100 px-4 py-3 text-sm text-rose-800">
                         {errors.delete}
                     </p>
                 )}
@@ -132,7 +132,7 @@ export default function FieldIndex({ fields }: { fields: Field[] }) {
                                         onClick={() => {
                                             if (
                                                 confirm(
-                                                    `Hapus bidang "${row.name}"?`,
+                                                    `Hapus bidang"${row.name}"?`,
                                                 )
                                             ) {
                                                 router.delete(
@@ -158,14 +158,14 @@ export default function FieldIndex({ fields }: { fields: Field[] }) {
                                 : 'Tambah Bidang'}
                         </h2>
                         {/*
-                            key memaksa panel ini dipasang ulang saat baris
-                            yang diedit berganti. Seluruh field di sini tak
-                            terkendali (defaultValue / defaultChecked), dan
-                            nilai itu hanya berlaku saat elemen pertama
-                            dipasang. Tanpa key, menekan "Ubah" pada baris
-                            lain hanya mengganti judulnya: isiannya tetap
-                            milik baris sebelumnya, dan Simpan menuliskannya
-                            ke record yang salah.
+ key memaksa panel ini dipasang ulang saat baris
+ yang diedit berganti. Seluruh field di sini tak
+ terkendali (defaultValue / defaultChecked), dan
+ nilai itu hanya berlaku saat elemen pertama
+ dipasang. Tanpa key, menekan"Ubah" pada baris
+ lain hanya mengganti judulnya: isiannya tetap
+ milik baris sebelumnya, dan Simpan menuliskannya
+ ke record yang salah.
                         */}
 
                         <Form

@@ -151,7 +151,7 @@ export default function EnrollmentShow({ enrollment, documentTypes }: Props) {
                                 key={item.key}
                                 className={
                                     index < step
-                                        ? 'flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                                        ? 'flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-800'
                                         : index === step
                                           ? 'flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1 text-xs font-medium text-background'
                                           : 'flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground'
@@ -247,7 +247,7 @@ export default function EnrollmentShow({ enrollment, documentTypes }: Props) {
                             )}
 
                             {enrollment.missingDocuments.length > 0 && (
-                                <p className="mt-4 rounded-md bg-amber-100 px-4 py-3 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                                <p className="mt-4 rounded-md bg-amber-100 px-4 py-3 text-sm text-amber-800">
                                     Belum diunggah:{' '}
                                     {enrollment.missingDocuments
                                         .map((d) => d.label)

@@ -47,7 +47,7 @@ export default function EventCheckIn({
                 </div>
 
                 {error && (
-                    <div className="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-200">
+                    <div className="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
                         <XCircle
                             className="mt-0.5 size-5 shrink-0"
                             aria-hidden
@@ -57,7 +57,7 @@ export default function EventCheckIn({
                 )}
 
                 {justCheckedIn && (
-                    <div className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
+                    <div className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
                         <CheckCircle2
                             className="mt-0.5 size-5 shrink-0"
                             aria-hidden
@@ -67,7 +67,7 @@ export default function EventCheckIn({
                 )}
 
                 {warning && (
-                    <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                    <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
                         <AlertTriangle
                             className="mt-0.5 size-5 shrink-0"
                             aria-hidden
@@ -111,7 +111,7 @@ export default function EventCheckIn({
                 {!registration.isValid &&
                     registration.invalidReason &&
                     !error && (
-                        <div className="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-200">
+                        <div className="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
                             <XCircle
                                 className="mt-0.5 size-5 shrink-0"
                                 aria-hidden

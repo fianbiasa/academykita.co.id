@@ -2,7 +2,6 @@ import { createInertiaApp, router } from '@inertiajs/react';
 import { lazy, Suspense } from 'react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { initializeTheme } from '@/hooks/use-appearance';
 import { configureI18n } from '@/lib/i18n';
 
 /*
@@ -82,6 +81,3 @@ void createInertiaApp({
 router.on('success', (event) => {
     configureI18n(event.detail.page.props);
 });
-
-// This will set light / dark mode on load...
-initializeTheme();

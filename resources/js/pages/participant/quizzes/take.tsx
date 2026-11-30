@@ -72,7 +72,7 @@ export default function QuizTake({
                         <div
                             className={`rounded-lg px-4 py-2 font-mono text-lg font-bold ${
                                 remaining < 60
-                                    ? 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300'
+                                    ? 'bg-rose-100 text-rose-800 '
                                     : 'bg-muted'
                             }`}
                         >

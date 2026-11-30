@@ -41,7 +41,12 @@ class EmailVerificationTest extends TestCase
     {
         $user = User::factory()->unverified()->create();
 
-        $response = $this->actingAs($user)->get(route('appearance.edit'));
+        /*
+         * Route mana pun yang dijaga `verified` cukup; yang diuji di sini
+         * pengalihannya, bukan halamannya. Dulu memakai appearance.edit,
+         * yang ikut hilang bersama mode terang/gelap.
+         */
+        $response = $this->actingAs($user)->get(route('security.edit'));
 
         $response->assertRedirect(route('verification.notice'));
     }

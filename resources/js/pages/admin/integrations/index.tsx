@@ -39,7 +39,7 @@ interface DomainFieldProps {
 
 /**
  * Daftar domain belum sampai. Rangka berdenyut lebih jujur daripada kolom
- * kosong, yang terbaca seperti "tidak ada domain".
+ * kosong, yang terbaca seperti"tidak ada domain".
  */
 function SendingDomainSkeleton() {
     return (
@@ -89,7 +89,7 @@ function SendingDomainPicker({ defaultValue, error }: DomainFieldProps) {
             placeholder="Pilih domain"
             options={sendingDomains.map((domain) => ({
                 value: domain.id,
-                // Status selain "active" tidak didokumentasikan kirim.id,
+                // Status selain"active" tidak didokumentasikan kirim.id,
                 // jadi nilainya ditampilkan apa adanya daripada dipetakan
                 // ke istilah karangan yang bisa menyesatkan.
                 label: `${domain.domain} — ${domain.isReady ? 'aktif' : domain.status}`,
@@ -148,13 +148,13 @@ export default function Integrations({
                 <Flash />
 
                 {errors.webhook && (
-                    <p className="rounded-md bg-rose-100 px-4 py-3 text-sm text-rose-800 dark:bg-rose-950 dark:text-rose-300">
+                    <p className="rounded-md bg-rose-100 px-4 py-3 text-sm text-rose-800">
                         {errors.webhook}
                     </p>
                 )}
 
                 {errors.test && (
-                    <p className="rounded-md bg-rose-100 px-4 py-3 text-sm text-rose-800 dark:bg-rose-950 dark:text-rose-300">
+                    <p className="rounded-md bg-rose-100 px-4 py-3 text-sm text-rose-800">
                         {errors.test}
                     </p>
                 )}
@@ -227,7 +227,7 @@ export default function Integrations({
                                     <Label htmlFor="api_key">
                                         Kunci API kirim.id
                                         {apiKeySet && (
-                                            <span className="ml-2 inline-flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400">
+                                            <span className="ml-2 inline-flex items-center gap-1 text-xs text-emerald-700">
                                                 <CheckCircle2
                                                     className="size-3"
                                                     aria-hidden
@@ -456,7 +456,7 @@ export default function Integrations({
                                         <Label htmlFor="webhook_secret">
                                             Secret webhook
                                             {secretSet && (
-                                                <span className="ml-2 inline-flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400">
+                                                <span className="ml-2 inline-flex items-center gap-1 text-xs text-emerald-700">
                                                     <CheckCircle2
                                                         className="size-3"
                                                         aria-hidden
@@ -483,7 +483,7 @@ export default function Integrations({
                                     className={`rounded-lg border p-4 ${
                                         pushServiceWorkerInstalled
                                             ? 'bg-muted/40'
-                                            : 'border-amber-300 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/40'
+                                            : 'border-amber-300 bg-amber-50 '
                                     }`}
                                 >
                                     <p className={text.label}>
@@ -500,7 +500,7 @@ export default function Integrations({
                                         </p>
                                     ) : (
                                         <>
-                                            <p className="mt-1.5 text-xs text-amber-900 dark:text-amber-200">
+                                            <p className="mt-1.5 text-xs text-amber-900">
                                                 Belum ada. Tanpa berkas ini,
                                                 snippet notifikasi tidak berbuat
                                                 apa-apa — peramban tidak punya
@@ -685,7 +685,7 @@ export default function Integrations({
                                         <Label htmlFor="duitku_api_key">
                                             Kunci API
                                             {duitkuKeySet && (
-                                                <span className="ml-2 inline-flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400">
+                                                <span className="ml-2 inline-flex items-center gap-1 text-xs text-emerald-700">
                                                     <CheckCircle2
                                                         className="size-3"
                                                         aria-hidden

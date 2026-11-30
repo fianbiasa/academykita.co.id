@@ -44,7 +44,7 @@ export default function TaxonomyIndex({
                 <Flash />
 
                 {errors.delete && (
-                    <p className="rounded-md bg-rose-100 px-4 py-3 text-sm text-rose-800 dark:bg-rose-950 dark:text-rose-300">
+                    <p className="rounded-md bg-rose-100 px-4 py-3 text-sm text-rose-800">
                         {errors.delete}
                     </p>
                 )}
@@ -106,7 +106,7 @@ export default function TaxonomyIndex({
                                             onClick={() => {
                                                 if (
                                                     confirm(
-                                                        `Hapus kategori "${row.name}"?`,
+                                                        `Hapus kategori"${row.name}"?`,
                                                     )
                                                 ) {
                                                     router.delete(
@@ -134,24 +134,24 @@ export default function TaxonomyIndex({
                         </h3>
 
                         {/*
-                            key memaksa form ini dipasang ulang setiap kali
-                            kategori yang diedit berganti.
+ key memaksa form ini dipasang ulang setiap kali
+ kategori yang diedit berganti.
 
-                            Berbeda dari panel admin lain, form ini SELALU
-                            ter-mount sejak halaman dibuka — saat itu
-                            editingCategory masih null, sehingga "Urutan"
-                            terpasang dengan nilai 0. Nilai defaultValue
-                            hanya berlaku saat pemasangan pertama, jadi
-                            menekan "Ubah" pada kategori berurutan 7 tetap
-                            menampilkan 0, dan Simpan menuliskannya kembali
-                            sebagai 0 — urutan kategori di situs publik
-                            berubah tanpa ada yang menyentuhnya.
+ Berbeda dari panel admin lain, form ini SELALU
+ ter-mount sejak halaman dibuka — saat itu
+ editingCategory masih null, sehingga"Urutan"
+ terpasang dengan nilai 0. Nilai defaultValue
+ hanya berlaku saat pemasangan pertama, jadi
+ menekan"Ubah" pada kategori berurutan 7 tetap
+ menampilkan 0, dan Simpan menuliskannya kembali
+ sebagai 0 — urutan kategori di situs publik
+ berubah tanpa ada yang menyentuhnya.
 
-                            resetOnSuccess kini selalu aktif: tanpa itu,
-                            setelah menyimpan sebuah suntingan judulnya
-                            kembali menjadi "Tambah kategori" sementara
-                            seluruh isiannya masih terisi data tadi, dan
-                            satu klik membuat kategori kembar.
+ resetOnSuccess kini selalu aktif: tanpa itu,
+ setelah menyimpan sebuah suntingan judulnya
+ kembali menjadi"Tambah kategori" sementara
+ seluruh isiannya masih terisi data tadi, dan
+ satu klik membuat kategori kembar.
                         */}
                         <Form
                             key={editingCategory?.id ?? 'baru'}
@@ -247,7 +247,7 @@ export default function TaxonomyIndex({
                                         onClick={() => {
                                             if (
                                                 confirm(
-                                                    `Hapus tag "${tag.name}"?`,
+                                                    `Hapus tag"${tag.name}"?`,
                                                 )
                                             ) {
                                                 router.delete(

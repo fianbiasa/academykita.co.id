@@ -118,7 +118,7 @@ export default function DocumentReview({
 
                                 {doc.isImage && (
                                     /* Pratinjau gambar langsung di antrean agar staf
-                                       tidak perlu membuka tab baru untuk tiap berkas. */
+ tidak perlu membuka tab baru untuk tiap berkas. */
                                     <a
                                         href={doc.url}
                                         target="_blank"
@@ -134,7 +134,7 @@ export default function DocumentReview({
                                 )}
 
                                 {doc.rejectionReason && (
-                                    <p className="mt-3 rounded-md bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:bg-rose-950 dark:text-rose-300">
+                                    <p className="mt-3 rounded-md bg-rose-50 px-3 py-2 text-xs text-rose-700">
                                         Ditolak: {doc.rejectionReason}
                                         {doc.reviewerName &&
                                             ` — ${doc.reviewerName}`}

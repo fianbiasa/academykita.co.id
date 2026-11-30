@@ -114,26 +114,23 @@ export default function EnrollmentAdminShow({ enrollment }: Props) {
                 <Flash />
 
                 {enrollment.emailIssues.length > 0 && (
-                    <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/40">
+                    <div className="rounded-lg border border-amber-300 bg-amber-50 p-4">
                         <div className="flex items-center gap-2">
                             <MailWarning
-                                className="size-4 text-amber-700 dark:text-amber-400"
+                                className="size-4 text-amber-700"
                                 aria-hidden
                             />
-                            <p className="text-sm font-semibold text-amber-900 dark:text-amber-200">
+                            <p className="text-sm font-semibold text-amber-900">
                                 Pemberitahuan email tidak sampai
                             </p>
                         </div>
-                        <p className="mt-1 text-sm text-amber-800 dark:text-amber-300">
+                        <p className="mt-1 text-sm text-amber-800">
                             Hubungi peserta lewat telepon dan perbaiki alamat
                             emailnya.
                         </p>
                         <ul className="mt-3 space-y-1.5">
                             {enrollment.emailIssues.map((issue, i) => (
-                                <li
-                                    key={i}
-                                    className="text-sm text-amber-900 dark:text-amber-200"
-                                >
+                                <li key={i} className="text-sm text-amber-900">
                                     <span className="font-medium">
                                         {(issue.purpose &&
                                             EMAIL_PURPOSE_LABEL[
@@ -370,7 +367,7 @@ export default function EnrollmentAdminShow({ enrollment }: Props) {
                             <h2 className={text.sectionTitle}>Tindakan</h2>
 
                             {enrollment.verifiedAt ? (
-                                <p className="mt-3 flex items-start gap-2 text-sm text-emerald-700 dark:text-emerald-400">
+                                <p className="mt-3 flex items-start gap-2 text-sm text-emerald-700">
                                     <CheckCircle2
                                         className="mt-0.5 size-4 shrink-0"
                                         aria-hidden

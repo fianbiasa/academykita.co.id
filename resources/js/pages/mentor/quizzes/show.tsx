@@ -208,7 +208,7 @@ export default function MentorQuizShow({
                                                     key={option.id}
                                                     className={
                                                         option.isCorrect
-                                                            ? 'font-medium text-emerald-700 dark:text-emerald-400'
+                                                            ? 'font-medium text-emerald-700'
                                                             : 'text-muted-foreground'
                                                     }
                                                 >

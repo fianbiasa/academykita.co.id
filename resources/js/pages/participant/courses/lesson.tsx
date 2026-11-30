@@ -162,7 +162,7 @@ export default function LessonPlayer({
 
                             {lesson.type === 'text' && lesson.content && (
                                 <div
-                                    className="prose prose-sm dark:prose-invert max-w-none p-6"
+                                    className="prose prose-sm max-w-none p-6"
                                     // Isi disusun staf lewat panel admin,
                                     // bukan oleh peserta.
                                     dangerouslySetInnerHTML={{

@@ -79,7 +79,7 @@ export default function CourseBuilder({
      *
      * Perubahan urutan yang belum disimpan ikut hilang, dan memang
      * seharusnya begitu: susunannya kini berbeda dari yang ada di layar.
-     * Peringatan "belum disimpan" di bawah yang mengingatkan lebih dulu.
+     * Peringatan"belum disimpan" di bawah yang mengingatkan lebih dulu.
      */
     useEffect(() => {
         setOrder(modules);
@@ -166,7 +166,7 @@ export default function CourseBuilder({
                 </div>
 
                 {dirty && (
-                    <p className="rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+                    <p className="rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-900">
                         Urutan diubah tapi belum disimpan. Menutup halaman
                         sekarang membuang perubahannya.
                     </p>
@@ -243,7 +243,7 @@ export default function CourseBuilder({
                                         onClick={() => {
                                             if (
                                                 confirm(
-                                                    `Hapus modul "${module.title}" beserta ${module.lessons.length} pelajarannya?`,
+                                                    `Hapus modul"${module.title}" beserta ${module.lessons.length} pelajarannya?`,
                                                 )
                                             ) {
                                                 router.delete(
@@ -356,7 +356,7 @@ export default function CourseBuilder({
                                                 onClick={() => {
                                                     if (
                                                         confirm(
-                                                            `Hapus pelajaran "${lesson.title}"?`,
+                                                            `Hapus pelajaran"${lesson.title}"?`,
                                                         )
                                                     ) {
                                                         router.delete(

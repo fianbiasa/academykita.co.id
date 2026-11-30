@@ -162,8 +162,8 @@ export default function PaymentVerification({
                                                             <span
                                                                 className={
                                                                     proof.amountMatches
-                                                                        ? 'flex items-center gap-1.5 text-sm font-medium text-emerald-700 dark:text-emerald-400'
-                                                                        : 'flex items-center gap-1.5 text-sm font-medium text-amber-700 dark:text-amber-400'
+                                                                        ? 'flex items-center gap-1.5 text-sm font-medium text-emerald-700'
+                                                                        : 'flex items-center gap-1.5 text-sm font-medium text-amber-700'
                                                                 }
                                                             >
                                                                 {proof.amountMatches ? (
@@ -206,7 +206,7 @@ export default function PaymentVerification({
 
                                                 {proof.amount &&
                                                     !proof.amountMatches && (
-                                                        <p className="mt-2 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                                                        <p className="mt-2 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800">
                                                             Nominal yang
                                                             dilaporkan berbeda
                                                             dari tagihan.
@@ -216,7 +216,7 @@ export default function PaymentVerification({
                                                     )}
 
                                                 {proof.rejectionReason && (
-                                                    <p className="mt-2 rounded-md bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:bg-rose-950 dark:text-rose-300">
+                                                    <p className="mt-2 rounded-md bg-rose-50 px-3 py-2 text-xs text-rose-700">
                                                         Ditolak:{' '}
                                                         {proof.rejectionReason}
                                                     </p>

@@ -305,7 +305,7 @@ export default function CertificateIssue({
                                                         </p>
 
                                                         {row.certificateNumber && (
-                                                            <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400">
+                                                            <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-emerald-700">
                                                                 <CheckCircle2
                                                                     className="size-3.5"
                                                                     aria-hidden
@@ -319,7 +319,7 @@ export default function CertificateIssue({
 
                                                         {row.blockers.length >
                                                             0 && (
-                                                            <ul className="mt-1 space-y-0.5 text-xs text-amber-700 dark:text-amber-400">
+                                                            <ul className="mt-1 space-y-0.5 text-xs text-amber-700">
                                                                 {row.blockers.map(
                                                                     (
                                                                         blocker,

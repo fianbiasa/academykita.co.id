@@ -140,7 +140,7 @@ export default function MentorAssessmentIndex({
                 </div>
 
                 {!isAssessor && (
-                    <p className="rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+                    <p className="rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-900">
                         Akun Anda belum ditandai sebagai asesor berlisensi,
                         sehingga hasil asesmen belum dapat Anda tetapkan.
                         Hubungi Owner untuk menyalakannya.
@@ -201,7 +201,7 @@ export default function MentorAssessmentIndex({
                                                     className={
                                                         row.result ===
                                                         'kompeten'
-                                                            ? 'text-emerald-700 dark:text-emerald-400'
+                                                            ? 'text-emerald-700'
                                                             : row.result ===
                                                                 'belum_kompeten'
                                                               ? 'text-rose-600'

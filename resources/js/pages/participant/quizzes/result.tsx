@@ -141,7 +141,7 @@ export default function QuizResult({
                                                     key={option.id}
                                                     className={
                                                         option.isCorrect
-                                                            ? 'font-medium text-emerald-700 dark:text-emerald-400'
+                                                            ? 'font-medium text-emerald-700'
                                                             : chosen
                                                               ? 'text-rose-600'
                                                               : 'text-muted-foreground'

@@ -65,12 +65,12 @@ export default function ManualEnrollment({ batches, companies }: Props) {
                     </p>
                 </div>
 
-                <div className="flex gap-3 rounded-lg border border-sky-200 bg-sky-50 p-4 dark:border-sky-900 dark:bg-sky-950/40">
+                <div className="flex gap-3 rounded-lg border border-sky-200 bg-sky-50 p-4">
                     <Info
-                        className="mt-0.5 size-4 shrink-0 text-sky-700 dark:text-sky-400"
+                        className="mt-0.5 size-4 shrink-0 text-sky-700"
                         aria-hidden
                     />
-                    <div className="text-sm text-sky-900 dark:text-sky-200">
+                    <div className="text-sm text-sky-900">
                         <p>
                             Akun peserta dibuatkan otomatis bila emailnya belum
                             terdaftar. Kata sandinya tidak pernah ditampilkan —
@@ -86,15 +86,15 @@ export default function ManualEnrollment({ batches, companies }: Props) {
                 </div>
 
                 {batches.length === 0 && (
-                    <p className="rounded-md bg-amber-100 px-4 py-3 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                    <p className="rounded-md bg-amber-100 px-4 py-3 text-sm text-amber-800">
                         Belum ada batch yang masih berjalan. Buat batch terlebih
                         dahulu di menu Batch &amp; Jadwal.
                     </p>
                 )}
 
                 {importFailures && importFailures.length > 0 && (
-                    <section className="rounded-lg border border-amber-300 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/40">
-                        <p className="text-sm font-semibold text-amber-900 dark:text-amber-200">
+                    <section className="rounded-lg border border-amber-300 bg-amber-50 p-4">
+                        <p className="text-sm font-semibold text-amber-900">
                             {importFailures.length} baris tidak dapat
                             didaftarkan
                         </p>
@@ -102,7 +102,7 @@ export default function ManualEnrollment({ batches, companies }: Props) {
                             {importFailures.map((failure) => (
                                 <li
                                     key={`${failure.line}-${failure.email}`}
-                                    className="text-sm text-amber-900 dark:text-amber-200"
+                                    className="text-sm text-amber-900"
                                 >
                                     <span className="font-mono text-xs">
                                         Baris {failure.line}

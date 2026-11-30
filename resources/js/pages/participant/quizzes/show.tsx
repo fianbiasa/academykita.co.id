@@ -60,7 +60,7 @@ export default function QuizShow({
                 </div>
 
                 {errors.quiz && (
-                    <p className="rounded-md bg-rose-100 px-4 py-3 text-sm text-rose-800 dark:bg-rose-950 dark:text-rose-300">
+                    <p className="rounded-md bg-rose-100 px-4 py-3 text-sm text-rose-800">
                         {errors.quiz}
                     </p>
                 )}
@@ -124,7 +124,7 @@ export default function QuizShow({
                                                 {attempt.maxScore}
                                             </span>
                                             {attempt.awaitsGrading ? (
-                                                <span className="text-xs text-amber-700 dark:text-amber-400">
+                                                <span className="text-xs text-amber-700">
                                                     Menunggu penilaian
                                                 </span>
                                             ) : attempt.isPassed ? (

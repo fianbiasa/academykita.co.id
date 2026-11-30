@@ -122,8 +122,8 @@ export default function ReportSummary({
                             <p
                                 className={`mt-2 flex items-center gap-1.5 text-xs ${
                                     naik
-                                        ? 'text-emerald-600 dark:text-emerald-400'
-                                        : 'text-rose-600 dark:text-rose-400'
+                                        ? 'text-emerald-600 '
+                                        : 'text-rose-600 '
                                 }`}
                             >
                                 {naik ? (

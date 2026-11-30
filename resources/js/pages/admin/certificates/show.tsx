@@ -118,7 +118,7 @@ export default function CertificateShow({
                 </div>
 
                 {certificate.revokedAt && (
-                    <div className="rounded-xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-200">
+                    <div className="rounded-xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-800">
                         <p className="font-medium">
                             Dicabut {formatDate(certificate.revokedAt)}
                         </p>
