@@ -1,6 +1,7 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { RichTextField } from '@/components/admin/rich-text-field';
 import { Flash } from '@/components/admin/flash';
 import {
     SelectField,
@@ -192,10 +193,9 @@ export default function EventForm({
                                     />
                                 </div>
 
-                                <TextAreaField
+                                <RichTextField
                                     name="description"
                                     label="Deskripsi & rundown"
-                                    rows={8}
                                     defaultValue={event?.description}
                                     error={errors.description}
                                 />

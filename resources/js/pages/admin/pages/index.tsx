@@ -1,12 +1,9 @@
 import { Form, Head, router } from '@inertiajs/react';
 import { useState } from 'react';
+import { RichTextField } from '@/components/admin/rich-text-field';
 import { DataTable, StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
-import {
-    SelectField,
-    TextAreaField,
-    TextField,
-} from '@/components/admin/resource-field';
+import { SelectField, TextField } from '@/components/admin/resource-field';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { formatDate } from '@/lib/format';
@@ -197,11 +194,9 @@ export default function PageIndex({ pages }: { pages: Page[] }) {
                                             error={errors.status}
                                         />
                                     </div>
-                                    <TextAreaField
+                                    <RichTextField
                                         name="content"
-                                        label="Isi halaman (HTML)"
-                                        rows={12}
-                                        mono
+                                        label="Isi halaman"
                                         defaultValue={editing?.content}
                                         error={errors.content}
                                         required

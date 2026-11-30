@@ -1,4 +1,5 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import { RichTextField } from '@/components/admin/rich-text-field';
 import { Flash } from '@/components/admin/flash';
 import {
     CheckboxField,
@@ -142,10 +143,9 @@ export default function CourseForm({
                                     defaultValue={course?.summary}
                                     error={errors.summary}
                                 />
-                                <TextAreaField
+                                <RichTextField
                                     name="description"
                                     label="Deskripsi"
-                                    rows={6}
                                     defaultValue={course?.description}
                                     error={errors.description}
                                 />

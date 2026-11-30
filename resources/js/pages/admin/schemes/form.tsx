@@ -1,4 +1,5 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import { RichTextField } from '@/components/admin/rich-text-field';
 import { Flash } from '@/components/admin/flash';
 import { CheckboxField } from '@/components/admin/resource-field';
 import InputError from '@/components/input-error';
@@ -178,19 +179,12 @@ export default function SchemeForm({
                                     Isi Program
                                 </h2>
 
-                                <div className="grid gap-1.5">
-                                    <Label htmlFor="description">
-                                        Deskripsi lengkap (HTML)
-                                    </Label>
-                                    <textarea
-                                        id="description"
-                                        name="description"
-                                        rows={8}
-                                        defaultValue={scheme?.description ?? ''}
-                                        className="rounded-md border border-input bg-transparent px-3 py-2 text-sm"
-                                    />
-                                    <InputError message={errors.description} />
-                                </div>
+                                <RichTextField
+                                    name="description"
+                                    label="Deskripsi lengkap"
+                                    defaultValue={scheme?.description ?? ''}
+                                    error={errors.description}
+                                />
 
                                 <div className="grid gap-1.5">
                                     <Label htmlFor="target_audience">

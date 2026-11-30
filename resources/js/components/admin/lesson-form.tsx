@@ -2,9 +2,9 @@ import { Form } from '@inertiajs/react';
 import {
     CheckboxField,
     SelectField,
-    TextAreaField,
     TextField,
 } from '@/components/admin/resource-field';
+import { RichTextField } from '@/components/admin/rich-text-field';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -106,10 +106,9 @@ export function LessonForm({
                     </div>
 
                     {type === 'text' && (
-                        <TextAreaField
+                        <RichTextField
                             name="content"
                             label="Isi pelajaran"
-                            rows={8}
                             error={errors.content}
                         />
                     )}

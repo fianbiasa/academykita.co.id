@@ -1,4 +1,5 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import { RichTextField } from '@/components/admin/rich-text-field';
 import { Flash } from '@/components/admin/flash';
 import { CheckboxField } from '@/components/admin/resource-field';
 import InputError from '@/components/input-error';
@@ -92,20 +93,13 @@ export default function PostForm({
                                     <InputError message={errors.excerpt} />
                                 </div>
 
-                                <div className="grid gap-1.5">
-                                    <Label htmlFor="content">
-                                        Isi artikel (HTML)
-                                    </Label>
-                                    <textarea
-                                        id="content"
-                                        name="content"
-                                        rows={16}
-                                        defaultValue={post?.content ?? ''}
-                                        required
-                                        className="rounded-md border border-input bg-transparent px-3 py-2 font-mono text-sm"
-                                    />
-                                    <InputError message={errors.content} />
-                                </div>
+                                <RichTextField
+                                    name="content"
+                                    label="Isi artikel"
+                                    defaultValue={post?.content ?? ''}
+                                    error={errors.content}
+                                    required
+                                />
                             </section>
 
                             <section className="space-y-4 rounded-xl border p-5">
