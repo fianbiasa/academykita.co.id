@@ -556,6 +556,11 @@ return [
      * pengunjungnya ke formulir login berbahasa Inggris.
      */
     'auth' => [
+        'brand_tagline' => 'Tempat Uji Kompetensi & Lembaga Pelatihan K3',
+        'brand_point_1' => 'Kurikulum 70% praktik lapangan nyata',
+        'brand_point_2' => 'Sertifikasi resmi BNSP, Kemnaker, dan Migas',
+        'brand_point_3' => 'Berkas pendaftaran diurus sepenuhnya daring',
+        'back_to_site' => '← Kembali ke situs',
         'login_head' => 'Masuk',
         'login_title' => 'Masuk ke akun Anda',
         'login_description' => 'Masukkan email dan kata sandi Anda untuk masuk.',

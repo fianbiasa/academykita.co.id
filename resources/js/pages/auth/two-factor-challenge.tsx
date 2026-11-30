@@ -109,6 +109,7 @@ export default function TwoFactorChallenge() {
 
                             <Button
                                 type="submit"
+                                variant="brand"
                                 className="w-full"
                                 disabled={processing}
                             >

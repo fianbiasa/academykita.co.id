@@ -541,6 +541,11 @@ return [
     ],
 
     'auth' => [
+        'brand_tagline' => 'OHS Competency Test Centre & Training Provider',
+        'brand_point_1' => 'Curriculum that is 70% real field practice',
+        'brand_point_2' => 'Official BNSP, Kemnaker, and Migas certification',
+        'brand_point_3' => 'Registration documents handled entirely online',
+        'back_to_site' => '← Back to the site',
         'login_head' => 'Log in',
         'login_title' => 'Log in to your account',
         'login_description' => 'Enter your email and password below to log in.',
