@@ -697,7 +697,7 @@ Empat keputusan yang perlu diketahui sebelum menyentuhnya:
 | Area            | Tindakan                                                                                                                  |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | Autentikasi     | Fortify — hash bcrypt, verifikasi email, pembatasan percobaan login                                                       |
-| 2FA & Passkey   | Tersedia dari starter kit; **diwajibkan untuk Owner & Staff**                                                             |
+| 2FA & Passkey   | Tersedia dari starter kit; **opsional untuk semua peran** — lihat `Shared\Tests\Feature\DuaFaktorOpsionalTest`            |
 | Otorisasi       | Policy di setiap model; middleware peran di setiap grup route                                                             |
 | CSRF            | Aktif di semua route web; hanya route webhook yang dikecualikan                                                           |
 | XSS             | React meng-escape secara bawaan. Konten HTML dari editor disanitasi di sisi server sebelum disimpan                       |

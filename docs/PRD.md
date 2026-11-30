@@ -236,7 +236,7 @@ Ini bagian paling kritis. Sistem menyimpan **data pribadi sensitif**: NIK, hasil
 | Jejak audit untuk tindakan sensitif                       | Tabel `activity_logs` mencatat verifikasi berkas, penerbitan & pencabutan sertifikat, perubahan pembayaran                                          |
 | Callback pembayaran tidak bisa dipalsukan                 | Verifikasi signature Duitku + idempotensi berdasarkan `merchantOrderId` + log mentah di `payment_callbacks`                                         |
 | Kredensial gateway tidak masuk repo                       | Seluruhnya lewat `.env`                                                                                                                             |
-| Proteksi akun                                             | Fortify sudah menyediakan 2FA & passkey; **diwajibkan untuk Owner dan Staff**                                                                       |
+| Proteksi akun                                             | Fortify sudah menyediakan 2FA & passkey; **opsional untuk semua peran** atas keputusan pemilik proyek (30 Nov 2026)                                 |
 | Kepatuhan                                                 | Mengacu pada UU No. 27/2022 tentang Pelindungan Data Pribadi (PDP): persetujuan eksplisit saat unggah berkas, kebijakan privasi, dan retensi berkas |
 
 ### 5.2 Performa
