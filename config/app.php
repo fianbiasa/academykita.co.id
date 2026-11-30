@@ -89,7 +89,12 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    /*
+     * Bawaannya 'id', bukan 'en': situs ini berbahasa Indonesia, dan
+     * sebuah .env produksi yang kehilangan APP_LOCALE tidak boleh diam-diam
+     * menyajikan seluruh halaman dalam bahasa Inggris.
+     */
+    'locale' => env('APP_LOCALE', 'id'),
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 

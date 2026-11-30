@@ -1,6 +1,8 @@
 import { Link } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
+import { formatMonthYear, weekdayLabels } from '@/lib/format';
+import { useTranslation } from '@/lib/i18n';
 import { show } from '@/routes/batches';
 
 export interface CalendarEntry {
@@ -9,8 +11,6 @@ export interface CalendarEntry {
     seatsLeft: number;
     acceptsRegistration: boolean;
 }
-
-const DAY_LABELS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
 function toKey(date: Date): string {
     return [
@@ -31,15 +31,14 @@ export function BatchCalendar({
 }: {
     entries: Record<string, CalendarEntry[]>;
 }) {
+    const { t } = useTranslation();
+    const dayLabels = weekdayLabels();
     const today = new Date();
     const [cursor, setCursor] = useState(
         new Date(today.getFullYear(), today.getMonth(), 1),
     );
 
-    const monthLabel = new Intl.DateTimeFormat('id-ID', {
-        month: 'long',
-        year: 'numeric',
-    }).format(cursor);
+    const monthLabel = formatMonthYear(cursor);
 
     const firstOfMonth = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
     // getDay(): 0 = Minggu. Digeser agar 0 = Senin.
@@ -85,7 +84,7 @@ export function BatchCalendar({
                 <button
                     type="button"
                     onClick={() => shiftMonth(-1)}
-                    aria-label="Bulan sebelumnya"
+                    aria-label={t('calendar.previous_month')}
                     className="rounded-md p-1.5 text-kita-navy-500 hover:bg-kita-navy-50"
                 >
                     <ChevronLeft className="size-4" />
@@ -96,7 +95,7 @@ export function BatchCalendar({
                 <button
                     type="button"
                     onClick={() => shiftMonth(1)}
-                    aria-label="Bulan berikutnya"
+                    aria-label={t('calendar.next_month')}
                     className="rounded-md p-1.5 text-kita-navy-500 hover:bg-kita-navy-50"
                 >
                     <ChevronRight className="size-4" />
@@ -104,7 +103,7 @@ export function BatchCalendar({
             </div>
 
             <div className="grid grid-cols-7 border-b border-kita-navy-100 text-center">
-                {DAY_LABELS.map((label) => (
+                {dayLabels.map((label) => (
                     <div
                         key={label}
                         className="py-2 text-xs font-medium text-kita-navy-500"
@@ -148,7 +147,7 @@ export function BatchCalendar({
                                     <li key={entry.code}>
                                         <Link
                                             href={show(entry.code)}
-                                            title={`${entry.schemeName} — sisa ${entry.seatsLeft} kursi`}
+                                            title={`${entry.schemeName} — ${t('format.seats_left', { count: entry.seatsLeft })}`}
                                             className={
                                                 entry.acceptsRegistration
                                                     ? 'block truncate rounded bg-kita-green-100 px-1.5 py-1 text-[11px] leading-tight text-kita-green-700 hover:bg-kita-green-300'
@@ -167,7 +166,7 @@ export function BatchCalendar({
 
             {!monthHasEntries && (
                 <p className="px-4 py-5 text-center text-sm text-kita-navy-500">
-                    Tidak ada jadwal pada {monthLabel}.
+                    {t('calendar.empty', { month: monthLabel })}
                 </p>
             )}
         </div>

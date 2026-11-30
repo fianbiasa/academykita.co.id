@@ -1,8 +1,9 @@
-import { createInertiaApp } from '@inertiajs/react';
+import { createInertiaApp, router } from '@inertiajs/react';
 import { lazy, Suspense } from 'react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
+import { configureI18n } from '@/lib/i18n';
 
 /*
  * Layout area kerja dimuat saat dibutuhkan, bukan diimpor dari titik
@@ -46,7 +47,15 @@ void createInertiaApp({
         }
     },
     strictMode: true,
-    withApp(app) {
+    withApp(app, { page }) {
+        /*
+         * Menyalin bahasa dan kamus aktif ke state modul lib/i18n.ts,
+         * yang dibaca pemformat angka dan tanggal di lib/format.ts.
+         * Komponen membacanya sendiri lewat usePage(); yang perlu
+         * disalin hanyalah bagi kode di luar React.
+         */
+        configureI18n(page.props);
+
         return (
             <TooltipProvider delayDuration={0}>
                 {/*
@@ -63,6 +72,15 @@ void createInertiaApp({
     progress: {
         color: '#4B5563',
     },
+});
+
+/*
+ * Kunjungan berikutnya membawa prop halaman baru, termasuk kamus yang
+ * diingat klien sebagai once prop. State modul di atas ikut disegarkan
+ * agar pemformat tidak tertinggal di bahasa halaman pertama.
+ */
+router.on('success', (event) => {
+    configureI18n(event.detail.page.props);
 });
 
 // This will set light / dark mode on load...

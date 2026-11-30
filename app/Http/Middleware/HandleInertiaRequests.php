@@ -10,7 +10,10 @@
 namespace App\Http\Middleware;
 
 use App\Modules\Platform\Contracts\SettingStore;
+use App\Modules\Platform\Enums\SupportedLocale;
+use App\Modules\Platform\Services\UiTranslations;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -51,11 +54,65 @@ class HandleInertiaRequests extends Middleware
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'company' => fn (): array => $this->company(),
+            'locale' => $this->localeProp(),
+            /*
+             * Kamus antarmuka dikirim sebagai once prop: ratusan baris
+             * teks tidak perlu ikut setiap kunjungan halaman, dan klien
+             * sudah mengingatnya sejak permintaan pertama.
+             *
+             * Kuncinya memuat kode bahasanya. Tanpa itu, klien yang sudah
+             * mengingat kamus Indonesia akan menganggap dirinya punya
+             * kamus yang benar setelah pengunjung berpindah ke Inggris,
+             * dan server tidak akan pernah mengirim penggantinya.
+             */
+            'translations' => Inertia::once(
+                fn (): array => app(UiTranslations::class)->forLocale($this->locale()),
+            )->as('translations:'.$this->locale()->value),
             'flash' => [
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),
             ],
         ];
+    }
+
+    /**
+     * Bahasa aktif beserta daftar bahasa yang dapat dipilih.
+     *
+     * Daftarnya ikut dikirim — bukan ditulis ulang di React — supaya
+     * menambah bahasa ketiga cukup dilakukan di satu enum, dan pengalih
+     * bahasanya langsung menampilkannya.
+     *
+     * @return array{current: string, tag: string, available: list<array{value: string, label: string, short: string, url: string}>}
+     */
+    protected function localeProp(): array
+    {
+        $current = $this->locale();
+
+        return [
+            'current' => $current->value,
+            'tag' => $current->bcp47(),
+            'available' => array_map(
+                fn (SupportedLocale $locale): array => [
+                    'value' => $locale->value,
+                    'label' => $locale->label(),
+                    'short' => $locale->shortLabel(),
+                    'url' => route('locale.switch', $locale->value),
+                ],
+                SupportedLocale::cases(),
+            ),
+        ];
+    }
+
+    /**
+     * Bahasa yang sedang aktif untuk permintaan ini.
+     *
+     * Dibaca dari App, bukan dari sesi secara langsung, agar nilainya
+     * selalu sama dengan yang dipakai `__()` di sisi server dan atribut
+     * `lang` di elemen <html>.
+     */
+    protected function locale(): SupportedLocale
+    {
+        return SupportedLocale::tryFrom(app()->getLocale()) ?? SupportedLocale::default();
     }
 
     /**

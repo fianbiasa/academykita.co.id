@@ -1,22 +1,40 @@
+import { activeLocale, t } from '@/lib/i18n';
+
 /**
  * Pemformatan nilai yang dipakai di seluruh halaman publik.
+ *
+ * Bahasa dan teksnya datang dari lib/i18n.ts, bukan ditulis di sini:
+ * berkas ini bukan komponen dan tidak dapat memanggil hook, sementara
+ * nama bulan dan kata "Kuota penuh" tetap harus ikut berganti bahasa.
  */
+
+/**
+ * Tag BCP 47 untuk Intl — 'id-ID' atau 'en-US'.
+ */
+function tag(): string {
+    return activeLocale().tag;
+}
 
 export function formatRupiah(
     value: string | number | null | undefined,
 ): string {
     if (value === null || value === undefined || value === '') {
-        return 'Hubungi kami';
+        return t('format.price_on_request');
     }
 
     const numeric =
         typeof value === 'string' ? Number.parseFloat(value) : value;
 
     if (Number.isNaN(numeric)) {
-        return 'Hubungi kami';
+        return t('format.price_on_request');
     }
 
-    return new Intl.NumberFormat('id-ID', {
+    /*
+     * Mata uangnya tetap IDR apa pun bahasanya — harganya memang dalam
+     * rupiah. Yang berganti hanya penulisan pemisah ribuan dan letak
+     * lambangnya, dan itu memang urusan locale-nya.
+     */
+    return new Intl.NumberFormat(tag(), {
         style: 'currency',
         currency: 'IDR',
         maximumFractionDigits: 0,
@@ -51,7 +69,7 @@ export function formatDate(value: string | null | undefined): string {
         return '-';
     }
 
-    return new Intl.DateTimeFormat('id-ID', {
+    return new Intl.DateTimeFormat(tag(), {
         day: 'numeric',
         month: 'long',
         year: 'numeric',
@@ -71,7 +89,7 @@ export function formatDateRange(start: string, end: string): string {
         startDate.getFullYear() === endDate.getFullYear();
 
     if (sameMonth) {
-        const day = new Intl.DateTimeFormat('id-ID', { day: 'numeric' }).format(
+        const day = new Intl.DateTimeFormat(tag(), { day: 'numeric' }).format(
             startDate,
         );
 
@@ -86,12 +104,40 @@ export function formatDateRange(start: string, end: string): string {
  */
 export function seatLabel(seatsLeft: number, quota: number): string {
     if (seatsLeft === 0) {
-        return 'Kuota penuh';
+        return t('format.seats_full');
     }
 
     if (seatsLeft <= 3) {
-        return `Sisa ${seatsLeft} kursi`;
+        return t('format.seats_left', { count: seatsLeft });
     }
 
-    return `${seatsLeft} dari ${quota} kursi tersedia`;
+    return t('format.seats_available', { left: seatsLeft, total: quota });
+}
+
+/**
+ * Nama bulan beserta tahunnya, mis. "Desember 2026" / "December 2026".
+ */
+export function formatMonthYear(date: Date): string {
+    return new Intl.DateTimeFormat(tag(), {
+        month: 'long',
+        year: 'numeric',
+    }).format(date);
+}
+
+/**
+ * Singkatan nama hari untuk kepala tabel kalender, dimulai dari Senin.
+ *
+ * Dibangkitkan dari Intl, bukan ditulis sebagai daftar tetap: daftar
+ * tetap hanya benar dalam satu bahasa, dan menambahkannya ke kamus
+ * berarti menyalin ulang tujuh nama hari yang sudah dimiliki peramban.
+ *
+ * 2024-01-01 adalah hari Senin — dipakai semata sebagai titik awal yang
+ * diketahui, bukan sebagai tanggal yang ditampilkan.
+ */
+export function weekdayLabels(): string[] {
+    const formatter = new Intl.DateTimeFormat(tag(), { weekday: 'short' });
+
+    return Array.from({ length: 7 }, (_, offset) =>
+        formatter.format(new Date(2024, 0, 1 + offset)),
+    );
 }

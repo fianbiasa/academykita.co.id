@@ -25,42 +25,50 @@ import { index as partnersIndex } from '@/routes/partners';
 import { index as schemesIndex } from '@/routes/schemes';
 import { login, register } from '@/routes';
 import type { Auth } from '@/types/auth';
+import { LanguageSwitcher } from '@/components/public/language-switcher';
 import { Seo } from '@/components/public/seo';
+import { useTranslation } from '@/lib/i18n';
 import type { CompanyInfo } from '@/types/public';
 
+/*
+ * Label menu disimpan sebagai kunci kamus, bukan sebagai teks. Daftarnya
+ * dibuat di luar komponen agar tidak dirakit ulang setiap render, dan
+ * kunci — berbeda dari teks Indonesia — tetap stabil saat bahasanya
+ * berganti sehingga aman dipakai sebagai `key` React.
+ */
 const NAV_ITEMS = [
-    { label: 'Beranda', href: () => home() },
-    { label: 'Pelatihan', href: () => schemesIndex() },
-    { label: 'Jadwal', href: () => batchIndex() },
-    { label: 'Kelas Online', href: () => coursesIndex() },
-    { label: 'Pengajar', href: () => mentorsIndex() },
-    { label: 'Mitra', href: () => partnersIndex() },
-    { label: 'Blog', href: () => blogIndex() },
-    { label: 'Tentang', href: () => about() },
-    { label: 'Kontak', href: () => contactIndex() },
+    { key: 'nav.home', href: () => home() },
+    { key: 'nav.schemes', href: () => schemesIndex() },
+    { key: 'nav.batches', href: () => batchIndex() },
+    { key: 'nav.courses', href: () => coursesIndex() },
+    { key: 'nav.mentors', href: () => mentorsIndex() },
+    { key: 'nav.partners', href: () => partnersIndex() },
+    { key: 'nav.blog', href: () => blogIndex() },
+    { key: 'nav.about', href: () => about() },
+    { key: 'nav.contact', href: () => contactIndex() },
 ];
 
 const FOOTER_LINKS = [
     {
-        title: 'Tautan Cepat',
+        key: 'footer.quick_links',
         items: [
-            { label: 'Beranda', href: () => home() },
-            { label: 'Pelatihan', href: () => schemesIndex() },
-            { label: 'Jadwal', href: () => batchIndex() },
-            { label: 'Tentang Kami', href: () => about() },
-            { label: 'Kontak', href: () => contactIndex() },
+            { key: 'nav.home', href: () => home() },
+            { key: 'nav.schemes', href: () => schemesIndex() },
+            { key: 'nav.batches', href: () => batchIndex() },
+            { key: 'footer.about_us', href: () => about() },
+            { key: 'nav.contact', href: () => contactIndex() },
         ],
     },
     {
-        title: 'Informasi',
+        key: 'footer.information',
         items: [
-            { label: 'Seminar & Event', href: () => eventsIndex() },
-            { label: 'Pelatihan Perusahaan', href: () => corporateIndex() },
-            { label: 'Pengajar & Asesor', href: () => mentorsIndex() },
-            { label: 'Mitra & Kerja Sama', href: () => partnersIndex() },
-            { label: 'Blog', href: () => blogIndex() },
-            { label: 'Verifikasi Sertifikat', href: () => verifyForm() },
-            { label: 'Pertanyaan Umum', href: () => faq() },
+            { key: 'footer.events', href: () => eventsIndex() },
+            { key: 'nav.corporate', href: () => corporateIndex() },
+            { key: 'footer.mentors', href: () => mentorsIndex() },
+            { key: 'footer.partners', href: () => partnersIndex() },
+            { key: 'nav.blog', href: () => blogIndex() },
+            { key: 'footer.verify', href: () => verifyForm() },
+            { key: 'footer.faq', href: () => faq() },
         ],
     },
 ];
@@ -68,6 +76,7 @@ const FOOTER_LINKS = [
 export default function PublicLayout({ children }: PropsWithChildren) {
     const { company, auth } = usePage<{ company: CompanyInfo; auth: Auth }>()
         .props;
+    const { t } = useTranslation();
     const [menuOpen, setMenuOpen] = useState(false);
 
     const whatsapp = (company?.whatsapp ?? '').replace(/\D/g, '');
@@ -101,7 +110,9 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                     </div>
 
                     <div className="flex items-center gap-3">
-                        <span className="text-kita-navy-200">Ikuti kami:</span>
+                        <span className="text-kita-navy-200">
+                            {t('nav.follow_us')}
+                        </span>
                         <a
                             href={`https://instagram.com/${company?.instagram}`}
                             target="_blank"
@@ -126,6 +137,8 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                         <span aria-hidden className="text-kita-navy-400">
                             <Linkedin className="size-4" />
                         </span>
+
+                        <LanguageSwitcher className="ml-2 border-l border-white/15 pl-3" />
                     </div>
                 </div>
             </div>
@@ -151,12 +164,12 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                     <nav className="hidden items-center gap-5 lg:flex">
                         {NAV_ITEMS.map((item) => (
                             <Link
-                                key={item.label}
+                                key={item.key}
                                 href={item.href()}
                                 prefetch
                                 className="text-sm font-medium text-kita-navy-700 transition-colors hover:text-kita-green-600"
                             >
-                                {item.label}
+                                {t(item.key)}
                             </Link>
                         ))}
                     </nav>
@@ -164,7 +177,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                     <div className="flex items-center gap-2">
                         <Link
                             href={search()}
-                            aria-label="Cari di situs KITA"
+                            aria-label={t('nav.search')}
                             className="hidden rounded-full p-2 text-kita-navy-600 hover:bg-kita-navy-50 sm:block"
                         >
                             <Search className="size-4" />
@@ -175,7 +188,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                                 href={dashboard()}
                                 className="rounded-full bg-kita-green-500 px-5 py-2 text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-hover"
                             >
-                                Dashboard
+                                {t('nav.dashboard')}
                             </Link>
                         ) : (
                             <>
@@ -183,13 +196,13 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                                     href={login()}
                                     className="hidden rounded-full border border-kita-navy-200 px-5 py-2 text-sm font-semibold text-kita-navy-800 transition-colors hover:border-kita-green-500 sm:block"
                                 >
-                                    Masuk
+                                    {t('nav.login')}
                                 </Link>
                                 <Link
                                     href={register()}
                                     className="rounded-full bg-kita-green-500 px-5 py-2 text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-hover"
                                 >
-                                    Daftar Sekarang
+                                    {t('nav.register')}
                                 </Link>
                             </>
                         )}
@@ -198,7 +211,11 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                             type="button"
                             onClick={() => setMenuOpen((open) => !open)}
                             className="rounded-full p-2 text-kita-navy-800 lg:hidden"
-                            aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'}
+                            aria-label={
+                                menuOpen
+                                    ? t('nav.close_menu')
+                                    : t('nav.open_menu')
+                            }
                             aria-expanded={menuOpen}
                         >
                             {menuOpen ? (
@@ -215,12 +232,12 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                         <div className="mx-auto flex max-w-6xl flex-col px-4 py-2">
                             {NAV_ITEMS.map((item) => (
                                 <Link
-                                    key={item.label}
+                                    key={item.key}
                                     href={item.href()}
                                     onClick={() => setMenuOpen(false)}
                                     className="py-2.5 text-sm font-medium text-kita-navy-700 hover:text-kita-green-600"
                                 >
-                                    {item.label}
+                                    {t(item.key)}
                                 </Link>
                             ))}
                             <Link
@@ -228,8 +245,14 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                                 onClick={() => setMenuOpen(false)}
                                 className="py-2.5 text-sm font-bold text-kita-green-600"
                             >
-                                Pelatihan Perusahaan
+                                {t('nav.corporate')}
                             </Link>
+
+                            {/* Bilah informasi di atas disembunyikan di
+                                ponsel, jadi pengalih bahasanya diulang di
+                                sini — tanpa ini pengunjung ponsel tidak
+                                punya cara mengganti bahasa sama sekali. */}
+                            <LanguageSwitcher className="mt-2 border-t border-kita-navy-100 pt-3 text-kita-navy-700" />
                         </div>
                     </nav>
                 )}
@@ -260,18 +283,18 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                     </div>
 
                     {FOOTER_LINKS.map((group) => (
-                        <div key={group.title}>
+                        <div key={group.key}>
                             <p className="text-sm font-bold text-white">
-                                {group.title}
+                                {t(group.key)}
                             </p>
                             <ul className="mt-4 space-y-2.5 text-sm">
                                 {group.items.map((item) => (
-                                    <li key={item.label}>
+                                    <li key={item.key}>
                                         <Link
                                             href={item.href()}
                                             className="hover:text-kita-green-500"
                                         >
-                                            {item.label}
+                                            {t(item.key)}
                                         </Link>
                                     </li>
                                 ))}
@@ -281,11 +304,10 @@ export default function PublicLayout({ children }: PropsWithChildren) {
 
                     <div>
                         <p className="text-sm font-bold text-white">
-                            Hubungi Kami
+                            {t('footer.contact_us')}
                         </p>
                         <p className="mt-4 text-sm">
-                            Konsultasi gratis seputar program pelatihan dan uji
-                            kompetensi.
+                            {t('footer.contact_blurb')}
                         </p>
 
                         <a
@@ -294,7 +316,9 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                             rel="noopener noreferrer"
                             className="mt-4 flex items-center justify-between gap-2 rounded-full bg-white/10 py-1.5 pr-1.5 pl-4 text-sm"
                         >
-                            <span className="truncate">Chat via WhatsApp</span>
+                            <span className="truncate">
+                                {t('footer.whatsapp')}
+                            </span>
                             <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-kita-green-500 text-kita-navy-950">
                                 <Send className="size-4" aria-hidden />
                             </span>
@@ -317,20 +341,20 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                     <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-kita-navy-200 sm:flex-row sm:items-center sm:justify-between">
                         <p>
                             &copy; {new Date().getFullYear()}{' '}
-                            {company?.legalName}. Hak cipta dilindungi.
+                            {company?.legalName}. {t('footer.rights')}
                         </p>
                         <div className="flex flex-wrap gap-4">
                             <Link
                                 href="/kebijakan-privasi"
                                 className="hover:text-kita-green-500"
                             >
-                                Kebijakan Privasi
+                                {t('footer.privacy')}
                             </Link>
                             <Link
                                 href="/syarat-ketentuan"
                                 className="hover:text-kita-green-500"
                             >
-                                Syarat & Ketentuan
+                                {t('footer.terms')}
                             </Link>
                             <a
                                 href="https://jowtech.my.id"
@@ -338,7 +362,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                                 rel="noopener noreferrer"
                                 className="hover:text-kita-green-500"
                             >
-                                Dikembangkan oleh Jowtech
+                                {t('footer.developed_by')}
                             </a>
                         </div>
                     </div>
@@ -351,7 +375,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="fixed right-5 bottom-5 z-50 flex size-14 items-center justify-center rounded-full bg-kita-green-500 text-kita-navy-950 shadow-lg transition-transform hover:scale-105"
-                    aria-label="Hubungi kami lewat WhatsApp"
+                    aria-label={t('footer.whatsapp_aria')}
                 >
                     <MessageCircle className="size-6" />
                 </a>

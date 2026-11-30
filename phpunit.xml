@@ -39,6 +39,13 @@
             diam-diam lumpuh dan tetap hijau.
         -->
         <env name="APP_TIMEZONE" value="Asia/Jakarta"/>
+        <!--
+            Alasan yang sama untuk bahasa. DwibahasaTest memagari bahwa
+            bahasa bawaannya Indonesia; pada mesin yang .env-nya menulis
+            APP_LOCALE=en, pagar itu akan gagal tanpa ada yang salah di
+            kodenya.
+        -->
+        <env name="APP_LOCALE" value="id"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>

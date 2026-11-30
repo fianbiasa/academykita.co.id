@@ -9,6 +9,7 @@
 
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SearchController as AdminSearchController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Mentor\AssessmentController as MentorAssessmentController;
 use App\Http\Controllers\Mentor\BatchController as MentorBatchController;
 use App\Http\Controllers\Mentor\DashboardController as MentorDashboardController;
@@ -78,6 +79,14 @@ Route::get('faq', FaqController::class)->name('faq');
 Route::get('cari', PublicSearchController::class)
     ->middleware('throttle:60,1')
     ->name('search');
+
+/*
+ * Pengalih bahasa. Sengaja GET dan sengaja memuat ulang halaman penuh,
+ * bukan kunjungan Inertia: bahasa ikut menentukan atribut `lang` di
+ * elemen <html> dan locale pemformat angka serta tanggal di sisi klien,
+ * dan keduanya hanya ditetapkan ulang saat dokumennya sendiri dimuat.
+ */
+Route::get('bahasa/{locale}', LocaleController::class)->name('locale.switch');
 Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
 
 Route::get('pelatihan-perusahaan', [CorporateController::class, 'index'])->name('corporate.index');

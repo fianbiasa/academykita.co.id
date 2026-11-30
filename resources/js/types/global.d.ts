@@ -1,4 +1,5 @@
 import type { Auth } from '@/types/auth';
+import type { Dictionary, LocaleProp } from '@/lib/i18n';
 
 declare module 'react' {
     interface InputHTMLAttributes<T> {
@@ -12,6 +13,8 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             sidebarOpen: boolean;
+            locale: LocaleProp;
+            translations: Dictionary;
             [key: string]: unknown;
         };
     }

@@ -10,6 +10,7 @@ import { EmptyState } from '@/components/public/empty-state';
 import { Pagination } from '@/components/public/pagination';
 import { Label } from '@/components/ui/label';
 import PublicLayout from '@/layouts/public-layout';
+import { formatMonthYear } from '@/lib/format';
 import { index } from '@/routes/batches';
 import type { BatchCard as BatchCardData, Paginated } from '@/types/public';
 
@@ -42,10 +43,7 @@ export default function BatchIndex({
 
         return {
             value: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`,
-            label: new Intl.DateTimeFormat('id-ID', {
-                month: 'long',
-                year: 'numeric',
-            }).format(date),
+            label: formatMonthYear(date),
         };
     });
 
