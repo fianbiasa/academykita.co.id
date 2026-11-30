@@ -129,6 +129,31 @@ Periksa jadwalnya sudah terbaca:
 php artisan schedule:list
 ```
 
+### Pembersih gambar editor
+
+Satu pekerjaan terjadwal berjalan sebagai perintah Artisan, bukan job:
+`editor:purge-images`, tiap Minggu pukul 02:00.
+
+Editor kaya mengunggah gambar begitu dipilih, sebelum formulirnya
+disimpan. Gambar yang kemudian dihapus dari tulisan — atau formulir yang
+ditutup tanpa menyimpan — meninggalkan berkas di `storage/app/public/editor`
+yang tidak dirujuk siapa pun. Perintah ini membuangnya.
+
+Perintah ini **menghapus berkas**. Jalankan dengan `--dry-run` lebih dulu
+bila ingin melihat daftarnya tanpa menghapus apa pun:
+
+```bash
+php artisan editor:purge-images --dry-run
+```
+
+Berkas yang usianya kurang dari 24 jam selalu dilewati, supaya tulisan
+yang sedang disusun staf tidak kehilangan gambarnya. Ubah dengan
+`--grace=<jam>` bila perlu.
+
+Penghapusan dicatat ke log pada tingkat `warning` — terlihat meskipun
+produksi berjalan dengan `LOG_LEVEL=warning` — sehingga pertanyaan "ke
+mana perginya gambar ini" selalu ada jawabannya.
+
 ---
 
 ## 5. Pemeriksaan setelah pemasangan

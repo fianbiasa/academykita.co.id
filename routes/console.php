@@ -73,6 +73,28 @@ Schedule::job(new MarkExpiredCertificates)
     ->withoutOverlapping()
     ->name('certification:mark-expired-certificates');
 
+/*
+ * Gambar editor yang tidak dirujuk isi mana pun.
+ *
+ * Satu-satunya pekerjaan terjadwal yang berupa perintah Artisan, bukan
+ * job. Alasannya ada di docblock PurgeOrphanedEditorImages: perintah ini
+ * menghapus berkas, jadi operator harus dapat memeriksanya lebih dulu
+ * dengan `php artisan editor:purge-images --dry-run`.
+ *
+ * runInBackground() menjaga agar pemindaian enam tabel tidak menahan
+ * detak penjadwal, yaitu alasan yang sama mengapa pekerjaan lain memakai
+ * antrean.
+ *
+ * Sekali sepekan sudah cukup: berkas yatim tidak merusak apa pun, hanya
+ * memakan ruang disk, dan jeda 24 jam bawaannya memastikan tulisan yang
+ * sedang disusun staf tidak ikut kehilangan gambarnya.
+ */
+Schedule::command('editor:purge-images')
+    ->weeklyOn(0, '02:00')
+    ->runInBackground()
+    ->withoutOverlapping()
+    ->name('editor:purge-images');
+
 // Kursi acara yang tagihannya basi dilepas tiap jam, mengikuti irama
 // ExpireStalePayments yang menutup tagihannya. Lebih jarang dari itu
 // membuat acara tampil penuh padahal kursinya sudah bebas.

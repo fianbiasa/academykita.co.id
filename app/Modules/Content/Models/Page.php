@@ -9,10 +9,12 @@
 
 namespace App\Modules\Content\Models;
 
+use App\Modules\Content\Database\Factories\PageFactory;
 use App\Modules\Content\Enums\PublishStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -23,6 +25,9 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable(['title', 'slug', 'content', 'meta_title', 'meta_description', 'status'])]
 class Page extends Model
 {
+    /** @use HasFactory<PageFactory> */
+    use HasFactory;
+
     /**
      * @return array<string, string>
      */

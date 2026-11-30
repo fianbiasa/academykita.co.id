@@ -27,6 +27,12 @@ class UnggahGambarEditorTest extends TestCase
 {
     use RefreshDatabase;
 
+    /*
+     * Setiap tes di kelas ini memalsukan disk `public`, termasuk yang
+     * hanya menguji penolakan. Tanpa itu, satu pagar yang jebol akan
+     * menuliskan berkas sungguhan ke storage/app/public saat suite
+     * berjalan — dan itu sempat terjadi.
+     */
     private function gambar(): UploadedFile
     {
         return UploadedFile::fake()->image('foto.jpg', 1200, 675);
@@ -35,6 +41,8 @@ class UnggahGambarEditorTest extends TestCase
     #[Test]
     public function tamu_dialihkan_ke_halaman_masuk(): void
     {
+        Storage::fake('public');
+
         $this->post(route('admin.editor.image'), ['gambar' => $this->gambar()])
             ->assertRedirect(route('login'));
     }
@@ -59,9 +67,13 @@ class UnggahGambarEditorTest extends TestCase
     #[Test]
     public function mentor_ditolak(): void
     {
+        Storage::fake('public');
+
         $this->actingAs(User::factory()->mentor()->create())
             ->post(route('admin.editor.image'), ['gambar' => $this->gambar()])
             ->assertForbidden();
+
+        $this->assertEmpty(Storage::disk('public')->allFiles());
     }
 
     #[Test]
@@ -117,6 +129,8 @@ class UnggahGambarEditorTest extends TestCase
     #[Test]
     public function permintaan_tanpa_berkas_ditolak(): void
     {
+        Storage::fake('public');
+
         $this->actingAs(User::factory()->staff()->create())
             ->post(route('admin.editor.image'), [])
             ->assertSessionHasErrors(['gambar' => 'Kolom gambar wajib diisi.']);
@@ -147,21 +161,29 @@ class UnggahGambarEditorTest extends TestCase
     #[Test]
     public function berkas_bukan_gambar_ditolak(): void
     {
+        Storage::fake('public');
+
         $this->actingAs(User::factory()->staff()->create())
             ->post(route('admin.editor.image'), [
                 'gambar' => UploadedFile::fake()->create('daftar.pdf', 100, 'application/pdf'),
             ])
             ->assertSessionHasErrors('gambar');
+
+        $this->assertEmpty(Storage::disk('public')->allFiles());
     }
 
     #[Test]
     public function berkas_lebih_dari_3_mb_ditolak(): void
     {
+        Storage::fake('public');
+
         $this->actingAs(User::factory()->staff()->create())
             ->post(route('admin.editor.image'), [
                 'gambar' => UploadedFile::fake()->image('besar.jpg')->size(3073),
             ])
             ->assertSessionHasErrors('gambar');
+
+        $this->assertEmpty(Storage::disk('public')->allFiles());
     }
 
     /**
