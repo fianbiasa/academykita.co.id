@@ -227,7 +227,7 @@ export default function EnrollmentAdminShow({ enrollment }: Props) {
                                 </h2>
                                 <Link
                                     href={documentsIndex()}
-                                    className="text-sm text-muted-foreground hover:underline"
+                                    className={`${text.muted} hover:underline`}
                                 >
                                     Buka antrean verifikasi →
                                 </Link>
@@ -494,7 +494,7 @@ export default function EnrollmentAdminShow({ enrollment }: Props) {
 
                         <Link
                             href={index()}
-                            className="block text-center text-sm text-muted-foreground hover:underline"
+                            className={`block text-center ${text.muted} hover:underline`}
                         >
                             ← Kembali ke daftar
                         </Link>

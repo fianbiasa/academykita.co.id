@@ -225,7 +225,7 @@ export default function MentorAssessmentIndex({
                                             {isAssessor && (
                                                 <Form
                                                     {...update.form(row.id)}
-                                                    className="mt-3 space-y-3 rounded-lg border bg-muted/30 p-4"
+                                                    className={`mt-3 space-y-3 ${surface.inset} p-4`}
                                                     options={{
                                                         preserveScroll: true,
                                                     }}
@@ -268,7 +268,7 @@ export default function MentorAssessmentIndex({
                             {open === person.enrollmentId && (
                                 <Form
                                     {...store.form(person.enrollmentId)}
-                                    className="mt-4 space-y-3 rounded-lg border bg-muted/30 p-4"
+                                    className={`mt-4 space-y-3 ${surface.inset} p-4`}
                                     options={{ preserveScroll: true }}
                                     onSuccess={() => setOpen(null)}
                                 >

@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { index, store, update } from '@/routes/admin/schemes';
+import { layout, surface, text } from '@/lib/theme';
 
 interface Option {
     value: string;
@@ -64,11 +65,11 @@ export default function SchemeForm({
                 }
             />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className={`${layout.page}`}>
                 <Flash />
 
                 <div>
-                    <h1 className="text-xl font-semibold">
+                    <h1 className={`${text.pageTitle}`}>
                         {editing
                             ? 'Ubah Skema Pelatihan'
                             : 'Tambah Skema Pelatihan'}
@@ -81,7 +82,9 @@ export default function SchemeForm({
                 >
                     {({ processing, errors }) => (
                         <>
-                            <section className="space-y-4 rounded-xl border p-5">
+                            <section
+                                className={`space-y-4 ${surface.card} p-5`}
+                            >
                                 <h2 className="text-sm font-semibold">
                                     Identitas
                                 </h2>
@@ -176,7 +179,9 @@ export default function SchemeForm({
                                 </div>
                             </section>
 
-                            <section className="space-y-4 rounded-xl border p-5">
+                            <section
+                                className={`space-y-4 ${surface.card} p-5`}
+                            >
                                 <h2 className="text-sm font-semibold">
                                     Isi Program
                                 </h2>
@@ -207,7 +212,9 @@ export default function SchemeForm({
                                 </div>
                             </section>
 
-                            <section className="space-y-4 rounded-xl border p-5">
+                            <section
+                                className={`space-y-4 ${surface.card} p-5`}
+                            >
                                 <h2 className="text-sm font-semibold">
                                     Pelaksanaan & Sertifikasi
                                 </h2>
@@ -347,7 +354,9 @@ export default function SchemeForm({
                                 </fieldset>
                             </section>
 
-                            <section className="space-y-4 rounded-xl border p-5">
+                            <section
+                                className={`space-y-4 ${surface.card} p-5`}
+                            >
                                 <h2 className="text-sm font-semibold">
                                     Berkas
                                 </h2>
@@ -416,7 +425,9 @@ export default function SchemeForm({
                                 </div>
                             </section>
 
-                            <section className="space-y-4 rounded-xl border p-5">
+                            <section
+                                className={`space-y-4 ${surface.card} p-5`}
+                            >
                                 <h2 className="text-sm font-semibold">
                                     Publikasi & SEO
                                 </h2>

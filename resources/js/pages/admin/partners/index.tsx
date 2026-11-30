@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { formatDate } from '@/lib/format';
 import { destroy, store, update } from '@/routes/admin/partners';
+import { layout, surface, text } from '@/lib/theme';
 
 interface Partner {
     id: number;
@@ -49,15 +50,15 @@ export default function PartnerIndex({
         <>
             <Head title="Mitra & Kerja Sama" />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className={`${layout.page}`}>
                 <Flash />
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold">
+                        <h1 className={`${text.pageTitle}`}>
                             Mitra & Kerja Sama
                         </h1>
-                        <p className="mt-1 text-sm text-muted-foreground">
+                        <p className={`mt-1 ${text.muted}`}>
                             {partners.length} mitra
                         </p>
                     </div>
@@ -163,8 +164,8 @@ export default function PartnerIndex({
                 />
 
                 {(creating || editing) && (
-                    <section className="rounded-xl border p-5">
-                        <h2 className="text-base font-semibold">
+                    <section className={`${surface.card} p-5`}>
+                        <h2 className={`${text.sectionTitle}`}>
                             {editing ? `Ubah: ${editing.name}` : 'Tambah Mitra'}
                         </h2>
                         {/*

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { formatDate } from '@/lib/format';
 import { destroy, store, update } from '@/routes/admin/pages';
+import { layout, surface, text } from '@/lib/theme';
 
 interface Page {
     id: number;
@@ -34,15 +35,13 @@ export default function PageIndex({ pages }: { pages: Page[] }) {
         <>
             <Head title="Halaman Statis" />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className={`${layout.page}`}>
                 <Flash />
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold">
-                            Halaman Statis
-                        </h1>
-                        <p className="mt-1 text-sm text-muted-foreground">
+                        <h1 className={`${text.pageTitle}`}>Halaman Statis</h1>
+                        <p className={`mt-1 ${text.muted}`}>
                             Kebijakan privasi, syarat &amp; ketentuan, dan
                             halaman lain
                         </p>
@@ -132,8 +131,8 @@ export default function PageIndex({ pages }: { pages: Page[] }) {
                 />
 
                 {(creating || editing) && (
-                    <section className="rounded-xl border p-5">
-                        <h2 className="text-base font-semibold">
+                    <section className={`${surface.card} p-5`}>
+                        <h2 className={`${text.sectionTitle}`}>
                             {editing
                                 ? `Ubah: ${editing.title}`
                                 : 'Tambah Halaman'}

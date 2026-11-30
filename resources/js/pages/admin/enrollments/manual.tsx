@@ -216,7 +216,7 @@ export default function ManualEnrollment({ batches, companies }: Props) {
                             </h2>
                         </div>
 
-                        <div className="mt-3 rounded-lg border bg-muted/40 p-4 text-sm">
+                        <div className={`mt-3 ${surface.inset} p-4 text-sm`}>
                             <p className={text.label}>Format berkas</p>
                             <p className="mt-1.5 text-muted-foreground">
                                 Baris pertama adalah judul kolom. Wajib ada{' '}

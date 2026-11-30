@@ -11,6 +11,7 @@ import { create, edit, index } from '@/routes/admin/affiliates';
 import { index as ratesIndex } from '@/routes/admin/affiliates/rates';
 import { index as payoutsIndex } from '@/routes/admin/affiliates/payouts';
 import type { Paginated } from '@/types/public';
+import { layout, text } from '@/lib/theme';
 
 interface Row {
     id: number;
@@ -53,13 +54,13 @@ export default function AffiliateIndex({
         <>
             <Head title="Afiliasi" />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className={`${layout.page}`}>
                 <Flash />
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold">Afiliasi</h1>
-                        <p className="mt-1 text-sm text-muted-foreground">
+                        <h1 className={`${text.pageTitle}`}>Afiliasi</h1>
+                        <p className={`mt-1 ${text.muted}`}>
                             Mitra yang merujuk peserta · tarif bawaan{' '}
                             {defaultRate}%
                         </p>

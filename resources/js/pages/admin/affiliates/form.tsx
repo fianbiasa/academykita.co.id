@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { index, store, update } from '@/routes/admin/affiliates';
 import { store as storeRate } from '@/routes/admin/affiliates/rates';
+import { layout, surface, text } from '@/lib/theme';
 
 interface AffiliateData {
     id: number;
@@ -54,16 +55,16 @@ export default function AffiliateForm({
                 title={editing ? `Ubah ${affiliate.code}` : 'Tambah Afiliat'}
             />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className={`${layout.page}`}>
                 <Flash />
 
                 <div>
-                    <h1 className="text-xl font-semibold">
+                    <h1 className={`${text.pageTitle}`}>
                         {editing
                             ? `Afiliat ${affiliate.code}`
                             : 'Tambah Afiliat'}
                     </h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                    <p className={`mt-1 ${text.muted}`}>
                         {editing
                             ? 'Program khusus undangan — ubah data, tarif, dan status keaktifan di sini.'
                             : 'Isi email orangnya. Bila emailnya sudah punya akun — peserta, mentor, siapa pun — profil afiliat ditempelkan ke akun itu dan kata sandinya tidak diubah. Bila belum, akun baru dibuat dan tautan pembuatan kata sandi dikirim ke emailnya.'}
@@ -88,7 +89,7 @@ export default function AffiliateForm({
 
                 {editing && (
                     <section className="space-y-4">
-                        <h2 className="text-base font-semibold">
+                        <h2 className={`${text.sectionTitle}`}>
                             Statistik 30 hari
                         </h2>
                         {statistics ? (
@@ -112,7 +113,9 @@ export default function AffiliateForm({
                 >
                     {({ processing, errors }) => (
                         <>
-                            <section className="space-y-4 rounded-xl border p-5">
+                            <section
+                                className={`space-y-4 ${surface.card} p-5`}
+                            >
                                 <h2 className="text-sm font-semibold">
                                     Identitas
                                 </h2>
@@ -176,7 +179,9 @@ export default function AffiliateForm({
                                 </p>
                             </section>
 
-                            <section className="space-y-4 rounded-xl border p-5">
+                            <section
+                                className={`space-y-4 ${surface.card} p-5`}
+                            >
                                 <h2 className="text-sm font-semibold">
                                     Komisi & Status
                                 </h2>
@@ -249,7 +254,7 @@ export default function AffiliateForm({
                 </Form>
 
                 {editing && canSetRate && (
-                    <section className="space-y-4 rounded-xl border p-5">
+                    <section className={`space-y-4 ${surface.card} p-5`}>
                         <div>
                             <h2 className="text-sm font-semibold">
                                 Tarif khusus per skema

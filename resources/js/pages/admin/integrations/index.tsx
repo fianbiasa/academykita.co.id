@@ -171,7 +171,7 @@ export default function Integrations({
                         href={docsUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-1.5 text-sm text-muted-foreground hover:underline"
+                        className={`flex items-center gap-1.5 ${text.muted} hover:underline`}
                     >
                         Panduan kirim.id
                         <ExternalLink className="size-3.5" aria-hidden />
@@ -384,7 +384,7 @@ export default function Integrations({
                                     diam-diam dan staf tidak pernah tahu.
                                 </p>
 
-                                <div className="rounded-lg border bg-muted/40 p-4">
+                                <div className={`${surface.inset} p-4`}>
                                     <p className={text.label}>
                                         URL webhook email
                                     </p>
@@ -553,7 +553,7 @@ export default function Integrations({
                                     </p>
                                 </div>
 
-                                <div className="rounded-lg border bg-muted/40 p-4">
+                                <div className={`${surface.inset} p-4`}>
                                     <p className={text.label}>URL webhook</p>
                                     <div className="mt-1.5 flex items-center gap-2">
                                         <code className="min-w-0 flex-1 truncate text-sm">
@@ -627,7 +627,7 @@ export default function Integrations({
                                     />
                                 </div>
 
-                                <div className="rounded-lg border bg-muted/40 p-4">
+                                <div className={`${surface.inset} p-4`}>
                                     <p className="text-xs text-muted-foreground">
                                         Salin kode <code>kt_…</code> dari
                                         kirim.id &rarr; Pengaturan &rarr;
@@ -732,7 +732,7 @@ export default function Integrations({
                                     />
                                 </div>
 
-                                <div className="rounded-lg border bg-muted/40 p-4">
+                                <div className={`${surface.inset} p-4`}>
                                     <p className={text.label}>URL callback</p>
                                     <code className="mt-1.5 block truncate text-sm">
                                         {duitkuCallbackUrl}

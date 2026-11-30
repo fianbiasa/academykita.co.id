@@ -22,6 +22,7 @@ import {
     store as storeModule,
 } from '@/routes/admin/modules';
 import { edit, reorder } from '@/routes/admin/courses';
+import { layout, surface, text } from '@/lib/theme';
 
 interface ModuleData {
     id: number;
@@ -139,15 +140,13 @@ export default function CourseBuilder({
         <>
             <Head title={`Susun ${course.title}`} />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className={`${layout.page}`}>
                 <Flash />
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold">
-                            {course.title}
-                        </h1>
-                        <p className="mt-1 text-sm text-muted-foreground">
+                        <h1 className={`${text.pageTitle}`}>{course.title}</h1>
+                        <p className={`mt-1 ${text.muted}`}>
                             {order.length} modul ·{' '}
                             {order.reduce((n, m) => n + m.lessons.length, 0)}{' '}
                             pelajaran
@@ -195,7 +194,7 @@ export default function CourseBuilder({
                                 }
                                 setDrag(null);
                             }}
-                            className="rounded-xl border"
+                            className={`${surface.card}`}
                         >
                             <header className="flex flex-wrap items-center gap-3 border-b px-4 py-3">
                                 <GripVertical
@@ -418,7 +417,7 @@ export default function CourseBuilder({
 
                 <Form
                     {...storeModule.form(course.id)}
-                    className="flex max-w-xl items-end gap-3 rounded-xl border p-4"
+                    className={`flex max-w-xl items-end gap-3 ${surface.card} p-4`}
                     resetOnSuccess
                 >
                     {({ processing, errors }) => (

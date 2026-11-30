@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { builder, index, store, update } from '@/routes/admin/courses';
+import { layout, surface, text } from '@/lib/theme';
 
 interface Option {
     value: string;
@@ -58,11 +59,11 @@ export default function CourseForm({
         <>
             <Head title={editing ? `Ubah ${course.title}` : 'Tambah Kelas'} />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className={`${layout.page}`}>
                 <Flash />
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h1 className="text-xl font-semibold">
+                    <h1 className={`${text.pageTitle}`}>
                         {editing ? 'Ubah Kelas Online' : 'Tambah Kelas Online'}
                     </h1>
                     <div className="flex items-center gap-4">
@@ -76,7 +77,7 @@ export default function CourseForm({
                         )}
                         <Link
                             href={index()}
-                            className="text-sm text-muted-foreground hover:underline"
+                            className={`${text.muted} hover:underline`}
                         >
                             Kembali ke daftar
                         </Link>
@@ -89,7 +90,9 @@ export default function CourseForm({
                 >
                     {({ processing, errors }) => (
                         <>
-                            <section className="space-y-4 rounded-xl border p-5">
+                            <section
+                                className={`space-y-4 ${surface.card} p-5`}
+                            >
                                 <h2 className="text-sm font-semibold">
                                     Identitas
                                 </h2>
@@ -152,7 +155,9 @@ export default function CourseForm({
                                 />
                             </section>
 
-                            <section className="space-y-4 rounded-xl border p-5">
+                            <section
+                                className={`space-y-4 ${surface.card} p-5`}
+                            >
                                 <h2 className="text-sm font-semibold">Akses</h2>
 
                                 <div className="grid gap-4 sm:grid-cols-2">
@@ -211,7 +216,9 @@ export default function CourseForm({
                                 </p>
                             </section>
 
-                            <section className="space-y-4 rounded-xl border p-5">
+                            <section
+                                className={`space-y-4 ${surface.card} p-5`}
+                            >
                                 <h2 className="text-sm font-semibold">
                                     Sampul & Publikasi
                                 </h2>

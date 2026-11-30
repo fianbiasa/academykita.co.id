@@ -181,7 +181,9 @@ export default function MentorBatchShow({
                             </div>
 
                             {showQr === session.id && (
-                                <div className="mt-4 flex flex-col items-center rounded-lg border bg-muted/30 p-5">
+                                <div
+                                    className={`mt-4 flex flex-col items-center ${surface.inset} p-5`}
+                                >
                                     <img
                                         src={qr(session.id).url}
                                         alt={`QR check-in ${session.title}`}
@@ -201,7 +203,7 @@ export default function MentorBatchShow({
                             {openSession === session.id && (
                                 <Form
                                     {...attendance.form(session.id)}
-                                    className="mt-4 space-y-3 rounded-lg border bg-muted/30 p-4"
+                                    className={`mt-4 space-y-3 ${surface.inset} p-4`}
                                     options={{ preserveScroll: true }}
                                 >
                                     {({ processing }) => (

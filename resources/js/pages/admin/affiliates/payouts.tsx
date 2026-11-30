@@ -8,6 +8,7 @@ import { formatRupiah } from '@/lib/format';
 import { index } from '@/routes/admin/affiliates';
 import { index as payoutsIndex, show } from '@/routes/admin/affiliates/payouts';
 import type { Paginated } from '@/types/public';
+import { layout, text } from '@/lib/theme';
 
 interface Row {
     id: number;
@@ -50,15 +51,15 @@ export default function AffiliatePayouts({
         <>
             <Head title="Pencairan Komisi" />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className={`${layout.page}`}>
                 <Flash />
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold">
+                        <h1 className={`${text.pageTitle}`}>
                             Pencairan Komisi
                         </h1>
-                        <p className="mt-1 text-sm text-muted-foreground">
+                        <p className={`mt-1 ${text.muted}`}>
                             Transfer dilakukan manual oleh staf, lalu buktinya
                             diunggah di halaman detail.
                         </p>

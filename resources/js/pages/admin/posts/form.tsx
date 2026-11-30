@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { index, store, update } from '@/routes/admin/posts';
+import { layout, surface, text } from '@/lib/theme';
 
 interface Post {
     id: number;
@@ -47,10 +48,10 @@ export default function PostForm({
         <>
             <Head title={editing ? `Ubah ${post.title}` : 'Tulis Artikel'} />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className={`${layout.page}`}>
                 <Flash />
 
-                <h1 className="text-xl font-semibold">
+                <h1 className={`${text.pageTitle}`}>
                     {editing ? 'Ubah Artikel' : 'Tulis Artikel'}
                 </h1>
 
@@ -60,7 +61,9 @@ export default function PostForm({
                 >
                     {({ processing, errors }) => (
                         <>
-                            <section className="space-y-4 rounded-xl border p-5">
+                            <section
+                                className={`space-y-4 ${surface.card} p-5`}
+                            >
                                 <div className="grid gap-1.5">
                                     <Label htmlFor="title">Judul</Label>
                                     <Input
@@ -104,7 +107,9 @@ export default function PostForm({
                                 />
                             </section>
 
-                            <section className="space-y-4 rounded-xl border p-5">
+                            <section
+                                className={`space-y-4 ${surface.card} p-5`}
+                            >
                                 <h2 className="text-sm font-semibold">
                                     Publikasi
                                 </h2>

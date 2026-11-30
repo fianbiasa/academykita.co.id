@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { update } from '@/routes/admin/settings';
+import { text } from '@/lib/theme';
 
 interface SettingItem {
     key: string;
@@ -28,8 +29,8 @@ export default function Settings({ groups, groupLabels }: SettingsPageProps) {
                 <Flash />
 
                 <div>
-                    <h1 className="text-xl font-semibold">Pengaturan Sistem</h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                    <h1 className={`${text.pageTitle}`}>Pengaturan Sistem</h1>
+                    <p className={`mt-1 ${text.muted}`}>
                         Data lembaga yang tampil di situs publik, invoice, dan
                         sertifikat.
                     </p>
@@ -82,7 +83,7 @@ export default function Settings({ groups, groupLabels }: SettingsPageProps) {
                                 </Button>
 
                                 {recentlySuccessful && (
-                                    <p className="text-sm text-muted-foreground">
+                                    <p className={`${text.muted}`}>
                                         Tersimpan.
                                     </p>
                                 )}

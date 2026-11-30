@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { index, store, update } from '@/routes/admin/batches';
+import { layout, surface, text } from '@/lib/theme';
 
 interface Option {
     value: string;
@@ -53,10 +54,10 @@ export default function BatchForm({
         <>
             <Head title={editing ? `Ubah ${batch.code}` : 'Tambah Batch'} />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className={`${layout.page}`}>
                 <Flash />
 
-                <h1 className="text-xl font-semibold">
+                <h1 className={`${text.pageTitle}`}>
                     {editing ? 'Ubah Batch' : 'Tambah Batch'}
                 </h1>
 
@@ -66,7 +67,9 @@ export default function BatchForm({
                 >
                     {({ processing, errors }) => (
                         <>
-                            <section className="space-y-4 rounded-xl border p-5">
+                            <section
+                                className={`space-y-4 ${surface.card} p-5`}
+                            >
                                 <h2 className="text-sm font-semibold">
                                     Program & Identitas
                                 </h2>
@@ -165,7 +168,9 @@ export default function BatchForm({
                                 </div>
                             </section>
 
-                            <section className="space-y-4 rounded-xl border p-5">
+                            <section
+                                className={`space-y-4 ${surface.card} p-5`}
+                            >
                                 <h2 className="text-sm font-semibold">
                                     Waktu & Lokasi
                                 </h2>
@@ -251,7 +256,9 @@ export default function BatchForm({
                                 </div>
                             </section>
 
-                            <section className="space-y-4 rounded-xl border p-5">
+                            <section
+                                className={`space-y-4 ${surface.card} p-5`}
+                            >
                                 <h2 className="text-sm font-semibold">
                                     Kuota & Harga
                                 </h2>

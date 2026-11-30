@@ -7,6 +7,7 @@ import AppLayout from '@/layouts/app-layout';
 import { formatDate } from '@/lib/format';
 import { create, destroy, edit, index } from '@/routes/admin/posts';
 import type { Paginated } from '@/types/public';
+import { layout, text } from '@/lib/theme';
 
 interface Row {
     id: number;
@@ -40,13 +41,13 @@ export default function PostAdminIndex({
         <>
             <Head title="Artikel" />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className={`${layout.page}`}>
                 <Flash />
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold">Artikel</h1>
-                        <p className="mt-1 text-sm text-muted-foreground">
+                        <h1 className={`${text.pageTitle}`}>Artikel</h1>
+                        <p className={`mt-1 ${text.muted}`}>
                             {posts.total} artikel
                         </p>
                     </div>

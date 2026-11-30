@@ -60,7 +60,9 @@ export default function GradingShow({
                     <section key={answer.id} className={`${surface.card} p-5`}>
                         <p className="font-medium">{answer.questionText}</p>
 
-                        <div className="mt-3 rounded-lg border bg-muted/40 p-4 text-sm whitespace-pre-wrap">
+                        <div
+                            className={`mt-3 ${surface.inset} p-4 text-sm whitespace-pre-wrap`}
+                        >
                             {answer.answerText || (
                                 <span className="text-muted-foreground">
                                     Peserta tidak menjawab.

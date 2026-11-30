@@ -10,6 +10,7 @@ import AppLayout from '@/layouts/app-layout';
 import { formatDate, formatRupiah } from '@/lib/format';
 import { index, update } from '@/routes/admin/inquiries';
 import type { Paginated } from '@/types/public';
+import { layout, surface, text } from '@/lib/theme';
 
 interface Row {
     id: number;
@@ -52,14 +53,12 @@ export default function InquiryIndex({
         <>
             <Head title="Permintaan Korporat" />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className={`${layout.page}`}>
                 <Flash />
 
                 <div>
-                    <h1 className="text-xl font-semibold">
-                        Permintaan Korporat
-                    </h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                    <h1 className={`${text.pageTitle}`}>Permintaan Korporat</h1>
+                    <p className={`mt-1 ${text.muted}`}>
                         {inquiries.total} permintaan in-house training
                     </p>
                 </div>
@@ -149,12 +148,14 @@ export default function InquiryIndex({
                 <Pagination meta={inquiries} />
 
                 {editing && (
-                    <div className="rounded-xl border p-5">
-                        <h2 className="text-base font-semibold">
+                    <div className={`${surface.card} p-5`}>
+                        <h2 className={`${text.sectionTitle}`}>
                             Tindak lanjut: {editing.companyName}
                         </h2>
                         {editing.message && (
-                            <p className="mt-2 rounded-md bg-muted/50 p-3 text-sm text-muted-foreground">
+                            <p
+                                className={`mt-2 rounded-md bg-muted/50 p-3 ${text.muted}`}
+                            >
                                 {editing.message}
                             </p>
                         )}

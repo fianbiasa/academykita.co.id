@@ -89,7 +89,7 @@ export default function CertificateIssue({
 
                 <Link
                     href={index()}
-                    className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+                    className={`inline-flex items-center gap-1.5 ${text.muted} hover:text-foreground`}
                 >
                     <ArrowLeft className="size-4" aria-hidden />
                     Kembali ke daftar sertifikat
@@ -245,7 +245,7 @@ export default function CertificateIssue({
                                                           ),
                                                 )
                                             }
-                                            className="text-sm text-muted-foreground hover:text-foreground"
+                                            className={`${text.muted} hover:text-foreground`}
                                         >
                                             {selected.length === eligible.length
                                                 ? 'Batalkan pilihan'
@@ -254,7 +254,9 @@ export default function CertificateIssue({
                                     </div>
 
                                     {candidates.length === 0 ? (
-                                        <p className="px-5 py-8 text-center text-sm text-muted-foreground">
+                                        <p
+                                            className={`px-5 py-8 text-center ${text.muted}`}
+                                        >
                                             Belum ada peserta pada batch ini.
                                         </p>
                                     ) : (

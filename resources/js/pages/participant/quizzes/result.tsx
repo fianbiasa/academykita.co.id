@@ -123,7 +123,9 @@ export default function QuizResult({
                                 )}
 
                                 {answer.answerText !== null && (
-                                    <div className="mt-2 rounded-lg border bg-muted/40 p-3 text-sm whitespace-pre-wrap">
+                                    <div
+                                        className={`mt-2 ${surface.inset} p-3 text-sm whitespace-pre-wrap`}
+                                    >
                                         {answer.answerText}
                                     </div>
                                 )}

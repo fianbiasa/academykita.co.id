@@ -6,6 +6,7 @@ import { TextAreaField, TextField } from '@/components/admin/resource-field';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { destroy, store, update } from '@/routes/admin/certification-bodies';
+import { layout, surface, text } from '@/lib/theme';
 
 interface Body {
     id: number;
@@ -31,7 +32,7 @@ export default function CertificationBodyIndex({ bodies }: { bodies: Body[] }) {
         <>
             <Head title="Lembaga Sertifikasi" />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className={`${layout.page}`}>
                 <Flash />
 
                 {errors.delete && (
@@ -42,10 +43,10 @@ export default function CertificationBodyIndex({ bodies }: { bodies: Body[] }) {
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold">
+                        <h1 className={`${text.pageTitle}`}>
                             Lembaga Sertifikasi
                         </h1>
-                        <p className="mt-1 text-sm text-muted-foreground">
+                        <p className={`mt-1 ${text.muted}`}>
                             Penerbit sertifikat yang dipilih tiap skema
                             pelatihan · {bodies.length} lembaga
                         </p>
@@ -130,8 +131,8 @@ export default function CertificationBodyIndex({ bodies }: { bodies: Body[] }) {
                 />
 
                 {(creating || editing) && (
-                    <section className="rounded-xl border p-5">
-                        <h2 className="text-base font-semibold">
+                    <section className={`${surface.card} p-5`}>
+                        <h2 className={`${text.sectionTitle}`}>
                             {editing
                                 ? `Ubah: ${editing.name}`
                                 : 'Tambah Lembaga'}

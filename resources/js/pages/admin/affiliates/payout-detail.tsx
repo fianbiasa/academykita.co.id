@@ -12,6 +12,7 @@ import {
     index as payoutsIndex,
     update,
 } from '@/routes/admin/affiliates/payouts';
+import { layout, surface, text } from '@/lib/theme';
 
 interface Commission {
     id: number;
@@ -54,15 +55,15 @@ export default function PayoutDetail({
         <>
             <Head title={`Pencairan ${payout.reference}`} />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className={`${layout.page}`}>
                 <Flash />
 
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                        <h1 className="font-mono text-xl font-semibold">
+                        <h1 className={`font-mono ${text.pageTitle}`}>
                             {payout.reference}
                         </h1>
-                        <p className="mt-1 text-sm text-muted-foreground">
+                        <p className={`mt-1 ${text.muted}`}>
                             {payout.affiliateName} · {payout.affiliateCode} ·
                             diajukan {payout.requestedAt?.slice(0, 16)}
                         </p>
@@ -85,13 +86,13 @@ export default function PayoutDetail({
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-3">
-                    <div className="rounded-xl border p-4">
+                    <div className={`${surface.card} p-4`}>
                         <p className="text-xs text-muted-foreground">Bruto</p>
                         <p className="mt-1 text-lg font-semibold">
                             {formatRupiah(payout.grossAmount)}
                         </p>
                     </div>
-                    <div className="rounded-xl border p-4">
+                    <div className={`${surface.card} p-4`}>
                         <p className="text-xs text-muted-foreground">
                             Potongan PPh
                         </p>
@@ -109,7 +110,7 @@ export default function PayoutDetail({
                     </div>
                 </div>
 
-                <section className="rounded-xl border p-5">
+                <section className={`${surface.card} p-5`}>
                     <h2 className="text-sm font-semibold">Rekening tujuan</h2>
                     <p className="mt-2 text-xs text-muted-foreground">
                         Disalin saat pengajuan dibuat, bukan dibaca dari profil
@@ -141,7 +142,7 @@ export default function PayoutDetail({
                     </dl>
                 </section>
 
-                <section className="space-y-3 rounded-xl border p-5">
+                <section className={`space-y-3 ${surface.card} p-5`}>
                     <h2 className="text-sm font-semibold">
                         Komisi di dalam pencairan ini
                     </h2>
@@ -169,7 +170,7 @@ export default function PayoutDetail({
                 </section>
 
                 {payout.proofPath && (
-                    <section className="rounded-xl border p-5">
+                    <section className={`${surface.card} p-5`}>
                         <h2 className="text-sm font-semibold">
                             Bukti transfer
                         </h2>
@@ -187,7 +188,7 @@ export default function PayoutDetail({
                 {canProcess && open && (
                     <Form
                         {...update.form(payout.reference)}
-                        className="space-y-4 rounded-xl border p-5"
+                        className={`space-y-4 ${surface.card} p-5`}
                     >
                         {({ processing, errors }) => (
                             <>

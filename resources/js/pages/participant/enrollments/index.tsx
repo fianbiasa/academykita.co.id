@@ -62,7 +62,9 @@ export default function EnrollmentIndex({
                                         <p className={text.mono}>
                                             {item.registrationNumber}
                                         </p>
-                                        <h2 className="mt-1 text-base font-semibold">
+                                        <h2
+                                            className={`mt-1 ${text.sectionTitle}`}
+                                        >
                                             {item.schemeName}
                                         </h2>
                                     </div>
@@ -72,7 +74,9 @@ export default function EnrollmentIndex({
                                     />
                                 </div>
 
-                                <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
+                                <dl
+                                    className={`mt-4 flex flex-wrap gap-x-6 gap-y-2 ${text.muted}`}
+                                >
                                     <div className="flex items-center gap-1.5">
                                         <CalendarDays
                                             className="size-4"

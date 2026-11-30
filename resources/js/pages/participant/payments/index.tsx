@@ -50,7 +50,7 @@ export default function PaymentIndex({ payments }: { payments: Row[] }) {
                                     <p className={text.mono}>
                                         {payment.invoiceNumber}
                                     </p>
-                                    <p className="mt-0.5 text-sm text-muted-foreground">
+                                    <p className={`mt-0.5 ${text.muted}`}>
                                         {payment.providerLabel} · dibuat{' '}
                                         {formatDate(payment.createdAt)}
                                     </p>

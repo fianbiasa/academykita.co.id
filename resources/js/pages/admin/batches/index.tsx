@@ -13,6 +13,7 @@ import {
     index,
 } from '@/routes/admin/batches';
 import type { Paginated } from '@/types/public';
+import { layout, text } from '@/lib/theme';
 
 interface Row {
     id: number;
@@ -52,15 +53,13 @@ export default function BatchAdminIndex({
         <>
             <Head title="Batch & Jadwal" />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className={`${layout.page}`}>
                 <Flash />
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold">
-                            Batch & Jadwal
-                        </h1>
-                        <p className="mt-1 text-sm text-muted-foreground">
+                        <h1 className={`${text.pageTitle}`}>Batch & Jadwal</h1>
+                        <p className={`mt-1 ${text.muted}`}>
                             {batches.total} batch terdaftar
                         </p>
                     </div>

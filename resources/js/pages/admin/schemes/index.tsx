@@ -8,6 +8,7 @@ import AppLayout from '@/layouts/app-layout';
 import { formatRupiah } from '@/lib/format';
 import { create, destroy, edit, index } from '@/routes/admin/schemes';
 import type { Paginated } from '@/types/public';
+import { layout, text } from '@/lib/theme';
 
 interface Row {
     id: number;
@@ -32,15 +33,13 @@ export default function SchemeAdminIndex({
         <>
             <Head title="Skema Pelatihan" />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className={`${layout.page}`}>
                 <Flash />
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold">
-                            Skema Pelatihan
-                        </h1>
-                        <p className="mt-1 text-sm text-muted-foreground">
+                        <h1 className={`${text.pageTitle}`}>Skema Pelatihan</h1>
+                        <p className={`mt-1 ${text.muted}`}>
                             {schemes.total} skema terdaftar
                         </p>
                     </div>

@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { index, registrants, store, update } from '@/routes/admin/events';
+import { layout, surface, text } from '@/lib/theme';
 
 interface Option {
     value: string;
@@ -127,11 +128,11 @@ export default function EventForm({
         <>
             <Head title={editing ? `Ubah ${event.title}` : 'Acara Baru'} />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className={`${layout.page}`}>
                 <Flash />
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h1 className="text-xl font-semibold">
+                    <h1 className={`${text.pageTitle}`}>
                         {editing ? 'Ubah Acara' : 'Acara Baru'}
                     </h1>
                     <div className="flex items-center gap-4">
@@ -145,7 +146,7 @@ export default function EventForm({
                         )}
                         <Link
                             href={index()}
-                            className="text-sm text-muted-foreground hover:underline"
+                            className={`${text.muted} hover:underline`}
                         >
                             Kembali ke daftar
                         </Link>
@@ -158,7 +159,9 @@ export default function EventForm({
                 >
                     {({ processing, errors }) => (
                         <>
-                            <section className="space-y-4 rounded-xl border p-5">
+                            <section
+                                className={`space-y-4 ${surface.card} p-5`}
+                            >
                                 <h2 className="text-sm font-semibold">
                                     Identitas
                                 </h2>
@@ -202,7 +205,9 @@ export default function EventForm({
                                 />
                             </section>
 
-                            <section className="space-y-4 rounded-xl border p-5">
+                            <section
+                                className={`space-y-4 ${surface.card} p-5`}
+                            >
                                 <h2 className="text-sm font-semibold">
                                     Waktu & tempat
                                 </h2>
@@ -277,7 +282,9 @@ export default function EventForm({
                                 </p>
                             </section>
 
-                            <section className="space-y-4 rounded-xl border p-5">
+                            <section
+                                className={`space-y-4 ${surface.card} p-5`}
+                            >
                                 <h2 className="text-sm font-semibold">
                                     Kuota & harga
                                 </h2>
@@ -308,7 +315,9 @@ export default function EventForm({
                                 </p>
                             </section>
 
-                            <section className="space-y-4 rounded-xl border p-5">
+                            <section
+                                className={`space-y-4 ${surface.card} p-5`}
+                            >
                                 <div className="flex items-center justify-between">
                                     <h2 className="text-sm font-semibold">
                                         Pembicara
@@ -328,7 +337,7 @@ export default function EventForm({
                                 </div>
 
                                 {speakers.length === 0 ? (
-                                    <p className="text-sm text-muted-foreground">
+                                    <p className={`${text.muted}`}>
                                         Belum ada pembicara terdaftar.
                                     </p>
                                 ) : (
@@ -411,7 +420,9 @@ export default function EventForm({
                                 )}
                             </section>
 
-                            <section className="space-y-4 rounded-xl border p-5">
+                            <section
+                                className={`space-y-4 ${surface.card} p-5`}
+                            >
                                 <h2 className="text-sm font-semibold">
                                     Sampul & SEO
                                 </h2>

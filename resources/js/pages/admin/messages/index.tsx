@@ -5,6 +5,7 @@ import { Pagination } from '@/components/public/pagination';
 import AppLayout from '@/layouts/app-layout';
 import { index, update } from '@/routes/admin/messages';
 import type { Paginated } from '@/types/public';
+import { layout, text } from '@/lib/theme';
 
 interface Row {
     id: number;
@@ -39,12 +40,12 @@ export default function MessageIndex({
         <>
             <Head title="Pesan Masuk" />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className={`${layout.page}`}>
                 <Flash />
 
                 <div>
-                    <h1 className="text-xl font-semibold">Pesan Masuk</h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                    <h1 className={`${text.pageTitle}`}>Pesan Masuk</h1>
+                    <p className={`mt-1 ${text.muted}`}>
                         {messages.total} pesan dari form kontak
                     </p>
                 </div>

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import * as categoryRoutes from '@/routes/admin/taxonomy/categories';
 import * as tagRoutes from '@/routes/admin/taxonomy/tags';
+import { surface, text } from '@/lib/theme';
 
 interface Category {
     id: number;
@@ -50,16 +51,16 @@ export default function TaxonomyIndex({
                 )}
 
                 <div>
-                    <h1 className="text-xl font-semibold">
+                    <h1 className={`${text.pageTitle}`}>
                         Kategori & Tag Artikel
                     </h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                    <p className={`mt-1 ${text.muted}`}>
                         Pengelompokan artikel blog
                     </p>
                 </div>
 
                 <section className="space-y-4">
-                    <h2 className="text-base font-semibold">Kategori</h2>
+                    <h2 className={`${text.sectionTitle}`}>Kategori</h2>
 
                     <DataTable
                         rows={categories}
@@ -126,7 +127,7 @@ export default function TaxonomyIndex({
                         ]}
                     />
 
-                    <div className="rounded-xl border p-5">
+                    <div className={`${surface.card} p-5`}>
                         <h3 className="text-sm font-semibold">
                             {editingCategory
                                 ? `Ubah kategori: ${editingCategory.name}`
@@ -229,7 +230,7 @@ export default function TaxonomyIndex({
                 </section>
 
                 <section className="space-y-4">
-                    <h2 className="text-base font-semibold">Tag</h2>
+                    <h2 className={`${text.sectionTitle}`}>Tag</h2>
 
                     <div className="flex flex-wrap gap-2">
                         {tags.length > 0 ? (
@@ -264,13 +265,11 @@ export default function TaxonomyIndex({
                                 </span>
                             ))
                         ) : (
-                            <p className="text-sm text-muted-foreground">
-                                Belum ada tag.
-                            </p>
+                            <p className={`${text.muted}`}>Belum ada tag.</p>
                         )}
                     </div>
 
-                    <div className="rounded-xl border p-5">
+                    <div className={`${surface.card} p-5`}>
                         <h3 className="text-sm font-semibold">Tambah tag</h3>
                         <Form
                             {...tagRoutes.store.form()}

@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { index } from '@/routes/admin/affiliates';
 import { store } from '@/routes/admin/affiliates/rates';
+import { layout, surface, text } from '@/lib/theme';
 
 interface SchemeRate {
     id: number;
@@ -24,15 +25,15 @@ export default function AffiliateRates({
         <>
             <Head title="Tarif Komisi" />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className={`${layout.page}`}>
                 <Flash />
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold">
+                        <h1 className={`${text.pageTitle}`}>
                             Tarif Komisi per Skema
                         </h1>
-                        <p className="mt-1 text-sm text-muted-foreground">
+                        <p className={`mt-1 ${text.muted}`}>
                             Berlaku untuk semua afiliat. Skema tanpa tarif
                             sendiri mengikuti tarif bawaan {defaultRate}% dari
                             Pengaturan Sistem.
@@ -51,7 +52,7 @@ export default function AffiliateRates({
                     nominalnya disalin saat komisinya lahir.
                 </div>
 
-                <div className="overflow-x-auto rounded-xl border">
+                <div className={`overflow-x-auto ${surface.card}`}>
                     <table className="w-full text-sm">
                         <thead className="bg-muted/50 text-left">
                             <tr>

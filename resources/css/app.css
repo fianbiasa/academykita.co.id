@@ -195,6 +195,51 @@
     --sidebar-ring: oklch(0.57 0.185 262);
 }
 
+/* ------------------------------------------------------------------
+ * Area kerja menyetel ulang variabel dasarnya sendiri.
+ *
+ * Puluhan halaman area kerja dan seluruh komponen shadcn membaca
+ * `--border`, `--card`, `--muted-foreground`, dan `--radius`. Menyetel
+ * ulang keempatnya DI DALAM cangkang area kerja membuat semuanya ikut
+ * berganti rupa sekaligus — tombol, input, tabel, lencana, dialog —
+ * tanpa satu pun berkas halaman disentuh.
+ *
+ * Disekat pada cangkangnya, bukan di `:root`, supaya situs publik yang
+ * memakai variabel sama sekali tidak ikut berubah.
+ * ------------------------------------------------------------------ */
+[data-slot='sidebar-wrapper'] {
+    /*
+     * Yang ditimpa adalah `--color-*`, BUKAN alias pendeknya.
+     *
+     * Tailwind menuliskan `--color-primary: var(--primary)` di `:root`,
+     * dan nilai itu SUDAH diselesaikan di sana — menjadi hitam. Menimpa
+     * `--primary` lebih dalam di pohon tidak mengubahnya lagi, karena
+     * yang menurun ke bawah adalah hasil perhitungannya, bukan rumusnya.
+     * Utilitas `bg-primary` membaca `--color-primary`, jadi di situlah
+     * penggantinya harus ditulis.
+     */
+    --color-background: var(--color-ds-canvas);
+    --color-foreground: var(--color-ds-ink);
+    --color-card: oklch(1 0 0);
+    --color-card-foreground: var(--color-ds-ink);
+    --color-popover: oklch(1 0 0);
+    --color-popover-foreground: var(--color-ds-ink);
+    --color-primary: var(--color-ds-blue-500);
+    --color-primary-foreground: oklch(1 0 0);
+    --color-secondary: var(--color-ds-canvas);
+    --color-secondary-foreground: var(--color-ds-ink);
+    --color-muted: var(--color-ds-canvas);
+    --color-muted-foreground: var(--color-ds-ink-soft);
+    --color-accent: var(--color-ds-blue-50);
+    --color-accent-foreground: var(--color-ds-blue-600);
+    --color-border: var(--color-ds-line);
+    --color-input: var(--color-ds-line);
+    --color-ring: var(--color-ds-blue-200);
+
+    /* Sudut kartu area kerja lebih bundar daripada bawaan shadcn. */
+    --radius: 0.875rem;
+}
+
 @layer utilities {
     /*
      * Bayangan kartu area kerja. Sengaja nyaris tak terlihat: yang

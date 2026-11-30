@@ -11,6 +11,7 @@ import { CheckboxField } from '@/components/admin/resource-field';
 import AppLayout from '@/layouts/app-layout';
 import { index, store, update } from '@/routes/admin/users';
 import type { Paginated } from '@/types/public';
+import { layout, surface, text } from '@/lib/theme';
 
 interface Row {
     id: number;
@@ -40,15 +41,13 @@ export default function UserIndex({
         <>
             <Head title="Manajemen Akun" />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className={`${layout.page}`}>
                 <Flash />
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold">
-                            Manajemen Akun
-                        </h1>
-                        <p className="mt-1 text-sm text-muted-foreground">
+                        <h1 className={`${text.pageTitle}`}>Manajemen Akun</h1>
+                        <p className={`mt-1 ${text.muted}`}>
                             {users.total} akun terdaftar
                         </p>
                     </div>
@@ -168,8 +167,8 @@ export default function UserIndex({
                 <Pagination meta={users} />
 
                 {creating && (
-                    <section className="rounded-xl border p-5">
-                        <h2 className="text-base font-semibold">Tambah Akun</h2>
+                    <section className={`${surface.card} p-5`}>
+                        <h2 className={`${text.sectionTitle}`}>Tambah Akun</h2>
                         <Form
                             {...store.form()}
                             resetOnSuccess
@@ -253,8 +252,8 @@ export default function UserIndex({
                 )}
 
                 {editing && (
-                    <section className="rounded-xl border p-5">
-                        <h2 className="text-base font-semibold">
+                    <section className={`${surface.card} p-5`}>
+                        <h2 className={`${text.sectionTitle}`}>
                             Ubah Akun: {editing.name}
                         </h2>
                         {/*

@@ -13,6 +13,7 @@ import { formatRupiah } from '@/lib/format';
 import { edit as editBank } from '@/routes/affiliate/bank';
 import { store as storePayout } from '@/routes/affiliate/payouts';
 import type { Paginated } from '@/types/public';
+import { layout, surface, text } from '@/lib/theme';
 
 interface Commission {
     id: number;
@@ -90,7 +91,7 @@ export default function AffiliateDashboard({
         <>
             <Head title="Afiliasi" />
 
-            <div className="flex flex-col gap-6 p-4">
+            <div className={`${layout.page}`}>
                 <Flash />
 
                 {errors.payout && (
@@ -108,8 +109,8 @@ export default function AffiliateDashboard({
                 )}
 
                 <div>
-                    <h1 className="text-xl font-semibold">Program Afiliasi</h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                    <h1 className={`${text.pageTitle}`}>Program Afiliasi</h1>
+                    <p className={`mt-1 ${text.muted}`}>
                         {affiliate.businessName ?? 'Mitra KITA'} · tarif komisi
                         Anda {affiliate.effectiveRate}%
                     </p>
@@ -151,7 +152,9 @@ export default function AffiliateDashboard({
                     </div>
                 )}
 
-                <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-5">
+                <section
+                    className={`flex flex-wrap items-center justify-between gap-3 ${surface.card} p-5`}
+                >
                     <div>
                         <h2 className="text-sm font-semibold">
                             Pencairan komisi

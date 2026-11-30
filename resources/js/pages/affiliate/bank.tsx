@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { dashboard } from '@/routes/affiliate';
 import { update } from '@/routes/affiliate/bank';
+import { surface, text } from '@/lib/theme';
 
 interface Props {
     bank: {
@@ -27,10 +28,8 @@ export default function AffiliateBank({ bank, taxRate }: Props) {
                 <Flash />
 
                 <div>
-                    <h1 className="text-xl font-semibold">
-                        Rekening Pencairan
-                    </h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
+                    <h1 className={`${text.pageTitle}`}>Rekening Pencairan</h1>
+                    <p className={`mt-1 ${text.muted}`}>
                         Diisi sendiri oleh Anda, bukan oleh staf KITA. Komisi
                         ditransfer ke rekening yang berlaku pada hari pengajuan
                         — mengubahnya nanti tidak mengubah pengajuan yang sedang
@@ -41,7 +40,9 @@ export default function AffiliateBank({ bank, taxRate }: Props) {
                 <Form {...update.form()} className="space-y-6">
                     {({ processing, errors }) => (
                         <>
-                            <section className="space-y-4 rounded-xl border p-5">
+                            <section
+                                className={`space-y-4 ${surface.card} p-5`}
+                            >
                                 <TextField
                                     name="bank_name"
                                     label="Nama bank"
@@ -67,7 +68,9 @@ export default function AffiliateBank({ bank, taxRate }: Props) {
                                 </div>
                             </section>
 
-                            <section className="space-y-4 rounded-xl border p-5">
+                            <section
+                                className={`space-y-4 ${surface.card} p-5`}
+                            >
                                 <TextField
                                     name="npwp"
                                     label="NPWP (opsional)"

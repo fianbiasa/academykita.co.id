@@ -133,7 +133,7 @@ export default function PaymentShow({
                                 href={payment.invoiceUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="mt-1.5 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:underline"
+                                className={`mt-1.5 inline-flex items-center gap-1.5 ${text.muted} hover:underline`}
                             >
                                 <FileText className="size-3.5" aria-hidden />
                                 Lihat invoice resmi
@@ -196,20 +196,20 @@ export default function PaymentShow({
                                                     aria-pressed={dipilih}
                                                     className={`w-full rounded-xl border p-4 text-left transition-colors disabled:cursor-default ${
                                                         dipilih
-                                                            ? 'border-kita-green-500 bg-kita-green-50'
-                                                            : 'border-kita-navy-200 hover:border-kita-navy-400'
+                                                            ? 'border-ds-blue-500 bg-ds-blue-50'
+                                                            : 'border-ds-line hover:border-ds-blue-200'
                                                     }`}
                                                 >
-                                                    <span className="flex items-center gap-2 text-sm font-bold text-kita-navy-900">
+                                                    <span className="flex items-center gap-2 text-sm font-bold text-ds-ink">
                                                         {dipilih && (
                                                             <CheckCircle2
-                                                                className="size-4 text-kita-green-600"
+                                                                className="size-4 text-ds-blue-600"
                                                                 aria-hidden
                                                             />
                                                         )}
                                                         {item.label}
                                                     </span>
-                                                    <span className="mt-1 block text-xs text-kita-navy-600">
+                                                    <span className="mt-1 block text-xs text-ds-ink-soft">
                                                         {item.description}
                                                     </span>
                                                 </button>
