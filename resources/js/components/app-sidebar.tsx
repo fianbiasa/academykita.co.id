@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    BookOpen,
     Award,
     SearchIcon,
     Share2,
@@ -33,6 +34,7 @@ import {
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
+import { index as docsIndex } from '@/routes/docs';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
@@ -271,6 +273,19 @@ const footerNavItems: NavItem[] = [
     },
 ];
 
+/**
+ * Panduan hanya untuk Owner dan Staf — sama seperti route-nya.
+ *
+ * Ditaruh di kaki sidebar, bukan di salah satu kelompok: ia bukan menu
+ * pekerjaan melainkan tempat bertanya ketika sebuah menu tidak dipahami,
+ * dan pertanyaan itu bisa muncul di halaman mana pun.
+ */
+const panduanNavItem: NavItem = {
+    title: 'Panduan',
+    href: docsIndex(),
+    icon: BookOpen,
+};
+
 export function AppSidebar() {
     const { auth } = usePage<{ auth: Auth }>().props;
     const role = auth?.user?.role;
@@ -313,7 +328,14 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
+                <NavFooter
+                    items={
+                        role === 'owner' || role === 'staff'
+                            ? [panduanNavItem, ...footerNavItems]
+                            : footerNavItems
+                    }
+                    className="mt-auto"
+                />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

@@ -153,7 +153,7 @@ class PlatformServiceProvider extends ServiceProvider
     {
         $routes = __DIR__.'/Routes';
 
-        foreach (['web', 'participant', 'mentor', 'admin', 'webhook'] as $group) {
+        foreach (['web', 'participant', 'mentor', 'admin', 'panduan', 'webhook'] as $group) {
             $path = $routes."/{$group}.php";
 
             if (file_exists($path)) {

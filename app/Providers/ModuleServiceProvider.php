@@ -45,8 +45,12 @@ class ModuleServiceProvider extends ServiceProvider
          * route akarnya — ditelan sebagai "halaman statis yang tidak
          * ditemukan". Dijaga ModuleRouteOrderTest.
          */
-        'Content',
+        /*
+         * Platform mendahului Content sejak panduan area kerja menempati
+         * /docs — satu segmen di akar, persis yang ditelan `{page}`.
+         */
         'Platform',
+        'Content',
     ];
 
     public function register(): void
