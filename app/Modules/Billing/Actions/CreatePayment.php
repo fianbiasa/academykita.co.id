@@ -43,8 +43,19 @@ class CreatePayment implements PaymentCreator
         $isNew = false;
 
         $payment = DB::transaction(function () use ($payable, $payer, $amount, $provider, $expiresInHours, &$isNew): Payment {
+            /*
+             * Pembayarnya ikut menyaring, bukan hanya objek yang dibayar.
+             *
+             * Pendaftaran dan tiket acara masing-masing milik satu orang,
+             * sehingga di sana penyaring ini tidak mengubah apa pun. Kelas
+             * online berbeda: SATU kelas dibeli banyak orang, dan tanpa
+             * baris ini pembeli kedua akan dialihkan ke tagihan milik
+             * pembeli pertama — lalu membuka kelas atas nama orang lain
+             * ketika membayarnya.
+             */
             $existing = Payment::where('payable_type', $payable->getMorphClass())
                 ->where('payable_id', $payable->getKey())
+                ->where('user_id', $payer->getKey())
                 ->open()
                 ->lockForUpdate()
                 ->first();

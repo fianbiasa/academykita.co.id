@@ -51,7 +51,14 @@ class ModuleBoundaryTest extends TestCase
          * Arahnya tetap satu — Enrollment tidak boleh menyentuh Learning —
          * sehingga grafiknya tidak melingkar.
          */
-        'Learning' => ['Catalog', 'Enrollment'],
+        /*
+         * Billing ditambahkan ketika kelas online mulai dapat dibeli
+         * langsung: tagihannya diterbitkan lewat Billing\Contracts\
+         * PaymentCreator, dan aksesnya dibuka oleh pendengar
+         * PaymentSucceeded. Arahnya tetap satu — Billing tidak tahu
+         * apa pun tentang Learning.
+         */
+        'Learning' => ['Catalog', 'Enrollment', 'Billing'],
         'Certification' => ['Catalog', 'Enrollment'],
         'Corporate' => ['Catalog'],
         /*

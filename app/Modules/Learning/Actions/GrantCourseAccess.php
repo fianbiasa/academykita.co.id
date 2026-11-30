@@ -62,7 +62,7 @@ class GrantCourseAccess
      *
      * @return bool True bila aksesnya baru dibuat.
      */
-    public function grant(Course $course, int $userId, ?int $enrollmentId = null): bool
+    public function grant(Course $course, int $userId, ?int $enrollmentId = null, ?int $paymentId = null): bool
     {
         $existing = CourseEnrollment::where('course_id', $course->getKey())
             ->where('user_id', $userId)
@@ -76,6 +76,13 @@ class GrantCourseAccess
             ['course_id' => $course->getKey(), 'user_id' => $userId],
             [
                 'enrollment_id' => $enrollmentId,
+                /*
+                 * Terisi hanya pada kelas yang dibeli langsung. Dari sinilah
+                 * staf menelusuri "kelas ini dibuka karena tagihan mana",
+                 * dan tanpa penanda itu akses hasil pembelian tidak dapat
+                 * dibedakan dari akses hadiah yang diberikan manual.
+                 */
+                'payment_id' => $paymentId,
                 'progress_percent' => 0,
                 'access_expires_at' => $course->access_duration_days === null
                     ? null

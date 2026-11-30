@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Form, Link } from '@inertiajs/react';
 import { CheckCircle2, Clock, Layers, Lock, PlayCircle } from 'lucide-react';
 import { MediaImage } from '@/components/public/media-image';
 import { SectionHeading } from '@/components/public/section-heading';
@@ -7,7 +7,8 @@ import PublicLayout from '@/layouts/public-layout';
 import { formatRupiah } from '@/lib/format';
 import { useTranslation } from '@/lib/i18n';
 import { register } from '@/routes';
-import { index, preview } from '@/routes/courses';
+import { index, preview, purchase } from '@/routes/courses';
+import { index as myCourses } from '@/routes/peserta/courses';
 import { show as schemeShow } from '@/routes/schemes';
 
 interface LessonRow {
@@ -27,6 +28,8 @@ interface CourseData {
     level: string;
     accessType: string;
     price: string | null;
+    isPurchasable: boolean;
+    hasAccess: boolean;
     estimatedMinutes: number | null;
     requiresSequential: boolean;
     scheme: { name: string; slug: string } | null;
@@ -213,12 +216,48 @@ export default function PublicCourseShow({ course }: { course: CourseData }) {
                             </li>
                         </ul>
 
-                        <Button asChild className="mt-5 w-full">
-                            <Link href={register()}>{t('course.cta')}</Link>
-                        </Button>
-                        <p className="mt-2 text-center text-xs text-kita-navy-400">
-                            {t('course.cta_note')}
-                        </p>
+                        {/*
+                            Tiga keadaan, tiga ajakan berbeda. Sebelumnya
+                            semuanya mendapat "Daftar untuk Mengikuti" —
+                            termasuk kelas berbayar yang harganya dipajang
+                            tepat di atasnya.
+                        */}
+                        {course.hasAccess ? (
+                            <Button asChild className="mt-5 w-full">
+                                <Link href={myCourses()}>
+                                    {t('course.cta_continue')}
+                                </Link>
+                            </Button>
+                        ) : course.isPurchasable ? (
+                            <Form {...purchase.form(course.slug)}>
+                                {({ processing }) => (
+                                    <>
+                                        <Button
+                                            type="submit"
+                                            disabled={processing}
+                                            className="mt-5 w-full"
+                                        >
+                                            {t('course.cta_buy')}{' '}
+                                            {formatRupiah(course.price)}
+                                        </Button>
+                                        <p className="mt-2 text-center text-xs text-kita-navy-400">
+                                            {t('course.cta_buy_note')}
+                                        </p>
+                                    </>
+                                )}
+                            </Form>
+                        ) : (
+                            <>
+                                <Button asChild className="mt-5 w-full">
+                                    <Link href={register()}>
+                                        {t('course.cta')}
+                                    </Link>
+                                </Button>
+                                <p className="mt-2 text-center text-xs text-kita-navy-400">
+                                    {t('course.cta_note')}
+                                </p>
+                            </>
+                        )}
                     </aside>
                 </div>
             </div>

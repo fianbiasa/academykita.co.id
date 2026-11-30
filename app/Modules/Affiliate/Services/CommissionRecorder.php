@@ -17,6 +17,7 @@ use App\Modules\Billing\Models\Payment;
 use App\Modules\Catalog\Models\TrainingScheme;
 use App\Modules\Enrollment\Models\Enrollment;
 use App\Modules\Event\Models\EventRegistration;
+use App\Modules\Learning\Models\Course;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Log;
 
@@ -65,11 +66,17 @@ class CommissionRecorder
             return null;
         }
 
-        return $this->record(
-            $payable,
-            (string) $payment->total_amount,
-            $payable instanceof EventRegistration ? $payable->event : null,
-        );
+        /*
+         * Item yang dikomisikan: acara bagi tiket, dan kelasnya sendiri
+         * bagi pembelian kelas online — di sanalah tarif per item dicari.
+         */
+        $commissionable = match (true) {
+            $payable instanceof EventRegistration => $payable->event,
+            $payable instanceof Course => $payable,
+            default => null,
+        };
+
+        return $this->record($payable, (string) $payment->total_amount, $commissionable);
     }
 
     private function record(Model $referrable, ?string $baseAmount, ?Model $commissionable): ?AffiliateCommission

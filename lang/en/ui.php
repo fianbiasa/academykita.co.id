@@ -485,6 +485,9 @@ return [
         'benefit_progress' => 'Your learning progress is saved',
         'cta' => 'Register to Join',
         'cta_note' => 'The class opens automatically once your training registration is verified.',
+        'cta_continue' => 'Continue Learning',
+        'cta_buy' => 'Buy This Course —',
+        'cta_buy_note' => 'Access opens automatically once your payment clears.',
     ],
 
     'event' => [

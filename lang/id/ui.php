@@ -495,6 +495,9 @@ return [
         'benefit_progress' => 'Progres belajar tersimpan',
         'cta' => 'Daftar untuk Mengikuti',
         'cta_note' => 'Kelas terbuka otomatis setelah pendaftaran pelatihan Anda diverifikasi.',
+        'cta_continue' => 'Lanjutkan Belajar',
+        'cta_buy' => 'Beli Kelas —',
+        'cta_buy_note' => 'Kelas terbuka otomatis setelah pembayaran Anda lunas.',
     ],
 
     'event' => [

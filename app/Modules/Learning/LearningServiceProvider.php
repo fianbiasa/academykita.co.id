@@ -9,7 +9,9 @@
 
 namespace App\Modules\Learning;
 
+use App\Modules\Billing\Events\PaymentSucceeded;
 use App\Modules\Enrollment\Events\EnrollmentVerified;
+use App\Modules\Learning\Listeners\GrantCourseAccessOnPurchase;
 use App\Modules\Learning\Listeners\GrantCourseAccessOnVerification;
 use App\Modules\Learning\Models\Course;
 use App\Modules\Learning\Models\Lesson;
@@ -29,6 +31,13 @@ class LearningServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
 
         Event::listen(EnrollmentVerified::class, GrantCourseAccessOnVerification::class);
+
+        /*
+         * Kelas yang dibeli langsung tidak menyertai batch mana pun,
+         * sehingga aksesnya tidak lahir dari verifikasi pendaftaran.
+         * Pelunasan tagihannya yang membuka kelas.
+         */
+        Event::listen(PaymentSucceeded::class, GrantCourseAccessOnPurchase::class);
 
         Gate::policy(Course::class, CoursePolicy::class);
         Gate::policy(Lesson::class, LessonPolicy::class);

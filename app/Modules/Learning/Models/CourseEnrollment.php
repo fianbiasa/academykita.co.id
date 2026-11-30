@@ -24,9 +24,11 @@ use Illuminate\Support\Carbon;
 /**
  * Akses seorang peserta ke sebuah kelas online.
  *
- * Kolom payment_id sengaja belum punya relasi Eloquent: kelas berbayar
- * langsung baru dikerjakan nanti, dan menambahkan relasinya sekarang
- * memaksa Learning bergantung pada Billing tanpa ada yang memakainya.
+ * Kolom payment_id terisi hanya pada kelas yang dibeli langsung, dan
+ * sengaja tetap tanpa relasi Eloquent. Yang membutuhkannya adalah
+ * penelusuran staf ("akses ini dari tagihan mana"), bukan kode di modul
+ * ini — dan relasi yang tak terpakai hanya memperlebar permukaan
+ * ketergantungan Learning pada Billing.
  *
  * @property int $id
  * @property int $progress_percent

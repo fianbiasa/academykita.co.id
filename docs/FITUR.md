@@ -83,7 +83,7 @@ Informasi penyelenggaraan konkret: rentang tanggal, rincian sesi harian, lokasi 
 
 ### A7. Katalog Kelas Online `F3`
 
-Daftar `courses` yang dapat diakses, dibedakan antara kelas yang menyertai batch (`enrolled_only`), kelas yang bisa dibeli langsung (`purchasable`), dan kelas gratis. Pelajaran bertanda `is_preview` dapat dicoba tanpa mendaftar.
+Daftar `courses` yang dapat diakses, dibedakan antara kelas yang menyertai batch (`enrolled_only`), kelas yang bisa dibeli langsung (`purchasable`), dan kelas gratis. Kelas `purchasable` punya tombol beli sendiri di halamannya: tagihannya terbit lewat kontrak Billing yang sama dengan pendaftaran dan tiket acara, dan aksesnya dibuka otomatis setelah lunas — tidak perlu mengikuti batch. Pelajaran bertanda `is_preview` dapat dicoba tanpa mendaftar.
 
 ### A8. Seminar & Event `F5`
 

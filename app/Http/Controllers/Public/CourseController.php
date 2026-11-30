@@ -12,6 +12,7 @@ namespace App\Http\Controllers\Public;
 use App\Modules\Learning\Models\Course;
 use App\Modules\Learning\Models\CourseModule;
 use App\Modules\Learning\Models\Lesson;
+use App\Modules\Learning\Services\CourseAccess;
 use App\Modules\Platform\Support\PageMeta;
 use Illuminate\Http\Request;
 use Inertia\Response;
@@ -59,7 +60,7 @@ class CourseController
         ]);
     }
 
-    public function show(Course $course): Response
+    public function show(Request $request, Course $course): Response
     {
         abort_unless($course->is_published, 404);
 
@@ -96,6 +97,16 @@ class CourseController
                 'level' => $course->level->label(),
                 'accessType' => $course->access_type->label(),
                 'price' => $course->price,
+                /*
+                 * Dua penanda yang menentukan tombol apa yang ditampilkan.
+                 * Sebelum keduanya ada, halaman ini memajang harga kelas
+                 * yang dapat dibeli lalu menampilkan tombol "Daftar untuk
+                 * Mengikuti" yang mengirim orang mendaftar batch — tiga
+                 * kalimat yang saling bertentangan dalam satu kotak.
+                 */
+                'isPurchasable' => $course->access_type->requiresPayment()
+                    && (float) $course->price > 0,
+                'hasAccess' => app(CourseAccess::class)->canViewCourse($request->user(), $course),
                 'estimatedMinutes' => $course->estimated_minutes,
                 'requiresSequential' => $course->requires_sequential,
                 'scheme' => $course->scheme?->only(['name', 'slug']),
