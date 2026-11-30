@@ -55,7 +55,12 @@
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
         {{--
             Isi slot ini dipakai ketika SSR tidak aktif — yaitu keadaan kita,
-            karena SSR Inertia menuntut proses Node yang hidup terus.
+            karena SSR Inertia menuntut proses Node yang hidup terus dan
+            hosting bersama tidak menyediakannya.
+
+            Berlaku di pengembangan juga: `inertia.ssr.enabled` bernilai
+            false, supaya <head> yang dilihat saat mengembangkan adalah
+            <head> yang sama dengan yang dikirim produksi.
         --}}
         <x-inertia::head>
             @include('partials.seo')
