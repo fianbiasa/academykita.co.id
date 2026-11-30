@@ -14,6 +14,7 @@ use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -50,6 +51,56 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, PasskeyAuthenticatable, SoftDeletes, TwoFactorAuthenticatable;
+
+    /**
+     * Atribut turunan yang ikut setiap kali model ini diserialkan.
+     *
+     * `avatar` dibutuhkan di hampir setiap halaman area kerja — bilah
+     * samping, bilah atas, menu pengguna — dan prop `auth.user` memang
+     * sudah dikirim ke semuanya.
+     *
+     * @var list<string>
+     */
+    protected $appends = ['avatar'];
+
+    /**
+     * Alamat gambar profil.
+     *
+     * Berkas yang diunggah menang bila ada; selebihnya Gravatar.
+     *
+     * @return Attribute<string, never>
+     */
+    protected function avatar(): Attribute
+    {
+        return Attribute::get(fn (): string => $this->avatar_path === null
+            ? $this->gravatarUrl()
+            : '/storage/'.$this->avatar_path);
+    }
+
+    /**
+     * Gravatar berdasarkan alamat email.
+     *
+     * SHA-256, bukan MD5. Keduanya masih dilayani Gravatar — sudah
+     * diperiksa langsung ke layanannya — tetapi MD5 adalah fungsi hash
+     * yang sudah patah dan rutin ditandai pemindai keamanan; tidak ada
+     * alasan memakainya untuk hash baru.
+     *
+     * `d=404` disengaja. Gravatar membalas 404 bila alamatnya belum
+     * terdaftar, komponen Avatar menangkap kegagalan itu, lalu
+     * menampilkan inisial bermerek kita. Pilihan lain seperti `d=mp`
+     * akan mengembalikan siluet abu-abu generik dan inisial itu tidak
+     * akan pernah terlihat.
+     *
+     * Catatan privasi: hash alamat email ini tertanam di HTML dan
+     * diminta peramban pengguna langsung ke gravatar.com. Hash alamat
+     * email bukan anonim — alamat yang umum mudah dicocokkan kembali.
+     */
+    public function gravatarUrl(int $size = 160): string
+    {
+        $hash = hash('sha256', Str::lower(trim($this->email)));
+
+        return sprintf('https://www.gravatar.com/avatar/%s?s=%d&d=404', $hash, $size);
+    }
 
     /**
      * Membebaskan alamat email saat akun dihapus.
