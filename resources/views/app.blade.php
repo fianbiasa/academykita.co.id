@@ -5,6 +5,9 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="author" content="Jowtech">
         <link rel="author" href="/humans.txt">
+        <x-inertia::head>
+            @include('partials.seo')
+        </x-inertia::head>
 
         {{-- Dikembangkan oleh Jowtech — https://jowtech.my.id --}}
 
@@ -62,9 +65,6 @@
             false, supaya <head> yang dilihat saat mengembangkan adalah
             <head> yang sama dengan yang dikirim produksi.
         --}}
-        <x-inertia::head>
-            @include('partials.seo')
-        </x-inertia::head>
     </head>
     <body class="font-sans antialiased">
         <x-inertia::app />
