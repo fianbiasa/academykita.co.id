@@ -12,6 +12,7 @@ namespace App\Modules\Affiliate\Http\Controllers\Admin;
 use App\Modules\Affiliate\Enums\CommissionStatus;
 use App\Modules\Affiliate\Enums\PayoutStatus;
 use App\Modules\Affiliate\Models\AffiliatePayout;
+use App\Modules\Affiliate\Services\CommissionableLabel;
 use App\Modules\Platform\Contracts\MediaStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -65,7 +66,7 @@ class PayoutController
                      * detail, tidak di daftar: daftar pencairan sering
                      * dibuka sambil berbagi layar.
                      */
-                    'requestedAt' => $payout->requested_at?->toDateTimeString(),
+                    'requestedAt' => $payout->requested_at->toDateTimeString(),
                     'processedAt' => $payout->processed_at?->toDateTimeString(),
                     'proofPath' => $payout->proof_path,
                     'notes' => $payout->notes,
@@ -100,7 +101,7 @@ class PayoutController
                 'bankName' => $payout->bank_name,
                 'bankAccountNumber' => $payout->bank_account_number,
                 'bankAccountHolder' => $payout->bank_account_holder,
-                'requestedAt' => $payout->requested_at?->toDateTimeString(),
+                'requestedAt' => $payout->requested_at->toDateTimeString(),
                 'processedAt' => $payout->processed_at?->toDateTimeString(),
                 'proofPath' => $payout->proof_path,
                 'notes' => $payout->notes,
@@ -110,7 +111,7 @@ class PayoutController
                         'amount' => $commission->amount,
                         'baseAmount' => $commission->base_amount,
                         'rate' => $commission->rate,
-                        'item' => $commission->commissionable?->name,
+                        'item' => CommissionableLabel::for($commission->commissionable),
                     ])
                     ->all(),
             ],

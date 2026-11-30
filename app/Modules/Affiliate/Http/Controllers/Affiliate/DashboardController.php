@@ -14,6 +14,7 @@ use App\Modules\Affiliate\Models\Affiliate;
 use App\Modules\Affiliate\Models\AffiliateCommission;
 use App\Modules\Affiliate\Models\AffiliatePayout;
 use App\Modules\Affiliate\Services\AffiliateStatistics;
+use App\Modules\Affiliate\Services\CommissionableLabel;
 use App\Modules\Affiliate\Services\CommissionRateResolver;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -81,13 +82,13 @@ class DashboardController
                 ->paginate(15)
                 ->through(fn (AffiliateCommission $commission): array => [
                     'id' => $commission->id,
-                    'item' => $commission->commissionable?->name ?? 'Transaksi',
+                    'item' => CommissionableLabel::for($commission->commissionable) ?? 'Transaksi',
                     'baseAmount' => $commission->base_amount,
                     'rate' => $commission->rate,
                     'amount' => $commission->amount,
                     'status' => $commission->status->value,
                     'statusLabel' => $commission->status->label(),
-                    'maturesAt' => $commission->matures_at?->toDateString(),
+                    'maturesAt' => $commission->matures_at->toDateString(),
                     'cancelledReason' => $commission->cancelled_reason,
                     'createdAt' => $commission->created_at?->toDateString(),
                 ]),
@@ -103,7 +104,7 @@ class DashboardController
                     'netAmount' => $payout->net_amount,
                     'status' => $payout->status->value,
                     'statusLabel' => $payout->status->label(),
-                    'requestedAt' => $payout->requested_at?->toDateString(),
+                    'requestedAt' => $payout->requested_at->toDateString(),
                     'proofPath' => $payout->proof_path,
                 ])
                 ->all(),
