@@ -9,10 +9,10 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Modules\Platform\Jobs\SendKirimEmail;
 use App\Modules\Shared\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Queue;
 use Laravel\Fortify\Features;
 use Tests\TestCase;
 
@@ -27,6 +27,25 @@ class PasswordResetTest extends TestCase
         $this->skipUnlessFortifyHas(Features::resetPasswords());
     }
 
+    /**
+     * Mengambil token reset dari surat yang terantre.
+     *
+     * Dulu token itu dibaca dari notifikasi bawaan Laravel. Email reset
+     * kini berjalan lewat kirim.id, dan satu-satunya tempat tokennya
+     * muncul adalah tautan di dalam HTML suratnya — persis seperti yang
+     * diterima penggunanya.
+     */
+    private function tokenDariSuratTerantre(): string
+    {
+        $job = Queue::pushed(SendKirimEmail::class)->firstOrFail();
+
+        preg_match('#reset-password/([A-Za-z0-9]+)#', $job->html, $cocok);
+
+        $this->assertNotEmpty($cocok, 'Tautan reset tidak ditemukan di isi surat.');
+
+        return $cocok[1];
+    }
+
     public function test_reset_password_link_screen_can_be_rendered()
     {
         $response = $this->get(route('password.request'));
@@ -36,54 +55,46 @@ class PasswordResetTest extends TestCase
 
     public function test_reset_password_link_can_be_requested()
     {
-        Notification::fake();
+        Queue::fake();
 
         $user = User::factory()->create();
 
         $this->post(route('password.email'), ['email' => $user->email]);
 
-        Notification::assertSentTo($user, ResetPassword::class);
+        Queue::assertPushed(
+            SendKirimEmail::class,
+            fn (SendKirimEmail $job): bool => $job->to === $user->email,
+        );
     }
 
     public function test_reset_password_screen_can_be_rendered()
     {
-        Notification::fake();
+        Queue::fake();
 
         $user = User::factory()->create();
 
         $this->post(route('password.email'), ['email' => $user->email]);
 
-        Notification::assertSentTo($user, ResetPassword::class, function ($notification) {
-            $response = $this->get(route('password.reset', $notification->token));
-
-            $response->assertOk();
-
-            return true;
-        });
+        $this->get(route('password.reset', $this->tokenDariSuratTerantre()))
+            ->assertOk();
     }
 
     public function test_password_can_be_reset_with_valid_token()
     {
-        Notification::fake();
+        Queue::fake();
 
         $user = User::factory()->create();
 
         $this->post(route('password.email'), ['email' => $user->email]);
 
-        Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
-            $response = $this->post(route('password.update'), [
-                'token' => $notification->token,
-                'email' => $user->email,
-                'password' => 'password',
-                'password_confirmation' => 'password',
-            ]);
-
-            $response
-                ->assertSessionHasNoErrors()
-                ->assertRedirect(route('login'));
-
-            return true;
-        });
+        $this->post(route('password.update'), [
+            'token' => $this->tokenDariSuratTerantre(),
+            'email' => $user->email,
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('login'));
     }
 
     public function test_password_cannot_be_reset_with_invalid_token(): void

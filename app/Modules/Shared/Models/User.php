@@ -9,8 +9,10 @@
 
 namespace App\Modules\Shared\Models;
 
+use App\Modules\Platform\Contracts\OperationalMail;
 use App\Modules\Shared\Database\Factories\UserFactory;
 use App\Modules\Shared\Enums\UserRole;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -21,6 +23,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
@@ -213,5 +216,82 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function hasRole(UserRole ...$roles): bool
     {
         return in_array($this->role, $roles, true);
+    }
+
+    /*
+     * -------------------------------------------------------------------
+     * Email autentikasi
+     * -------------------------------------------------------------------
+     *
+     * Dua email ini dibangkitkan Laravel dan Fortify, dan secara bawaan
+     * dikirim lewat kanal `mail` — yaitu mailer di config/mail.php. Di
+     * produksi mailer itu bernilai `log`: suratnya ditulis ke
+     * storage/logs/laravel.log dan tidak pernah sampai ke siapa pun,
+     * tanpa satu pun galat yang terlihat.
+     *
+     * Seluruh email operasional KITA berjalan lewat kirim.id. Kedua email
+     * ini sekarang ikut ke sana, sehingga ia memakai tata letak bermerek
+     * yang sama, tercatat di log pengiriman yang sama, dan memotong kuota
+     * yang sama.
+     */
+
+    /**
+     * Tautan verifikasi alamat email setelah pendaftaran.
+     */
+    public function sendEmailVerificationNotification(): void
+    {
+        $menit = (int) config('auth.verification.expire', 60);
+
+        app(OperationalMail::class)->queue(
+            to: $this->email,
+            subject: 'Verifikasi alamat email Anda',
+            heading: 'Satu langkah lagi',
+            view: 'emails.verify-email',
+            data: [
+                'name' => $this->name,
+                'expiresInMinutes' => $menit,
+            ],
+            actionUrl: URL::temporarySignedRoute(
+                'verification.verify',
+                CarbonImmutable::now()->addMinutes($menit),
+                [
+                    'id' => $this->getKey(),
+                    'hash' => sha1((string) $this->getEmailForVerification()),
+                ],
+            ),
+            actionLabel: 'Verifikasi Email',
+            /*
+             * Kunci idempotensi memuat cap waktu permintaan, bukan hanya
+             * id pengguna: pengguna yang menekan "kirim ulang" memang
+             * berhak menerima surat kedua.
+             */
+            idempotencyKey: 'verify-email:'.$this->getKey().':'.CarbonImmutable::now()->timestamp,
+            purpose: 'verifikasi-email',
+            related: $this,
+        );
+    }
+
+    /**
+     * Tautan penyetelan ulang kata sandi.
+     */
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $menit = (int) config('auth.passwords.users.expire', 60);
+
+        app(OperationalMail::class)->queue(
+            to: $this->email,
+            subject: 'Setel ulang kata sandi Anda',
+            heading: 'Permintaan kata sandi baru',
+            view: 'emails.reset-password',
+            data: [
+                'name' => $this->name,
+                'expiresInMinutes' => $menit,
+            ],
+            actionUrl: route('password.reset', ['token' => $token, 'email' => $this->email]),
+            actionLabel: 'Setel Ulang Kata Sandi',
+            idempotencyKey: 'reset-password:'.sha1($token),
+            purpose: 'reset-kata-sandi',
+            related: $this,
+        );
     }
 }

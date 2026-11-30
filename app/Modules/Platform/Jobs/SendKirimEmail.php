@@ -42,17 +42,24 @@ class SendKirimEmail implements ShouldQueue
     public array $backoff = [30, 120, 300, 900];
 
     /**
+     * Seluruhnya `public readonly`, bukan `private`.
+     *
+     * Isinya memang tidak boleh berubah setelah job dibuat, tetapi harus
+     * dapat dibaca pengujian. Selama privat, tidak ada satu pun tes yang
+     * mampu memeriksa ISI surat yang dikirim — yang teruji hanya bahwa
+     * sebuah job terantre, bukan bahwa suratnya memuat tautan yang benar.
+     *
      * @param  array<string, scalar|null>  $metadata
      */
     public function __construct(
-        private readonly string $to,
-        private readonly string $subject,
-        private readonly string $html,
-        private readonly ?string $idempotencyKey = null,
-        private readonly array $metadata = [],
-        private readonly ?string $purpose = null,
-        private readonly ?string $relatedType = null,
-        private readonly ?int $relatedId = null,
+        public readonly string $to,
+        public readonly string $subject,
+        public readonly string $html,
+        public readonly ?string $idempotencyKey = null,
+        public readonly array $metadata = [],
+        public readonly ?string $purpose = null,
+        public readonly ?string $relatedType = null,
+        public readonly ?int $relatedId = null,
     ) {}
 
     public function handle(EmailSender $sender): void
