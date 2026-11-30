@@ -10,6 +10,7 @@
 namespace App\Modules\Affiliate\Http\Middleware;
 
 use App\Modules\Affiliate\Models\Affiliate;
+use App\Modules\Affiliate\Services\ClickRecorder;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Cookie;
@@ -47,6 +48,15 @@ class CaptureReferral
         if ($affiliate === null) {
             return $response;
         }
+
+        /*
+         * Kliknya dicatat SEBELUM cookie dipasang, dan tanpa melihat
+         * apakah cookie-nya sudah ada. Satu baris per pembukaan halaman
+         * yang membawa `?ref=` — itulah definisi "klik" yang dipahami
+         * afiliat, dan itu pula yang dapat dibandingkan dengan jumlah
+         * konversinya.
+         */
+        app(ClickRecorder::class)->record($affiliate, $request);
 
         $days = max(1, (int) (setting('affiliate.cookie_days') ?? 30));
 

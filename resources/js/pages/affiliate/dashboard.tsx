@@ -2,6 +2,10 @@ import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { DataTable, StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
+import {
+    Statistik,
+    type StatistikData,
+} from '@/components/affiliate/statistics';
 import { Pagination } from '@/components/public/pagination';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
@@ -41,6 +45,8 @@ interface Props {
         minimum: string;
         holdDays: string;
     };
+    /** Prop tertunda: menyusul pada permintaan kedua. */
+    statistics?: StatistikData;
     commissions: Paginated<Commission>;
     payouts: {
         reference: string;
@@ -57,6 +63,7 @@ interface Props {
 export default function AffiliateDashboard({
     affiliate,
     balance,
+    statistics,
     commissions,
     payouts: riwayat,
 }: Props) {
@@ -125,40 +132,24 @@ export default function AffiliateDashboard({
                     </div>
                 </section>
 
-                <div className="grid gap-4 sm:grid-cols-4">
-                    <div className="rounded-xl border p-4">
-                        <p className="text-xs text-muted-foreground">
-                            Masa tahan ({balance.holdDays} hari)
-                        </p>
-                        <p className="mt-1 text-lg font-semibold">
-                            {formatRupiah(balance.pending)}
-                        </p>
+                {/*
+                    Statistiknya prop tertunda. Kerangka berdenyut dipasang
+                    selama menunggu, bukan dibiarkan kosong — halaman yang
+                    melompat tingginya begitu angkanya tiba membuat orang
+                    kehilangan tempat bacanya.
+                */}
+                {statistics ? (
+                    <Statistik data={statistics} />
+                ) : (
+                    <div className="grid gap-4 sm:grid-cols-4">
+                        {[0, 1, 2, 3].map((i) => (
+                            <div
+                                key={i}
+                                className="h-24 animate-pulse rounded-xl border bg-muted"
+                            />
+                        ))}
                     </div>
-                    <div className="rounded-xl border border-kita-green-500 p-4">
-                        <p className="text-xs text-muted-foreground">
-                            Siap dicairkan
-                        </p>
-                        <p className="mt-1 text-lg font-semibold text-kita-green-700">
-                            {formatRupiah(balance.matured)}
-                        </p>
-                    </div>
-                    <div className="rounded-xl border p-4">
-                        <p className="text-xs text-muted-foreground">
-                            Sudah dibayar
-                        </p>
-                        <p className="mt-1 text-lg font-semibold">
-                            {formatRupiah(balance.paid)}
-                        </p>
-                    </div>
-                    <div className="rounded-xl border p-4">
-                        <p className="text-xs text-muted-foreground">
-                            Dibatalkan
-                        </p>
-                        <p className="mt-1 text-lg font-semibold">
-                            {formatRupiah(balance.cancelled)}
-                        </p>
-                    </div>
-                </div>
+                )}
 
                 <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-5">
                     <div>

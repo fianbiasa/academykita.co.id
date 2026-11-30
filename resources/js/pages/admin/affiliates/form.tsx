@@ -1,4 +1,8 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import {
+    Statistik,
+    type StatistikData,
+} from '@/components/affiliate/statistics';
 import { DataTable } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
 import {
@@ -30,6 +34,8 @@ interface Props {
     schemes: { value: number; label: string }[];
     rates: { id: number; commissionableId: number; rate: string }[];
     canSetRate: boolean;
+    /** Prop tertunda; null pada layar tambah afiliat. */
+    statistics?: StatistikData | null;
 }
 
 export default function AffiliateForm({
@@ -38,6 +44,7 @@ export default function AffiliateForm({
     schemes,
     rates,
     canSetRate,
+    statistics,
 }: Props) {
     const editing = affiliate !== null;
 
@@ -76,6 +83,26 @@ export default function AffiliateForm({
                             <code>?ref={affiliate.code}</code> ke alamat yang
                             ingin dibagikan.
                         </p>
+                    </section>
+                )}
+
+                {editing && (
+                    <section className="space-y-4">
+                        <h2 className="text-base font-semibold">
+                            Statistik 30 hari
+                        </h2>
+                        {statistics ? (
+                            <Statistik data={statistics} />
+                        ) : (
+                            <div className="grid gap-4 sm:grid-cols-4">
+                                {[0, 1, 2, 3].map((i) => (
+                                    <div
+                                        key={i}
+                                        className="h-24 animate-pulse rounded-xl border bg-muted"
+                                    />
+                                ))}
+                            </div>
+                        )}
                     </section>
                 )}
 

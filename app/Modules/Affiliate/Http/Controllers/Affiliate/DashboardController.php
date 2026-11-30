@@ -13,8 +13,10 @@ use App\Modules\Affiliate\Enums\CommissionStatus;
 use App\Modules\Affiliate\Models\Affiliate;
 use App\Modules\Affiliate\Models\AffiliateCommission;
 use App\Modules\Affiliate\Models\AffiliatePayout;
+use App\Modules\Affiliate\Services\AffiliateStatistics;
 use App\Modules\Affiliate\Services\CommissionRateResolver;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Inertia\Response;
 
 /**
@@ -27,7 +29,10 @@ use Inertia\Response;
  */
 class DashboardController
 {
-    public function __construct(private readonly CommissionRateResolver $rates) {}
+    public function __construct(
+        private readonly CommissionRateResolver $rates,
+        private readonly AffiliateStatistics $statistics,
+    ) {}
 
     public function __invoke(Request $request): Response
     {
@@ -61,6 +66,14 @@ class DashboardController
                 'minimum' => setting('affiliate.minimum_payout'),
                 'holdDays' => setting('affiliate.hold_days'),
             ],
+            /*
+             * Statistik ditunda: afiliat yang hanya ingin menyalin
+             * tautannya tidak perlu menunggu enam kueri agregat selesai.
+             * Angkanya menyusul pada permintaan kedua.
+             */
+            'statistics' => Inertia::defer(
+                fn (): array => $this->statistics->for($affiliate, (int) $request->integer('hari', 30)),
+            ),
             'commissions' => AffiliateCommission::query()
                 ->where('affiliate_id', $affiliate->id)
                 ->with('commissionable')

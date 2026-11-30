@@ -13,6 +13,7 @@ use App\Modules\Affiliate\Enums\AffiliateStatus;
 use App\Modules\Affiliate\Enums\CommissionStatus;
 use App\Modules\Affiliate\Models\Affiliate;
 use App\Modules\Affiliate\Models\AffiliateCommissionRate;
+use App\Modules\Affiliate\Services\AffiliateStatistics;
 use App\Modules\Catalog\Models\TrainingScheme;
 use App\Modules\Shared\Enums\UserRole;
 use App\Modules\Shared\Models\User;
@@ -23,6 +24,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Inertia\Inertia;
 use Inertia\Response;
 
 /**
@@ -95,6 +97,7 @@ class AffiliateController
             'schemes' => $this->schemeOptions(),
             'rates' => [],
             'canSetRate' => Gate::allows('setRate', Affiliate::class),
+            'statistics' => null,
         ]);
     }
 
@@ -193,6 +196,13 @@ class AffiliateController
                 ])
                 ->all(),
             'canSetRate' => Gate::allows('setRate', Affiliate::class),
+            /*
+             * Statistik ditunda: staf yang membuka layar ini untuk
+             * mengubah tarif tidak perlu menunggu enam kueri agregat.
+             */
+            'statistics' => Inertia::defer(
+                fn (): array => app(AffiliateStatistics::class)->for($affiliate),
+            ),
         ]);
     }
 

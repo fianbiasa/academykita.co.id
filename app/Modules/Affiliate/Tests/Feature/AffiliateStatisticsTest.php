@@ -1,0 +1,278 @@
+<?php
+
+/**
+ * academykita.co.id — PT Kompetensi Indonesia Training Academy (KITA)
+ *
+ * @copyright 2026 Jowtech (https://jowtech.my.id)
+ * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
+ */
+
+namespace App\Modules\Affiliate\Tests\Feature;
+
+use App\Modules\Affiliate\Models\Affiliate;
+use App\Modules\Affiliate\Models\AffiliateClick;
+use App\Modules\Affiliate\Models\AffiliateReferral;
+use App\Modules\Affiliate\Services\AffiliateStatistics;
+use App\Modules\Platform\Database\Seeders\SettingSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * Pencatatan klik dan angka statistik afiliat.
+ *
+ * ReferralAttributionTest menjaga cookie dan penetapan rujukan; yang
+ * belum dijaga adalah klik yang dicatat di sepanjang jalan itu.
+ *
+ * Dua hal dijaga paling ketat di sini. Pertama, klik dicatat tanpa
+ * menyimpan alamat IP maupun user agent apa adanya — keduanya data
+ * pribadi. Kedua, tingkat konversi dihitung terhadap PENGUNJUNG UNIK,
+ * bukan total klik: satu orang yang membuka tautan lima kali lalu
+ * mendaftar sekali adalah konversi 100%, dan afiliat yang membaca 20%
+ * akan mengira tautannya buruk.
+ */
+class AffiliateStatisticsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const PERAMBAN = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(SettingSeeder::class);
+    }
+
+    /**
+     * @param  array<string, string>  $headers
+     */
+    private function klik(Affiliate $affiliate, string $path = '/', array $headers = []): void
+    {
+        $this->withHeaders(array_merge(['User-Agent' => self::PERAMBAN], $headers))
+            ->get($path.'?ref='.$affiliate->code);
+    }
+
+    // --- Pencatatan -----------------------------------------------------
+
+    #[Test]
+    public function membuka_tautan_rujukan_mencatat_satu_klik(): void
+    {
+        $affiliate = Affiliate::factory()->create();
+
+        $this->klik($affiliate, '/pelatihan');
+
+        $click = AffiliateClick::sole();
+
+        $this->assertSame($affiliate->id, $click->affiliate_id);
+        $this->assertSame('pelatihan', $click->landing_path);
+        $this->assertSame('ponsel', $click->device);
+    }
+
+    #[Test]
+    public function tautan_tanpa_kode_tidak_mencatat_apa_pun(): void
+    {
+        Affiliate::factory()->create();
+
+        $this->withHeaders(['User-Agent' => self::PERAMBAN])->get('/pelatihan');
+
+        $this->assertDatabaseCount('affiliate_clicks', 0);
+    }
+
+    #[Test]
+    public function kode_asing_tidak_mencatat_klik(): void
+    {
+        $this->withHeaders(['User-Agent' => self::PERAMBAN])->get('/?ref=BUKANKODE');
+
+        $this->assertDatabaseCount('affiliate_clicks', 0);
+    }
+
+    /**
+     * Tanpa penyaring ini, kunjungan robot membengkakkan jumlah klik dan
+     * membuat tingkat konversi tampak jauh lebih buruk daripada
+     * kenyataannya.
+     */
+    #[Test]
+    public function kunjungan_perayap_tidak_dihitung(): void
+    {
+        $affiliate = Affiliate::factory()->create();
+
+        $this->klik($affiliate, '/', ['User-Agent' => 'Mozilla/5.0 (compatible; Googlebot/2.1)']);
+
+        $this->assertDatabaseCount('affiliate_clicks', 0);
+    }
+
+    /**
+     * Alamat IP dan user agent adalah data pribadi. Yang tersimpan hanya
+     * hash bergaram harian — cukup menghitung pengunjung unik hari itu,
+     * dan tidak dapat dipakai menelusuri seseorang.
+     */
+    #[Test]
+    public function ip_dan_user_agent_tidak_disimpan_apa_adanya(): void
+    {
+        $affiliate = Affiliate::factory()->create();
+
+        $this->klik($affiliate);
+
+        $click = AffiliateClick::sole();
+
+        foreach ($click->getAttributes() as $nilai) {
+            $this->assertStringNotContainsString('127.0.0.1', (string) $nilai);
+            $this->assertStringNotContainsString('Mozilla', (string) $nilai);
+            $this->assertStringNotContainsString('iPhone', (string) $nilai);
+        }
+
+        $this->assertSame(64, mb_strlen($click->visitor_hash));
+    }
+
+    #[Test]
+    public function asal_kedatangan_disederhanakan_dari_perujuk(): void
+    {
+        $affiliate = Affiliate::factory()->create();
+
+        $this->klik($affiliate, '/', ['referer' => 'https://l.instagram.com/?u=xyz&e=rahasia']);
+
+        $click = AffiliateClick::sole();
+
+        $this->assertSame('instagram', $click->source);
+        // Parameter milik situs lain tidak ikut tersimpan.
+        $this->assertStringNotContainsString('rahasia', $click->source);
+    }
+
+    #[Test]
+    public function tanpa_perujuk_dihitung_sebagai_langsung(): void
+    {
+        $affiliate = Affiliate::factory()->create();
+
+        $this->klik($affiliate);
+
+        $this->assertSame('langsung', AffiliateClick::sole()->source);
+    }
+
+    // --- Angka ----------------------------------------------------------
+
+    #[Test]
+    public function pengunjung_yang_sama_dihitung_sekali(): void
+    {
+        $affiliate = Affiliate::factory()->create();
+
+        $this->klik($affiliate);
+        $this->klik($affiliate);
+        $this->klik($affiliate);
+
+        $stats = app(AffiliateStatistics::class)->for($affiliate);
+
+        $this->assertSame(3, $stats['summary']['clicks']);
+        $this->assertSame(1, $stats['summary']['uniqueVisitors']);
+    }
+
+    /**
+     * Inti perhitungannya. Satu orang membuka tautan lima kali lalu
+     * mendaftar sekali: konversinya 100%, bukan 20%.
+     */
+    #[Test]
+    public function tingkat_konversi_dihitung_dari_pengunjung_unik(): void
+    {
+        $affiliate = Affiliate::factory()->create();
+
+        foreach (range(1, 5) as $ignored) {
+            $this->klik($affiliate);
+        }
+
+        AffiliateReferral::factory()->create(['affiliate_id' => $affiliate->id]);
+
+        $stats = app(AffiliateStatistics::class)->for($affiliate);
+
+        $this->assertSame(5, $stats['summary']['clicks']);
+        $this->assertSame(1, $stats['summary']['uniqueVisitors']);
+        $this->assertSame('100.0', $stats['summary']['conversionRate']);
+    }
+
+    #[Test]
+    public function tanpa_klik_tingkat_konversi_nol_bukan_galat(): void
+    {
+        $stats = app(AffiliateStatistics::class)->for(Affiliate::factory()->create());
+
+        $this->assertSame('0.0', $stats['summary']['conversionRate']);
+        $this->assertSame(0, $stats['summary']['clicks']);
+    }
+
+    /**
+     * Hari tanpa klik tetap muncul sebagai nol. Deret yang melompati hari
+     * kosong memampatkan sumbu waktunya dan membuat grafiknya berbohong.
+     */
+    #[Test]
+    public function deret_harian_memuat_hari_kosong(): void
+    {
+        $affiliate = Affiliate::factory()->create();
+
+        $stats = app(AffiliateStatistics::class)->for($affiliate, days: 7);
+
+        $this->assertCount(7, $stats['daily']);
+        $this->assertSame(0, $stats['daily'][0]['clicks']);
+        $this->assertSame(now()->toDateString(), $stats['daily'][6]['date']);
+    }
+
+    #[Test]
+    public function klik_di_luar_periode_tidak_ikut_dihitung(): void
+    {
+        $affiliate = Affiliate::factory()->create();
+
+        AffiliateClick::factory()->for($affiliate)->create(['created_at' => now()->subDays(40)]);
+        AffiliateClick::factory()->for($affiliate)->create(['created_at' => now()]);
+
+        $stats = app(AffiliateStatistics::class)->for($affiliate, days: 30);
+
+        $this->assertSame(1, $stats['summary']['clicks']);
+        // Angka sepanjang masa tetap menghitung keduanya.
+        $this->assertSame(2, $stats['summary']['clicksAllTime']);
+    }
+
+    #[Test]
+    public function rincian_asal_terurut_dari_terbanyak(): void
+    {
+        $affiliate = Affiliate::factory()->create();
+
+        AffiliateClick::factory()->for($affiliate)->count(3)->create(['source' => 'whatsapp']);
+        AffiliateClick::factory()->for($affiliate)->create(['source' => 'instagram']);
+
+        $sources = app(AffiliateStatistics::class)->for($affiliate)['sources'];
+
+        $this->assertSame('whatsapp', $sources[0]['name']);
+        $this->assertSame(3, $sources[0]['clicks']);
+        $this->assertSame('instagram', $sources[1]['name']);
+    }
+
+    #[Test]
+    public function klik_afiliat_lain_tidak_bocor_ke_statistik_ini(): void
+    {
+        $affiliate = Affiliate::factory()->create();
+        $lain = Affiliate::factory()->create();
+
+        AffiliateClick::factory()->for($lain)->count(5)->create();
+
+        $this->assertSame(0, app(AffiliateStatistics::class)->for($affiliate)['summary']['clicks']);
+    }
+
+    // --- Halaman --------------------------------------------------------
+
+    #[Test]
+    public function afiliat_menerima_statistik_pada_permintaan_tertunda(): void
+    {
+        $affiliate = Affiliate::factory()->create();
+
+        $this->klik($affiliate, '/pelatihan');
+
+        $this->actingAs($affiliate->user)
+            ->get(route('affiliate.dashboard'), [
+                'X-Inertia' => 'true',
+                'X-Inertia-Partial-Component' => 'affiliate/dashboard',
+                'X-Inertia-Partial-Data' => 'statistics',
+            ])
+            ->assertOk()
+            ->assertJsonPath('props.statistics.summary.clicks', 1)
+            ->assertJsonStructure([
+                'props' => ['statistics' => ['daily', 'sources', 'landingPages', 'devices', 'earnings']],
+            ]);
+    }
+}
