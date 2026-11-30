@@ -12,7 +12,7 @@ import {
     X,
 } from 'lucide-react';
 import { type PropsWithChildren, useState } from 'react';
-import { about, dashboard, faq, home } from '@/routes';
+import { about, dashboard, faq, home, search } from '@/routes';
 import { form as verifyForm } from '@/routes/certificates/verify';
 import { index as eventsIndex } from '@/routes/events';
 import { index as batchIndex } from '@/routes/batches';
@@ -163,8 +163,8 @@ export default function PublicLayout({ children }: PropsWithChildren) {
 
                     <div className="flex items-center gap-2">
                         <Link
-                            href={schemesIndex()}
-                            aria-label="Cari program pelatihan"
+                            href={search()}
+                            aria-label="Cari di situs KITA"
                             className="hidden rounded-full p-2 text-kita-navy-600 hover:bg-kita-navy-50 sm:block"
                         >
                             <Search className="size-4" />

@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     Award,
+    SearchIcon,
     ChartNoAxesCombined,
     ScrollText,
     CalendarCheck,
@@ -44,6 +45,7 @@ import {
 import { index as batchesIndex } from '@/routes/admin/batches';
 import { index as auditIndex } from '@/routes/admin/audit';
 import { summary as reportsSummary } from '@/routes/admin/reports';
+import { search as adminSearch } from '@/routes/admin';
 import { index as adminCertificatesIndex } from '@/routes/admin/certificates';
 import { index as adminEventsIndex } from '@/routes/admin/events';
 import { index as companiesIndex } from '@/routes/admin/companies';
@@ -88,7 +90,10 @@ import type { Auth } from '@/types/auth';
  */
 const staffNavGroups: NavGroup[] = [
     {
-        items: [{ title: 'Dashboard', href: dashboard(), icon: LayoutGrid }],
+        items: [
+            { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
+            { title: 'Pencarian', href: adminSearch(), icon: SearchIcon },
+        ],
     },
     {
         // Apa yang ditawarkan KITA, beserta jadwalnya.

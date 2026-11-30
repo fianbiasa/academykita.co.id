@@ -8,6 +8,7 @@
  */
 
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\SearchController as AdminSearchController;
 use App\Http\Controllers\Mentor\AssessmentController as MentorAssessmentController;
 use App\Http\Controllers\Mentor\BatchController as MentorBatchController;
 use App\Http\Controllers\Mentor\DashboardController as MentorDashboardController;
@@ -27,6 +28,7 @@ use App\Http\Controllers\Public\FeedController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\MentorController;
 use App\Http\Controllers\Public\PartnerController;
+use App\Http\Controllers\Public\SearchController as PublicSearchController;
 use App\Http\Controllers\Public\SitemapController;
 use App\Http\Controllers\Public\TrainingSchemeController;
 use App\Modules\Shared\Http\Controllers\DashboardRedirectController;
@@ -67,6 +69,15 @@ Route::get('pengajar', [MentorController::class, 'index'])->name('mentors.index'
 Route::get('pengajar/{mentor}', [MentorController::class, 'show'])->name('mentors.show');
 Route::get('mitra', PartnerController::class)->name('partners.index');
 Route::get('faq', FaqController::class)->name('faq');
+
+/*
+ * Pencarian publik. Batas lajunya longgar — ini fitur bantu, bukan
+ * permukaan tebak-tebakan seperti verifikasi sertifikat — tetapi tetap
+ * ada agar satu skrip tidak dapat menyapu katalog lewat kueri berulang.
+ */
+Route::get('cari', PublicSearchController::class)
+    ->middleware('throttle:60,1')
+    ->name('search');
 Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
 
 Route::get('pelatihan-perusahaan', [CorporateController::class, 'index'])->name('corporate.index');
@@ -137,6 +148,15 @@ Route::middleware(['auth', 'verified', 'signed'])
  * dan beban kerja tiap mentor. Dirakit dari empat modul sekaligus,
  * sehingga controllernya tinggal di composition root.
  */
+/*
+ * Pencarian area kerja. Terbuka untuk staf maupun Owner: ini jalan
+ * pintas ke halaman yang memang sudah boleh mereka buka, bukan pintu
+ * baru ke data lain.
+ */
+Route::middleware(['auth', 'verified', 'role:owner,staff'])
+    ->get('admin/cari', AdminSearchController::class)
+    ->name('admin.search');
+
 Route::middleware(['auth', 'verified', 'role:owner'])
     ->prefix('admin/laporan')
     ->name('admin.reports.')
