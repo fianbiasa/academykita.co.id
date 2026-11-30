@@ -59,9 +59,20 @@ export function BatchCalendar({
         ),
     ];
 
+    /*
+     * Pembaruan fungsional, bukan membaca `cursor` dari closure render.
+     * Dua klik yang masuk dalam satu batch React sama-sama membaca nilai
+     * lama, sehingga klik kedua menimpa yang pertama dan kalendernya maju
+     * satu bulan padahal ditekan dua kali.
+     */
     const shiftMonth = (offset: number) =>
         setCursor(
-            new Date(cursor.getFullYear(), cursor.getMonth() + offset, 1),
+            (previous) =>
+                new Date(
+                    previous.getFullYear(),
+                    previous.getMonth() + offset,
+                    1,
+                ),
         );
 
     const monthHasEntries = cells.some(
