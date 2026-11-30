@@ -28,7 +28,7 @@ interface Scheme {
     duration_days: number | null;
     duration_hours: number | null;
     delivery_modes: string[];
-    certification_body: string;
+    certification_body_id: number | null;
     certificate_validity_months: number | null;
     base_price: string | null;
     is_featured: boolean;
@@ -43,7 +43,7 @@ interface Scheme {
 interface Props {
     scheme: Scheme | null;
     fields: { id: number; name: string }[];
-    certificationBodies: Option[];
+    certificationBodies: { value: number; label: string }[];
     deliveryModes: Option[];
 }
 
@@ -267,16 +267,17 @@ export default function SchemeForm({
 
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <div className="grid gap-1.5">
-                                        <Label htmlFor="certification_body">
+                                        <Label htmlFor="certification_body_id">
                                             Lembaga sertifikasi
                                         </Label>
                                         <select
-                                            id="certification_body"
-                                            name="certification_body"
+                                            id="certification_body_id"
+                                            name="certification_body_id"
                                             defaultValue={
-                                                scheme?.certification_body ??
-                                                'bnsp'
+                                                scheme?.certification_body_id ??
+                                                certificationBodies[0]?.value
                                             }
+                                            required
                                             className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
                                         >
                                             {certificationBodies.map(
@@ -291,7 +292,9 @@ export default function SchemeForm({
                                             )}
                                         </select>
                                         <InputError
-                                            message={errors.certification_body}
+                                            message={
+                                                errors.certification_body_id
+                                            }
                                         />
                                     </div>
                                     <div className="grid gap-1.5">

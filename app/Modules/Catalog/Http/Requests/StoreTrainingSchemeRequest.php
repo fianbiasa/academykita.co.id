@@ -9,7 +9,6 @@
 
 namespace App\Modules\Catalog\Http\Requests;
 
-use App\Modules\Catalog\Enums\CertificationBody;
 use App\Modules\Catalog\Enums\DeliveryMode;
 use App\Modules\Catalog\Models\TrainingScheme;
 use App\Modules\Platform\Concerns\SanitisesHtml;
@@ -65,7 +64,7 @@ class StoreTrainingSchemeRequest extends FormRequest
             'duration_hours' => ['nullable', 'integer', 'min:1', 'max:2000'],
             'delivery_modes' => ['nullable', 'array'],
             'delivery_modes.*' => [new Enum(DeliveryMode::class)],
-            'certification_body' => ['required', new Enum(CertificationBody::class)],
+            'certification_body_id' => ['required', 'integer', 'exists:certification_bodies,id'],
             'certificate_validity_months' => ['nullable', 'integer', 'min:1', 'max:600'],
             'base_price' => ['nullable', 'numeric', 'min:0', 'max:999999999'],
             'is_featured' => ['boolean'],
@@ -88,7 +87,7 @@ class StoreTrainingSchemeRequest extends FormRequest
             'code' => 'kode skema',
             'name' => 'nama skema',
             'slug' => 'slug',
-            'certification_body' => 'lembaga sertifikasi',
+            'certification_body_id' => 'lembaga sertifikasi',
             'base_price' => 'harga acuan',
             'thumbnail' => 'gambar sampul',
             'brochure' => 'brosur',

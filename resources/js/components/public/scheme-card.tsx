@@ -54,16 +54,18 @@ export function SchemeCard({ scheme }: { scheme: SchemeCardData }) {
                 )}
 
                 <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-kita-navy-500">
-                    <div className="flex items-center gap-1.5">
-                        <ShieldCheck
-                            className="size-3.5 text-kita-green-600"
-                            aria-hidden
-                        />
-                        <dt className="sr-only">
-                            {t('common.certification_body')}
-                        </dt>
-                        <dd>{scheme.certificationBody}</dd>
-                    </div>
+                    {scheme.certificationBody && (
+                        <div className="flex items-center gap-1.5">
+                            <ShieldCheck
+                                className="size-3.5 text-kita-green-600"
+                                aria-hidden
+                            />
+                            <dt className="sr-only">
+                                {t('common.certification_body')}
+                            </dt>
+                            <dd>{scheme.certificationBody}</dd>
+                        </div>
+                    )}
                     {scheme.durationDays && (
                         <div className="flex items-center gap-1.5">
                             <Clock

@@ -22,6 +22,12 @@ interface Filters {
 interface Props {
     schemes: Paginated<SchemeCardData>;
     fields: { name: string; slug: string }[];
+    /**
+     * Datang dari basis data, bukan daftar tetap di berkas ini. Lembaga
+     * sertifikasi dikelola staf lewat panel admin, jadi yang baru harus
+     * langsung muncul di penyaring tanpa menunggu rilis.
+     */
+    bodies: { value: string; label: string }[];
     filters: Filters;
 }
 
@@ -30,7 +36,12 @@ interface Props {
  * tingkat modul: labelnya datang dari kamus, dan konstanta modul hanya
  * dihitung sekali — ia akan membeku di bahasa halaman pertama.
  */
-export default function SchemeIndex({ schemes, fields, filters }: Props) {
+export default function SchemeIndex({
+    schemes,
+    fields,
+    bodies,
+    filters,
+}: Props) {
     const { t } = useTranslation();
     const [search, setSearch] = useState(filters.cari ?? '');
 
@@ -39,14 +50,6 @@ export default function SchemeIndex({ schemes, fields, filters }: Props) {
         { value: 'offline', label: t('enums.delivery_mode.offline') },
         { value: 'online', label: t('enums.delivery_mode.online') },
         { value: 'hybrid', label: t('enums.delivery_mode.hybrid') },
-    ];
-
-    const bodies = [
-        { value: '', label: t('schemes.all_bodies') },
-        { value: 'bnsp', label: t('enums.certification_body.bnsp') },
-        { value: 'kemnaker', label: t('enums.certification_body.kemnaker') },
-        { value: 'migas', label: t('enums.certification_body.migas') },
-        { value: 'internal', label: t('enums.certification_body.internal') },
     ];
 
     const sorts = [
@@ -128,7 +131,10 @@ export default function SchemeIndex({ schemes, fields, filters }: Props) {
                         label={t('schemes.filter_body')}
                         value={filters.lembaga ?? ''}
                         onChange={(value) => applyFilter('lembaga', value)}
-                        options={bodies}
+                        options={[
+                            { value: '', label: t('schemes.all_bodies') },
+                            ...bodies,
+                        ]}
                     />
 
                     <FilterSelect

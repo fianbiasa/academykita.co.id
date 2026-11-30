@@ -130,7 +130,7 @@ class HomeController
             'summary' => $scheme->localizedSummary(),
             'thumbnailPath' => $scheme->thumbnail_path,
             'durationDays' => $scheme->duration_days,
-            'certificationBody' => $scheme->certification_body->label(),
+            'certificationBody' => $scheme->certificationBody?->localizedName(),
             'basePrice' => $scheme->base_price,
             'field' => $scheme->field === null ? null : [
                 'name' => $scheme->field->localizedName(),

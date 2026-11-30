@@ -10,6 +10,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Concerns\CountsBatchSeats;
+use App\Modules\Catalog\Models\CertificationBody;
 use App\Modules\Catalog\Models\TrainingField;
 use App\Modules\Catalog\Models\TrainingScheme;
 use App\Modules\Content\Models\Faq;
@@ -29,7 +30,7 @@ class TrainingSchemeController
         $filters = $request->validate([
             'bidang' => ['nullable', 'string', 'max:160'],
             'metode' => ['nullable', 'in:offline,online,hybrid'],
-            'lembaga' => ['nullable', 'in:bnsp,kemnaker,migas,internal'],
+            'lembaga' => ['nullable', 'string', 'max:60'],
             'cari' => ['nullable', 'string', 'max:100'],
             'urut' => ['nullable', 'in:nama,harga,terbaru'],
         ]);
@@ -47,13 +48,16 @@ class TrainingSchemeController
             ->pluck('total', 'training_scheme_id');
 
         $schemes = TrainingScheme::published()
-            ->with('field:id,name,name_en,slug')
+            ->with(['field:id,name,name_en,slug', 'certificationBody:id,name,name_en,slug'])
             ->when($filters['bidang'] ?? null, fn ($q, $slug) => $q->whereHas(
                 'field',
                 fn ($f) => $f->where('slug', $slug),
             ))
             ->when($filters['metode'] ?? null, fn ($q, $mode) => $q->whereJsonContains('delivery_modes', $mode))
-            ->when($filters['lembaga'] ?? null, fn ($q, $body) => $q->where('certification_body', $body))
+            ->when($filters['lembaga'] ?? null, fn ($q, $slug) => $q->whereHas(
+                'certificationBody',
+                fn ($b) => $b->where('slug', $slug),
+            ))
             ->when($filters['cari'] ?? null, fn ($q, $term) => $q->where(
                 fn ($w) => $w->where('name', 'like', cari_like($term))
                     ->orWhere('name_en', 'like', cari_like($term))
@@ -78,7 +82,7 @@ class TrainingSchemeController
                 'summary' => $scheme->localizedSummary(),
                 'thumbnailPath' => $scheme->thumbnail_path,
                 'durationDays' => $scheme->duration_days,
-                'certificationBody' => $scheme->certification_body->label(),
+                'certificationBody' => $scheme->certificationBody?->localizedName(),
                 'basePrice' => $scheme->base_price,
                 'openBatchesCount' => $openBatchCounts[$scheme->id] ?? 0,
                 'field' => $this->fieldPayload($scheme->field),
@@ -95,6 +99,21 @@ class TrainingSchemeController
                 ->get(['name', 'name_en', 'slug'])
                 ->map(fn (TrainingField $field): array => $this->fieldPayload($field))
                 ->all(),
+            /*
+             * Pilihan penyaring datang dari basis data, bukan daftar keras
+             * di komponennya. Lembaga yang ditambahkan staf lewat panel
+             * admin harus langsung dapat dipakai menyaring — kalau tidak,
+             * skemanya terbit tetapi tidak pernah muncul di penyaring.
+             */
+            'bodies' => CertificationBody::query()
+                ->orderBy('sort_order')
+                ->orderBy('name')
+                ->get(['name', 'name_en', 'slug'])
+                ->map(fn (CertificationBody $body): array => [
+                    'value' => $body->slug,
+                    'label' => $body->localizedName(),
+                ])
+                ->all(),
             'filters' => $filters,
         ]);
     }
@@ -103,7 +122,7 @@ class TrainingSchemeController
     {
         abort_unless($scheme->is_published, 404);
 
-        $scheme->load(['field:id,name,name_en,slug', 'units']);
+        $scheme->load(['field:id,name,name_en,slug', 'certificationBody:id,name,name_en,slug', 'units']);
 
         return inertia('public/schemes/show', [
             'seo' => PageMeta::make(
@@ -121,7 +140,7 @@ class TrainingSchemeController
                         'name' => setting('company.legal_name'),
                         'url' => route('home'),
                     ],
-                    'educationalCredentialAwarded' => $scheme->certification_body->label(),
+                    'educationalCredentialAwarded' => $scheme->certificationBody?->localizedName(),
                     ...($scheme->base_price === null ? [] : [
                         'offers' => [
                             '@type' => 'Offer',
@@ -148,7 +167,7 @@ class TrainingSchemeController
                 'facilities' => $scheme->facilities ?? [],
                 'durationDays' => $scheme->duration_days,
                 'durationHours' => $scheme->duration_hours,
-                'certificationBody' => $scheme->certification_body->label(),
+                'certificationBody' => $scheme->certificationBody?->localizedName(),
                 'certificateValidityMonths' => $scheme->certificate_validity_months,
                 'basePrice' => $scheme->base_price,
                 'thumbnailPath' => $scheme->thumbnail_path,

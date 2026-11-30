@@ -10,6 +10,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Modules\Catalog\Database\Seeders\TrainingCatalogSeeder;
+use App\Modules\Catalog\Models\CertificationBody;
 use App\Modules\Catalog\Models\TrainingScheme;
 use App\Modules\Content\Models\ContactMessage;
 use App\Modules\Corporate\Models\CorporateInquiry;
@@ -102,7 +103,7 @@ class AdminAccessTest extends TestCase
                 'code' => 'UJI01',
                 'name' => 'Pelatihan Uji',
                 'slug' => 'pelatihan-uji',
-                'certification_body' => 'bnsp',
+                'certification_body_id' => CertificationBody::query()->value('id'),
             ])
             ->assertSessionHasNoErrors()
             ->assertRedirect('/admin/skema');
@@ -121,7 +122,7 @@ class AdminAccessTest extends TestCase
                 'code' => $existing->code,
                 'name' => 'Duplikat',
                 'slug' => 'duplikat',
-                'certification_body' => 'bnsp',
+                'certification_body_id' => CertificationBody::query()->value('id'),
             ])
             ->assertSessionHasErrors('code');
     }

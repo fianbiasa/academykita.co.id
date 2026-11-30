@@ -11,7 +11,6 @@ namespace App\Modules\Catalog\Models;
 
 use App\Modules\Catalog\Concerns\HasLocalizedText;
 use App\Modules\Catalog\Database\Factories\TrainingSchemeFactory;
-use App\Modules\Catalog\Enums\CertificationBody;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -28,14 +27,14 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $code
  * @property string $name
  * @property string $slug
- * @property CertificationBody $certification_body
+ * @property-read CertificationBody|null $certificationBody
  * @property array<int, string>|null $requirements
  * @property bool $is_published
  */
 #[Fillable([
     'training_field_id', 'code', 'name', 'name_en', 'slug', 'summary', 'summary_en',
     'description', 'target_audience', 'requirements', 'learning_outcomes', 'facilities',
-    'duration_days', 'duration_hours', 'delivery_modes', 'certification_body',
+    'duration_days', 'duration_hours', 'delivery_modes', 'certification_body_id',
     'certificate_validity_months', 'base_price', 'thumbnail_path', 'brochure_path',
     'is_featured', 'is_published', 'sort_order', 'meta_title', 'meta_description',
 ])]
@@ -54,7 +53,6 @@ class TrainingScheme extends Model
             'learning_outcomes' => 'array',
             'facilities' => 'array',
             'delivery_modes' => 'array',
-            'certification_body' => CertificationBody::class,
             'base_price' => 'decimal:2',
             'is_featured' => 'boolean',
             'is_published' => 'boolean',
@@ -67,6 +65,14 @@ class TrainingScheme extends Model
     public function field(): BelongsTo
     {
         return $this->belongsTo(TrainingField::class, 'training_field_id');
+    }
+
+    /**
+     * @return BelongsTo<CertificationBody, $this>
+     */
+    public function certificationBody(): BelongsTo
+    {
+        return $this->belongsTo(CertificationBody::class);
     }
 
     /**

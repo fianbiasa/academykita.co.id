@@ -45,7 +45,7 @@ interface Props {
             name: string;
             slug: string;
             summary: string | null;
-            certificationBody: string;
+            certificationBody: string | null;
             fieldName: string | null;
         };
         sessions: Session[];
@@ -84,9 +84,12 @@ export default function BatchShow({ batch }: Props) {
                         {batch.scheme.name}
                     </h1>
                     <p className="mt-2 text-sm text-kita-navy-300">
-                        {batch.scheme.certificationBody}
-                        {batch.scheme.fieldName &&
-                            ` · ${batch.scheme.fieldName}`}
+                        {[
+                            batch.scheme.certificationBody,
+                            batch.scheme.fieldName,
+                        ]
+                            .filter(Boolean)
+                            .join(' · ')}
                     </p>
 
                     <span className="mt-4 inline-block rounded-full bg-white/10 px-3 py-1 text-xs text-white">

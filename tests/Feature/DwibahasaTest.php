@@ -10,7 +10,6 @@
 namespace Tests\Feature;
 
 use App\Http\Middleware\SetLocale;
-use App\Modules\Catalog\Enums\CertificationBody;
 use App\Modules\Catalog\Enums\DeliveryMode;
 use App\Modules\Catalog\Models\TrainingField;
 use App\Modules\Catalog\Models\TrainingScheme;
@@ -308,7 +307,6 @@ class DwibahasaTest extends TestCase
      * @var array<class-string<\BackedEnum>, string>
      */
     private const ENUM_GROUPS = [
-        CertificationBody::class => 'certification_body',
         DeliveryMode::class => 'delivery_mode',
         BatchStatus::class => 'batch_status',
         CourseLevel::class => 'course_level',

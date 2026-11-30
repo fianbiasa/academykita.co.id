@@ -237,12 +237,6 @@ return [
      * tertinggal saat sebuah case ditambahkan.
      */
     'enums' => [
-        'certification_body' => [
-            'bnsp' => 'BNSP',
-            'kemnaker' => 'Kemnaker RI',
-            'migas' => 'Kementerian ESDM (Migas)',
-            'internal' => 'Sertifikat KITA',
-        ],
         'delivery_mode' => [
             'offline' => 'Tatap Muka',
             'online' => 'Daring',

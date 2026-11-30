@@ -28,7 +28,7 @@ interface Scheme {
     facilities: string[];
     durationDays: number | null;
     durationHours: number | null;
-    certificationBody: string;
+    certificationBody: string | null;
     certificateValidityMonths: number | null;
     basePrice: string | null;
     brochurePath: string | null;
@@ -108,18 +108,20 @@ export default function SchemeShow({
                     )}
 
                     <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4 text-sm">
-                        <div>
-                            <dt className="text-xs text-kita-navy-300">
-                                {t('common.certification_body')}
-                            </dt>
-                            <dd className="mt-1 flex items-center gap-1.5 font-medium text-white">
-                                <ShieldCheck
-                                    className="size-4 text-kita-green-500"
-                                    aria-hidden
-                                />
-                                {scheme.certificationBody}
-                            </dd>
-                        </div>
+                        {scheme.certificationBody && (
+                            <div>
+                                <dt className="text-xs text-kita-navy-300">
+                                    {t('common.certification_body')}
+                                </dt>
+                                <dd className="mt-1 flex items-center gap-1.5 font-medium text-white">
+                                    <ShieldCheck
+                                        className="size-4 text-kita-green-500"
+                                        aria-hidden
+                                    />
+                                    {scheme.certificationBody}
+                                </dd>
+                            </div>
+                        )}
                         {scheme.durationDays && (
                             <div>
                                 <dt className="text-xs text-kita-navy-300">

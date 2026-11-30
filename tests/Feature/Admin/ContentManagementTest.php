@@ -222,7 +222,7 @@ class ContentManagementTest extends TestCase
                 'code' => $scheme->code,
                 'name' => $scheme->name,
                 'slug' => $scheme->slug,
-                'certification_body' => $scheme->certification_body->value,
+                'certification_body_id' => $scheme->certification_body_id,
                 'thumbnail' => UploadedFile::fake()->image('foto asli saya.jpg', 800, 450),
             ])
             ->assertSessionHasNoErrors();
@@ -248,7 +248,7 @@ class ContentManagementTest extends TestCase
                 'code' => $scheme->code,
                 'name' => $scheme->name,
                 'slug' => $scheme->slug,
-                'certification_body' => $scheme->certification_body->value,
+                'certification_body_id' => $scheme->certification_body_id,
                 'thumbnail' => UploadedFile::fake()->create('skrip.php', 10, 'application/x-php'),
             ])
             ->assertSessionHasErrors('thumbnail');

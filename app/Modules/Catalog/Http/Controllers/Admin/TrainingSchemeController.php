@@ -9,9 +9,9 @@
 
 namespace App\Modules\Catalog\Http\Controllers\Admin;
 
-use App\Modules\Catalog\Enums\CertificationBody;
 use App\Modules\Catalog\Enums\DeliveryMode;
 use App\Modules\Catalog\Http\Requests\StoreTrainingSchemeRequest;
+use App\Modules\Catalog\Models\CertificationBody;
 use App\Modules\Catalog\Models\TrainingField;
 use App\Modules\Catalog\Models\TrainingScheme;
 use App\Modules\Platform\Contracts\MediaStorage;
@@ -27,7 +27,7 @@ class TrainingSchemeController
     {
         return inertia('admin/schemes/index', [
             'schemes' => TrainingScheme::query()
-                ->with('field:id,name')
+                ->with(['field:id,name', 'certificationBody:id,name,name_en'])
                 ->when($request->string('cari')->toString(), fn ($q, $term) => $q->where(
                     fn ($w) => $w->where('name', 'like', cari_like($term))->orWhere('code', 'like', cari_like($term)),
                 ))
@@ -41,7 +41,7 @@ class TrainingSchemeController
                     'name' => $scheme->name,
                     'slug' => $scheme->slug,
                     'fieldName' => $scheme->field?->name,
-                    'certificationBody' => $scheme->certification_body->label(),
+                    'certificationBody' => $scheme->certificationBody?->localizedName(),
                     'basePrice' => $scheme->base_price,
                     'isPublished' => $scheme->is_published,
                     'isFeatured' => $scheme->is_featured,
@@ -81,7 +81,7 @@ class TrainingSchemeController
                 'duration_days' => $scheme->duration_days,
                 'duration_hours' => $scheme->duration_hours,
                 'delivery_modes' => $scheme->delivery_modes ?? [],
-                'certification_body' => $scheme->certification_body->value,
+                'certification_body_id' => $scheme->certification_body_id,
                 'certificate_validity_months' => $scheme->certificate_validity_months,
                 'base_price' => $scheme->base_price,
                 'is_featured' => $scheme->is_featured,
@@ -145,10 +145,13 @@ class TrainingSchemeController
     {
         return [
             'fields' => TrainingField::orderBy('sort_order')->get(['id', 'name'])->all(),
-            'certificationBodies' => collect(CertificationBody::cases())
+            'certificationBodies' => CertificationBody::query()
+                ->orderBy('sort_order')
+                ->orderBy('name')
+                ->get(['id', 'name'])
                 ->map(fn (CertificationBody $body): array => [
-                    'value' => $body->value,
-                    'label' => $body->label(),
+                    'value' => $body->id,
+                    'label' => $body->name,
                 ])->all(),
             'deliveryModes' => collect(DeliveryMode::cases())
                 ->map(fn (DeliveryMode $mode): array => [

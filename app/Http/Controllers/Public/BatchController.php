@@ -162,7 +162,7 @@ class BatchController
                     'name' => $batch->scheme->localizedName(),
                     'slug' => $batch->scheme->slug,
                     'summary' => $batch->scheme->localizedSummary(),
-                    'certificationBody' => $batch->scheme->certification_body->label(),
+                    'certificationBody' => $batch->scheme->certificationBody?->localizedName(),
                     'fieldName' => $batch->scheme->field?->localizedName(),
                 ],
                 'sessions' => $batch->sessions->map(fn (BatchSession $session): array => [

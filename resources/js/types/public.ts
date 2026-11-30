@@ -25,7 +25,7 @@ export interface SchemeCard {
     summary: string | null;
     thumbnailPath: string | null;
     durationDays: number | null;
-    certificationBody: string;
+    certificationBody: string | null;
     basePrice: string | null;
     openBatchesCount?: number;
     field: { name: string; slug: string } | null;

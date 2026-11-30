@@ -227,12 +227,6 @@ return [
          * Indonesia. Keterangannya ditambahkan, namanya tidak diterjemahkan —
          * itulah nama yang tercetak di sertifikatnya.
          */
-        'certification_body' => [
-            'bnsp' => 'BNSP (National Certification Agency)',
-            'kemnaker' => 'Kemnaker RI (Ministry of Manpower)',
-            'migas' => 'Ministry of Energy (Oil & Gas)',
-            'internal' => 'KITA Certificate',
-        ],
         'delivery_mode' => [
             'offline' => 'In Person',
             'online' => 'Online',

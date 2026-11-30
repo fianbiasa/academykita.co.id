@@ -4,6 +4,7 @@ import {
     SearchIcon,
     ChartNoAxesCombined,
     ScrollText,
+    Stamp,
     CalendarCheck,
     BadgeCheck,
     Building2,
@@ -52,6 +53,7 @@ import { index as companiesIndex } from '@/routes/admin/companies';
 import { index as adminDocumentsIndex } from '@/routes/admin/documents';
 import { index as adminEnrollmentsIndex } from '@/routes/admin/enrollments';
 import { index as faqsIndex } from '@/routes/admin/faqs';
+import { index as certificationBodiesIndex } from '@/routes/admin/certification-bodies';
 import { index as fieldsIndex } from '@/routes/admin/fields';
 import { index as inquiriesIndex } from '@/routes/admin/inquiries';
 import { index as messagesIndex } from '@/routes/admin/messages';
@@ -104,6 +106,11 @@ const staffNavGroups: NavGroup[] = [
                 title: 'Skema Pelatihan',
                 href: schemesIndex(),
                 icon: GraduationCap,
+            },
+            {
+                title: 'Lembaga Sertifikasi',
+                href: certificationBodiesIndex(),
+                icon: Stamp,
             },
             {
                 title: 'Batch & Jadwal',
