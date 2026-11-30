@@ -66,6 +66,73 @@ class PublicPagesTest extends TestCase
             ->assertInertia(fn ($page) => $page->component($component));
     }
 
+    /**
+     * Prop tertunda beranda benar-benar dapat dirakit.
+     *
+     * `halaman_publik_dapat_diakses_tamu` hanya meminta respons pertama,
+     * dan di sanalah prop `Inertia::defer` justru BELUM dijalankan.
+     * Seluruh isi beranda — skema unggulan, jadwal terdekat, testimoni,
+     * mitra, artikel — hidup di balik permintaan kedua yang tidak pernah
+     * diuji. Satu relasi yang lupa di-eager-load lolos sampai produksi
+     * karena itu.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function deferredHomeProps(): array
+    {
+        return [
+            'skema unggulan' => ['featuredSchemes'],
+            'jadwal terdekat' => ['upcomingBatches'],
+            'testimoni' => ['testimonials'],
+            'mitra' => ['partners'],
+            'artikel terbaru' => ['latestPosts'],
+            'bidang pelatihan' => ['fields'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('deferredHomeProps')]
+    public function prop_tertunda_beranda_dapat_dirakit(string $prop): void
+    {
+        /*
+         * Diperiksa lewat JSON-nya, bukan assertInertia: pembantu itu
+         * menolak respons permintaan parsial, padahal justru respons
+         * itulah yang membawa prop tertundanya.
+         */
+        $this->get('/', [
+            'X-Inertia' => 'true',
+            'X-Inertia-Partial-Component' => 'public/home',
+            'X-Inertia-Partial-Data' => $prop,
+        ])
+            ->assertOk()
+            ->assertJsonPath('component', 'public/home')
+            ->assertJsonStructure(['props' => [$prop]]);
+    }
+
+    /**
+     * Halaman detail jadwal mengirim lembaga sertifikasi skemanya.
+     *
+     * Bukan penjaga eager load — relasi ini dimuat sendiri oleh autoload
+     * relasi Laravel pada jalur `$batch->load(...)`, dan dibuktikan
+     * berjalan tanpa eager load eksplisit. Yang dijaga di sini adalah
+     * kontrak halamannya: keterangan penerbit sertifikat harus sampai ke
+     * peramban, bukan hilang diam-diam ketika payload-nya diubah.
+     */
+    #[Test]
+    public function detail_jadwal_memuat_lembaga_sertifikasi_skemanya(): void
+    {
+        $batch = Batch::query()
+            ->whereNull('company_id')
+            ->whereHas('scheme')
+            ->firstOrFail();
+
+        $this->get("/jadwal/{$batch->code}")
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->has('batch.scheme.certificationBody'),
+            );
+    }
+
     #[Test]
     public function detail_skema_menampilkan_data_resmi(): void
     {

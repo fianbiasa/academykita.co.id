@@ -74,7 +74,7 @@ class HomeController
             ),
             'featuredSchemes' => Inertia::defer(fn () => TrainingScheme::published()
                 ->featured()
-                ->with('field:id,name,slug')
+                ->with(['field:id,name,slug', 'certificationBody:id,name,name_en'])
                 ->orderBy('sort_order')
                 ->limit(6)
                 ->get()

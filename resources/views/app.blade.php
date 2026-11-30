@@ -5,6 +5,19 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="author" content="Jowtech">
         <link rel="author" href="/humans.txt">
+        {{--
+            Isi slot ini dipakai ketika SSR tidak aktif — yaitu keadaan kita,
+            karena SSR Inertia menuntut proses Node yang hidup terus dan
+            hosting bersama tidak menyediakannya.
+
+            Berlaku di pengembangan juga: `inertia.ssr.enabled` bernilai
+            false, supaya <head> yang dilihat saat mengembangkan adalah
+            <head> yang sama dengan yang dikirim produksi.
+
+            Diletakkan di awal <head> agar judul dan meta deskripsi berada
+            sebelum tag skrip: perayap yang berhenti membaca di tengah
+            <head> tetap mendapat keduanya.
+        --}}
         <x-inertia::head>
             @include('partials.seo')
         </x-inertia::head>
@@ -56,15 +69,6 @@
 
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
-        {{--
-            Isi slot ini dipakai ketika SSR tidak aktif — yaitu keadaan kita,
-            karena SSR Inertia menuntut proses Node yang hidup terus dan
-            hosting bersama tidak menyediakannya.
-
-            Berlaku di pengembangan juga: `inertia.ssr.enabled` bernilai
-            false, supaya <head> yang dilihat saat mengembangkan adalah
-            <head> yang sama dengan yang dikirim produksi.
-        --}}
     </head>
     <body class="font-sans antialiased">
         <x-inertia::app />
