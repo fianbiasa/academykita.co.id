@@ -102,6 +102,78 @@ class PembersihHtmlTest extends TestCase
     }
 
     /**
+     * Alamat relatif harus lolos.
+     *
+     * Symfony membuang atribut beralamat relatif kecuali diminta
+     * sebaliknya, dan ia membuangnya diam-diam: tautan ke halaman sendiri
+     * dan gambar yang baru saja diunggah kehilangan alamatnya pada saat
+     * disimpan, tanpa satu pun pesan galat.
+     */
+    #[Test]
+    public function tautan_dan_gambar_beralamat_relatif_dipertahankan(): void
+    {
+        $this->assertStringContainsString(
+            'href="/pelatihan"',
+            (string) $this->bersih('<a href="/pelatihan">Lihat pelatihan</a>'),
+        );
+
+        $this->assertStringContainsString(
+            'href="#syarat"',
+            (string) $this->bersih('<a href="#syarat">Syarat</a>'),
+        );
+
+        $this->assertStringContainsString(
+            'src="/storage/editor/foto.png"',
+            (string) $this->bersih('<img src="/storage/editor/foto.png" alt="Foto">'),
+        );
+    }
+
+    /**
+     * Mengizinkan alamat relatif tidak boleh membuka kembali skema
+     * berbahaya: `javascript:` adalah alamat berskema, bukan alamat
+     * relatif, dan tetap harus diperiksa.
+     */
+    #[Test]
+    public function gambar_berskema_javascript_dibuang(): void
+    {
+        $this->assertStringNotContainsString(
+            'javascript:',
+            (string) $this->bersih('<img src="javascript:alert(1)" alt="x">'),
+        );
+    }
+
+    /**
+     * Gambar ditempelkan lewat unggahan, bukan ditanam sebagai base64.
+     * Satu tangkapan layar 2 MB menjadi ~2,7 juta huruf di dalam satu
+     * baris basis data bila `data:` dibiarkan lolos.
+     */
+    #[Test]
+    public function gambar_base64_dibuang(): void
+    {
+        $this->assertStringNotContainsString(
+            'data:',
+            (string) $this->bersih('<img src="data:image/png;base64,iVBORw0KGgo=" alt="x">'),
+        );
+    }
+
+    /**
+     * Atribut gambar yang dipakai halaman publik harus bertahan: tanpa
+     * width dan height, gambar yang dimuat malas menggeser teks di
+     * bawahnya begitu selesai dimuat.
+     */
+    #[Test]
+    public function atribut_ukuran_dan_pemuatan_malas_dipertahankan(): void
+    {
+        $hasil = (string) $this->bersih(
+            '<img loading="lazy" src="/storage/editor/a.png" alt="Peserta" width="1200" height="675">',
+        );
+
+        foreach (['loading="lazy"', 'alt="Peserta"', 'width="1200"', 'height="675"'] as $potongan) {
+            $this->assertStringContainsString($potongan, $hasil);
+        }
+    }
+
+    /**
      * Pagar yang sebenarnya: lewat permintaan HTTP nyata, bukan hanya
      * memanggil servisnya langsung. Yang diuji adalah bahwa TIDAK ADA
      * jalan dari formulir ke basis data yang melewati pembersih.

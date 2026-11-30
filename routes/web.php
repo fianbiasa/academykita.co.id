@@ -7,6 +7,7 @@
  * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
  */
 
+use App\Http\Controllers\Admin\EditorImageController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SearchController as AdminSearchController;
 use App\Http\Controllers\LocaleController;
@@ -165,6 +166,17 @@ Route::middleware(['auth', 'verified', 'signed'])
 Route::middleware(['auth', 'verified', 'role:owner,staff'])
     ->get('admin/cari', AdminSearchController::class)
     ->name('admin.search');
+
+/*
+ * Unggahan gambar dari dalam editor kaya. Dipakai enam formulir dari
+ * modul berbeda, jadi route-nya di sini dan bukan di salah satu modul.
+ * Haknya disamakan dengan formulir yang memanggilnya: hanya Owner dan
+ * Staf yang boleh menulis kolom HTML, jadi hanya mereka yang boleh
+ * menitipkan berkas ke disk publik.
+ */
+Route::middleware(['auth', 'verified', 'role:owner,staff', 'throttle:30,1'])
+    ->post('admin/editor/gambar', EditorImageController::class)
+    ->name('admin.editor.image');
 
 Route::middleware(['auth', 'verified', 'role:owner'])
     ->prefix('admin/laporan')

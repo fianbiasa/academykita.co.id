@@ -1,6 +1,7 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { ImageHint } from '@/components/admin/image-hint';
 import { RichTextField } from '@/components/admin/rich-text-field';
 import { Flash } from '@/components/admin/flash';
 import {
@@ -422,6 +423,12 @@ export default function EventForm({
                                         name="cover"
                                         type="file"
                                         accept="image/jpeg,image/png,image/webp"
+                                    />
+                                    <ImageHint
+                                        lebar={1200}
+                                        tinggi={675}
+                                        maksMb={3}
+                                        catatan="Gambar ini juga dipakai sebagai pratinjau saat tautan acaranya dibagikan di WhatsApp dan media sosial."
                                     />
                                     <InputError message={errors.cover} />
                                 </div>

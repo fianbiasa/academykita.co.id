@@ -1,4 +1,5 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import { ImageHint } from '@/components/admin/image-hint';
 import { RichTextField } from '@/components/admin/rich-text-field';
 import { Flash } from '@/components/admin/flash';
 import {
@@ -234,6 +235,11 @@ export default function CourseForm({
                                         name="thumbnail"
                                         type="file"
                                         accept="image/*"
+                                    />
+                                    <ImageHint
+                                        lebar={1200}
+                                        tinggi={675}
+                                        maksMb={2}
                                     />
                                     <InputError message={errors.thumbnail} />
                                 </div>

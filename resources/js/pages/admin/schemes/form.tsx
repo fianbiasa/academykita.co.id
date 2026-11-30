@@ -1,4 +1,5 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import { ImageHint } from '@/components/admin/image-hint';
 import { RichTextField } from '@/components/admin/rich-text-field';
 import { Flash } from '@/components/admin/flash';
 import { CheckboxField } from '@/components/admin/resource-field';
@@ -368,9 +369,11 @@ export default function SchemeForm({
                                             type="file"
                                             accept="image/jpeg,image/png,image/webp"
                                         />
-                                        <p className="text-xs text-muted-foreground">
-                                            JPG, PNG, atau WebP. Maksimal 3 MB.
-                                        </p>
+                                        <ImageHint
+                                            lebar={1200}
+                                            tinggi={675}
+                                            maksMb={3}
+                                        />
                                         <InputError
                                             message={errors.thumbnail}
                                         />

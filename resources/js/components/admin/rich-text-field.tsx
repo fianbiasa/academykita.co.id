@@ -1,9 +1,13 @@
+import { useHttp } from '@inertiajs/react';
+import Image from '@tiptap/extension-image';
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import {
     Bold,
+    Captions,
     Heading2,
     Heading3,
+    ImagePlus,
     Italic,
     Link as LinkIcon,
     List,
@@ -13,9 +17,10 @@ import {
     Strikethrough,
     Undo2,
 } from 'lucide-react';
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import InputError from '@/components/input-error';
 import { Label } from '@/components/ui/label';
+import { image as unggahGambar } from '@/routes/admin/editor';
 
 /**
  * Editor kaya untuk kolom yang isinya dirender sebagai HTML.
@@ -49,6 +54,26 @@ export function RichTextField({
     defaultValue?: string | null;
     className?: string;
 }) {
+    const pemilihBerkas = useRef<HTMLInputElement>(null);
+
+    /*
+        Unggahan berjalan sebagai permintaan HTTP biasa, bukan kunjungan
+        Inertia: jawabannya JSON berisi alamat berkas, dan halamannya tidak
+        boleh berpindah di tengah penyuntingan.
+    */
+    const http = useHttp<
+        { gambar: File | null },
+        { url: string; width: number | null; height: number | null }
+    >({ gambar: null });
+    const { setData, post, processing, errors: galatUnggah } = http;
+
+    /*
+        Dipegang lewat ref karena dipanggil juga dari handlePaste dan
+        handleDrop milik ProseMirror, yang menerima penutupnya saat editor
+        dibuat — bukan saat render terakhir.
+    */
+    const unggahRef = useRef<(berkas: File) => void>(() => {});
+
     const editor = useEditor({
         extensions: [
             StarterKit.configure({
@@ -58,6 +83,17 @@ export function RichTextField({
                     autolink: true,
                     protocols: ['http', 'https', 'mailto'],
                 },
+            }),
+            /*
+                `allowBase64` sengaja dibiarkan mati. Tanpa itu, menempel
+                tangkapan layar menanamkan berkasnya sebagai teks base64 di
+                dalam kolom HTML — satu gambar 2 MB menjadi ~2,7 juta huruf
+                di dalam satu baris basis data. Berkas yang ditempel
+                diunggah lewat handlePaste di bawah, persis seperti yang
+                dipilih dari tombol.
+            */
+            Image.configure({
+                HTMLAttributes: { loading: 'lazy' },
             }),
         ],
         content: defaultValue ?? '',
@@ -76,6 +112,13 @@ export function RichTextField({
                 'aria-required': required ? 'true' : 'false',
                 class: 'prose prose-sm max-w-none min-h-56 px-3 py-2 focus:outline-none',
             },
+            handlePaste: (_tampilan, peristiwa) =>
+                tanganiBerkas(peristiwa.clipboardData?.files, unggahRef),
+            handleDrop: (_tampilan, peristiwa) =>
+                tanganiBerkas(
+                    (peristiwa as DragEvent).dataTransfer?.files,
+                    unggahRef,
+                ),
         },
         // Dirender di klien saja; SSR tidak aktif di aplikasi ini.
         immediatelyRender: false,
@@ -104,6 +147,8 @@ export function RichTextField({
             daftarNomor: ed?.isActive('orderedList') ?? false,
             kutipan: ed?.isActive('blockquote') ?? false,
             tautan: ed?.isActive('link') ?? false,
+            gambar: ed?.isActive('image') ?? false,
+            teksAlternatif: (ed?.getAttributes('image').alt as string) ?? '',
         }),
     });
 
@@ -133,6 +178,73 @@ export function RichTextField({
             .extendMarkRange('link')
             .setLink({ href: url })
             .run();
+    }, [editor]);
+
+    const sisipkanGambar = useCallback(
+        (berkas: File) => {
+            setData('gambar', berkas);
+
+            void post(unggahGambar.url(), {
+                onSuccess: (jawaban) => {
+                    /*
+                        Disisipkan dengan alt kosong, tanpa menanyakan apa
+                        pun. Jendela prompt yang muncul sendiri satu detik
+                        setelah menempel gambar akan mengagetkan — dan bila
+                        beberapa gambar ditempel sekaligus, prompt-nya
+                        mengantre. Teks alternatifnya diisi lewat tombol
+                        tersendiri yang menyala begitu gambarnya dipilih,
+                        sehingga juga dapat diperbaiki belakangan.
+                    */
+                    editor
+                        ?.chain()
+                        .focus()
+                        .setImage({
+                            src: jawaban.url,
+                            alt: '',
+                            ...(jawaban.width && jawaban.height
+                                ? {
+                                      width: jawaban.width,
+                                      height: jawaban.height,
+                                  }
+                                : {}),
+                        })
+                        .run();
+                },
+            });
+        },
+        [editor, post, setData],
+    );
+
+    /*
+        Disalin lewat efek, bukan ditulis saat render: menulis ke ref di
+        tengah render adalah efek samping yang tidak dijamin React. Tempel
+        dan seret-lepas selalu terjadi setelah render pertama selesai, jadi
+        penutup terbarunya sudah terpasang saat dipanggil.
+    */
+    useEffect(() => {
+        unggahRef.current = sisipkanGambar;
+    }, [sisipkanGambar]);
+
+    const pilihGambar = useCallback(() => {
+        pemilihBerkas.current?.click();
+    }, []);
+
+    const ubahTeksAlternatif = useCallback(() => {
+        if (!editor) {
+            return;
+        }
+
+        const sekarang = (editor.getAttributes('image').alt as string) ?? '';
+        const teks = window.prompt(
+            'Teks alternatif: jelaskan isi gambarnya untuk pembaca layar dan mesin pencari. Kosongkan bila gambarnya hanya hiasan.',
+            sekarang,
+        );
+
+        if (teks === null) {
+            return;
+        }
+
+        editor.chain().focus().updateAttributes('image', { alt: teks }).run();
     }, [editor]);
 
     if (!editor || !cuplikan) {
@@ -247,6 +359,36 @@ export function RichTextField({
                     >
                         <LinkIcon className="size-4" aria-hidden />
                     </Tombol>
+                    <Tombol
+                        label={
+                            processing
+                                ? 'Mengunggah gambar…'
+                                : 'Sisipkan gambar'
+                        }
+                        onClick={pilihGambar}
+                    >
+                        <ImagePlus
+                            className={
+                                processing ? 'size-4 animate-pulse' : 'size-4'
+                            }
+                            aria-hidden
+                        />
+                    </Tombol>
+                    {/*
+                        Hanya muncul ketika sebuah gambar sedang dipilih.
+                        Tombol mati yang selalu terlihat hanya menambah
+                        barang di bilah alat tanpa memberi tahu kapan ia
+                        berguna.
+                    */}
+                    {cuplikan.gambar && (
+                        <Tombol
+                            aktif={cuplikan.teksAlternatif !== ''}
+                            label="Teks alternatif gambar"
+                            onClick={ubahTeksAlternatif}
+                        >
+                            <Captions className="size-4" aria-hidden />
+                        </Tombol>
+                    )}
 
                     <span className="mx-1 w-px bg-border" aria-hidden />
 
@@ -268,6 +410,30 @@ export function RichTextField({
             </div>
 
             {/*
+                Pemilih berkas dipicu oleh tombol di bilah alat. Tidak
+                memakai `name` apa pun: berkasnya dikirim sendiri lewat
+                permintaan unggah, dan bila diberi nama ia akan ikut
+                terkirim pada formulir penampungnya.
+            */}
+            <input
+                ref={pemilihBerkas}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+                onChange={(peristiwa) => {
+                    const berkas = peristiwa.target.files?.[0];
+
+                    if (berkas) {
+                        sisipkanGambar(berkas);
+                    }
+
+                    // Dikosongkan agar memilih berkas yang sama dua kali
+                    // tetap memicu onChange.
+                    peristiwa.target.value = '';
+                }}
+            />
+
+            {/*
                 Nilai dikirim lewat input tersembunyi. Kolom tersembunyi
                 dikecualikan dari validasi bawaan peramban, jadi `required`
                 tidak dipasang di sini — kolom wajib ditolak oleh aturan
@@ -281,8 +447,33 @@ export function RichTextField({
             />
 
             <InputError message={error} />
+            <InputError message={galatUnggah.gambar} />
         </div>
     );
+}
+
+/**
+ * Mengambil alih tempel dan seret-lepas ketika isinya berupa gambar.
+ *
+ * Mengembalikan true berarti ProseMirror tidak menangani peristiwanya
+ * sendiri — itulah yang mencegah berkasnya tertanam sebagai base64.
+ * Teks dan markup yang ditempel tetap ditangani ProseMirror seperti biasa.
+ */
+function tanganiBerkas(
+    berkasBerkas: FileList | null | undefined,
+    unggahRef: { current: (berkas: File) => void },
+): boolean {
+    const gambar = Array.from(berkasBerkas ?? []).filter((berkas) =>
+        berkas.type.startsWith('image/'),
+    );
+
+    if (gambar.length === 0) {
+        return false;
+    }
+
+    gambar.forEach((berkas) => unggahRef.current(berkas));
+
+    return true;
 }
 
 function Tombol({

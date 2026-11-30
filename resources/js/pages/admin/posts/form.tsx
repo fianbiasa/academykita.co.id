@@ -1,4 +1,5 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import { ImageHint } from '@/components/admin/image-hint';
 import { RichTextField } from '@/components/admin/rich-text-field';
 import { Flash } from '@/components/admin/flash';
 import { CheckboxField } from '@/components/admin/resource-field';
@@ -220,9 +221,12 @@ export default function PostForm({
                                         type="file"
                                         accept="image/jpeg,image/png,image/webp"
                                     />
-                                    <p className="text-xs text-muted-foreground">
-                                        JPG, PNG, atau WebP. Maksimal 3 MB.
-                                    </p>
+                                    <ImageHint
+                                        lebar={1200}
+                                        tinggi={630}
+                                        maksMb={3}
+                                        catatan="Gambar ini juga dipakai sebagai pratinjau saat tautan artikelnya dibagikan di WhatsApp dan media sosial."
+                                    />
                                     <InputError message={errors.cover} />
                                 </div>
 

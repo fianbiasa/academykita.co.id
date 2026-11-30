@@ -57,7 +57,7 @@ class AllowlistHtmlSanitizer implements Contract
         'hr' => [],
         'a' => ['href', 'title', 'target', 'rel'],
         'table' => [], 'thead' => [], 'tbody' => [], 'tr' => [], 'th' => [], 'td' => [],
-        'img' => ['src', 'alt', 'width', 'height'],
+        'img' => ['src', 'alt', 'width', 'height', 'loading'],
     ];
 
     public function clean(?string $html): ?string
@@ -84,7 +84,25 @@ class AllowlistHtmlSanitizer implements Contract
              * pada href tetap lolos meskipun seluruh tag <script> dibuang.
              */
             ->allowLinkSchemes(['https', 'http', 'mailto'])
-            ->allowMediaSchemes(['https', 'http', 'data'])
+            /*
+             * Tanpa `data`. Sejak editor kaya mengunggah gambarnya ke disk
+             * publik, tidak ada lagi alasan sah untuk menanamkan berkas
+             * sebagai base64 di dalam kolom HTML — satu tangkapan layar
+             * 2 MB akan menjadi ~2,7 juta huruf dalam satu baris basis
+             * data. Ekstensi Image di sisi klien pun menolak base64.
+             */
+            ->allowMediaSchemes(['https', 'http'])
+            /*
+             * URL relatif diizinkan. Tanpa keduanya, Symfony membuang
+             * atributnya diam-diam: tautan ke halaman sendiri ("/pelatihan"),
+             * jangkar dalam halaman ("#syarat"), dan — sejak editor kaya
+             * dapat mengunggah gambar — seluruh <img src="/storage/...">
+             * kehilangan alamatnya saat disimpan. Ini tidak membuka
+             * `javascript:` kembali: alamat berskema tetap diperiksa
+             * terhadap daftar skema di atas.
+             */
+            ->allowRelativeLinks()
+            ->allowRelativeMedias()
             // Tautan keluar tidak boleh membawa serta tab aslinya.
             ->forceAttribute('a', 'rel', 'noopener noreferrer');
 
