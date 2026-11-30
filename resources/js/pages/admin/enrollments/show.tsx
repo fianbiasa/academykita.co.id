@@ -20,7 +20,12 @@ import {
     surface,
     text,
 } from '@/lib/theme';
-import { cancel, index, verify } from '@/routes/admin/enrollments';
+import {
+    cancel,
+    exportMethod,
+    index,
+    verify,
+} from '@/routes/admin/enrollments';
 import { index as documentsIndex } from '@/routes/admin/documents';
 
 interface Document {
@@ -64,6 +69,7 @@ interface Props {
             jobTitle: string | null;
         };
         batch: {
+            id: number;
             code: string;
             schemeName: string;
             startDate: string;
@@ -416,7 +422,7 @@ export default function EnrollmentAdminShow({ enrollment }: Props) {
                             )}
 
                             <a
-                                href={`/admin/batch/${enrollment.batch.code}/peserta.csv`}
+                                href={exportMethod(enrollment.batch.id).url}
                                 className="mt-3 flex items-center justify-center gap-2 rounded-md border px-4 py-2 text-sm hover:border-foreground/25"
                             >
                                 <Download className="size-4" aria-hidden />

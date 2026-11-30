@@ -630,14 +630,14 @@ Route diimpor sebagai fungsi TypeScript bertipe, bukan string. Wayfinder menghas
 
 ```tsx
 // ✅ PAKAI INI — bentuk named route, datar, tidak terpengaruh kedalaman modul
-import { show } from "@/routes/schemes";
+import { show } from '@/routes/schemes';
 
 <Link href={show(scheme.slug)}>Lihat detail</Link>;
 ```
 
 ```tsx
 // ❌ HINDARI — bentuk action, mengikuti namespace modul
-import { show } from "@/actions/App/Modules/Catalog/Http/Controllers/TrainingSchemeController";
+import { show } from '@/actions/App/Modules/Catalog/Http/Controllers/TrainingSchemeController';
 ```
 
 Bentuk action mencerminkan namespace PHP, sehingga memindahkan controller antar modul akan merusak setiap impor yang menyebutnya. Bentuk named route hanya bergantung pada nama route, yang stabil. **Sudah diverifikasi langsung pada proyek ini** — lihat §3.

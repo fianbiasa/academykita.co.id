@@ -16,7 +16,11 @@ import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { layout, surface, text, type Tone } from '@/lib/theme';
 import { announcement, edit, index, registrants } from '@/routes/admin/events';
-import { cancel, download, resend } from '@/routes/admin/events/registrants';
+import {
+    cancel,
+    exportMethod,
+    resend,
+} from '@/routes/admin/events/registrants';
 import type { Paginated } from '@/types/public';
 
 const REGISTRATION_TONE: Record<string, Tone> = {
@@ -118,7 +122,7 @@ export default function EventRegistrants({
                             Pengumuman
                         </Button>
                         <a
-                            href={download(event.id).url}
+                            href={exportMethod(event.id).url}
                             className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
                         >
                             <Download className="size-4" aria-hidden />

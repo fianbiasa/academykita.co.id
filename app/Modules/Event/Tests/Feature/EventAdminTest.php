@@ -178,7 +178,7 @@ class EventAdminTest extends TestCase
         ]);
 
         $response = $this->actingAs($this->staff())
-            ->get(route('admin.events.registrants.download', $event))
+            ->get(route('admin.events.registrants.export', $event))
             ->assertOk();
 
         $csv = $response->streamedContent();

@@ -32,13 +32,8 @@ Route::middleware(['web', 'auth', 'verified', 'role:owner,staff'])
 
         Route::get('acara/{event:id}/pendaftar', [RegistrantController::class, 'index'])
             ->name('events.registrants');
-        /*
-         * Dinamai 'download', bukan 'export': Wayfinder menurunkan nama
-         * fungsi TypeScript dari nama route, dan `export` adalah kata
-         * kunci JavaScript yang tidak dapat diimpor sebagai nama biasa.
-         */
         Route::get('acara/{event:id}/pendaftar/ekspor', [RegistrantController::class, 'export'])
-            ->name('events.registrants.download');
+            ->name('events.registrants.export');
         Route::post('acara/{event:id}/pengumuman', [AnnouncementController::class, 'store'])
             ->name('events.announcement');
 

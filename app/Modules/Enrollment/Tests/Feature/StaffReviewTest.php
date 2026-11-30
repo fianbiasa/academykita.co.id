@@ -337,4 +337,34 @@ class StaffReviewTest extends TestCase
             ->assertOk()
             ->assertDontSee($path);
     }
+
+    /**
+     * Halaman detail pendaftaran punya tombol "Ekspor peserta batch".
+     * Route-nya terikat pada id batch, sementara halamannya sempat
+     * menyusun URL sendiri dari KODE batch — tombolnya selalu 404 dan
+     * tidak ada yang menyadarinya, karena URL yang ditulis tangan tidak
+     * ikut rusak saat route berubah.
+     */
+    #[Test]
+    public function halaman_detail_mengirim_id_batch_untuk_tautan_ekspor(): void
+    {
+        $enrollment = Enrollment::factory()->create();
+
+        $this->actingAs(User::factory()->staff()->create())
+            ->get(route('admin.enrollments.show', $enrollment))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('enrollment.batch.id', $enrollment->batch_id));
+    }
+
+    #[Test]
+    public function ekspor_peserta_batch_dapat_diunduh_staf(): void
+    {
+        $enrollment = Enrollment::factory()->create();
+
+        $this->actingAs(User::factory()->staff()->create())
+            ->get(route('admin.enrollments.export', $enrollment->batch_id))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
+    }
 }

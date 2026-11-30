@@ -125,6 +125,7 @@ class EnrollmentController
                     'jobTitle' => $profile?->job_title,
                 ],
                 'batch' => [
+                    'id' => $enrollment->batch->id,
                     'code' => $enrollment->batch->code,
                     'schemeName' => $enrollment->batch->scheme->name,
                     'startDate' => $enrollment->batch->start_date->toDateString(),
