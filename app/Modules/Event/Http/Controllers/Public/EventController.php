@@ -12,6 +12,7 @@ namespace App\Modules\Event\Http\Controllers\Public;
 use App\Modules\Event\Enums\EventType;
 use App\Modules\Event\Models\Event;
 use App\Modules\Platform\Support\PageMeta;
+use App\Modules\Shared\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Response;
 
@@ -50,7 +51,7 @@ class EventController
         ]);
     }
 
-    public function show(Event $event): Response
+    public function show(Request $request, Event $event): Response
     {
         abort_unless($event->status->isPublic(), 404);
 
@@ -70,7 +71,39 @@ class EventController
             ),
             'event' => $this->detail($event),
             'canRegister' => $event->acceptsRegistration(),
+            'pendaftar' => $this->prefilled($request->user()),
         ]);
+    }
+
+    /**
+     * Isian awal formulir pendaftaran bagi yang sudah masuk.
+     *
+     * Hanya nilai awal, bukan nilai terkunci: seseorang boleh
+     * mendaftarkan dirinya dengan email kantor yang berbeda dari email
+     * akunnya, dan jabatannya pada hari itu boleh berbeda dari yang
+     * tertulis di profil. Yang disimpan tetap apa yang dikirim formulir.
+     *
+     * Jabatan diambil dari profil peserta lebih dulu — itu yang diisi
+     * dan diperbarui sendiri oleh yang bersangkutan — dan kolom pada
+     * akun hanya menjadi cadangan, sebab yang mengisinya adalah staf.
+     *
+     * @return array{name: string, email: string, phone: string, company_name: string, job_title: string}|null
+     */
+    private function prefilled(?User $user): ?array
+    {
+        if ($user === null) {
+            return null;
+        }
+
+        $profile = $user->participantProfile;
+
+        return [
+            'name' => $user->name,
+            'email' => $user->email,
+            'phone' => $user->phone ?? '',
+            'company_name' => $profile->company_name ?? '',
+            'job_title' => $profile->job_title ?? $user->job_title ?? '',
+        ];
     }
 
     /**

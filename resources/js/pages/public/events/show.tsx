@@ -36,12 +36,38 @@ interface EventDetail {
     speakers: Speaker[];
 }
 
+/**
+ * Membiarkan peramban menawarkan isian yang sudah dikenalnya. Tamu yang
+ * belum punya akun pun tidak perlu mengetik ulang.
+ */
+const AUTOCOMPLETE: Record<string, string> = {
+    name: 'name',
+    email: 'email',
+    phone: 'tel',
+    company_name: 'organization',
+    job_title: 'organization-title',
+};
+
+/**
+ * Isian awal formulir pendaftaran, dikirim server hanya bagi yang sudah
+ * masuk. Null untuk tamu.
+ */
+interface Pendaftar {
+    name: string;
+    email: string;
+    phone: string;
+    company_name: string;
+    job_title: string;
+}
+
 export default function EventShow({
     event,
     canRegister,
+    pendaftar,
 }: {
     event: EventDetail;
     canRegister: boolean;
+    pendaftar: Pendaftar | null;
 }) {
     const { t } = useTranslation();
 
@@ -309,6 +335,21 @@ export default function EventShow({
                                                     name === 'email'
                                                         ? 'email'
                                                         : 'text'
+                                                }
+                                                /*
+                                                 * Hanya nilai awal, bukan
+                                                 * terkunci: peserta boleh
+                                                 * mendaftar dengan email
+                                                 * kantor yang berbeda dari
+                                                 * email akunnya.
+                                                 */
+                                                defaultValue={
+                                                    pendaftar?.[
+                                                        name as keyof Pendaftar
+                                                    ] ?? ''
+                                                }
+                                                autoComplete={
+                                                    AUTOCOMPLETE[name] ?? 'off'
                                                 }
                                                 required={required}
                                                 className="mt-1 w-full rounded-md border border-kita-navy-200 px-3 py-2 text-sm"
