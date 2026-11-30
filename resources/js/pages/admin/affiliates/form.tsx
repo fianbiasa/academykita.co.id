@@ -59,7 +59,7 @@ export default function AffiliateForm({
                     <p className="mt-1 text-sm text-muted-foreground">
                         {editing
                             ? 'Program khusus undangan — ubah data, tarif, dan status keaktifan di sini.'
-                            : 'Akun pengguna dibuat sekaligus. Tautan pembuatan kata sandi dikirim ke emailnya; staf tidak pernah mengetahui kata sandinya.'}
+                            : 'Isi email orangnya. Bila emailnya sudah punya akun — peserta, mentor, siapa pun — profil afiliat ditempelkan ke akun itu dan kata sandinya tidak diubah. Bila belum, akun baru dibuat dan tautan pembuatan kata sandi dikirim ke emailnya.'}
                     </p>
                 </div>
 
@@ -107,6 +107,16 @@ export default function AffiliateForm({
                                         required
                                     />
                                 </div>
+                                {!editing && (
+                                    <p className="-mt-1 text-xs text-muted-foreground">
+                                        Email yang sudah punya akun bukan
+                                        masalah — justru begitulah cara
+                                        menjadikan peserta atau mentor yang
+                                        sudah terdaftar sebagai afiliat. Nama
+                                        dan telepon di atas hanya dipakai bila
+                                        akunnya memang belum ada.
+                                    </p>
+                                )}
 
                                 <div className="grid gap-4 sm:grid-cols-3">
                                     <TextField

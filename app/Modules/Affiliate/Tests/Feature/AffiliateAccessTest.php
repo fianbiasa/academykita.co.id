@@ -195,12 +195,97 @@ class AffiliateAccessTest extends TestCase
     }
 
     /**
-     * Membuat afiliat berarti membuat akun yang bisa masuk. Kata sandinya
-     * tidak pernah diketik staf — afiliat menetapkannya sendiri lewat
-     * tautan yang dikirim ke emailnya.
+     * Akun yang SUDAH ADA cukup ditempeli profil afiliat.
+     *
+     * Inilah inti rancangannya: afiliasi adalah profil, bukan peran
+     * kelima. Peserta yang sudah pernah ikut pelatihan, mentor, atau
+     * siapa pun yang sudah terdaftar tidak boleh dipaksa membuat akun
+     * kedua hanya untuk menjadi afiliat.
      */
     #[Test]
-    public function membuat_afiliat_membuat_akun_dan_mengirim_tautan_kata_sandi(): void
+    public function akun_yang_sudah_ada_dapat_dijadikan_afiliat(): void
+    {
+        Queue::fake();
+
+        $peserta = User::factory()->participant()->create([
+            'name' => 'Rei ian Brascho',
+            'email' => 'rei@contoh.test',
+            'phone' => '085836254254',
+        ]);
+
+        $this->actingAs(User::factory()->owner()->create())
+            ->post(route('admin.affiliates.store'), [
+                'name' => 'Rei ian Brascho',
+                'email' => 'rei@contoh.test',
+                'code' => 'REIBRASCHO',
+                'status' => 'active',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('users', 2);
+        $this->assertDatabaseHas('affiliates', [
+            'user_id' => $peserta->id,
+            'code' => 'REIBRASCHO',
+        ]);
+    }
+
+    /**
+     * Akun yang sudah ada tidak boleh menerima email "atur ulang kata
+     * sandi" yang datang tiba-tiba — orangnya sudah punya kata sandi, dan
+     * email semacam itu hanya terbaca sebagai percobaan pembajakan.
+     */
+    #[Test]
+    public function menempelkan_profil_tidak_mengirim_tautan_kata_sandi(): void
+    {
+        Queue::fake();
+
+        User::factory()->participant()->create(['email' => 'rei@contoh.test']);
+
+        $this->actingAs(User::factory()->owner()->create())
+            ->post(route('admin.affiliates.store'), [
+                'name' => 'Nama Lain',
+                'email' => 'rei@contoh.test',
+                'code' => 'REIBRASCHO',
+                'status' => 'active',
+            ])
+            ->assertSessionHasNoErrors();
+
+        Queue::assertNothingPushed();
+    }
+
+    /**
+     * Satu akun hanya boleh punya satu profil afiliat, dan pesannya harus
+     * menunjukkan jalan keluarnya. "Email sudah digunakan" membuat staf
+     * mengira harus memakai alamat lain — padahal yang benar adalah
+     * membuka afiliat yang sudah ada.
+     */
+    #[Test]
+    public function akun_yang_sudah_jadi_afiliat_ditolak_dengan_pesan_yang_jelas(): void
+    {
+        $affiliate = Affiliate::factory()->create();
+        $affiliate->user->update(['name' => 'Budi Mitra']);
+
+        $this->actingAs(User::factory()->owner()->create())
+            ->post(route('admin.affiliates.store'), [
+                'name' => 'Budi Mitra',
+                'email' => $affiliate->user->email,
+                'code' => 'KODEBARU',
+                'status' => 'active',
+            ])
+            ->assertSessionHasErrors([
+                'email' => 'Akun Budi Mitra sudah terdaftar sebagai afiliat. Buka datanya dari daftar afiliasi.',
+            ]);
+
+        $this->assertDatabaseCount('affiliates', 1);
+    }
+
+    /**
+     * Membuat afiliat dengan email yang belum dikenal berarti membuat akun
+     * yang bisa masuk. Kata sandinya tidak pernah diketik staf — afiliat
+     * menetapkannya sendiri lewat tautan yang dikirim ke emailnya.
+     */
+    #[Test]
+    public function email_baru_membuat_akun_dan_mengirim_tautan_kata_sandi(): void
     {
         Queue::fake();
 
