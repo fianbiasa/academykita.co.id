@@ -95,6 +95,15 @@ php artisan view:clear
 judul 'Memasang dependensi JS dan membangun aset'
 LANGKAH='npm ci && npm run build'
 npm ci
+
+# Plugin font Laravel mengunduh berkas font dari bunny.net SAAT BUILD, dan
+# letak cache-nya dipaku ke node_modules/.cache — yang baru saja dihapus
+# `npm ci`. Hosting yang tidak dapat menjangkau bunny.net membuat build
+# gagal dengan ETIMEDOUT dan menghentikan deploy di tengah jalan.
+# Lihat resources/fonts/README.md.
+mkdir -p node_modules/.cache/laravel-vite-plugin/fonts
+cp -a resources/fonts/cache/. node_modules/.cache/laravel-vite-plugin/fonts/
+
 npm run build
 
 judul 'Menjalankan migrasi'

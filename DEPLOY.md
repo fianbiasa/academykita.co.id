@@ -300,6 +300,29 @@ tail -f storage/logs/laravel-$(date +%Y-%m-%d).log
 
 Perhatikan nama berkasnya: `LOG_STACK=daily`, jadi satu berkas per hari dan **tidak ada** `laravel.log` tanpa tanggal.
 
+### Build gagal: `fetch failed` / `ETIMEDOUT` pada plugin font
+
+```
+[plugin laravel:fonts]
+TypeError: fetch failed … AggregateError [ETIMEDOUT]
+```
+
+Plugin font Laravel mengunduh berkas fontnya dari bunny.net **saat
+build**, dan letak cache-nya dipaku ke `node_modules/.cache/...` — yang
+baru saja dihapus `npm ci`. Server yang tidak dapat menjangkau bunny.net
+akan menggagalkan setiap deploy di langkah ini.
+
+Cache-nya sudah ikut repositori di `resources/fonts/cache`, dan
+`deploy.sh` memulihkannya setelah `npm ci` dan sebelum `npm run build`.
+Jalankan ulang `./deploy.sh` setelah menarik versi yang memuat langkah
+itu; tidak ada yang perlu dikerjakan manual.
+
+Bila galatnya muncul lagi, berarti daftar font di `vite.config.ts`
+berubah dan cache-nya perlu diperbarui dari mesin yang punya akses
+internet — langkahnya ada di `resources/fonts/README.md`.
+
+---
+
 ### Gambar unggahan 403
 
 Gejalanya khas: berkas statis di `public/` (logo, favicon) terbuka
