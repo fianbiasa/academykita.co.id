@@ -69,67 +69,160 @@ import { index as myCoursesIndex } from '@/routes/peserta/courses';
 import { index as enrollmentsIndex } from '@/routes/peserta/enrollments';
 import { index as paymentsIndex } from '@/routes/peserta/payments';
 import { dashboard, home } from '@/routes';
-import type { NavItem } from '@/types';
+import type { NavGroup, NavItem } from '@/types';
 import type { Auth } from '@/types/auth';
 
 /**
- * Navigasi area kerja disusun per peran. Staf menjalankan operasional,
- * Owner mendapat tambahan manajemen akun dan pengaturan sistem.
+ * Navigasi area kerja, disusun per peran lalu dikelompokkan per fungsi.
+ *
+ * Pengelompokannya mengikuti cara kerja KITA, bukan cara data disimpan:
+ * staf yang sedang memverifikasi berkas berada di alur yang sama dengan
+ * yang memverifikasi pembayaran dan menerbitkan sertifikat, jadi
+ * ketiganya duduk berdekatan — meski masing-masing milik modul berbeda.
+ *
+ * Dashboard sengaja berdiri sendiri tanpa label di paling atas.
  */
-const staffNavItems: NavItem[] = [
-    { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
-    { title: 'Bidang Pelatihan', href: fieldsIndex(), icon: Layers },
-    { title: 'Skema Pelatihan', href: schemesIndex(), icon: GraduationCap },
-    { title: 'Batch & Jadwal', href: batchesIndex(), icon: CalendarDays },
-    { title: 'Kelas Online', href: coursesIndex(), icon: MonitorPlay },
+const staffNavGroups: NavGroup[] = [
     {
-        title: 'Pendaftaran',
-        href: adminEnrollmentsIndex(),
-        icon: ClipboardList,
+        items: [{ title: 'Dashboard', href: dashboard(), icon: LayoutGrid }],
     },
     {
-        title: 'Verifikasi Berkas',
-        href: adminDocumentsIndex(),
-        icon: FileCheck2,
+        // Apa yang ditawarkan KITA, beserta jadwalnya.
+        label: 'Katalog & Jadwal',
+        items: [
+            { title: 'Bidang Pelatihan', href: fieldsIndex(), icon: Layers },
+            {
+                title: 'Skema Pelatihan',
+                href: schemesIndex(),
+                icon: GraduationCap,
+            },
+            {
+                title: 'Batch & Jadwal',
+                href: batchesIndex(),
+                icon: CalendarDays,
+            },
+            { title: 'Kelas Online', href: coursesIndex(), icon: MonitorPlay },
+            {
+                title: 'Seminar & Event',
+                href: adminEventsIndex(),
+                icon: CalendarCheck,
+            },
+        ],
     },
     {
-        title: 'Verifikasi Pembayaran',
-        href: adminPaymentsIndex(),
-        icon: Receipt,
+        // Satu alur berurutan: daftar, berkas, bayar, sertifikat.
+        label: 'Peserta & Sertifikasi',
+        items: [
+            {
+                title: 'Pendaftaran',
+                href: adminEnrollmentsIndex(),
+                icon: ClipboardList,
+            },
+            {
+                title: 'Verifikasi Berkas',
+                href: adminDocumentsIndex(),
+                icon: FileCheck2,
+            },
+            {
+                title: 'Verifikasi Pembayaran',
+                href: adminPaymentsIndex(),
+                icon: Receipt,
+            },
+            {
+                title: 'Sertifikat',
+                href: adminCertificatesIndex(),
+                icon: Award,
+            },
+        ],
     },
-    { title: 'Sertifikat', href: adminCertificatesIndex(), icon: Award },
-    { title: 'Seminar & Event', href: adminEventsIndex(), icon: CalendarCheck },
-    { title: 'Permintaan Korporat', href: inquiriesIndex(), icon: Building2 },
-    { title: 'Perusahaan', href: companiesIndex(), icon: Factory },
-    { title: 'Artikel', href: postsIndex(), icon: Newspaper },
-    { title: 'Kategori & Tag', href: taxonomyIndex(), icon: Tags },
-    { title: 'Testimoni', href: testimonialsIndex(), icon: Quote },
-    { title: 'Mitra', href: adminPartnersIndex(), icon: Handshake },
-    { title: 'FAQ', href: faqsIndex(), icon: HelpCircle },
-    { title: 'Halaman Statis', href: pagesIndex(), icon: FileText },
-    { title: 'Pesan Masuk', href: messagesIndex(), icon: Inbox },
+    {
+        // Yang datang dari luar: permintaan, pesan, dan klien korporat.
+        label: 'Korporat & Prospek',
+        items: [
+            {
+                title: 'Permintaan Korporat',
+                href: inquiriesIndex(),
+                icon: Building2,
+            },
+            { title: 'Perusahaan', href: companiesIndex(), icon: Factory },
+            { title: 'Pesan Masuk', href: messagesIndex(), icon: Inbox },
+        ],
+    },
+    {
+        // Seluruh isi situs publik.
+        label: 'Konten Situs',
+        items: [
+            { title: 'Artikel', href: postsIndex(), icon: Newspaper },
+            { title: 'Kategori & Tag', href: taxonomyIndex(), icon: Tags },
+            { title: 'Testimoni', href: testimonialsIndex(), icon: Quote },
+            { title: 'Mitra', href: adminPartnersIndex(), icon: Handshake },
+            { title: 'FAQ', href: faqsIndex(), icon: HelpCircle },
+            { title: 'Halaman Statis', href: pagesIndex(), icon: FileText },
+        ],
+    },
 ];
 
-const ownerNavItems: NavItem[] = [
-    { title: 'Manajemen Akun', href: usersIndex(), icon: Users },
-    { title: 'Integrasi', href: integrationsIndex(), icon: Plug },
-    { title: 'Pengaturan Sistem', href: settingsIndex(), icon: Settings2 },
+/**
+ * Khusus Owner. Dipisah karena menyangkut akun, kunci integrasi, dan
+ * pengaturan yang berlaku untuk seluruh aplikasi.
+ */
+const ownerNavGroup: NavGroup = {
+    label: 'Sistem',
+    items: [
+        { title: 'Manajemen Akun', href: usersIndex(), icon: Users },
+        { title: 'Integrasi', href: integrationsIndex(), icon: Plug },
+        { title: 'Pengaturan Sistem', href: settingsIndex(), icon: Settings2 },
+    ],
+};
+
+const participantNavGroups: NavGroup[] = [
+    {
+        items: [{ title: 'Dashboard', href: dashboard(), icon: LayoutGrid }],
+    },
+    {
+        label: 'Aktivitas Saya',
+        items: [
+            {
+                title: 'Pelatihan Saya',
+                href: enrollmentsIndex(),
+                icon: GraduationCap,
+            },
+            { title: 'Kelas Saya', href: myCoursesIndex(), icon: MonitorPlay },
+            {
+                title: 'Sertifikat Saya',
+                href: myCertificatesIndex(),
+                icon: Award,
+            },
+            { title: 'Pembayaran', href: paymentsIndex(), icon: CreditCard },
+        ],
+    },
 ];
 
-const participantNavItems: NavItem[] = [
-    { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
-    { title: 'Pelatihan Saya', href: enrollmentsIndex(), icon: GraduationCap },
-    { title: 'Kelas Saya', href: myCoursesIndex(), icon: MonitorPlay },
-    { title: 'Sertifikat Saya', href: myCertificatesIndex(), icon: Award },
-    { title: 'Pembayaran', href: paymentsIndex(), icon: CreditCard },
-];
-
-const mentorNavItems: NavItem[] = [
-    { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
-    { title: 'Batch Saya', href: mentorBatchesIndex(), icon: CalendarDays },
-    { title: 'Kuis', href: mentorQuizzesIndex(), icon: ClipboardList },
-    { title: 'Penilaian', href: mentorGradingIndex(), icon: FileCheck2 },
-    { title: 'Asesmen', href: mentorAssessmentsIndex(), icon: BadgeCheck },
+const mentorNavGroups: NavGroup[] = [
+    {
+        items: [{ title: 'Dashboard', href: dashboard(), icon: LayoutGrid }],
+    },
+    {
+        label: 'Mengajar',
+        items: [
+            {
+                title: 'Batch Saya',
+                href: mentorBatchesIndex(),
+                icon: CalendarDays,
+            },
+            { title: 'Kuis', href: mentorQuizzesIndex(), icon: ClipboardList },
+            {
+                title: 'Penilaian',
+                href: mentorGradingIndex(),
+                icon: FileCheck2,
+            },
+            {
+                title: 'Asesmen',
+                href: mentorAssessmentsIndex(),
+                icon: BadgeCheck,
+            },
+        ],
+    },
 ];
 
 const footerNavItems: NavItem[] = [
@@ -144,14 +237,14 @@ export function AppSidebar() {
     const { auth } = usePage<{ auth: Auth }>().props;
     const role = auth?.user?.role;
 
-    const navItems =
+    const navGroups =
         role === 'owner'
-            ? [...staffNavItems, ...ownerNavItems]
+            ? [...staffNavGroups, ownerNavGroup]
             : role === 'staff'
-              ? staffNavItems
+              ? staffNavGroups
               : role === 'mentor'
-                ? mentorNavItems
-                : participantNavItems;
+                ? mentorNavGroups
+                : participantNavGroups;
 
     return (
         <Sidebar collapsible="icon" variant="inset">
@@ -168,7 +261,7 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={navItems} />
+                <NavMain groups={navGroups} />
             </SidebarContent>
 
             <SidebarFooter>
