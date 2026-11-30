@@ -11,6 +11,7 @@ namespace App\Modules\Affiliate\Models;
 
 use App\Modules\Affiliate\Database\Factories\AffiliateCommissionFactory;
 use App\Modules\Affiliate\Enums\CommissionStatus;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -33,6 +34,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  *
  * @property CommissionStatus $status
  * @property string $amount
+ * @property CarbonInterface $matures_at
  */
 #[Fillable([
     'affiliate_id', 'affiliate_referral_id', 'commissionable_type', 'commissionable_id',
@@ -82,6 +84,9 @@ class AffiliateCommission extends Model
         return $this->belongsTo(AffiliatePayout::class, 'affiliate_payout_id');
     }
 
+    /**
+     * @return MorphTo<Model, $this>
+     */
     public function commissionable(): MorphTo
     {
         return $this->morphTo();

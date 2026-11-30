@@ -24,6 +24,7 @@ use App\Modules\Enrollment\Enums\EnrollmentStatus;
 use App\Modules\Enrollment\Events\EnrollmentVerified;
 use App\Modules\Enrollment\Models\Enrollment;
 use App\Modules\Event\Models\EventRegistration;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Event as EventDispatcher;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -65,7 +66,7 @@ class AffiliateServiceProvider extends ServiceProvider
      */
     private function registerAttribution(): void
     {
-        $attribute = function (object $model): void {
+        $attribute = function (Model $model): void {
             // Hanya saat ada permintaan HTTP: cookie rujukan tidak pernah
             // ada pada perintah Artisan, seeder, maupun antrean.
             if ($this->app->runningInConsole()) {

@@ -12,6 +12,7 @@ namespace App\Modules\Affiliate\Models;
 use App\Modules\Affiliate\Database\Factories\AffiliatePayoutFactory;
 use App\Modules\Affiliate\Enums\PayoutStatus;
 use App\Modules\Shared\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -29,6 +30,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * rekening terbaru.
  *
  * @property PayoutStatus $status
+ * @property CarbonInterface $requested_at
+ * @property CarbonInterface|null $processed_at
  */
 #[Fillable([
     'affiliate_id', 'reference', 'gross_amount', 'tax_amount', 'net_amount', 'status',

@@ -10,6 +10,14 @@ parameters:
         - database/
         - routes/
 
+    # Tes modul hanya berada di bawah app/ karena tata letak modular; ia
+    # tetap tes. Direktori tests/ di akar memang tidak dianalisis, dan
+    # tanpa baris ini satu konvensi yang sama — $this->artisan(...)
+    # ->assertSuccessful() — berlaku di satu tempat dan dilarang di
+    # tempat lain.
+    excludePaths:
+        - app/Modules/*/Tests/*
+
     level: 7
 
     # Properti model disimpulkan dari migrasi, termasuk yang berada di dalam
@@ -18,6 +26,7 @@ parameters:
         - database/migrations
         - app/Modules/Shared/Database/Migrations
         - app/Modules/Catalog/Database/Migrations
+        - app/Modules/Affiliate/Database/Migrations
         - app/Modules/Scheduling/Database/Migrations
         - app/Modules/Enrollment/Database/Migrations
         - app/Modules/Billing/Database/Migrations
@@ -25,4 +34,5 @@ parameters:
         - app/Modules/Certification/Database/Migrations
         - app/Modules/Corporate/Database/Migrations
         - app/Modules/Content/Database/Migrations
+        - app/Modules/Event/Database/Migrations
         - app/Modules/Platform/Database/Migrations

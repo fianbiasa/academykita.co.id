@@ -10,6 +10,7 @@
 namespace App\Modules\Affiliate\Models;
 
 use App\Modules\Affiliate\Database\Factories\AffiliateReferralFactory;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -29,6 +30,8 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * kemudian mengklik tautan afiliat lain.
  *
  * @property int $affiliate_id
+ * @property string|null $landing_path
+ * @property CarbonInterface $attributed_at
  */
 #[Fillable(['affiliate_id', 'referrable_type', 'referrable_id', 'landing_path', 'attributed_at'])]
 class AffiliateReferral extends Model
@@ -52,6 +55,9 @@ class AffiliateReferral extends Model
         return $this->belongsTo(Affiliate::class);
     }
 
+    /**
+     * @return MorphTo<Model, $this>
+     */
     public function referrable(): MorphTo
     {
         return $this->morphTo();

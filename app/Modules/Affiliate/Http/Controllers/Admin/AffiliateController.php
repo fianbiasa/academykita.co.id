@@ -317,7 +317,7 @@ class AffiliateController
      */
     private function schemeOptions(): array
     {
-        return TrainingScheme::query()
+        $pilihan = TrainingScheme::query()
             ->orderBy('name')
             ->get(['id', 'code', 'name'])
             ->map(fn (TrainingScheme $scheme): array => [
@@ -325,5 +325,7 @@ class AffiliateController
                 'label' => $scheme->code.' — '.$scheme->name,
             ])
             ->all();
+
+        return array_values($pilihan);
     }
 }

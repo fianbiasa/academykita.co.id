@@ -24,7 +24,7 @@ class PageFactory extends Factory
      */
     public function definition(): array
     {
-        $title = Str::title(fake()->unique()->words(3, true));
+        $title = Str::title(fake()->unique()->sentence(3));
 
         return [
             'title' => $title,

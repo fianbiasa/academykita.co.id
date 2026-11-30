@@ -103,7 +103,7 @@ class AffiliateStatistics
             ->get(['attributed_at'])
             ->countBy(fn (AffiliateReferral $referral): string => $referral->attributed_at->toDateString());
 
-        return collect(range(0, $days - 1))
+        $deret = collect(range(0, $days - 1))
             ->map(function (int $offset) use ($since, $clicks, $conversions): array {
                 $date = $since->copy()->addDays($offset);
                 $key = $date->toDateString();
@@ -116,6 +116,8 @@ class AffiliateStatistics
                 ];
             })
             ->all();
+
+        return array_values($deret);
     }
 
     /**
@@ -143,24 +145,45 @@ class AffiliateStatistics
     }
 
     /**
+     * Baris rekap dibaca lewat query builder dasar, bukan lewat model.
+     * Hasilnya memang bukan AffiliateClick: tidak ada id, tidak ada
+     * kolom aslinya, hanya tiga alias hitungan.
+     *
+     * @param  'source'|'device'|'landing_path'  $column
      * @return list<array{name: string, clicks: int, visitors: int}>
      */
     private function breakdown(Affiliate $affiliate, CarbonInterface $since, string $column): array
     {
-        return AffiliateClick::query()
+        /*
+         * Ekspresinya ditulis utuh untuk setiap kolom, bukan dirangkai
+         * dari variabel. selectRaw tidak menerima parameter terikat bagi
+         * nama kolom, sehingga satu-satunya jaminan yang tersisa adalah
+         * bahwa SQL-nya harfiah — dan bentuk match inilah yang
+         * memaksanya tetap begitu.
+         */
+        $ekspresi = match ($column) {
+            'source' => 'source as nama, count(*) as klik, count(distinct visitor_hash) as pengunjung',
+            'device' => 'device as nama, count(*) as klik, count(distinct visitor_hash) as pengunjung',
+            'landing_path' => 'landing_path as nama, count(*) as klik, count(distinct visitor_hash) as pengunjung',
+        };
+
+        $baris = AffiliateClick::query()
             ->where('affiliate_id', $affiliate->id)
             ->where('created_at', '>=', $since)
-            ->selectRaw("{$column} as nama, count(*) as klik, count(distinct visitor_hash) as pengunjung")
+            ->toBase()
+            ->selectRaw($ekspresi)
             ->groupBy($column)
             ->orderByDesc('klik')
             ->limit(10)
             ->get()
             ->map(fn (object $row): array => [
-                'name' => (string) ($row->nama === '' ? 'beranda' : $row->nama),
+                'name' => in_array($row->nama, [null, ''], true) ? 'beranda' : (string) $row->nama,
                 'clicks' => (int) $row->klik,
                 'visitors' => (int) $row->pengunjung,
             ])
             ->all();
+
+        return array_values($baris);
     }
 
     /**

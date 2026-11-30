@@ -30,6 +30,9 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * CommissionRateResolver.
  *
  * @property string $rate
+ * @property int|null $affiliate_id
+ * @property string|null $commissionable_type
+ * @property int|null $commissionable_id
  */
 #[Fillable(['affiliate_id', 'commissionable_type', 'commissionable_id', 'rate'])]
 class AffiliateCommissionRate extends Model
@@ -53,6 +56,9 @@ class AffiliateCommissionRate extends Model
         return $this->belongsTo(Affiliate::class);
     }
 
+    /**
+     * @return MorphTo<Model, $this>
+     */
     public function commissionable(): MorphTo
     {
         return $this->morphTo();

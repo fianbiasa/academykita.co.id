@@ -10,6 +10,7 @@
 namespace App\Modules\Affiliate\Models;
 
 use App\Modules\Affiliate\Database\Factories\AffiliateClickFactory;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -24,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property string $source
  * @property string $device
+ * @property CarbonInterface $created_at
  */
 #[Fillable(['affiliate_id', 'landing_path', 'source', 'device', 'visitor_hash'])]
 class AffiliateClick extends Model
