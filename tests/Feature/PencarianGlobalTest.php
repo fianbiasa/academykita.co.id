@@ -83,8 +83,17 @@ class PencarianGlobalTest extends TestCase
     }
 
     /**
-     * Tanda persen dan garis bawah punya arti khusus pada LIKE. Tanpa
-     * dilolos, mengetik "%" akan mencocokkan seluruh isi katalog.
+     * Tanda persen punya arti khusus pada LIKE: tanpa penanganan, mengetik
+     * "%" mencocokkan seluruh isi katalog.
+     *
+     * Penanganannya membuang tanda itu, bukan melolosinya dengan garis
+     * miring terbalik. Pelolosan hanya bekerja di MySQL/MariaDB — SQLite
+     * tidak punya karakter pelolos bawaan untuk LIKE — sehingga pencarian
+     * akan berperilaku beda antara pengembangan dan produksi.
+     *
+     * Setelah dibuang, kata kunci "%" tidak menyisakan apa pun untuk
+     * dicari, dan hasilnya sama dengan membuka halaman pencarian tanpa
+     * mengetik apa-apa: tidak ada hasil, bukan seluruh katalog.
      */
     #[Test]
     public function karakter_khusus_like_tidak_mencocokkan_semuanya(): void
@@ -93,7 +102,9 @@ class PencarianGlobalTest extends TestCase
 
         $this->get(route('search', ['q' => '%']))
             ->assertOk()
-            ->assertInertia(fn ($page) => $page->where('results.total', 0));
+            ->assertInertia(fn ($page) => $page
+                ->where('keyword', '')
+                ->where('results', null));
     }
 
     // --- Area kerja ----------------------------------------------------------

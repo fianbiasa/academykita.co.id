@@ -37,7 +37,12 @@ class SearchController
             'q' => ['nullable', 'string', 'max:100'],
         ], [], ['q' => 'kata kunci']);
 
-        $keyword = trim($filters['q'] ?? '');
+        /*
+         * Dibersihkan lebih dulu, bukan sesudah dipakai: kata kunci yang
+         * hanya berisi "%" menyusut menjadi kosong, dan pencarian tanpa
+         * kata kunci harus mengembalikan nol hasil — bukan seluruh katalog.
+         */
+        $keyword = cari_bersih($filters['q'] ?? '');
 
         return inertia('admin/search', [
             'keyword' => $keyword,
@@ -50,7 +55,7 @@ class SearchController
      */
     private function search(string $keyword): array
     {
-        $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $keyword).'%';
+        $like = cari_like($keyword);
 
         $enrollments = Enrollment::query()
             ->with('participant:id,name,email', 'batch:id,code')

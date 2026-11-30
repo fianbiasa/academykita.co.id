@@ -47,10 +47,10 @@ class EnrollmentController
                     fn ($b) => $b->where('code', $code),
                 ))
                 ->when($filters['cari'] ?? null, fn ($q, $term) => $q->where(
-                    fn ($w) => $w->where('registration_number', 'like', "%{$term}%")
+                    fn ($w) => $w->where('registration_number', 'like', cari_like($term))
                         ->orWhereHas('participant', fn ($p) => $p
-                            ->where('name', 'like', "%{$term}%")
-                            ->orWhere('email', 'like', "%{$term}%")),
+                            ->where('name', 'like', cari_like($term))
+                            ->orWhere('email', 'like', cari_like($term))),
                 ))
                 ->latest()
                 ->paginate(20)

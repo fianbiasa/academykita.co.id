@@ -121,8 +121,24 @@ final class PageMeta
         ];
     }
 
+    /**
+     * Gambar pratinjau tautan, selalu sebagai URL mutlak.
+     *
+     * Jatuh ke gambar bawaan situs bila halamannya tidak punya gambar
+     * sendiri. Tanpa itu, SELURUH halaman terbit tanpa og:image — dan
+     * tautan yang dibagikan di WhatsApp, kanal utama penyebaran di
+     * Indonesia, tampil sebagai baris teks polos tanpa gambar.
+     *
+     * Gambar bawaannya dapat diganti lewat pengaturan `seo.og_image`
+     * tanpa menyentuh kode, begitu aset 1200×630 resmi tersedia
+     * (hambatan #6).
+     */
     private static function absolute(?string $image): ?string
     {
+        $image = $image === null || $image === ''
+            ? self::setting('seo.og_image')
+            : $image;
+
         if ($image === null || $image === '') {
             return null;
         }

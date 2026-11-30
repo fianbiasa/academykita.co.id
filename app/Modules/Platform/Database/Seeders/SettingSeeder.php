@@ -118,6 +118,13 @@ class SettingSeeder extends Seeder
             // SEO
             ['seo', 'seo.title', 'KITA — Pelatihan & Uji Kompetensi K3 Bersertifikat', 'string', 'Judul situs'],
             ['seo', 'seo.description', 'Lembaga pelatihan dan Tempat Uji Kompetensi bidang K3. 17 skema sertifikasi, kurikulum 70% praktik, mentor praktisi berpengalaman.', 'text', 'Deskripsi situs'],
+            /*
+             * Gambar pratinjau tautan. Sementara memakai logo resmi —
+             * rasionya 3:1, bukan 1,91:1 yang disarankan, jadi sebagian
+             * platform akan memotongnya. Ganti dengan aset 1200×630 begitu
+             * tersedia; tidak perlu menyentuh kode.
+             */
+            ['seo', 'seo.og_image', '/logo.png', 'string', 'Gambar pratinjau tautan (disarankan 1200×630)'],
 
             // Sertifikat. Format nomor resmi masih menunggu konfirmasi LSP
             // mitra; nilai awal di bawah ini jelas-jelas sementara.

@@ -38,7 +38,7 @@ class CourseController
                 ->withCount('modules')
                 ->when(
                     $request->string('cari')->toString(),
-                    fn ($q, $term) => $q->where('title', 'like', "%{$term}%"),
+                    fn ($q, $term) => $q->where('title', 'like', cari_like($term)),
                 )
                 ->orderBy('title')
                 ->paginate(12)

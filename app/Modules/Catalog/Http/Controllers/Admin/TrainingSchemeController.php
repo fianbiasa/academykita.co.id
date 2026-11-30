@@ -29,7 +29,7 @@ class TrainingSchemeController
             'schemes' => TrainingScheme::query()
                 ->with('field:id,name')
                 ->when($request->string('cari')->toString(), fn ($q, $term) => $q->where(
-                    fn ($w) => $w->where('name', 'like', "%{$term}%")->orWhere('code', 'like', "%{$term}%"),
+                    fn ($w) => $w->where('name', 'like', cari_like($term))->orWhere('code', 'like', cari_like($term)),
                 ))
                 ->orderBy('sort_order')
                 ->orderBy('name')

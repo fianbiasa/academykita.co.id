@@ -41,7 +41,7 @@ class EventController
                     'registrations as registration_count',
                 ])
                 ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
-                ->when($filters['cari'] ?? null, fn ($q, $term) => $q->where('title', 'like', "%{$term}%"))
+                ->when($filters['cari'] ?? null, fn ($q, $term) => $q->where('title', 'like', cari_like($term)))
                 ->orderByDesc('starts_at')
                 ->paginate(20)
                 ->withQueryString()

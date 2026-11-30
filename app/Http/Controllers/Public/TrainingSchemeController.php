@@ -55,9 +55,9 @@ class TrainingSchemeController
             ->when($filters['metode'] ?? null, fn ($q, $mode) => $q->whereJsonContains('delivery_modes', $mode))
             ->when($filters['lembaga'] ?? null, fn ($q, $body) => $q->where('certification_body', $body))
             ->when($filters['cari'] ?? null, fn ($q, $term) => $q->where(
-                fn ($w) => $w->where('name', 'like', "%{$term}%")
-                    ->orWhere('name_en', 'like', "%{$term}%")
-                    ->orWhere('code', 'like', "%{$term}%"),
+                fn ($w) => $w->where('name', 'like', cari_like($term))
+                    ->orWhere('name_en', 'like', cari_like($term))
+                    ->orWhere('code', 'like', cari_like($term)),
             ))
             ->when(
                 ($filters['urut'] ?? null) === 'harga',

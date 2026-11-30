@@ -40,9 +40,9 @@ class CompanyController
             ->withCount('inquiries')
             ->when($search, function (Builder $query, string $term): void {
                 $query->where(function (Builder $inner) use ($term): void {
-                    $inner->where('name', 'like', "%{$term}%")
-                        ->orWhere('city', 'like', "%{$term}%")
-                        ->orWhere('pic_name', 'like', "%{$term}%");
+                    $inner->where('name', 'like', cari_like($term))
+                        ->orWhere('city', 'like', cari_like($term))
+                        ->orWhere('pic_name', 'like', cari_like($term));
                 });
             })
             ->orderBy('name')

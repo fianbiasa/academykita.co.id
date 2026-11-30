@@ -44,7 +44,12 @@ class SearchController
             'q' => ['nullable', 'string', 'max:100'],
         ], [], ['q' => 'kata kunci']);
 
-        $keyword = trim($filters['q'] ?? '');
+        /*
+         * Dibersihkan lebih dulu, bukan sesudah dipakai: kata kunci yang
+         * hanya berisi "%" menyusut menjadi kosong, dan pencarian tanpa
+         * kata kunci harus mengembalikan nol hasil — bukan seluruh katalog.
+         */
+        $keyword = cari_bersih($filters['q'] ?? '');
 
         return inertia('public/search', [
             'seo' => PageMeta::make(
@@ -68,7 +73,7 @@ class SearchController
      */
     private function search(string $keyword): array
     {
-        $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $keyword).'%';
+        $like = cari_like($keyword);
 
         $schemes = TrainingScheme::published()
             ->where(fn ($q) => $q->where('name', 'like', $like)->orWhere('code', 'like', $like))

@@ -37,8 +37,8 @@ class BlogController
                 fn ($t) => $t->where('slug', $slug),
             ))
             ->when($filters['cari'] ?? null, fn ($q, $term) => $q->where(
-                fn ($w) => $w->where('title', 'like', "%{$term}%")
-                    ->orWhere('excerpt', 'like', "%{$term}%"),
+                fn ($w) => $w->where('title', 'like', cari_like($term))
+                    ->orWhere('excerpt', 'like', cari_like($term)),
             ))
             ->latest('published_at')
             ->paginate(9)

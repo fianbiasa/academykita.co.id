@@ -29,7 +29,7 @@ class CourseController
             'courses' => Course::query()
                 ->with('scheme:id,name')
                 ->withCount(['modules', 'enrollments'])
-                ->when($request->string('cari')->toString(), fn ($q, $term) => $q->where('title', 'like', "%{$term}%"))
+                ->when($request->string('cari')->toString(), fn ($q, $term) => $q->where('title', 'like', cari_like($term)))
                 ->orderByDesc('id')
                 ->paginate(20)
                 ->withQueryString()

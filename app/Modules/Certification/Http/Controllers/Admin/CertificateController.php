@@ -40,8 +40,8 @@ class CertificateController
                 ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
                 ->when($filters['tipe'] ?? null, fn ($q, $type) => $q->where('type', $type))
                 ->when($filters['cari'] ?? null, fn ($q, $term) => $q->where(
-                    fn ($w) => $w->where('certificate_number', 'like', "%{$term}%")
-                        ->orWhere('holder_name', 'like', "%{$term}%"),
+                    fn ($w) => $w->where('certificate_number', 'like', cari_like($term))
+                        ->orWhere('holder_name', 'like', cari_like($term)),
                 ))
                 ->latest('issued_at')
                 ->latest('id')

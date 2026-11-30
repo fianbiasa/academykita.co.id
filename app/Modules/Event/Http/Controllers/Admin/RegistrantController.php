@@ -56,9 +56,9 @@ class RegistrantController
                 ->where('event_id', $event->getKey())
                 ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
                 ->when($filters['cari'] ?? null, fn ($q, $term) => $q->where(
-                    fn ($w) => $w->where('name', 'like', "%{$term}%")
-                        ->orWhere('email', 'like', "%{$term}%")
-                        ->orWhere('ticket_code', 'like', "%{$term}%"),
+                    fn ($w) => $w->where('name', 'like', cari_like($term))
+                        ->orWhere('email', 'like', cari_like($term))
+                        ->orWhere('ticket_code', 'like', cari_like($term)),
                 ))
                 ->orderBy('name')
                 ->paginate(30)

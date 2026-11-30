@@ -33,7 +33,7 @@ class UserController
             'users' => User::query()
                 ->when($request->string('peran')->toString(), fn ($q, $role) => $q->where('role', $role))
                 ->when($request->string('cari')->toString(), fn ($q, $term) => $q->where(
-                    fn ($w) => $w->where('name', 'like', "%{$term}%")->orWhere('email', 'like', "%{$term}%"),
+                    fn ($w) => $w->where('name', 'like', cari_like($term))->orWhere('email', 'like', cari_like($term)),
                 ))
                 ->orderByRaw("CASE role WHEN 'owner' THEN 0 WHEN 'staff' THEN 1 WHEN 'mentor' THEN 2 ELSE 3 END")
                 ->orderBy('name')
