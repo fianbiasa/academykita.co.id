@@ -334,6 +334,16 @@ find storage/app/public -type f -exec chmod 644 {} +
 
 Coba lagi alamat gambarnya. Bila masih 403, lanjut ke langkah 3.
 
+> **Peringatan.** Jangan pernah menambah baris ke `.env` dengan
+> `echo ... >> .env`. Bila berkasnya tidak berakhir dengan baris baru —
+> dan `.env` hasil salinan sering begitu — teksnya menempel ke baris
+> terakhir, `.env` menjadi tidak terbaca, dan SELURUH situs menjawab 500.
+> Pakai `printf '\n...\n'` seperti di bawah, dan periksa hasilnya dengan
+> `tail` sebelum menjalankan apa pun.
+>
+> Bila terlanjur: `sed -i 's/}"NAMA_VARIABEL=/}"\nNAMA_VARIABEL=/' .env`,
+> lalu `php artisan config:clear`.
+
 **Langkah 3 — lepas dari symlink sama sekali.** Sebagian hosting memasang
 `Options -FollowSymLinks`, dan tidak ada izin berkas yang dapat
 mengatasinya. Pindahkan isinya ke direktori sungguhan di dalam `public/`,
@@ -346,12 +356,15 @@ mkdir -p public/storage
 cp -a storage/app/public/. public/storage/
 
 # Tunjuk disk publik ke sana
-echo 'FILESYSTEM_PUBLIC_ROOT=/home/PENGGUNA/domains/academykita.co.id/public_html/public/storage' >> .env
+# printf, BUKAN echo: `echo ... >> .env` menempel ke baris terakhir bila
+# berkasnya tidak berakhir dengan baris baru — dan .env yang rusak
+# membuat seluruh situs 500.
+printf '\nFILESYSTEM_PUBLIC_ROOT=%s/public/storage\n' "$(pwd)" >> .env
+tail -3 .env   # pastikan barisnya berdiri sendiri
 php artisan config:clear && php artisan config:cache
 ```
 
-Ganti `/home/PENGGUNA/...` dengan keluaran `pwd`. Setelah ini **jangan
-jalankan `php artisan storage:link` lagi** — perintah itu akan mencoba
+Setelah ini **jangan jalankan `php artisan storage:link` lagi** — perintah itu akan mencoba
 membuat symlink di tempat yang sudah berisi direktori sungguhan.
 
 Unggahan berikutnya langsung masuk ke `public/storage`, dan tidak ada
