@@ -98,10 +98,20 @@ export function translate(
     /*
      * Pengganti ditulis `:nama`, mengikuti gaya Laravel, supaya berkas
      * lang-nya tetap dapat dipakai `__()` di sisi server tanpa diubah.
+     *
+     * Satu lintasan regex, BUKAN replaceAll per pengganti. Yang kedua
+     * memperlakukan `:to` sebagai awalan `:total`: "Showing :from–:to of
+     * :total" menjadi "Showing 1–12 of 12tal" karena `:to` disulih lebih
+     * dahulu dan memakan empat huruf pertama kunci berikutnya. Regex di
+     * bawah mencocokkan nama pengganti secara utuh, sehingga urutannya
+     * tidak lagi menentukan apa pun.
+     *
+     * Pengganti yang tidak dikenal dibiarkan apa adanya — `:nama` yang
+     * tersisa di layar menandakan pemanggil lupa mengirimkannya, dan itu
+     * lebih mudah dilihat daripada ruang kosong.
      */
-    return Object.entries(replacements).reduce(
-        (text, [name, value]) => text.replaceAll(`:${name}`, String(value)),
-        node,
+    return node.replace(/:([A-Za-z_][A-Za-z0-9_]*)/g, (whole, name: string) =>
+        Object.hasOwn(replacements, name) ? String(replacements[name]) : whole,
     );
 }
 
