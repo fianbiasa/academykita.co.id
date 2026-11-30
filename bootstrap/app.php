@@ -25,7 +25,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->encryptCookies(except: ['sidebar_state']);
+        /*
+         * `kita_vid` tidak dienkripsi. Isinya penanda acak yang tidak
+         * diturunkan dari apa pun milik pengunjung dan hanya dipakai
+         * menghitung pengunjung unik — tidak ada yang perlu dirahasiakan,
+         * dan membiarkannya polos membuat penandanya bertahan melewati
+         * pergantian kunci aplikasi. Yang mengarangnya pun hanya merusak
+         * hitungannya sendiri.
+         */
+        $middleware->encryptCookies(except: ['sidebar_state', CaptureReferral::VISITOR_COOKIE]);
 
         /*
          * SetLocale mendahului HandleInertiaRequests karena middleware

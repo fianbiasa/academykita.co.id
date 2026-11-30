@@ -16,6 +16,7 @@ use App\Modules\Affiliate\Models\AffiliateReferral;
 use App\Modules\Affiliate\Services\AffiliateStatistics;
 use App\Modules\Platform\Database\Seeders\SettingSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -46,12 +47,36 @@ class AffiliateStatisticsTest extends TestCase
     }
 
     /**
+     * Penanda pengunjung yang dibawa sepanjang satu tes, meniru satu
+     * peramban yang sama. Tanpa ini, setiap permintaan uji tampak datang
+     * dari orang baru — dan penjeda kunjungan berulang tidak pernah
+     * tersentuh.
+     */
+    private string $penanda = '';
+
+    /**
      * @param  array<string, string>  $headers
      */
     private function klik(Affiliate $affiliate, string $path = '/', array $headers = []): void
     {
-        $this->withHeaders(array_merge(['User-Agent' => self::PERAMBAN], $headers))
+        if ($this->penanda === '') {
+            $this->penanda = Str::random(32);
+        }
+
+        $this->withUnencryptedCookie(CaptureReferral::VISITOR_COOKIE, $this->penanda)
+            ->withHeaders(array_merge(['User-Agent' => self::PERAMBAN], $headers))
             ->get($path.'?ref='.$affiliate->code);
+    }
+
+    /**
+     * Pengunjung yang belum pernah datang: tanpa cookie penanda sama
+     * sekali, sehingga middleware menerbitkan penanda baru untuknya.
+     */
+    private function klikPengunjungBaru(Affiliate $affiliate): void
+    {
+        $this->withUnencryptedCookie(CaptureReferral::VISITOR_COOKIE, Str::random(32))
+            ->withHeaders(['User-Agent' => self::PERAMBAN])
+            ->get('/?ref='.$affiliate->code);
     }
 
     // --- Pencatatan -----------------------------------------------------
@@ -204,8 +229,15 @@ class AffiliateStatisticsTest extends TestCase
 
     // --- Angka ----------------------------------------------------------
 
+    /**
+     * Memuat ulang halaman bukan klik baru.
+     *
+     * Keluhan nyata dari produksi: angka klik terus naik setiap kali
+     * halaman dibuka ulang. Afiliat yang memeriksa tautannya sendiri
+     * beberapa kali sudah cukup membuat angkanya salah.
+     */
     #[Test]
-    public function pengunjung_yang_sama_dihitung_sekali(): void
+    public function kunjungan_berulang_pengunjung_yang_sama_dihitung_sekali(): void
     {
         $affiliate = Affiliate::factory()->create();
 
@@ -215,8 +247,44 @@ class AffiliateStatisticsTest extends TestCase
 
         $stats = app(AffiliateStatistics::class)->for($affiliate);
 
-        $this->assertSame(3, $stats['summary']['clicks']);
+        $this->assertSame(1, $stats['summary']['clicks']);
         $this->assertSame(1, $stats['summary']['uniqueVisitors']);
+    }
+
+    /**
+     * Pengunjung berbeda tetap terhitung terpisah. Tanpa tes ini,
+     * penjeda kunjungan berulang dapat menelan seluruh klik orang lain.
+     */
+    #[Test]
+    public function pengunjung_berbeda_dihitung_terpisah(): void
+    {
+        $affiliate = Affiliate::factory()->create();
+
+        $this->klik($affiliate);
+        $this->klikPengunjungBaru($affiliate);
+
+        $stats = app(AffiliateStatistics::class)->for($affiliate);
+
+        $this->assertSame(2, $stats['summary']['clicks']);
+        $this->assertSame(2, $stats['summary']['uniqueVisitors']);
+    }
+
+    /**
+     * Setelah jeda lewat, kunjungan berikutnya adalah klik baru —
+     * orang yang kembali besok memang datang lagi.
+     */
+    #[Test]
+    public function kunjungan_setelah_jeda_dihitung_sebagai_klik_baru(): void
+    {
+        $affiliate = Affiliate::factory()->create();
+
+        $this->klik($affiliate);
+
+        AffiliateClick::query()->update(['created_at' => now()->subHours(2)]);
+
+        $this->klik($affiliate);
+
+        $this->assertDatabaseCount('affiliate_clicks', 2);
     }
 
     /**
@@ -228,15 +296,14 @@ class AffiliateStatisticsTest extends TestCase
     {
         $affiliate = Affiliate::factory()->create();
 
-        foreach (range(1, 5) as $ignored) {
-            $this->klik($affiliate);
-        }
+        $this->klik($affiliate);
+        $this->klik($affiliate);
+        $this->klik($affiliate);
 
         AffiliateReferral::factory()->create(['affiliate_id' => $affiliate->id]);
 
         $stats = app(AffiliateStatistics::class)->for($affiliate);
 
-        $this->assertSame(5, $stats['summary']['clicks']);
         $this->assertSame(1, $stats['summary']['uniqueVisitors']);
         $this->assertSame('100.0', $stats['summary']['conversionRate']);
     }

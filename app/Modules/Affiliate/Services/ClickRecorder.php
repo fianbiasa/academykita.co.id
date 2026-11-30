@@ -54,7 +54,18 @@ class ClickRecorder
         'outlook.com' => 'email',
     ];
 
-    public function record(Affiliate $affiliate, Request $request): ?AffiliateClick
+    /**
+     * Kunjungan berulang dari pengunjung yang sama dalam rentang ini
+     * dianggap satu klik.
+     *
+     * Memuat ulang halaman bukan klik baru. Tanpa jeda ini, afiliat yang
+     * memeriksa tautannya sendiri beberapa kali sudah membuat angkanya
+     * salah — dan pengunjung yang membolak-balik halaman membuatnya jauh
+     * lebih salah lagi.
+     */
+    private const JEDA_MENIT = 30;
+
+    public function record(Affiliate $affiliate, Request $request, string $visitorId): ?AffiliateClick
     {
         /*
          * Perayap tidak dihitung. Tanpa penyaring ini, kunjungan robot
@@ -66,31 +77,48 @@ class ClickRecorder
             return null;
         }
 
+        $hash = $this->visitorHash($visitorId);
+
+        if ($this->baruSajaDicatat($affiliate, $hash)) {
+            return null;
+        }
+
         return AffiliateClick::create([
             'affiliate_id' => $affiliate->id,
             'landing_path' => mb_substr(trim($request->path(), '/'), 0, 255),
             'source' => $this->sourceOf($request->headers->get('referer')),
             'device' => $this->deviceOf($request->userAgent()),
-            'visitor_hash' => $this->visitorHash($request),
+            'visitor_hash' => $hash,
         ]);
     }
 
-    /**
-     * Sidik jari pengunjung yang berganti setiap hari.
-     *
-     * Garamnya memuat tanggal, sehingga hash yang sama tidak pernah
-     * muncul lagi esok hari. Cukup untuk menghitung "berapa orang
-     * berbeda membuka tautan ini hari ini", dan tidak dapat dipakai
-     * mengikuti seseorang lintas hari maupun lintas afiliat.
-     */
-    private function visitorHash(Request $request): string
+    private function baruSajaDicatat(Affiliate $affiliate, string $hash): bool
     {
-        return hash('sha256', implode('|', [
-            $request->ip() ?? '',
-            $request->userAgent() ?? '',
-            now()->toDateString(),
-            config('app.key'),
-        ]));
+        return AffiliateClick::query()
+            ->where('affiliate_id', $affiliate->id)
+            ->where('visitor_hash', $hash)
+            ->where('created_at', '>=', now()->subMinutes(self::JEDA_MENIT))
+            ->exists();
+    }
+
+    /**
+     * Sidik jari pengunjung, dari penanda acak di peramban.
+     *
+     * Bukan lagi turunan alamat IP. Produksi berjalan di balik proxy
+     * hosting bersama, dan tanpa konfigurasi trusted proxy seluruh
+     * pengunjung berbagi SATU alamat IP — dua orang berbeda dengan
+     * peramban yang sama akan terhitung sebagai satu pengunjung unik,
+     * dan angkanya tidak pernah benar.
+     *
+     * Penanda acak di cookie pihak pertama justru lebih sedikit
+     * menyimpan data pribadi daripada hash IP: ia tidak diturunkan dari
+     * apa pun milik orangnya. Yang disimpan di basis data pun hash-nya,
+     * bukan penandanya sendiri, sehingga baris klik tidak dapat
+     * dicocokkan balik ke cookie siapa pun.
+     */
+    private function visitorHash(string $visitorId): string
+    {
+        return hash('sha256', $visitorId.'|'.config('app.key'));
     }
 
     private function sourceOf(?string $referer): string

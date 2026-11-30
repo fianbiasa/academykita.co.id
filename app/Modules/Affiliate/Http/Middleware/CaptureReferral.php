@@ -13,6 +13,7 @@ use App\Modules\Affiliate\Models\Affiliate;
 use App\Modules\Affiliate\Services\ClickRecorder;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -32,6 +33,12 @@ class CaptureReferral
 {
     public const COOKIE = 'kita_ref';
 
+    /**
+     * Penanda pengunjung. Nilainya acak, tidak diturunkan dari apa pun
+     * milik orangnya, dan hanya dipakai menghitung pengunjung unik.
+     */
+    public const VISITOR_COOKIE = 'kita_vid';
+
     public function handle(Request $request, Closure $next): Response
     {
         $code = $request->query('ref');
@@ -50,12 +57,29 @@ class CaptureReferral
         }
 
         /*
-         * Kliknya dicatat SEBELUM cookie dipasang, dan tanpa melihat
-         * apakah cookie-nya sudah ada. Satu baris per pembukaan halaman
-         * yang membawa `?ref=` — itulah definisi "klik" yang dipahami
-         * afiliat, dan itu pula yang dapat dibandingkan dengan jumlah
-         * konversinya.
+         * Penanda pengunjung dibuat sekali lalu dipakai terus.
+         *
+         * Dulu sidik jarinya diturunkan dari alamat IP. Produksi berjalan
+         * di balik proxy hosting bersama tanpa konfigurasi trusted proxy,
+         * sehingga seluruh pengunjung berbagi satu alamat — dan dua orang
+         * berbeda terhitung sebagai satu pengunjung unik.
          */
+        $visitorId = $request->cookie(self::VISITOR_COOKIE);
+
+        if (! is_string($visitorId) || mb_strlen($visitorId) !== 32) {
+            $visitorId = Str::random(32);
+
+            $response->headers->setCookie(Cookie::create(
+                name: self::VISITOR_COOKIE,
+                value: $visitorId,
+                expire: now()->addYear(),
+                path: '/',
+                secure: $request->isSecure(),
+                httpOnly: true,
+                sameSite: Cookie::SAMESITE_LAX,
+            ));
+        }
+
         /*
          * Hanya pemuatan halaman penuh yang dihitung sebagai klik.
          *
@@ -67,7 +91,7 @@ class CaptureReferral
          * konversinya tampak tiga kali lebih buruk daripada kenyataannya.
          */
         if (! $request->hasHeader('X-Inertia')) {
-            app(ClickRecorder::class)->record($affiliate, $request);
+            app(ClickRecorder::class)->record($affiliate, $request, $visitorId);
         }
 
         $days = max(1, (int) (setting('affiliate.cookie_days') ?? 30));
