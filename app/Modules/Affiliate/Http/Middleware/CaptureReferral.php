@@ -56,7 +56,19 @@ class CaptureReferral
          * afiliat, dan itu pula yang dapat dibandingkan dengan jumlah
          * konversinya.
          */
-        app(ClickRecorder::class)->record($affiliate, $request);
+        /*
+         * Hanya pemuatan halaman penuh yang dihitung sebagai klik.
+         *
+         * Permintaan Inertia membawa header X-Inertia dan menuju URL yang
+         * SAMA, lengkap dengan `?ref=`. Beranda punya dua grup prop
+         * tertunda, sehingga satu kali membuka tautan rujukan menghasilkan
+         * tiga permintaan — dan sebelum penyaring ini, tiga baris klik.
+         * Jumlah kliknya menggelembung tiga kali lipat, dan tingkat
+         * konversinya tampak tiga kali lebih buruk daripada kenyataannya.
+         */
+        if (! $request->hasHeader('X-Inertia')) {
+            app(ClickRecorder::class)->record($affiliate, $request);
+        }
 
         $days = max(1, (int) (setting('affiliate.cookie_days') ?? 30));
 

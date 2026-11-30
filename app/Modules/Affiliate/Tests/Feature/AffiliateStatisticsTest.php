@@ -9,6 +9,7 @@
 
 namespace App\Modules\Affiliate\Tests\Feature;
 
+use App\Modules\Affiliate\Http\Middleware\CaptureReferral;
 use App\Modules\Affiliate\Models\Affiliate;
 use App\Modules\Affiliate\Models\AffiliateClick;
 use App\Modules\Affiliate\Models\AffiliateReferral;
@@ -147,6 +148,58 @@ class AffiliateStatisticsTest extends TestCase
         $this->klik($affiliate);
 
         $this->assertSame('langsung', AffiliateClick::sole()->source);
+    }
+
+    /**
+     * Satu kali membuka tautan = satu klik, berapa pun permintaan yang
+     * menyusul di baliknya.
+     *
+     * Permintaan prop tertunda Inertia menuju URL yang SAMA, lengkap
+     * dengan `?ref=`. Beranda punya dua grup `defer`, sehingga sebelum
+     * penyaring ini satu kali membuka tautan rujukan menghasilkan TIGA
+     * baris klik — jumlahnya menggelembung tiga kali lipat dan tingkat
+     * konversinya tampak tiga kali lebih buruk daripada kenyataannya.
+     * Ketahuan di produksi, bukan di sini.
+     */
+    #[Test]
+    public function permintaan_prop_tertunda_tidak_dihitung_sebagai_klik_tambahan(): void
+    {
+        $affiliate = Affiliate::factory()->create();
+
+        // Pemuatan halaman penuh.
+        $this->klik($affiliate);
+
+        // Dua permintaan susulan Inertia ke URL yang sama.
+        foreach (['featuredSchemes', 'testimonials'] as $prop) {
+            $this->withHeaders([
+                'User-Agent' => self::PERAMBAN,
+                'X-Inertia' => 'true',
+                'X-Inertia-Partial-Component' => 'public/home',
+                'X-Inertia-Partial-Data' => $prop,
+            ])->get('/?ref='.$affiliate->code);
+        }
+
+        $this->assertDatabaseCount('affiliate_clicks', 1);
+    }
+
+    /**
+     * Cookie-nya TETAP dipasang pada permintaan Inertia. Yang disaring
+     * hanya pencatatan kliknya — pengunjung yang masuk lewat navigasi
+     * dalam aplikasi tetap harus terbawa rujukannya.
+     */
+    #[Test]
+    public function permintaan_inertia_tetap_memasang_cookie_rujukan(): void
+    {
+        $affiliate = Affiliate::factory()->create();
+
+        $this->withHeaders([
+            'User-Agent' => self::PERAMBAN,
+            'X-Inertia' => 'true',
+            'X-Inertia-Partial-Component' => 'public/home',
+            'X-Inertia-Partial-Data' => 'testimonials',
+        ])
+            ->get('/?ref='.$affiliate->code)
+            ->assertCookie(CaptureReferral::COOKIE, $affiliate->code);
     }
 
     // --- Angka ----------------------------------------------------------
