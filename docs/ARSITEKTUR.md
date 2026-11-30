@@ -142,7 +142,8 @@ app/
 │   ├── Learning/        Course, CourseModule, Lesson, Quiz, progres
 │   ├── Certification/   Assessment, Certificate, verifikasi publik
 │   ├── Corporate/       Company, CorporateInquiry
-│   ├── Content/         Post, Page, Event, Faq, Testimonial, Partner
+│   ├── Event/           Event, EventRegistration, e-tiket, check-in QR
+│   ├── Content/         Post, Page, Faq, Testimonial, Partner
 │   └── Platform/        Setting, ActivityLog, audit, notifikasi
 └── Providers/           AppServiceProvider, FortifyServiceProvider, ModuleServiceProvider
 ```
@@ -226,9 +227,12 @@ Billing         ← Shared                        (tidak tahu apa pun soal pelat
 Learning        ← Shared, Catalog, Enrollment   (akses kelas lahir dari pendaftaran)
 Certification   ← Shared, Enrollment, Catalog
 Corporate       ← Shared, Catalog
+Event           ← Shared, Catalog, Billing       (tiket berbayar menerbitkan tagihan)
 Content         ← Shared, Catalog
 Platform        ← Shared
 ```
+
+**Mengapa `Event` berdiri sendiri, bukan di dalam `Content`.** Rancangan awal menempatkan Event bersama Post dan Page, karena halaman daftar acaranya memang mirip halaman blog. Begitu isinya lengkap, kemiripan itu tinggal sedikit: pendaftaran, kuota, pembayaran, e-tiket QR, presensi di lokasi, ekspor daftar hadir, dan pengumuman massal — tidak satu pun pekerjaan redaksional. Menaruhnya di `Content` berarti menambahkan `Billing` ke daftar izin impor `Content`, dan penjagaan batas modul berlaku **per modul, bukan per kelas**: Post, Page, Faq, Testimonial, dan Partner ikut mendapat izin itu selamanya. Modul tersendiri menjaga `Content` tetap murni redaksional.
 
 **Tidak boleh melingkar.** `Scheduling → Catalog` berarti `Catalog` tidak boleh menyentuh `Scheduling`. Konsekuensinya nyata: halaman katalog yang ingin menampilkan jumlah batch per skema **tidak** memakai `withCount('batches')` — relasi itu akan memaksa `Catalog` mengimpor `Scheduling`. Jumlahnya dihitung lewat kueri agregat terpisah di controller.
 
@@ -323,7 +327,7 @@ resources/js/
 │   │   ├── schemes/          (Catalog)
 │   │   ├── batches/          (Scheduling)
 │   │   ├── blog/             (Content)
-│   │   ├── events/           (Content)
+│   │   ├── events/           (Event)
 │   │   └── certificates/     (Certification — verifikasi publik)
 │   ├── participant/
 │   │   ├── enrollments/      (Enrollment)
@@ -378,7 +382,9 @@ Route **tidak** terpusat di `routes/`. Tiap modul memuat route-nya sendiri lewat
 | `/dashboard`               | `Shared`                            | `auth`, `verified`                     | Semua yang login — dialihkan per peran |
 | `/pelatihan/*`             | `Catalog/Routes/web.php`            | `web`                                  | Siapa saja                             |
 | `/jadwal/*`                | `Scheduling/Routes/web.php`         | `web`                                  | Siapa saja                             |
-| `/blog/*`, `/seminar/*`    | `Content/Routes/web.php`            | `web`                                  | Siapa saja                             |
+| `/blog/*`                  | `Content/Routes/web.php`            | `web`                                  | Siapa saja                             |
+| `/acara/*`                 | `Event/Routes/web.php`              | `web`, `throttle` pada tiket           | Siapa saja                             |
+| `/presensi-acara/*`        | `Event/Routes/web.php`              | `auth`, `role:owner,staff,mentor`      | Staf & mentor                          |
 | `/verifikasi-sertifikat/*` | `Certification/Routes/web.php`      | `web`, `throttle:10,1`                 | Siapa saja                             |
 | `/peserta/*`               | `Routes/participant.php` tiap modul | `auth`, `verified`, `role:participant` | Peserta                                |
 | `/mentor/*`                | `Routes/mentor.php` tiap modul      | `auth`, `verified`, `role:mentor`      | Mentor                                 |
@@ -624,14 +630,14 @@ Route diimpor sebagai fungsi TypeScript bertipe, bukan string. Wayfinder menghas
 
 ```tsx
 // ✅ PAKAI INI — bentuk named route, datar, tidak terpengaruh kedalaman modul
-import { show } from '@/routes/schemes';
+import { show } from "@/routes/schemes";
 
 <Link href={show(scheme.slug)}>Lihat detail</Link>;
 ```
 
 ```tsx
 // ❌ HINDARI — bentuk action, mengikuti namespace modul
-import { show } from '@/actions/App/Modules/Catalog/Http/Controllers/TrainingSchemeController';
+import { show } from "@/actions/App/Modules/Catalog/Http/Controllers/TrainingSchemeController";
 ```
 
 Bentuk action mencerminkan namespace PHP, sehingga memindahkan controller antar modul akan merusak setiap impor yang menyebutnya. Bentuk named route hanya bergantung pada nama route, yang stabil. **Sudah diverifikasi langsung pada proyek ini** — lihat §3.

@@ -9,6 +9,7 @@
 
 namespace Database\Seeders;
 
+use App\Modules\Catalog\Enums\DeliveryMode;
 use App\Modules\Catalog\Models\TrainingScheme;
 use App\Modules\Certification\Enums\CertificateIssuer;
 use App\Modules\Certification\Enums\CertificateStatus;
@@ -25,6 +26,10 @@ use App\Modules\Corporate\Models\Company;
 use App\Modules\Enrollment\Enums\EnrollmentSource;
 use App\Modules\Enrollment\Enums\EnrollmentStatus;
 use App\Modules\Enrollment\Models\Enrollment;
+use App\Modules\Event\Enums\EventStatus;
+use App\Modules\Event\Enums\EventType;
+use App\Modules\Event\Models\Event;
+use App\Modules\Event\Models\EventRegistration;
 use App\Modules\Learning\Enums\CourseAccessType;
 use App\Modules\Learning\Enums\CourseLevel;
 use App\Modules\Learning\Enums\LessonType;
@@ -70,6 +75,7 @@ class DemoContentSeeder extends Seeder
         $this->seedCourses();
         $this->seedParticipant();
         $this->seedCertificate();
+        $this->seedEvents();
         $this->seedBlog();
         $this->seedFaqs();
         $this->seedPages();
@@ -318,6 +324,66 @@ class DemoContentSeeder extends Seeder
                 'status' => CertificateStatus::Issued,
             ],
         );
+    }
+
+    /**
+     * Tiga acara contoh: satu gratis mendatang, satu berbayar daring,
+     * dan satu yang sudah lewat untuk mengisi arsip.
+     */
+    private function seedEvents(): void
+    {
+        if (Event::query()->exists()) {
+            return;
+        }
+
+        $free = Event::create([
+            'title' => 'Seminar Nasional Budaya K3 di Tempat Kerja',
+            'slug' => 'seminar-budaya-k3',
+            'type' => EventType::Seminar,
+            'description' => '<p>Membahas penerapan budaya keselamatan kerja di sektor konstruksi dan manufaktur, dengan studi kasus dari lapangan.</p>',
+            'delivery_mode' => DeliveryMode::Offline,
+            'location_name' => 'TUK KITA Banguntapan',
+            'address' => 'Km 6, Jl. Wonosari, Ruko Ketandan Timur No.47, Banguntapan, Bantul',
+            'starts_at' => now()->addWeeks(3)->setTime(9, 0),
+            'ends_at' => now()->addWeeks(3)->setTime(15, 0),
+            'registration_closes_at' => now()->addWeeks(3)->subDays(2)->setTime(23, 59),
+            'quota' => 80,
+            'price' => 0,
+            'speakers' => [
+                ['name' => 'Ir. Dayat Hidayat, M.T.', 'title' => 'Ahli K3 Umum', 'bio' => 'Praktisi K3 konstruksi dengan pengalaman 15 tahun.'],
+            ],
+            'status' => EventStatus::Published,
+        ]);
+
+        EventRegistration::factory()->count(12)->create(['event_id' => $free->id]);
+
+        Event::create([
+            'title' => 'Webinar Investigasi Kecelakaan Kerja',
+            'slug' => 'webinar-investigasi-kecelakaan-kerja',
+            'type' => EventType::Webinar,
+            'description' => '<p>Teknik investigasi insiden dan penyusunan laporan yang dapat dipertanggungjawabkan.</p>',
+            'delivery_mode' => DeliveryMode::Online,
+            'online_url' => 'https://meet.example.test/kita-webinar',
+            'starts_at' => now()->addWeeks(5)->setTime(19, 0),
+            'ends_at' => now()->addWeeks(5)->setTime(21, 0),
+            'quota' => null,
+            'price' => 150_000,
+            'status' => EventStatus::Published,
+        ]);
+
+        Event::create([
+            'title' => 'Workshop Penyusunan HIRADC',
+            'slug' => 'workshop-hiradc',
+            'type' => EventType::Workshop,
+            'description' => '<p>Praktik langsung menyusun dokumen HIRADC untuk lingkungan kerja sendiri.</p>',
+            'delivery_mode' => DeliveryMode::Offline,
+            'location_name' => 'TUK KITA Banguntapan',
+            'starts_at' => now()->subMonths(2)->setTime(9, 0),
+            'ends_at' => now()->subMonths(2)->setTime(16, 0),
+            'quota' => 30,
+            'price' => 350_000,
+            'status' => EventStatus::Completed,
+        ]);
     }
 
     private function seedBlog(): void

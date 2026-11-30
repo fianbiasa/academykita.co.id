@@ -14,6 +14,7 @@ import {
 import { type PropsWithChildren, useState } from 'react';
 import { about, faq, home } from '@/routes';
 import { form as verifyForm } from '@/routes/certificates/verify';
+import { index as eventsIndex } from '@/routes/events';
 import { index as batchIndex } from '@/routes/batches';
 import { index as blogIndex } from '@/routes/blog';
 import { index as coursesIndex } from '@/routes/courses';
@@ -53,6 +54,7 @@ const FOOTER_LINKS = [
     {
         title: 'Informasi',
         items: [
+            { label: 'Seminar & Event', href: () => eventsIndex() },
             { label: 'Pelatihan Perusahaan', href: () => corporateIndex() },
             { label: 'Pengajar & Asesor', href: () => mentorsIndex() },
             { label: 'Mitra & Kerja Sama', href: () => partnersIndex() },

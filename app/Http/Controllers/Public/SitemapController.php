@@ -13,6 +13,7 @@ use App\Modules\Catalog\Models\TrainingField;
 use App\Modules\Catalog\Models\TrainingScheme;
 use App\Modules\Content\Models\Page;
 use App\Modules\Content\Models\Post;
+use App\Modules\Event\Models\Event;
 use App\Modules\Learning\Models\Course;
 use App\Modules\Scheduling\Models\Batch;
 use Illuminate\Http\Response;
@@ -49,6 +50,7 @@ class SitemapController
             ['contact.index', '0.6', 'monthly'],
             ['faq', '0.5', 'monthly'],
             ['courses.index', '0.8', 'weekly'],
+            ['events.index', '0.7', 'weekly'],
             // Hanya formulirnya. Halaman hasil memuat nama pemegang
             // sertifikat dan sudah ditandai noindex.
             ['certificates.verify.form', '0.5', 'monthly'],
@@ -94,6 +96,20 @@ class SitemapController
                 'lastmod' => $batch->updated_at,
                 'priority' => '0.7',
                 'changefreq' => 'daily',
+            ];
+        }
+
+        /*
+         * Acara yang sudah lewat ikut didaftarkan. Arsipnya tetap punya
+         * nilai pencarian — orang mencari "seminar K3 Yogyakarta" dan
+         * menemukan rekam jejak KITA, bukan halaman kosong.
+         */
+        foreach (Event::publiclyVisible()->get() as $event) {
+            $urls[] = [
+                'loc' => route('events.show', $event->slug),
+                'lastmod' => $event->updated_at,
+                'priority' => $event->ends_at->isFuture() ? '0.7' : '0.4',
+                'changefreq' => $event->ends_at->isFuture() ? 'daily' : 'yearly',
             ];
         }
 

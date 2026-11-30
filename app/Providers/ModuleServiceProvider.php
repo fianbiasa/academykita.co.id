@@ -36,6 +36,7 @@ class ModuleServiceProvider extends ServiceProvider
         'Learning',
         'Certification',
         'Corporate',
+        'Event',
         'Content',
         'Platform',
     ];

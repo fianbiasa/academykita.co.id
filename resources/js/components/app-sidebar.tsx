@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     Award,
+    CalendarCheck,
     BadgeCheck,
     Building2,
     CalendarDays,
@@ -40,6 +41,7 @@ import {
 } from '@/components/ui/sidebar';
 import { index as batchesIndex } from '@/routes/admin/batches';
 import { index as adminCertificatesIndex } from '@/routes/admin/certificates';
+import { index as adminEventsIndex } from '@/routes/admin/events';
 import { index as companiesIndex } from '@/routes/admin/companies';
 import { index as adminDocumentsIndex } from '@/routes/admin/documents';
 import { index as adminEnrollmentsIndex } from '@/routes/admin/enrollments';
@@ -96,6 +98,7 @@ const staffNavItems: NavItem[] = [
         icon: Receipt,
     },
     { title: 'Sertifikat', href: adminCertificatesIndex(), icon: Award },
+    { title: 'Seminar & Event', href: adminEventsIndex(), icon: CalendarCheck },
     { title: 'Permintaan Korporat', href: inquiriesIndex(), icon: Building2 },
     { title: 'Perusahaan', href: companiesIndex(), icon: Factory },
     { title: 'Artikel', href: postsIndex(), icon: Newspaper },

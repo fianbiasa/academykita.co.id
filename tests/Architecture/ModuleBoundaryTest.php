@@ -54,6 +54,13 @@ class ModuleBoundaryTest extends TestCase
         'Learning' => ['Catalog', 'Enrollment'],
         'Certification' => ['Catalog', 'Enrollment'],
         'Corporate' => ['Catalog'],
+        /*
+         * Event menyentuh Billing karena event berbayar menerbitkan
+         * tagihan lewat Billing\Contracts\PaymentCreator, dan
+         * `payments.payable` polimorfik menunjuk balik ke pendaftarannya.
+         * Arahnya satu — Billing tidak tahu apa pun tentang Event.
+         */
+        'Event' => ['Catalog', 'Billing'],
         'Content' => ['Catalog'],
         'Platform' => [],
     ];
