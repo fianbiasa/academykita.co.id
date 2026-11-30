@@ -286,6 +286,7 @@ Tiga perintah `*:clear` di atas aman dijalankan kapan pun: ketiganya hanya mengh
 | `PhpRedisConnector ... No such file or directory` pada perintah artisan apa pun | `REDIS_HOST` menunjuk Unix socket yang tidak ada, atau dibiarkan kosong | Isi path socket + `REDIS_PORT=0`, atau pindah ke `database`; lalu `php artisan config:clear` |
 | Pembayaran online lunas di Duitku tapi tidak di situs                           | Callback tidak sampai                                                   | Lihat tabel `payment_callbacks`; rekonsiliasi otomatis menyusul paling lama 15 menit         |
 | Gambar unggahan 404                                                             | `storage:link` gagal atau symlink diblokir                              | Ulangi `php artisan storage:link`                                                            |
+| Gambar unggahan **403** — termasuk berkas yang tidak ada                        | Apache menolak seluruh path `/storage`                                  | Lihat **Gambar unggahan 403** di bawah                                                        |
 | Perubahan kode tidak tampak                                                     | Konfigurasi masih ter-cache                                             | `php artisan optimize:clear` lalu cache ulang                                                |
 | Email tidak pernah sampai, kuota kirim.id tidak berkurang                       | Integrasi belum lengkap, atau antrean tidak jalan                       | Lihat **Email tidak terkirim** di bawah                                                      |
 
@@ -298,6 +299,65 @@ tail -f storage/logs/laravel-$(date +%Y-%m-%d).log
 ```
 
 Perhatikan nama berkasnya: `LOG_STACK=daily`, jadi satu berkas per hari dan **tidak ada** `laravel.log` tanpa tanggal.
+
+### Gambar unggahan 403
+
+Gejalanya khas: berkas statis di `public/` (logo, favicon) terbuka
+normal, tetapi SELURUH `/storage/...` menjawab 403 — termasuk alamat
+berkas yang memang tidak ada. Penolakan di tingkat direktori seperti itu
+berarti Apache menolak sebelum mencari berkasnya.
+
+Bedakan dulu dari 404. 404 berarti symlink-nya tidak ada; 403 berarti
+symlink-nya ada tetapi tidak boleh diikuti, atau izin direktorinya
+menutup jalan.
+
+**Langkah 1 — lihat keadaannya.**
+
+```bash
+cd ~/domains/academykita.co.id/public_html
+ls -la public/storage
+namei -l public/storage/
+stat -c '%a %U:%G %n' storage storage/app storage/app/public
+```
+
+`namei -l` menunjukkan izin pada SETIAP tingkat jalurnya. Satu direktori
+yang tidak dapat ditelusuri di tengah rantai sudah cukup menghasilkan 403.
+
+**Langkah 2 — perbaiki izinnya.** Apache perlu dapat menelusuri seluruh
+rantai dan membaca berkasnya:
+
+```bash
+chmod 755 storage storage/app storage/app/public
+find storage/app/public -type d -exec chmod 755 {} +
+find storage/app/public -type f -exec chmod 644 {} +
+```
+
+Coba lagi alamat gambarnya. Bila masih 403, lanjut ke langkah 3.
+
+**Langkah 3 — lepas dari symlink sama sekali.** Sebagian hosting memasang
+`Options -FollowSymLinks`, dan tidak ada izin berkas yang dapat
+mengatasinya. Pindahkan isinya ke direktori sungguhan di dalam `public/`,
+lalu beri tahu aplikasi di mana tempatnya:
+
+```bash
+# Buang symlink-nya, ganti dengan direktori berisi berkas yang sudah ada
+rm public/storage
+mkdir -p public/storage
+cp -a storage/app/public/. public/storage/
+
+# Tunjuk disk publik ke sana
+echo 'FILESYSTEM_PUBLIC_ROOT=/home/PENGGUNA/domains/academykita.co.id/public_html/public/storage' >> .env
+php artisan config:clear && php artisan config:cache
+```
+
+Ganti `/home/PENGGUNA/...` dengan keluaran `pwd`. Setelah ini **jangan
+jalankan `php artisan storage:link` lagi** — perintah itu akan mencoba
+membuat symlink di tempat yang sudah berisi direktori sungguhan.
+
+Unggahan berikutnya langsung masuk ke `public/storage`, dan tidak ada
+symlink yang perlu diikuti siapa pun.
+
+---
 
 ### Email tidak terkirim
 

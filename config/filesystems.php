@@ -54,7 +54,20 @@ return [
 
         'public' => [
             'driver' => 'local',
-            'root' => storage_path('app/public'),
+            /*
+             * Biasanya `storage/app/public`, dijangkau peramban lewat
+             * symlink `public/storage` yang dibuat `storage:link`.
+             *
+             * FILESYSTEM_PUBLIC_ROOT menyediakan jalan keluar untuk
+             * hosting yang menolak symlink. Sebagian host memasang
+             * `Options -FollowSymLinks`, dan Apache lalu menjawab 403
+             * untuk SELURUH isi /storage — termasuk berkas yang tidak
+             * ada, karena penolakannya terjadi di tingkat direktori
+             * sebelum berkasnya dicari. Arahkan variabel itu langsung ke
+             * `public/storage` sebagai direktori sungguhan, dan jangan
+             * jalankan `storage:link` lagi.
+             */
+            'root' => env('FILESYSTEM_PUBLIC_ROOT', storage_path('app/public')),
             'url' => rtrim((string) env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
             'throw' => false,
