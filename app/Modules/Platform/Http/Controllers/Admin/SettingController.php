@@ -45,6 +45,7 @@ class SettingController
                 'social' => 'Media Sosial',
                 'payment' => 'Pembayaran',
                 'seo' => 'SEO',
+                'affiliate' => 'Program Afiliasi',
             ],
         ]);
     }
