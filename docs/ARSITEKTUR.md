@@ -664,6 +664,32 @@ Mengacu pada identitas visual company profile:
 
 Token warna didefinisikan sebagai CSS custom property di `resources/css/app.css` lewat `@theme` (Tailwind 4), bukan di berkas konfigurasi JavaScript. Mode gelap sudah tersedia dari starter kit dan tetap dipertahankan.
 
+### Dwibahasa ID/EN
+
+Satu sumber teks: `lang/id/ui.php` dan `lang/en/ui.php`. PHP membacanya lewat `__('ui.…')`, React lewat hook `useTranslation()` di `resources/js/lib/i18n.ts`.
+
+**Tanpa paket i18n tambahan.** Laravel sudah punya berkas terjemahan, dan pesan validasi serta autentikasi sudah tersimpan di sana dalam dua bahasa sejak F0. Menambah `react-i18next` berarti kamus kedua yang harus dijaga sejajar dengan yang pertama.
+
+| Potongan                                       | Perannya                                                                                     |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `Platform\Enums\SupportedLocale`              | Daftar bahasa, label, dan tag BCP 47. Namanya bukan `Locale` karena ekstensi intl sudah memakainya |
+| `Http\Middleware\SetLocale`                   | Membaca pilihan dari sesi, memvalidasinya ulang terhadap enum, menetapkannya ke App         |
+| `Http\Controllers\LocaleController`           | `GET /bahasa/{locale}` — menyimpan pilihan, lalu kembali ke halaman asal **yang hostnya diperiksa** |
+| `Platform\Services\UiTranslations`            | Menggabungkan kamus Inggris di atas kamus Indonesia                                          |
+| `HandleInertiaRequests`                         | Mengirim `locale` (kecil, setiap respons) dan `translations` (once prop)                     |
+| `Catalog\Concerns\HasLocalizedText`           | `localizedName()` / `localizedSummary()` untuk kolom `*_en` di katalog                       |
+
+Empat keputusan yang perlu diketahui sebelum menyentuhnya:
+
+1. **Kamus dikirim sebagai once prop Inertia v3**, dengan kode bahasa di dalam kuncinya. Sebagai prop biasa, kamus utuh akan menempel di setiap respons. Tanpa kode bahasa di kuncinya, klien yang sudah mengingat kamus Indonesia akan menganggap dirinya punya kamus yang benar setelah berpindah ke Inggris.
+2. **Kunci Inggris yang hilang jatuh ke kalimat Indonesianya**, bukan menjadi galat. Tanpa itu, setiap teks baru merusak versi Inggrisnya sampai seseorang ingat menerjemahkannya — dan yang tampil adalah `nav.schemes` di tengah halaman.
+3. **Pengalih bahasa memuat ulang halaman penuh** (`<a>`, bukan `<Link>`). Bahasa ikut menentukan atribut `lang` di `<html>` dan locale pemformat angka serta tanggal; keduanya hanya ditetapkan ulang saat dokumennya sendiri dimuat.
+4. **Daftar pilihan penyaring dan judul layout dirakit di dalam komponen**, tidak sebagai konstanta tingkat modul atau `Page.layout = {…}`. Keduanya dihitung sekali saat berkasnya dimuat, lalu membeku di bahasa halaman pertama yang dibuka pengunjung.
+
+**Yang sengaja tidak diterjemahkan:** area kerja (admin, mentor, peserta), isi panjang yang mengacu pada regulasi Kemnaker dan skema BNSP, serta templat email. **PDF sertifikat dipaku ke bahasa Indonesia** di `CertificatePdfRenderer::render()` — ia dipanggil langsung oleh controller saat peserta menekan unduh, dan jenis serta status yang tercetak di lembarannya harus sama dengan yang tercatat saat diterbitkan. Rinciannya di `docs/PROGRESS.md` catatan kaki ⁴.
+
+**Pilihan bahasa disimpan di sesi, bukan di ruas URL.** URL berbahasa Indonesia adalah keputusan SEO lokal sejak F1, dan menduakan setiap alamat akan merugikan pembaca yang justru menjadi mayoritas. Konsekuensinya versi Inggris tidak dapat diindeks mesin pencari; ia ditujukan untuk manusia, bukan untuk crawler.
+
 ---
 
 ## 8. Keamanan
