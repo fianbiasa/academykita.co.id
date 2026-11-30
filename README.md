@@ -50,7 +50,7 @@ Billing  Catalog  Certification  Content  Corporate
 Enrollment  Learning  Platform  Scheduling  Shared
 ```
 
-Batas antar modul **ditegakkan oleh tes**, bukan sekadar kesepakatan: `tests/Architecture/ModuleBoundaryTest.php` menggagalkan build bila sebuah modul mengimpor modul yang tidak diizinkan, atau memanggil Action/Service modul lain tanpa melalui `Contracts`. Grafik ketergantungan resminya ada di [docs/ARSITEKTUR.md](docs/ARSITEKTUR.md).
+Batas antar modul **ditegakkan oleh tes**, bukan sekadar kesepakatan: `tests/Architecture/ModuleBoundaryTest.php` menggagalkan build bila sebuah modul mengimpor modul yang tidak diizinkan, atau memanggil Action/Service modul lain tanpa melalui `Contracts`. Grafik ketergantungan resminya ada di [dokumentasi/ARSITEKTUR.md](dokumentasi/ARSITEKTUR.md).
 
 Controller yang memadukan beberapa modul tinggal di composition root (`app/Http/Controllers/`), bukan dititipkan ke salah satu modul.
 
@@ -74,14 +74,14 @@ Pelacakan konversi kirim.id juga diatur dari halaman yang sama: Owner menempel k
 
 ## Dokumentasi
 
-| Berkas                                   | Isi                                                      |
-| ---------------------------------------- | -------------------------------------------------------- |
-| [docs/PRD.md](docs/PRD.md)               | Latar, sasaran, dan lingkup produk                       |
-| [docs/ARSITEKTUR.md](docs/ARSITEKTUR.md) | Modul, batasnya, dan alasan di baliknya                  |
-| [docs/ERD.md](docs/ERD.md)               | Rancangan basis data                                     |
-| [docs/FITUR.md](docs/FITUR.md)           | Rincian fitur per fase                                   |
-| [docs/PROGRESS.md](docs/PROGRESS.md)     | Status pengerjaan, hambatan, dan keputusan yang menunggu |
-| [DEPLOY.md](DEPLOY.md)                   | Pemasangan ke hosting                                    |
+| Berkas                                                 | Isi                                                      |
+| ------------------------------------------------------ | -------------------------------------------------------- |
+| [dokumentasi/PRD.md](dokumentasi/PRD.md)               | Latar, sasaran, dan lingkup produk                       |
+| [dokumentasi/ARSITEKTUR.md](dokumentasi/ARSITEKTUR.md) | Modul, batasnya, dan alasan di baliknya                  |
+| [dokumentasi/ERD.md](dokumentasi/ERD.md)               | Rancangan basis data                                     |
+| [dokumentasi/FITUR.md](dokumentasi/FITUR.md)           | Rincian fitur per fase                                   |
+| [dokumentasi/PROGRESS.md](dokumentasi/PROGRESS.md)     | Status pengerjaan, hambatan, dan keputusan yang menunggu |
+| [DEPLOY.md](DEPLOY.md)                                 | Pemasangan ke hosting                                    |
 
 ## Lisensi
 

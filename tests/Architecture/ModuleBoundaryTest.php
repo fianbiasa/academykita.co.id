@@ -22,7 +22,7 @@ use SplFileInfo;
  * Tanpa tes ini, "modul" hanya akan menjadi folder. Setiap pelanggaran
  * batas menggagalkan build, bukan sekadar jadi catatan di dokumen.
  *
- * Grafik ketergantungan resmi ada di docs/ARSITEKTUR.md §3.
+ * Grafik ketergantungan resmi ada di dokumentasi/ARSITEKTUR.md §3.
  */
 class ModuleBoundaryTest extends TestCase
 {

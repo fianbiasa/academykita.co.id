@@ -43,7 +43,7 @@ use Illuminate\Support\Facades\Route;
  * saling bergantung hanya demi kebutuhan tampilan.
  *
  * Route area kerja (admin, mentor, peserta) dimuat oleh modul
- * masing-masing. Lihat docs/ARSITEKTUR.md §4.
+ * masing-masing. Lihat dokumentasi/ARSITEKTUR.md §4.
  */
 
 Route::get('/', HomeController::class)->name('home');

@@ -23,7 +23,7 @@ use Illuminate\Support\ServiceProvider;
  * Seminar, workshop, webinar, dan gathering: dari halaman publiknya
  * sampai pendaftaran, e-tiket, dan presensi di lokasi.
  *
- * Berdiri terpisah dari Content meski docs/ARSITEKTUR.md sempat
+ * Berdiri terpisah dari Content meski dokumentasi/ARSITEKTUR.md sempat
  * menempatkannya di sana. Hampir seluruh isinya — kuota, pembayaran,
  * tiket, check-in, ekspor — bukan pekerjaan redaksional, dan menaruhnya
  * di Content berarti memberi Post, Page, dan Faq izin permanen

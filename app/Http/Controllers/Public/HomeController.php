@@ -27,7 +27,7 @@ use Inertia\Response;
  * Controller yang menjangkau lebih dari satu modul tinggal di composition
  * root ini, bukan di dalam salah satu modul — agar tidak ada modul yang
  * menjadi bergantung pada modul lain hanya demi kebutuhan tampilan.
- * Lihat docs/ARSITEKTUR.md §3.
+ * Lihat dokumentasi/ARSITEKTUR.md §3.
  */
 class HomeController
 {

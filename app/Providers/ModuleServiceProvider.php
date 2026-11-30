@@ -20,7 +20,7 @@ use InvalidArgumentException;
  *
  * Urutan daftar ini mencerminkan arah ketergantungan antar modul:
  * Shared lebih dulu, lalu modul yang bergantung padanya.
- * Lihat docs/ARSITEKTUR.md §3 untuk grafik ketergantungan lengkapnya.
+ * Lihat dokumentasi/ARSITEKTUR.md §3 untuk grafik ketergantungan lengkapnya.
  */
 class ModuleServiceProvider extends ServiceProvider
 {

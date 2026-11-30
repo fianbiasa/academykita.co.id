@@ -20,7 +20,7 @@ use RuntimeException;
  *
  * Berkas publik disimpan di disk `public`. Berkas pribadi peserta (KTP,
  * ijazah, bukti transfer) TIDAK melalui kelas ini — keduanya memakai disk
- * `private` dan controller bertanda tangan. Lihat docs/ARSITEKTUR.md §6.
+ * `private` dan controller bertanda tangan. Lihat dokumentasi/ARSITEKTUR.md §6.
  */
 class ImageUploader implements MediaStorage
 {
