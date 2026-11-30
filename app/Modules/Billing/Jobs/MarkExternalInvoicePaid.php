@@ -13,6 +13,7 @@ use App\Modules\Billing\Models\Payment;
 use App\Modules\Platform\Contracts\InvoiceIssuer;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Menandai invoice di kirim.id sebagai lunas.
@@ -38,6 +39,16 @@ class MarkExternalInvoicePaid implements ShouldQueue
     public function handle(InvoiceIssuer $issuer): void
     {
         if (! $issuer->isConfigured()) {
+            /*
+             * Alasannya sama dengan IssueExternalInvoice: pelunasan yang
+             * tidak pernah sampai ke kirim.id membuat invoice di sana
+             * tetap berstatus belum dibayar, dan sebelum baris ini tidak
+             * ada jejak apa pun yang menandakannya.
+             */
+            Log::warning('Pelunasan invoice tidak dikirim: integrasi kirim.id belum dikonfigurasi.', [
+                'payment_id' => $this->paymentId,
+            ]);
+
             return;
         }
 

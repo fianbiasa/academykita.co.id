@@ -45,6 +45,20 @@ class IssueExternalInvoice implements ShouldQueue
     public function handle(InvoiceIssuer $issuer): void
     {
         if (! $issuer->isConfigured()) {
+            /*
+             * Dicatat, bukan dilewati diam-diam. Tanpa kunci API kirim.id
+             * tidak ada satu pun invoice yang terbit — dan sebelum baris
+             * ini, tidak ada jejak apa pun yang menandakannya. Staf hanya
+             * melihat tagihan tanpa tautan invoice dan tidak punya cara
+             * mengetahui sebabnya.
+             *
+             * `warning`, bukan `info`: produksi berjalan dengan
+             * LOG_LEVEL=warning dan tidak akan pernah menulis `info`.
+             */
+            Log::warning('Invoice tidak diterbitkan: integrasi kirim.id belum dikonfigurasi.', [
+                'payment_id' => $this->paymentId,
+            ]);
+
             return;
         }
 

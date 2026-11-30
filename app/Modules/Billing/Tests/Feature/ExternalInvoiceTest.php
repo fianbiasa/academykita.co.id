@@ -24,7 +24,9 @@ use App\Modules\Platform\Services\Kirim\KirimClient;
 use App\Modules\Shared\Enums\ReviewStatus;
 use App\Modules\Shared\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionProperty;
@@ -184,6 +186,52 @@ class ExternalInvoiceTest extends TestCase
 
         Http::assertNothingSent();
         $this->assertNull($payment->fresh()?->external_invoice_id);
+    }
+
+    /**
+     * Invoice yang tidak pernah terbit harus meninggalkan jejak.
+     *
+     * Sebelum pagar ini, kedua job keluar diam-diam ketika kunci API
+     * belum diisi: tidak ada invoice, tidak ada galat, tidak ada baris log
+     * apa pun. Staf hanya melihat tagihan tanpa tautan invoice dan tidak
+     * punya satu pun cara mengetahui sebabnya.
+     *
+     * Level-nya ikut diuji, bukan hanya bunyinya. Produksi berjalan dengan
+     * LOG_LEVEL=warning; pesan `info` tidak akan pernah tertulis, dan tes
+     * yang hanya memeriksa pesannya akan tetap hijau sambil jejaknya tidak
+     * pernah sampai ke berkas mana pun.
+     */
+    #[Test]
+    public function tanpa_kunci_api_ketidakhadiran_invoice_dicatat(): void
+    {
+        Http::fake();
+
+        $payment = $this->createPaymentFor(Enrollment::factory()->create());
+
+        $tertangkap = [];
+
+        Log::listen(function (MessageLogged $pesan) use (&$tertangkap): void {
+            $tertangkap[] = [$pesan->level, $pesan->message];
+        });
+
+        (new IssueExternalInvoice($payment->id))->handle(app(InvoiceIssuer::class));
+        (new MarkExternalInvoicePaid($payment->id))->handle(app(InvoiceIssuer::class));
+
+        $pesanInvoice = array_values(array_filter(
+            $tertangkap,
+            fn (array $baris): bool => stripos($baris[1], 'invoice') !== false,
+        ));
+
+        $this->assertCount(2, $pesanInvoice, 'Kedua job harus meninggalkan jejak masing-masing.');
+
+        foreach ($pesanInvoice as [$level, $pesan]) {
+            $this->assertContains(
+                $level,
+                ['warning', 'error', 'critical', 'alert', 'emergency'],
+                "Pesan \"{$pesan}\" ditulis di level {$level}; produksi memakai "
+                .'LOG_LEVEL=warning dan tidak akan pernah menuliskannya.',
+            );
+        }
     }
 
     /**
