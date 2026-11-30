@@ -12,6 +12,7 @@ use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\ThrottleAccountEmails;
 use App\Modules\Affiliate\Http\Middleware\CaptureReferral;
+use App\Modules\Platform\Support\TrustedProxies;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -25,6 +26,23 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        /*
+         * Situs berada di belakang Cloudflare. Tanpa baris ini seluruh
+         * pengunjung terbaca ber-IP sama — lihat TrustedProxies untuk
+         * akibatnya pada pembatasan laju pendaftaran.
+         *
+         * X-Forwarded-Host sengaja TIDAK ikut dipercaya. Cloudflare
+         * tidak pernah mengirimnya, sehingga satu-satunya yang dapat
+         * mengarangnya adalah pengunjung sendiri — dan dari situ lahir
+         * tautan setel ulang sandi yang menunjuk ke tempat lain.
+         */
+        $middleware->trustProxies(
+            at: TrustedProxies::ranges(),
+            headers: Request::HEADER_X_FORWARDED_FOR
+                | Request::HEADER_X_FORWARDED_PORT
+                | Request::HEADER_X_FORWARDED_PROTO,
+        );
+
         /*
          * `kita_vid` tidak dienkripsi. Isinya penanda acak yang tidak
          * diturunkan dari apa pun milik pengunjung dan hanya dipakai
