@@ -23,14 +23,15 @@ export default function DeleteUser() {
         <div className="space-y-6">
             <Heading
                 variant="small"
-                title="Delete account"
-                description="Delete your account and all of its resources"
+                title="Hapus akun"
+                description="Menghapus akun Anda beserta seluruh datanya"
             />
             <div className="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4">
                 <div className="relative space-y-0.5 text-red-600">
-                    <p className="font-medium">Warning</p>
+                    <p className="font-medium">Peringatan</p>
                     <p className="text-sm">
-                        Please proceed with caution, this cannot be undone.
+                        Lanjutkan dengan hati-hati — langkah ini tidak dapat
+                        dibatalkan.
                     </p>
                 </div>
 
@@ -40,18 +41,20 @@ export default function DeleteUser() {
                             variant="destructive"
                             data-test="delete-user-button"
                         >
-                            Delete account
+                            Hapus akun
                         </Button>
                     </DialogTrigger>
                     <DialogContent>
                         <DialogTitle>
-                            Are you sure you want to delete your account?
+                            Yakin ingin menghapus akun Anda?
                         </DialogTitle>
                         <DialogDescription>
-                            Once your account is deleted, all of its resources
-                            and data will also be permanently deleted. Please
-                            enter your password to confirm you would like to
-                            permanently delete your account.
+                            Seluruh data yang menyertai akun ini akan ikut
+                            dihapus. Alamat email Anda dibebaskan sehingga dapat
+                            dipakai mendaftar kembali, tetapi riwayat
+                            pendaftaran dan sertifikat tidak dapat dikembalikan.
+                            Masukkan kata sandi untuk memastikan ini memang
+                            Anda.
                         </DialogDescription>
 
                         <Form
@@ -70,14 +73,14 @@ export default function DeleteUser() {
                                             htmlFor="password"
                                             className="sr-only"
                                         >
-                                            Password
+                                            Kata sandi
                                         </Label>
 
                                         <PasswordInput
                                             id="password"
                                             name="password"
                                             ref={passwordInput}
-                                            placeholder="Password"
+                                            placeholder="Kata sandi"
                                             autoComplete="current-password"
                                         />
 
@@ -92,7 +95,7 @@ export default function DeleteUser() {
                                                     resetAndClearErrors()
                                                 }
                                             >
-                                                Cancel
+                                                Batal
                                             </Button>
                                         </DialogClose>
 
@@ -105,7 +108,7 @@ export default function DeleteUser() {
                                                 type="submit"
                                                 data-test="confirm-delete-user-button"
                                             >
-                                                Delete account
+                                                Hapus akun
                                             </button>
                                         </Button>
                                     </DialogFooter>
