@@ -51,7 +51,7 @@ Sudah tersedia dari Laravel React Starter Kit:
 - [x] Fortify: login, registrasi, verifikasi email, reset kata sandi, 2FA, passkey
 - [x] Wayfinder (route bertipe)
 - [x] Layout dashboard + layout auth + halaman pengaturan
-- [x] Mode gelap
+- [x] Mode gelap — **dicabut di F6** atas keputusan pemilik proyek; lihat FITUR.md §F4
 - [x] Pint, Larastan, PHPUnit terkonfigurasi
 - [x] Model `User` (belum punya kolom peran)
 

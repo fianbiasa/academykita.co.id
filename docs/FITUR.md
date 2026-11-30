@@ -191,7 +191,7 @@ Riwayat event yang diikuti beserta e-tiket ber-QR untuk check-in di lokasi.
 
 ### B11. Pengaturan Akun `F0`
 
-Profil, ganti kata sandi, 2FA, passkey, preferensi tema terang/gelap, dan preferensi notifikasi. Sebagian besar sudah tersedia dari starter kit.
+Profil, ganti kata sandi, 2FA, passkey, dan preferensi notifikasi. Sebagian besar sudah tersedia dari starter kit, tetapi seluruh teksnya sudah diterjemahkan ke bahasa Indonesia.
 
 ---
 
@@ -351,9 +351,11 @@ Pencarian lintas skema, batch, artikel, dan event dari header publik. Di area ad
 
 Ekspor CSV/Excel untuk daftar peserta, daftar hadir, rekap pembayaran, dan daftar sertifikat.
 
-### F4. Mode Gelap `F0`
+### F4. Satu Tampilan Saja `F6`
 
-Sudah tersedia dari starter kit; dipertahankan di seluruh antarmuka.
+**Tidak ada mode terang/gelap.** Starter kit menyediakannya, tetapi dicabut atas keputusan pemilik proyek (30 Nov 2026): KITA punya satu identitas visual, dan dua tema berarti dua rangkaian keputusan warna yang harus dijaga kontrasnya masing-masing.
+
+Pencabutannya sampai ke akar — bukan sekadar tombolnya disembunyikan. Varian `dark:` ikut dibuang dari seluruh berkas, karena tanpa `@custom-variant` Tailwind 4 mengembalikannya ke `prefers-color-scheme` dan kelas yang tertinggal justru akan menyala sendiri di perangkat bertema gelap.
 
 ### F5. Responsif Seluler `F1`
 

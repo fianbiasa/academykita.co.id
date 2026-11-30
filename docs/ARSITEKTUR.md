@@ -662,7 +662,9 @@ Mengacu pada identitas visual company profile:
 | Aksen sekunder | `#29ABE2` (biru cerah) | Tautan, lencana, ikon         |
 | Netral         | abu-abu Tailwind       | Teks isi, pembatas            |
 
-Token warna didefinisikan sebagai CSS custom property di `resources/css/app.css` lewat `@theme` (Tailwind 4), bukan di berkas konfigurasi JavaScript. Mode gelap sudah tersedia dari starter kit dan tetap dipertahankan.
+Token warna didefinisikan sebagai CSS custom property di `resources/css/app.css` lewat `@theme` (Tailwind 4), bukan di berkas konfigurasi JavaScript.
+
+**Tidak ada mode gelap.** Lihat FITUR.md §F4 untuk alasannya. Blok `.dark` dan `@custom-variant dark` sudah dibuang dari app.css; menambahkan kembali satu kelas `dark:` saja akan menyalakan ulang perilaku `prefers-color-scheme` bawaan Tailwind 4 tanpa ada yang meminta.
 
 ### Dwibahasa ID/EN
 
