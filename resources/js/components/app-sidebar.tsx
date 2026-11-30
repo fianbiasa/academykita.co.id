@@ -49,7 +49,10 @@ import {
 import { index as batchesIndex } from '@/routes/admin/batches';
 import { index as auditIndex } from '@/routes/admin/audit';
 import { summary as reportsSummary } from '@/routes/admin/reports';
-import { search as adminSearch } from '@/routes/admin';
+import {
+    dashboard as adminDashboard,
+    search as adminSearch,
+} from '@/routes/admin';
 import { index as adminCertificatesIndex } from '@/routes/admin/certificates';
 import { index as adminEventsIndex } from '@/routes/admin/events';
 import { index as companiesIndex } from '@/routes/admin/companies';
@@ -73,10 +76,12 @@ import { index as testimonialsIndex } from '@/routes/admin/testimonials';
 import { index as affiliatesIndex } from '@/routes/admin/affiliates';
 import { index as coursesIndex } from '@/routes/admin/courses';
 import { index as usersIndex } from '@/routes/admin/users';
+import { dashboard as mentorDashboard } from '@/routes/mentor';
 import { index as mentorAssessmentsIndex } from '@/routes/mentor/assessments';
 import { index as mentorBatchesIndex } from '@/routes/mentor/batches';
 import { index as mentorGradingIndex } from '@/routes/mentor/grading';
 import { index as mentorQuizzesIndex } from '@/routes/mentor/quizzes';
+import { dashboard as pesertaDashboard } from '@/routes/peserta';
 import { index as myCoursesIndex } from '@/routes/peserta/courses';
 import { index as enrollmentsIndex } from '@/routes/peserta/enrollments';
 import { index as paymentsIndex } from '@/routes/peserta/payments';
@@ -98,7 +103,13 @@ import type { Auth } from '@/types/auth';
 const staffNavGroups: NavGroup[] = [
     {
         items: [
-            { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
+            /*
+             * Menunjuk langsung ke halaman perannya, bukan ke /dashboard.
+             * Alamat itu hanya pengalih, dan sebuah menu yang menunjuk ke
+             * pengalih tidak pernah cocok dengan alamat yang sedang
+             * dibuka — akibatnya tidak ada satu pun item yang menyala.
+             */
+            { title: 'Dashboard', href: adminDashboard(), icon: LayoutGrid },
             { title: 'Pencarian', href: adminSearch(), icon: SearchIcon },
         ],
     },
@@ -205,7 +216,9 @@ const ownerNavGroup: NavGroup = {
 
 const participantNavGroups: NavGroup[] = [
     {
-        items: [{ title: 'Dashboard', href: dashboard(), icon: LayoutGrid }],
+        items: [
+            { title: 'Dashboard', href: pesertaDashboard(), icon: LayoutGrid },
+        ],
     },
     {
         label: 'Aktivitas Saya',
@@ -228,7 +241,9 @@ const participantNavGroups: NavGroup[] = [
 
 const mentorNavGroups: NavGroup[] = [
     {
-        items: [{ title: 'Dashboard', href: dashboard(), icon: LayoutGrid }],
+        items: [
+            { title: 'Dashboard', href: mentorDashboard(), icon: LayoutGrid },
+        ],
     },
     {
         label: 'Mengajar',
@@ -310,17 +325,41 @@ export function AppSidebar() {
             : baseGroups;
 
     return (
-        <Sidebar collapsible="icon" variant="inset">
-            <SidebarHeader>
+        <Sidebar collapsible="icon" variant="sidebar">
+            <SidebarHeader className="gap-3 px-3 pt-4 pb-2">
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild>
+                        <SidebarMenuButton
+                            size="lg"
+                            asChild
+                            className="h-auto rounded-xl px-1 hover:bg-transparent"
+                        >
                             <Link href={dashboard()} prefetch>
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
+
+                {/*
+                    Papan nama sistem, meniru kartu identitas di kepala
+                    sidebar rujukan. Isinya bukan hiasan: staf yang
+                    menangani beberapa sistem sekaligus perlu tahu sedang
+                    membuka yang mana.
+                */}
+                <div className="shadow-ds flex items-center gap-3 rounded-xl bg-gradient-to-br from-ds-blue-600 to-ds-blue-700 px-3 py-3 text-white group-data-[collapsible=icon]:hidden">
+                    <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/15">
+                        <GraduationCap className="size-4" aria-hidden />
+                    </span>
+                    <span className="grid min-w-0">
+                        <span className="truncate text-[13px] leading-tight font-bold">
+                            Area Kerja
+                        </span>
+                        <span className="truncate text-[11px] leading-tight text-white/70">
+                            Sistem Manajemen Pelatihan
+                        </span>
+                    </span>
+                </div>
             </SidebarHeader>
 
             <SidebarContent>

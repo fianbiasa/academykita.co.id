@@ -4,21 +4,24 @@ import {
     ArrowRight,
     BookOpen,
     CalendarDays,
+    ChevronRight,
     ClipboardCheck,
     CreditCard,
     GraduationCap,
     Inbox,
     Layers,
-    Newspaper,
+    MapPin,
+    MessageSquare,
     ScrollText,
+    Ticket,
     Users,
 } from 'lucide-react';
-import { BarChart, DonutChart } from '@/components/admin/charts';
+import { BarChart, DonutChart, Sparkline } from '@/components/admin/charts';
 import { DataTable, StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
 import AppLayout from '@/layouts/app-layout';
 import { formatDate } from '@/lib/format';
-import { layout, surface, text } from '@/lib/theme';
+import { chip, layout, surface, text, type ChipTone } from '@/lib/theme';
 import { index as batchesIndex } from '@/routes/admin/batches';
 import { index as certificatesIndex } from '@/routes/admin/certificates';
 import { index as documentsIndex } from '@/routes/admin/documents';
@@ -38,6 +41,19 @@ interface Props {
         messages: number;
         total: number;
     };
+    antreanTren: {
+        documents: number[];
+        proofs: number[];
+        inquiries: number[];
+        messages: number[];
+    };
+    agenda: {
+        title: string;
+        subtitle: string | null;
+        date: string;
+        time: string | null;
+        kind: string;
+    }[];
     startingSoon: {
         code: string;
         schemeName: string;
@@ -91,22 +107,60 @@ function sapaan(): string {
     return 'Selamat malam';
 }
 
-const PINTASAN = [
-    { label: 'Pendaftaran', href: enrollmentsIndex(), icon: Users },
+const PINTASAN: {
+    label: string;
+    href: string;
+    icon: typeof Users;
+    tone: ChipTone;
+}[] = [
     {
-        label: 'Verifikasi Berkas',
-        href: documentsIndex(),
-        icon: ClipboardCheck,
+        label: 'Pendaftaran',
+        href: enrollmentsIndex().url,
+        icon: Users,
+        tone: 'blue',
     },
-    { label: 'Pembayaran', href: paymentsIndex(), icon: CreditCard },
-    { label: 'Batch & Jadwal', href: batchesIndex(), icon: CalendarDays },
-    { label: 'Skema', href: schemesIndex(), icon: Layers },
-    { label: 'Sertifikat', href: certificatesIndex(), icon: GraduationCap },
+    {
+        label: 'Berkas',
+        href: documentsIndex().url,
+        icon: ClipboardCheck,
+        tone: 'mint',
+    },
+    {
+        label: 'Pembayaran',
+        href: paymentsIndex().url,
+        icon: CreditCard,
+        tone: 'violet',
+    },
+    {
+        label: 'Batch',
+        href: batchesIndex().url,
+        icon: CalendarDays,
+        tone: 'amber',
+    },
+    { label: 'Skema', href: schemesIndex().url, icon: Layers, tone: 'rose' },
+    {
+        label: 'Sertifikat',
+        href: certificatesIndex().url,
+        icon: GraduationCap,
+        tone: 'blue',
+    },
 ];
+
+/** Nama hari dan bulan ringkas untuk kepingan tanggal di agenda. */
+function kepinganTanggal(iso: string): { hari: string; tanggal: string } {
+    const d = new Date(`${iso}T00:00:00`);
+
+    return {
+        hari: d.toLocaleDateString('id-ID', { month: 'short' }).toUpperCase(),
+        tanggal: String(d.getDate()),
+    };
+}
 
 export default function AdminDashboard({
     salam,
     antrean,
+    antreanTren,
+    agenda,
     startingSoon,
     underMinimum,
     recentInquiries,
@@ -115,363 +169,464 @@ export default function AdminDashboard({
     aktivitas,
     konten,
 }: Props) {
-    const kartuAntrean = [
+    const kartuAntrean: {
+        label: string;
+        value: number;
+        note: string;
+        href: string;
+        icon: typeof Users;
+        tone: ChipTone;
+        tren: number[];
+        garis: string;
+    }[] = [
         {
-            label: 'Berkas menunggu ditinjau',
+            label: 'Berkas menunggu',
             value: antrean.documents,
-            note: 'KTP, ijazah, dan syarat lainnya',
-            href: documentsIndex(),
+            note: 'Perlu ditinjau staf',
+            href: documentsIndex().url,
             icon: ClipboardCheck,
+            tone: 'blue',
+            tren: antreanTren.documents,
+            garis: 'text-ds-blue-500',
         },
         {
-            label: 'Bukti transfer menunggu',
+            label: 'Bukti transfer',
             value: antrean.proofs,
-            note: 'Transfer manual, perlu dicocokkan',
-            href: paymentsIndex(),
+            note: 'Menunggu dicocokkan',
+            href: paymentsIndex().url,
             icon: CreditCard,
+            tone: 'mint',
+            tren: antreanTren.proofs,
+            garis: 'text-ds-mint-ink',
         },
         {
-            label: 'Permintaan korporat baru',
+            label: 'Permintaan korporat',
             value: antrean.inquiries,
-            note: 'Belum dihubungi sama sekali',
-            href: inquiriesIndex({ query: { status: 'new' } }),
+            note: 'Belum dihubungi',
+            href: inquiriesIndex({ query: { status: 'new' } }).url,
             icon: Inbox,
+            tone: 'violet',
+            tren: antreanTren.inquiries,
+            garis: 'text-ds-violet-ink',
         },
         {
-            label: 'Pesan belum dibaca',
+            label: 'Pesan masuk',
             value: antrean.messages,
-            note: 'Dari formulir kontak situs',
-            href: messagesIndex({ query: { status: 'new' } }),
-            icon: Newspaper,
+            note: 'Belum dibaca',
+            href: messagesIndex({ query: { status: 'new' } }).url,
+            icon: MessageSquare,
+            tone: 'amber',
+            tren: antreanTren.messages,
+            garis: 'text-ds-amber-ink',
         },
     ];
 
     return (
         <>
-            <Head title="Dashboard Operasional" />
+            <Head title="Dashboard" />
 
             <div className={layout.page}>
                 <Flash />
 
-                {/* Sapaan dan dua pintu yang paling sering dicari. */}
-                <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
-                    <section className="relative overflow-hidden rounded-2xl bg-kita-navy-900 p-6 text-white sm:p-8">
-                        <div
-                            className="pointer-events-none absolute -top-16 -right-10 size-56 rounded-full bg-kita-green-500/15 blur-2xl"
-                            aria-hidden
-                        />
-                        <div
-                            className="pointer-events-none absolute right-24 -bottom-20 size-48 rounded-full bg-kita-navy-400/20 blur-2xl"
-                            aria-hidden
-                        />
+                <div className="grid gap-5 xl:grid-cols-[1fr_20rem]">
+                    <div className="min-w-0 space-y-5">
+                        {/* Sapaan + dua pintu yang paling sering dicari. */}
+                        <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+                            <section className="relative overflow-hidden rounded-2xl border border-ds-line bg-gradient-to-br from-ds-blue-100 via-ds-blue-50 to-white p-6 sm:p-7">
+                                <div
+                                    className="pointer-events-none absolute -top-10 -right-6 size-44 rounded-full bg-white/50 blur-2xl"
+                                    aria-hidden
+                                />
 
-                        <p className="relative text-sm text-kita-navy-100">
-                            {salam.peran}
-                        </p>
-                        <h1 className="relative mt-1 text-2xl font-bold sm:text-3xl">
-                            {sapaan()}, {salam.nama ?? 'Tim KITA'}.
-                        </h1>
-
-                        <p className="relative mt-3 max-w-lg text-sm text-kita-navy-100">
-                            {antrean.total > 0 ? (
-                                <>
-                                    Ada{' '}
-                                    <span className="font-bold text-kita-green-300">
-                                        {antrean.total} hal
-                                    </span>{' '}
-                                    yang menunggu ditindaklanjuti hari ini.
-                                </>
-                            ) : (
-                                'Tidak ada yang menunggu ditindaklanjuti. Antrean bersih.'
-                            )}
-                        </p>
-
-                        <div className="relative mt-5 flex flex-wrap gap-2">
-                            <Link
-                                href={enrollmentsIndex()}
-                                className="inline-flex items-center gap-2 rounded-lg bg-kita-green-500 px-4 py-2 text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-hover"
-                            >
-                                Buka Pendaftaran
-                                <ArrowRight className="size-4" aria-hidden />
-                            </Link>
-                            <Link
-                                href={batchesIndex()}
-                                className="inline-flex items-center gap-2 rounded-lg border border-white/25 px-4 py-2 text-sm font-semibold transition-colors hover:bg-white/10"
-                            >
-                                Batch & Jadwal
-                            </Link>
-                        </div>
-                    </section>
-
-                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-                        <Link
-                            href={docsIndex()}
-                            className={`${surface.card} group flex gap-3 p-4 transition-colors hover:border-kita-navy-400`}
-                        >
-                            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-kita-green-100 text-kita-green-700">
-                                <BookOpen className="size-4" aria-hidden />
-                            </span>
-                            <span className="min-w-0">
-                                <span className="block text-sm font-bold text-kita-navy-900">
-                                    Panduan Area Kerja
-                                </span>
-                                <span className={`mt-0.5 block ${text.muted}`}>
-                                    Fungsi tiap menu dan langkah kerjanya.
-                                </span>
-                            </span>
-                        </Link>
-
-                        <div className={`${surface.card} p-4`}>
-                            <p className={text.label}>KATALOG AKTIF</p>
-                            <div className="mt-2 grid grid-cols-2 gap-3">
-                                <div>
-                                    <p className="text-2xl font-bold tabular-nums">
-                                        {konten.openBatches}
-                                    </p>
-                                    <p className="text-xs text-muted-foreground">
-                                        batch dibuka
-                                    </p>
-                                </div>
-                                <div>
-                                    <p className="text-2xl font-bold tabular-nums">
-                                        {konten.runningBatches}
-                                    </p>
-                                    <p className="text-xs text-muted-foreground">
-                                        batch berjalan
-                                    </p>
-                                </div>
-                                <div>
-                                    <p className="text-2xl font-bold tabular-nums">
-                                        {konten.publishedSchemes}
-                                    </p>
-                                    <p className="text-xs text-muted-foreground">
-                                        skema terbit
-                                    </p>
-                                </div>
-                                <div>
-                                    <p className="text-2xl font-bold tabular-nums">
-                                        {konten.draftPosts}
-                                    </p>
-                                    <p className="text-xs text-muted-foreground">
-                                        artikel draf
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Antrean yang menuntut tindakan. */}
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                    {kartuAntrean.map((kartu) => (
-                        <Link
-                            key={kartu.label}
-                            href={kartu.href}
-                            className={`${surface.card} p-5 transition-colors hover:border-kita-navy-400`}
-                        >
-                            <div className="flex items-start justify-between gap-3">
-                                <p className="text-sm font-medium text-kita-navy-700">
-                                    {kartu.label}
+                                <p className="relative text-[13px] font-medium text-ds-blue-600">
+                                    {salam.peran}
                                 </p>
-                                <span
-                                    className={`grid size-9 shrink-0 place-items-center rounded-lg ${
-                                        kartu.value > 0
-                                            ? 'bg-kita-green-100 text-kita-green-700'
-                                            : 'bg-kita-navy-50 text-kita-navy-400'
-                                    }`}
+                                <h1 className="relative mt-1 text-2xl font-bold tracking-tight text-ds-ink sm:text-[28px]">
+                                    {sapaan()}, {salam.nama ?? 'Tim KITA'}!
+                                </h1>
+                                <p className="relative mt-2 max-w-md text-[13px] text-ds-ink-soft">
+                                    {antrean.total > 0 ? (
+                                        <>
+                                            Ada{' '}
+                                            <span className="font-bold text-ds-blue-600">
+                                                {antrean.total} hal
+                                            </span>{' '}
+                                            yang menunggu ditindaklanjuti hari
+                                            ini.
+                                        </>
+                                    ) : (
+                                        'Tidak ada yang menunggu ditindaklanjuti. Antrean bersih.'
+                                    )}
+                                </p>
+
+                                <Link
+                                    href={enrollmentsIndex()}
+                                    className="shadow-ds relative mt-5 inline-flex items-center gap-2 rounded-xl bg-ds-blue-500 px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-ds-blue-600"
                                 >
-                                    <kartu.icon
+                                    Buka Pendaftaran
+                                    <ArrowRight
                                         className="size-4"
                                         aria-hidden
                                     />
-                                </span>
+                                </Link>
+                            </section>
+
+                            <div className="grid gap-4">
+                                <Link
+                                    href={docsIndex()}
+                                    className={`${surface.interactive} flex gap-3 p-4`}
+                                >
+                                    <span
+                                        className={`grid size-9 shrink-0 place-items-center rounded-xl ${chip.violet}`}
+                                    >
+                                        <BookOpen
+                                            className="size-[18px]"
+                                            aria-hidden
+                                        />
+                                    </span>
+                                    <span className="min-w-0">
+                                        <span className="block text-[13px] font-bold text-ds-ink">
+                                            Panduan Area Kerja
+                                        </span>
+                                        <span className="mt-0.5 block text-xs text-ds-ink-soft">
+                                            Fungsi tiap menu dan langkah
+                                            kerjanya.
+                                        </span>
+                                    </span>
+                                </Link>
+
+                                <div className={`${surface.card} p-4`}>
+                                    <p className={text.label}>Katalog aktif</p>
+                                    <div className="mt-3 grid grid-cols-2 gap-3">
+                                        {[
+                                            {
+                                                n: konten.openBatches,
+                                                l: 'batch dibuka',
+                                            },
+                                            {
+                                                n: konten.runningBatches,
+                                                l: 'berjalan',
+                                            },
+                                            {
+                                                n: konten.publishedSchemes,
+                                                l: 'skema terbit',
+                                            },
+                                            {
+                                                n: konten.draftPosts,
+                                                l: 'artikel draf',
+                                            },
+                                        ].map((baris) => (
+                                            <div key={baris.l}>
+                                                <p className="text-xl font-bold text-ds-ink tabular-nums">
+                                                    {baris.n}
+                                                </p>
+                                                <p className="text-[11px] text-ds-ink-faint">
+                                                    {baris.l}
+                                                </p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
                             </div>
-                            <p className="mt-3 text-3xl font-bold tabular-nums">
-                                {kartu.value}
-                            </p>
-                            <p className="mt-1 text-xs text-muted-foreground">
-                                {kartu.note}
-                            </p>
-                        </Link>
-                    ))}
-                </div>
+                        </div>
 
-                {/* Pintasan. */}
-                <section className={`${surface.card} p-5`}>
-                    <h2 className={text.sectionTitle}>Pintasan</h2>
-                    <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-6">
-                        {PINTASAN.map((pintasan) => (
-                            <Link
-                                key={pintasan.label}
-                                href={pintasan.href}
-                                className="flex flex-col items-center gap-2 rounded-lg p-3 text-center transition-colors hover:bg-kita-navy-50"
-                            >
-                                <span className="grid size-10 place-items-center rounded-full bg-kita-navy-50 text-kita-navy-600">
-                                    <pintasan.icon
-                                        className="size-5"
-                                        aria-hidden
-                                    />
-                                </span>
-                                <span className="text-xs font-medium text-kita-navy-700">
-                                    {pintasan.label}
-                                </span>
-                            </Link>
-                        ))}
-                    </div>
-                </section>
+                        {/* Antrean yang menuntut tindakan. */}
+                        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                            {kartuAntrean.map((kartu) => (
+                                <Link
+                                    key={kartu.label}
+                                    href={kartu.href}
+                                    className={`${surface.interactive} p-5`}
+                                >
+                                    <div className="flex items-start justify-between gap-3">
+                                        <p className="text-[13px] font-semibold text-ds-ink-soft">
+                                            {kartu.label}
+                                        </p>
+                                        <span
+                                            className={`grid size-9 shrink-0 place-items-center rounded-xl ${chip[kartu.tone]}`}
+                                        >
+                                            <kartu.icon
+                                                className="size-[18px]"
+                                                aria-hidden
+                                            />
+                                        </span>
+                                    </div>
 
-                <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
-                    <div className="space-y-6">
+                                    <p className={`mt-3 ${text.stat}`}>
+                                        {kartu.value}
+                                    </p>
+                                    <p className="mt-1 text-[11px] text-ds-ink-faint">
+                                        {kartu.note}
+                                    </p>
+
+                                    <div className="mt-3">
+                                        <Sparkline
+                                            data={kartu.tren}
+                                            className={kartu.garis}
+                                            label={`${kartu.label}: baris baru sepekan terakhir`}
+                                        />
+                                    </div>
+                                </Link>
+                            ))}
+                        </div>
+
+                        {/* Pintasan. */}
                         <section className={`${surface.card} p-5`}>
-                            <h2 className={text.sectionTitle}>
-                                Pendaftaran 14 hari terakhir
-                            </h2>
-                            <p className={`mt-0.5 ${text.muted}`}>
-                                Jumlah pendaftaran baru per hari.
-                            </p>
-                            <div className="mt-5">
-                                <BarChart
-                                    data={pendaftaranHarian}
-                                    label="Pendaftaran baru per hari, dua pekan terakhir"
-                                />
+                            <h2 className={text.sectionTitle}>Pintasan</h2>
+                            <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6">
+                                {PINTASAN.map((pintasan) => (
+                                    <Link
+                                        key={pintasan.label}
+                                        href={pintasan.href}
+                                        className="flex flex-col items-center gap-2 rounded-xl p-3 text-center transition-colors hover:bg-ds-canvas"
+                                    >
+                                        <span
+                                            className={`grid size-11 place-items-center rounded-full ${chip[pintasan.tone]}`}
+                                        >
+                                            <pintasan.icon
+                                                className="size-5"
+                                                aria-hidden
+                                            />
+                                        </span>
+                                        <span className="text-[11px] font-medium text-ds-ink-soft">
+                                            {pintasan.label}
+                                        </span>
+                                    </Link>
+                                ))}
                             </div>
                         </section>
 
-                        <section>
-                            <div className="mb-3 flex items-center justify-between">
+                        {/* Dua grafik berdampingan. */}
+                        <div className="grid gap-4 lg:grid-cols-2">
+                            <section className={`${surface.card} p-5`}>
+                                <h2 className={text.sectionTitle}>
+                                    Pendaftaran 14 hari
+                                </h2>
+                                <p className={`mt-0.5 ${text.muted}`}>
+                                    Pendaftaran baru per hari.
+                                </p>
+                                <div className="mt-5">
+                                    <BarChart
+                                        data={pendaftaranHarian}
+                                        label="Pendaftaran baru per hari, dua pekan terakhir"
+                                    />
+                                </div>
+                            </section>
+
+                            <section className={`${surface.card} p-5`}>
+                                <h2 className={text.sectionTitle}>
+                                    Pendaftaran menurut tahap
+                                </h2>
+                                <p className={`mt-0.5 ${text.muted}`}>
+                                    Di tahap mana orang tertahan.
+                                </p>
+                                <div className="mt-5">
+                                    <DonutChart
+                                        slices={komposisiStatus}
+                                        label="Sebaran pendaftaran menurut status"
+                                    />
+                                </div>
+                            </section>
+                        </div>
+
+                        <section className={`${surface.card} overflow-hidden`}>
+                            <div className="flex items-center justify-between gap-3 border-b border-ds-line px-5 py-4">
                                 <h2 className={text.sectionTitle}>
                                     Batch dimulai dalam 7 hari
                                 </h2>
                                 <Link
                                     href={batchesIndex()}
-                                    className="text-sm text-muted-foreground hover:underline"
+                                    className="text-[13px] font-medium text-ds-blue-600 hover:underline"
                                 >
                                     Lihat semua
                                 </Link>
                             </div>
-                            <DataTable
-                                rows={startingSoon}
-                                rowKey={(row) => row.code}
-                                empty="Tidak ada batch yang dimulai minggu ini."
-                                columns={[
-                                    {
-                                        header: 'Kode',
-                                        cell: (row) => (
-                                            <span className={text.mono}>
-                                                {row.code}
-                                            </span>
-                                        ),
-                                    },
-                                    {
-                                        header: 'Skema',
-                                        cell: (row) => row.schemeName,
-                                    },
-                                    {
-                                        header: 'Mulai',
-                                        cell: (row) =>
-                                            formatDate(row.startDate),
-                                    },
-                                    {
-                                        header: 'Kuota',
-                                        cell: (row) => row.quota,
-                                    },
-                                    {
-                                        header: 'Status',
-                                        cell: (row) => (
-                                            <StatusBadge label={row.status} />
-                                        ),
-                                    },
-                                ]}
-                            />
+                            <div className="p-5 pt-0">
+                                <DataTable
+                                    rows={startingSoon}
+                                    rowKey={(row) => row.code}
+                                    empty="Tidak ada batch yang dimulai minggu ini."
+                                    columns={[
+                                        {
+                                            header: 'Kode',
+                                            cell: (row) => (
+                                                <span className={text.mono}>
+                                                    {row.code}
+                                                </span>
+                                            ),
+                                        },
+                                        {
+                                            header: 'Skema',
+                                            cell: (row) => row.schemeName,
+                                        },
+                                        {
+                                            header: 'Mulai',
+                                            cell: (row) =>
+                                                formatDate(row.startDate),
+                                        },
+                                        {
+                                            header: 'Kuota',
+                                            cell: (row) => row.quota,
+                                        },
+                                        {
+                                            header: 'Status',
+                                            cell: (row) => (
+                                                <StatusBadge
+                                                    label={row.status}
+                                                />
+                                            ),
+                                        },
+                                    ]}
+                                />
+                            </div>
                         </section>
 
-                        <section>
-                            <div className="mb-3 flex items-center justify-between">
+                        <section className={`${surface.card} overflow-hidden`}>
+                            <div className="flex items-center justify-between gap-3 border-b border-ds-line px-5 py-4">
                                 <h2 className={text.sectionTitle}>
                                     Permintaan korporat terbaru
                                 </h2>
                                 <Link
                                     href={inquiriesIndex()}
-                                    className="text-sm text-muted-foreground hover:underline"
+                                    className="text-[13px] font-medium text-ds-blue-600 hover:underline"
                                 >
                                     Lihat semua
                                 </Link>
                             </div>
-                            <DataTable
-                                rows={recentInquiries}
-                                rowKey={(row) => row.id}
-                                empty="Belum ada permintaan korporat yang menunggu."
-                                columns={[
-                                    {
-                                        header: 'Perusahaan',
-                                        cell: (row) => row.companyName,
-                                    },
-                                    {
-                                        header: 'PIC',
-                                        cell: (row) => row.contactName,
-                                    },
-                                    {
-                                        header: 'Peserta',
-                                        cell: (row) =>
-                                            row.participantCount ?? '-',
-                                    },
-                                    {
-                                        header: 'Status',
-                                        cell: (row) => (
-                                            <StatusBadge
-                                                label={row.status}
-                                                tone="warning"
-                                            />
-                                        ),
-                                    },
-                                    {
-                                        header: 'Masuk',
-                                        cell: (row) =>
-                                            formatDate(row.createdAt),
-                                    },
-                                ]}
-                            />
-                        </section>
-                    </div>
-
-                    <div className="space-y-6">
-                        <section className={`${surface.card} p-5`}>
-                            <h2 className={text.sectionTitle}>
-                                Pendaftaran menurut tahap
-                            </h2>
-                            <p className={`mt-0.5 ${text.muted}`}>
-                                Di tahap mana orang paling banyak tertahan.
-                            </p>
-                            <div className="mt-5">
-                                <DonutChart
-                                    slices={komposisiStatus}
-                                    label="Sebaran pendaftaran menurut status"
+                            <div className="p-5 pt-0">
+                                <DataTable
+                                    rows={recentInquiries}
+                                    rowKey={(row) => row.id}
+                                    empty="Belum ada permintaan korporat yang menunggu."
+                                    columns={[
+                                        {
+                                            header: 'Perusahaan',
+                                            cell: (row) => row.companyName,
+                                        },
+                                        {
+                                            header: 'PIC',
+                                            cell: (row) => row.contactName,
+                                        },
+                                        {
+                                            header: 'Peserta',
+                                            cell: (row) =>
+                                                row.participantCount ?? '-',
+                                        },
+                                        {
+                                            header: 'Status',
+                                            cell: (row) => (
+                                                <StatusBadge
+                                                    label={row.status}
+                                                    tone="warning"
+                                                />
+                                            ),
+                                        },
+                                        {
+                                            header: 'Masuk',
+                                            cell: (row) =>
+                                                formatDate(row.createdAt),
+                                        },
+                                    ]}
                                 />
                             </div>
                         </section>
+                    </div>
+
+                    {/* Lajur kanan: agenda, peringatan, jejak. */}
+                    <aside className="space-y-5">
+                        <section className={`${surface.card} p-5`}>
+                            <div className="flex items-center justify-between gap-3">
+                                <h2 className={text.sectionTitle}>
+                                    Agenda 7 hari
+                                </h2>
+                                <Link
+                                    href={batchesIndex()}
+                                    className="text-[13px] font-medium text-ds-blue-600 hover:underline"
+                                >
+                                    Jadwal
+                                </Link>
+                            </div>
+
+                            {agenda.length === 0 ? (
+                                <p className={`mt-3 ${text.muted}`}>
+                                    Tidak ada agenda minggu ini.
+                                </p>
+                            ) : (
+                                <ul className="mt-4 space-y-3">
+                                    {agenda.map((item, i) => {
+                                        const tgl = kepinganTanggal(item.date);
+
+                                        return (
+                                            <li
+                                                key={`${item.date}-${item.title}-${i}`}
+                                                className="flex gap-3 rounded-xl border border-ds-line p-3"
+                                            >
+                                                <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-ds-canvas text-center">
+                                                    <span className="block text-[10px] font-semibold text-ds-ink-faint">
+                                                        {tgl.hari}
+                                                    </span>
+                                                    <span className="block text-[15px] leading-none font-bold text-ds-ink">
+                                                        {tgl.tanggal}
+                                                    </span>
+                                                </span>
+
+                                                <span className="min-w-0 flex-1">
+                                                    <span className="block truncate text-[13px] font-semibold text-ds-ink">
+                                                        {item.title}
+                                                    </span>
+                                                    <span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-ds-ink-faint">
+                                                        {item.kind ===
+                                                        'acara' ? (
+                                                            <Ticket
+                                                                className="size-3"
+                                                                aria-hidden
+                                                            />
+                                                        ) : (
+                                                            <MapPin
+                                                                className="size-3"
+                                                                aria-hidden
+                                                            />
+                                                        )}
+                                                        <span className="truncate">
+                                                            {[
+                                                                item.time,
+                                                                item.subtitle,
+                                                            ]
+                                                                .filter(Boolean)
+                                                                .join(' · ') ||
+                                                                'Batch dimulai'}
+                                                        </span>
+                                                    </span>
+                                                </span>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            )}
+                        </section>
 
                         {underMinimum.length > 0 && (
-                            <section className="rounded-xl border border-amber-300 bg-amber-50 p-5">
-                                <h2 className="flex items-center gap-2 text-base font-semibold text-amber-900">
+                            <section className={`${surface.card} p-5`}>
+                                <h2 className="flex items-center gap-2 text-[15px] font-bold text-ds-ink">
                                     <AlertTriangle
-                                        className="size-4"
+                                        className="size-4 text-ds-amber-ink"
                                         aria-hidden
                                     />
                                     Belum tentu memenuhi minimum
                                 </h2>
-                                <ul className="mt-3 space-y-3">
+                                <ul className="mt-4 space-y-3">
                                     {underMinimum.map((batch) => (
                                         <li
                                             key={batch.code}
-                                            className="text-sm"
+                                            className="rounded-xl bg-ds-amber/60 p-3"
                                         >
-                                            <p className="font-semibold text-amber-900">
+                                            <p className="truncate text-[13px] font-semibold text-ds-ink">
                                                 {batch.schemeName}
                                             </p>
-                                            <p className="text-xs text-amber-800">
+                                            <p className="mt-0.5 text-[11px] text-ds-ink-soft">
                                                 {batch.code} ·{' '}
                                                 {formatDate(batch.startDate)} ·
-                                                minimum {batch.minParticipants}{' '}
+                                                min {batch.minParticipants}{' '}
                                                 peserta
                                             </p>
                                         </li>
@@ -492,33 +647,36 @@ export default function AdminDashboard({
                             ) : (
                                 <ul className="mt-4 space-y-4">
                                     {aktivitas.map((log) => (
-                                        <li
-                                            key={log.id}
-                                            className="flex gap-3 text-sm"
-                                        >
-                                            <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-kita-navy-50 text-kita-navy-500">
+                                        <li key={log.id} className="flex gap-3">
+                                            <span
+                                                className={`mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg ${chip.blue}`}
+                                            >
                                                 <ScrollText
                                                     className="size-3.5"
                                                     aria-hidden
                                                 />
                                             </span>
-                                            <span className="min-w-0">
-                                                <span className="block text-kita-navy-800">
+                                            <span className="min-w-0 flex-1">
+                                                <span className="block text-[13px] leading-snug text-ds-ink">
                                                     {log.description ??
                                                         log.action}
                                                 </span>
-                                                <span className="mt-0.5 block text-xs text-muted-foreground">
+                                                <span className="mt-0.5 block text-[11px] text-ds-ink-faint">
                                                     {[log.actor, log.at]
                                                         .filter(Boolean)
                                                         .join(' · ')}
                                                 </span>
                                             </span>
+                                            <ChevronRight
+                                                className="mt-1 size-3.5 shrink-0 text-ds-ink-faint"
+                                                aria-hidden
+                                            />
                                         </li>
                                     ))}
                                 </ul>
                             )}
                         </section>
-                    </div>
+                    </aside>
                 </div>
             </div>
         </>

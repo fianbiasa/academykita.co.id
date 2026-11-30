@@ -5,32 +5,60 @@
  * desain cukup dengan menyunting berkas ini — bukan menyisir puluhan
  * komponen satu per satu.
  *
- * Catatan: nilai saat ini mengikuti identitas KITA dari company profile
- * (navy, lime, sky). Menunggu referensi desain untuk disesuaikan.
+ * Arah desainnya: latar biru-abu yang sangat terang, kartu putih
+ * bersudut besar, garis tepi nyaris tak terlihat, dan biru terang
+ * sebagai aksen tunggal. Navy dan hijau KITA tetap memerintah situs
+ * publik; di sini keduanya turun pangkat menjadi aksen situasional,
+ * sebab navy terlalu gelap dan hijau terlalu kuat untuk layar yang
+ * ditatap staf berjam-jam.
+ *
+ * Nilai warnanya ada di resources/css/app.css sebagai token `ds-*`.
  */
 
 export const surface = {
     /** Panel utama: kartu, tabel, form. */
-    card: 'rounded-xl border bg-card',
+    card: 'rounded-2xl border border-ds-line bg-white shadow-ds',
     /** Panel sekunder di dalam panel lain. */
-    inset: 'rounded-lg border bg-muted/40',
+    inset: 'rounded-xl border border-ds-line bg-ds-canvas',
     /** Panel penekanan, dipakai untuk instruksi pembayaran. */
-    highlight: 'rounded-xl border border-kita-green-300 bg-kita-green-100/50',
+    highlight: 'rounded-2xl border border-ds-blue-200 bg-ds-blue-50',
+    /** Kartu yang dapat diklik: tepinya menguat saat disentuh kursor. */
+    interactive:
+        'rounded-2xl border border-ds-line bg-white shadow-ds transition-all hover:border-ds-blue-200 hover:shadow-ds-lift',
 } as const;
 
 export const text = {
-    pageTitle: 'text-xl font-semibold',
-    sectionTitle: 'text-base font-semibold',
-    label: 'text-xs font-medium text-muted-foreground',
-    muted: 'text-sm text-muted-foreground',
-    mono: 'font-mono text-xs',
+    pageTitle: 'text-xl font-bold tracking-tight text-ds-ink',
+    sectionTitle: 'text-[15px] font-bold text-ds-ink',
+    label: 'text-xs font-semibold tracking-wide text-ds-ink-faint uppercase',
+    muted: 'text-[13px] text-ds-ink-soft',
+    mono: 'font-mono text-xs text-ds-ink-soft',
+    /** Angka besar pada kartu ringkasan. */
+    stat: 'text-[28px] leading-none font-bold tracking-tight text-ds-ink tabular-nums',
 } as const;
 
 export const layout = {
-    page: 'flex flex-col gap-6 p-4',
+    page: 'flex flex-col gap-5 p-4 sm:p-6',
     section: 'space-y-4',
     formGrid: 'grid gap-4 sm:grid-cols-2',
 } as const;
+
+/**
+ * Keping ikon pastel — latar terang dengan ikon gelap senada.
+ *
+ * Dipakai berulang di kartu ringkasan, pintasan, dan daftar
+ * pemberitahuan. Pasangan latar dan tintanya sudah diperiksa mencapai
+ * 4.5:1, jadi jangan dipasangkan silang.
+ */
+export const chip = {
+    blue: 'bg-ds-blue-50 text-ds-blue-600',
+    mint: 'bg-ds-mint text-ds-mint-ink',
+    violet: 'bg-ds-violet text-ds-violet-ink',
+    amber: 'bg-ds-amber text-ds-amber-ink',
+    rose: 'bg-ds-rose text-ds-rose-ink',
+} as const;
+
+export type ChipTone = keyof typeof chip;
 
 /**
  * Warna lencana status. Dipetakan dari makna, bukan dari nama status,

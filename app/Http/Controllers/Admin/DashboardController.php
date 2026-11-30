@@ -18,10 +18,13 @@ use App\Modules\Corporate\Models\CorporateInquiry;
 use App\Modules\Enrollment\Enums\EnrollmentStatus;
 use App\Modules\Enrollment\Models\Enrollment;
 use App\Modules\Enrollment\Models\EnrollmentDocument;
+use App\Modules\Event\Models\Event;
 use App\Modules\Platform\Models\ActivityLog;
 use App\Modules\Scheduling\Enums\BatchStatus;
 use App\Modules\Scheduling\Models\Batch;
 use App\Modules\Shared\Enums\ReviewStatus;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Inertia\Response;
 
@@ -43,6 +46,9 @@ class DashboardController
      */
     private const HARI_GRAFIK = 14;
 
+    /** Panjang garis kecil di kaki kartu antrean. */
+    private const HARI_TREN = 7;
+
     public function __invoke(Request $request): Response
     {
         return inertia('admin/dashboard', [
@@ -51,6 +57,8 @@ class DashboardController
                 'peran' => $request->user()?->role->label(),
             ],
             'antrean' => $this->antrean(),
+            'antreanTren' => $this->antreanTren(),
+            'agenda' => $this->agenda(),
             'startingSoon' => $this->startingSoon(),
             'underMinimum' => $this->underMinimum(),
             'recentInquiries' => $this->recentInquiries(),
@@ -85,6 +93,100 @@ class DashboardController
             'messages' => $messages,
             'total' => $documents + $proofs + $inquiries + $messages,
         ];
+    }
+
+    /**
+     * Garis kecil di kaki kartu antrean: berapa BARIS BARU masuk setiap
+     * hari selama sepekan.
+     *
+     * Bukan riwayat angka antreannya. Antrean naik-turun menurut
+     * kecepatan staf mengerjakannya, dan nilai masa lalunya tidak pernah
+     * disimpan di mana pun — menggambarnya berarti mengarang. Yang
+     * benar-benar tercatat adalah kapan setiap baris lahir, dan itulah
+     * yang digambar.
+     *
+     * @return array{documents: list<int>, proofs: list<int>, inquiries: list<int>, messages: list<int>}
+     */
+    private function antreanTren(): array
+    {
+        return [
+            'documents' => $this->tren(EnrollmentDocument::query()),
+            'proofs' => $this->tren(PaymentProof::query()),
+            'inquiries' => $this->tren(CorporateInquiry::query()),
+            'messages' => $this->tren(ContactMessage::query()),
+        ];
+    }
+
+    /**
+     * @param  Builder<covariant Model>  $query
+     * @return list<int>
+     */
+    private function tren(Builder $query): array
+    {
+        $sejak = today()->subDays(self::HARI_TREN - 1);
+
+        $perHari = $query
+            ->where('created_at', '>=', $sejak)
+            ->get(['created_at'])
+            ->countBy(fn (Model $baris): string => $baris->created_at?->toDateString() ?? '');
+
+        $deret = collect(range(0, self::HARI_TREN - 1))
+            ->map(fn (int $offset): int => (int) (
+                $perHari[$sejak->copy()->addDays($offset)->toDateString()] ?? 0
+            ))
+            ->all();
+
+        return array_values($deret);
+    }
+
+    /**
+     * Agenda sepekan ke depan: acara beserta jamnya, dan batch yang
+     * dimulai.
+     *
+     * Acara punya jam, batch hanya punya tanggal. Keduanya tetap
+     * disatukan karena staf memikirkannya sebagai satu kalender, bukan
+     * sebagai dua modul.
+     *
+     * @return list<array{title: string, subtitle: string|null, date: string, time: string|null, kind: string}>
+     */
+    private function agenda(): array
+    {
+        $acara = Event::query()
+            ->whereBetween('starts_at', [now(), now()->addDays(7)])
+            ->orderBy('starts_at')
+            ->limit(6)
+            ->get()
+            ->map(fn (Event $event): array => [
+                'title' => $event->title,
+                'subtitle' => $event->location_name,
+                'date' => $event->starts_at->toDateString(),
+                'time' => $event->starts_at->format('H:i'),
+                'kind' => 'acara',
+            ]);
+
+        $batch = Batch::query()
+            ->whereIn('status', [BatchStatus::Open->value, BatchStatus::Closed->value])
+            ->whereBetween('start_date', [today(), today()->addDays(7)])
+            ->with('scheme:id,name')
+            ->orderBy('start_date')
+            ->limit(6)
+            ->get()
+            ->map(fn (Batch $b): array => [
+                'title' => $b->scheme->name,
+                'subtitle' => $b->code,
+                'date' => $b->start_date->toDateString(),
+                'time' => null,
+                'kind' => 'batch',
+            ]);
+
+        $gabungan = $acara
+            ->concat($batch)
+            ->sortBy(fn (array $baris): string => $baris['date'].' '.($baris['time'] ?? '00:00'))
+            ->take(6)
+            ->values()
+            ->all();
+
+        return array_values($gabungan);
     }
 
     /**

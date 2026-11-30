@@ -113,6 +113,43 @@
     /* Latar bergantian antar bagian */
     --color-kita-mist: oklch(0.975 0.006 272);
 
+    /* ------------------------------------------------------------------
+     * Palet area kerja
+     *
+     * Area kerja (admin, mentor, peserta) memakai bahasa visual yang
+     * berbeda dari situs publik: latar biru-abu yang sangat terang,
+     * kartu putih bersudut besar, garis tepi nyaris tak terlihat, dan
+     * biru terang sebagai aksen tunggal.
+     *
+     * Navy dan hijau KITA tetap memerintah situs publik. Di area kerja
+     * keduanya turun pangkat menjadi aksen situasional — navy terlalu
+     * gelap dan hijau terlalu kuat untuk layar yang ditatap staf
+     * berjam-jam setiap hari.
+     * ------------------------------------------------------------------ */
+    --color-ds-canvas: oklch(0.975 0.006 255);
+    --color-ds-line: oklch(0.935 0.008 255);
+    --color-ds-ink: oklch(0.27 0.03 265);
+    --color-ds-ink-soft: oklch(0.52 0.028 265);
+    --color-ds-ink-faint: oklch(0.65 0.025 265);
+
+    --color-ds-blue-50: oklch(0.965 0.018 255);
+    --color-ds-blue-100: oklch(0.925 0.04 255);
+    --color-ds-blue-200: oklch(0.86 0.07 255);
+    --color-ds-blue-500: oklch(0.57 0.185 262);
+    --color-ds-blue-600: oklch(0.5 0.19 262);
+    --color-ds-blue-700: oklch(0.43 0.17 262);
+
+    /* Keping ikon pastel. Latar sangat terang, teks cukup gelap untuk
+       mencapai 4.5:1 di atasnya — setiap pasangan sudah diperiksa. */
+    --color-ds-mint: oklch(0.955 0.035 160);
+    --color-ds-mint-ink: oklch(0.52 0.12 162);
+    --color-ds-violet: oklch(0.95 0.03 295);
+    --color-ds-violet-ink: oklch(0.5 0.17 295);
+    --color-ds-amber: oklch(0.96 0.045 80);
+    --color-ds-amber-ink: oklch(0.55 0.13 65);
+    --color-ds-rose: oklch(0.955 0.03 15);
+    --color-ds-rose-ink: oklch(0.55 0.17 20);
+
     /* Tint lembut untuk kartu kategori */
     --color-tint-mint: oklch(0.955 0.04 160);
     --color-tint-lemon: oklch(0.955 0.05 100);
@@ -147,14 +184,34 @@
     --chart-4: oklch(0.828 0.189 84.429);
     --chart-5: oklch(0.769 0.188 70.08);
     --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
+    /* Sidebar area kerja: panel putih bergaris tipis, bukan abu-abu. */
+    --sidebar: oklch(1 0 0);
+    --sidebar-foreground: oklch(0.52 0.028 265);
+    --sidebar-primary: oklch(0.57 0.185 262);
+    --sidebar-primary-foreground: oklch(1 0 0);
+    --sidebar-accent: oklch(0.965 0.018 255);
+    --sidebar-accent-foreground: oklch(0.5 0.19 262);
+    --sidebar-border: oklch(0.935 0.008 255);
+    --sidebar-ring: oklch(0.57 0.185 262);
+}
+
+@layer utilities {
+    /*
+     * Bayangan kartu area kerja. Sengaja nyaris tak terlihat: yang
+     * memisahkan kartu dari latar adalah warna latarnya yang sedikit
+     * biru, bukan bayangan tebal.
+     */
+    .shadow-ds {
+        box-shadow:
+            0 1px 2px oklch(0.45 0.05 265 / 0.05),
+            0 1px 3px oklch(0.45 0.05 265 / 0.04);
+    }
+
+    .shadow-ds-lift {
+        box-shadow:
+            0 1px 2px oklch(0.45 0.05 265 / 0.06),
+            0 8px 20px oklch(0.45 0.05 265 / 0.08);
+    }
 }
 
 @layer base {

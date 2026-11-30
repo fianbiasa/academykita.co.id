@@ -48,7 +48,7 @@ export function BarChart({ data, label }: { data: Bar[]; label: string }) {
                         title={`${bar.label}: ${bar.count}`}
                     >
                         <div
-                            className="rounded-t bg-kita-navy-500 transition-colors group-hover:bg-kita-green-500"
+                            className="rounded-t bg-ds-blue-200 transition-colors group-hover:bg-ds-blue-500"
                             style={{
                                 height: `${Math.max(2, (bar.count / max) * 100)}%`,
                             }}
@@ -79,13 +79,13 @@ interface Slice {
 
 /** Tujuh warna, dipakai berputar bila irisannya lebih banyak. */
 const DONUT_COLORS = [
-    'text-kita-navy-500',
-    'text-kita-green-500',
-    'text-kita-navy-300',
-    'text-kita-green-700',
-    'text-kita-navy-700',
-    'text-kita-green-300',
-    'text-kita-navy-200',
+    'text-ds-blue-500',
+    'text-ds-mint-ink',
+    'text-ds-violet-ink',
+    'text-ds-amber-ink',
+    'text-ds-blue-200',
+    'text-ds-rose-ink',
+    'text-ds-blue-700',
 ];
 
 /**
@@ -158,7 +158,7 @@ export function DonutChart({
                             }`}
                             aria-hidden
                         />
-                        <span className="min-w-0 flex-1 truncate text-kita-navy-700">
+                        <span className="min-w-0 flex-1 truncate text-ds-ink-soft">
                             {slice.label}
                         </span>
                         <span className="font-semibold tabular-nums">
@@ -168,5 +168,53 @@ export function DonutChart({
                 ))}
             </ul>
         </div>
+    );
+}
+
+/**
+ * Garis mungil tanpa sumbu, untuk kaki kartu ringkasan.
+ *
+ * Tidak pernah berdiri sendiri: angkanya ada tepat di atasnya, dan
+ * garis ini hanya menjawab "naik atau turun" dalam sekali pandang.
+ * Karena itu tanpa label, tanpa kisi, dan tanpa tooltip.
+ */
+export function Sparkline({
+    data,
+    label,
+    className = 'text-ds-blue-500',
+}: {
+    data: number[];
+    label: string;
+    className?: string;
+}) {
+    if (data.length < 2) {
+        return null;
+    }
+
+    const max = Math.max(1, ...data);
+    const langkah = 100 / (data.length - 1);
+
+    const titik = data
+        .map((nilai, i) => `${i * langkah},${28 - (nilai / max) * 24}`)
+        .join(' ');
+
+    return (
+        <svg
+            viewBox="0 0 100 30"
+            preserveAspectRatio="none"
+            className={`h-8 w-full ${className}`}
+            role="img"
+            aria-label={label}
+        >
+            <polyline
+                points={titik}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+            />
+        </svg>
     );
 }
