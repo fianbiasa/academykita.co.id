@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -49,6 +50,58 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, PasskeyAuthenticatable, SoftDeletes, TwoFactorAuthenticatable;
+
+    /**
+     * Membebaskan alamat email saat akun dihapus.
+     *
+     * Baris yang di-soft delete tetap menempati indeks unik `users.email`.
+     * Akibatnya seseorang yang menghapus akunnya tidak pernah bisa
+     * mendaftar lagi dengan alamat yang sama — pendaftarannya ditolak oleh
+     * baris yang bahkan tidak terlihat lagi olehnya.
+     *
+     * Dipasang sebagai peristiwa model, bukan di dalam controller yang
+     * menghapus. Hari ini hanya ada satu jalan penghapusan; begitu
+     * penghapusan dari panel admin ditambahkan, jalan itu akan ikut
+     * terlindungi tanpa ada yang perlu mengingatnya.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (User $user): void {
+            /*
+             * Penghapusan permanen tidak perlu dianonimkan: barisnya
+             * memang hilang beserta indeksnya.
+             */
+            if ($user->isForceDeleting()) {
+                return;
+            }
+
+            $user->forceFill([
+                'email' => $user->anonymisedEmail(),
+                /*
+                 * Ikut dikosongkan supaya barisnya tidak mengaku telah
+                 * memverifikasi alamat yang tidak pernah ada.
+                 */
+                'email_verified_at' => null,
+            ])->saveQuietly();
+        });
+    }
+
+    /**
+     * Alamat pengganti yang unik dan pasti tidak dapat dikirimi email.
+     *
+     * Domain `.invalid` dicadangkan RFC 2606 dan tidak akan pernah
+     * teresolusi, sehingga tidak ada kemungkinan surat nyasar ke alamat
+     * milik orang lain. Kuncinya memuat id baris agar unik, dan sebuah
+     * nilai acak agar dua penghapusan atas baris yang sama — mungkin
+     * terjadi bila suatu saat ada pemulihan — tetap tidak bertabrakan.
+     *
+     * Alamat aslinya TIDAK disimpan di mana pun. Anonimisasi yang dapat
+     * dibalik bukan anonimisasi.
+     */
+    public function anonymisedEmail(): string
+    {
+        return sprintf('dihapus-%d-%s@dihapus.invalid', $this->getKey(), Str::lower(Str::random(12)));
+    }
 
     /**
      * Get the attributes that should be cast.
