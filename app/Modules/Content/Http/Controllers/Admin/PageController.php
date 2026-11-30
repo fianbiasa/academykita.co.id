@@ -10,6 +10,7 @@
 namespace App\Modules\Content\Http\Controllers\Admin;
 
 use App\Modules\Content\Models\Page;
+use App\Modules\Platform\Contracts\HtmlSanitizer;
 use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -65,6 +66,15 @@ class PageController
     private function validated(Request $request, ?int $ignoreId = null): array
     {
         abort_unless($request->user()?->hasRole(UserRole::Owner, UserRole::Staff), 403);
+        /*
+         * Dibersihkan sebelum divalidasi, sama seperti Form Request lain
+         * yang menerima HTML. Halaman statis tidak punya Form Request
+         * tersendiri, jadi penyisipannya di sini — bukan berarti boleh
+         * dilewati.
+         */
+        $request->merge([
+            'content' => app(HtmlSanitizer::class)->clean($request->string('content')->toString()),
+        ]);
 
         return $request->validate([
             'title' => ['required', 'string', 'max:200'],

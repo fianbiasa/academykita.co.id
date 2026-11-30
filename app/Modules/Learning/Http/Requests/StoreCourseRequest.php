@@ -12,6 +12,7 @@ namespace App\Modules\Learning\Http\Requests;
 use App\Modules\Learning\Enums\CourseAccessType;
 use App\Modules\Learning\Enums\CourseLevel;
 use App\Modules\Learning\Models\Course;
+use App\Modules\Platform\Concerns\SanitisesHtml;
 use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -20,6 +21,16 @@ use Illuminate\Validation\Rules\File;
 
 class StoreCourseRequest extends FormRequest
 {
+    use SanitisesHtml;
+
+    /**
+     * @return list<string>
+     */
+    protected function htmlFields(): array
+    {
+        return ['description'];
+    }
+
     public function authorize(): bool
     {
         return (bool) $this->user()?->hasRole(UserRole::Owner, UserRole::Staff);

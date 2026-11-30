@@ -13,12 +13,14 @@ use App\Modules\Platform\Contracts\ActivityRecorder;
 use App\Modules\Platform\Contracts\AvatarResolver;
 use App\Modules\Platform\Contracts\ConversionTracker;
 use App\Modules\Platform\Contracts\EmailSender;
+use App\Modules\Platform\Contracts\HtmlSanitizer;
 use App\Modules\Platform\Contracts\InvoiceIssuer;
 use App\Modules\Platform\Contracts\MediaStorage;
 use App\Modules\Platform\Contracts\OperationalMail;
 use App\Modules\Platform\Contracts\PrivateFileStorage;
 use App\Modules\Platform\Contracts\PushNotifier;
 use App\Modules\Platform\Contracts\SettingStore;
+use App\Modules\Platform\Services\AllowlistHtmlSanitizer;
 use App\Modules\Platform\Services\CachedSettingStore;
 use App\Modules\Platform\Services\DatabaseActivityRecorder;
 use App\Modules\Platform\Services\GravatarResolver;
@@ -69,6 +71,8 @@ class PlatformServiceProvider extends ServiceProvider
          * membayar tenggat koneksi sekali sehari tanpa pernah berhasil.
          * Di lingkungan pengujian sakelar ini mati.
          */
+        $this->app->singleton(HtmlSanitizer::class, AllowlistHtmlSanitizer::class);
+
         $this->app->singleton(AvatarResolver::class, fn ($app): AvatarResolver => config('services.gravatar.enabled')
             ? $app->make(GravatarResolver::class)
             : new NullAvatarResolver);

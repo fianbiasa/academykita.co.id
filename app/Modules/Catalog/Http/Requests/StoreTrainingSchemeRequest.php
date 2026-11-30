@@ -12,6 +12,7 @@ namespace App\Modules\Catalog\Http\Requests;
 use App\Modules\Catalog\Enums\CertificationBody;
 use App\Modules\Catalog\Enums\DeliveryMode;
 use App\Modules\Catalog\Models\TrainingScheme;
+use App\Modules\Platform\Concerns\SanitisesHtml;
 use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -19,6 +20,16 @@ use Illuminate\Validation\Rules\Enum;
 
 class StoreTrainingSchemeRequest extends FormRequest
 {
+    use SanitisesHtml;
+
+    /**
+     * @return list<string>
+     */
+    protected function htmlFields(): array
+    {
+        return ['description'];
+    }
+
     public function authorize(): bool
     {
         return (bool) $this->user()?->hasRole(

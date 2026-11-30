@@ -13,6 +13,7 @@ use App\Modules\Learning\Enums\LessonType;
 use App\Modules\Learning\Enums\VideoProvider;
 use App\Modules\Learning\Models\CourseModule;
 use App\Modules\Learning\Models\Lesson;
+use App\Modules\Platform\Concerns\SanitisesHtml;
 use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -21,6 +22,16 @@ use Illuminate\Validation\Rules\File;
 
 class StoreLessonRequest extends FormRequest
 {
+    use SanitisesHtml;
+
+    /**
+     * @return list<string>
+     */
+    protected function htmlFields(): array
+    {
+        return ['content'];
+    }
+
     public function authorize(): bool
     {
         return (bool) $this->user()?->hasRole(UserRole::Owner, UserRole::Staff);

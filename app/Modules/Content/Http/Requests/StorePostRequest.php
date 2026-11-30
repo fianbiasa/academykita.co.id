@@ -11,6 +11,7 @@ namespace App\Modules\Content\Http\Requests;
 
 use App\Modules\Content\Enums\PublishStatus;
 use App\Modules\Content\Models\Post;
+use App\Modules\Platform\Concerns\SanitisesHtml;
 use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -18,6 +19,16 @@ use Illuminate\Validation\Rules\Enum;
 
 class StorePostRequest extends FormRequest
 {
+    use SanitisesHtml;
+
+    /**
+     * @return list<string>
+     */
+    protected function htmlFields(): array
+    {
+        return ['content'];
+    }
+
     public function authorize(): bool
     {
         return (bool) $this->user()?->hasRole(UserRole::Owner, UserRole::Staff);
