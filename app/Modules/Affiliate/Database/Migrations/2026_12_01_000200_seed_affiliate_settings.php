@@ -7,6 +7,7 @@
  * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
  */
 
+use App\Modules\Platform\Contracts\SettingStore;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
@@ -63,6 +64,17 @@ return new class extends Migration
                 'updated_at' => now(),
             ]);
         }
+
+        /*
+         * Seluruh tabel settings disimpan sebagai SATU entri cache, dan
+         * baris di atas ditulis lewat query builder — bukan lewat
+         * SettingStore yang biasanya mengosongkannya sendiri. Tanpa baris
+         * ini, migrasinya berjalan mulus, barisnya masuk, tetapi
+         * `setting('affiliate.commission_rate')` tetap kosong sampai ada
+         * yang membuang cache-nya. Tarif komisi terbaca nol, dan setiap
+         * komisi lahir Rp0 tanpa satu pun pesan galat.
+         */
+        app(SettingStore::class)->flush();
     }
 
     public function down(): void

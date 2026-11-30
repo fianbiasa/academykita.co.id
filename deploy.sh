@@ -101,6 +101,14 @@ judul 'Menjalankan migrasi'
 LANGKAH='php artisan migrate --force'
 php artisan migrate --force
 
+# Tabel pengaturan di-cache sebagai satu entri. Migrasi yang menambah
+# baris pengaturan menulis lewat query builder, sehingga entri lamanya
+# tetap bertahan dan baris barunya tidak pernah terbaca — pernah terjadi
+# pada tarif komisi afiliasi, yang akibatnya setiap komisi lahir Rp0.
+judul 'Mengosongkan cache pengaturan'
+LANGKAH='php artisan platform:flush-settings'
+php artisan platform:flush-settings
+
 judul 'Menyimpan ulang cache'
 LANGKAH='artisan *:cache'
 php artisan config:cache
