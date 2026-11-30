@@ -9,6 +9,7 @@
 
 namespace App\Modules\Platform;
 
+use App\Modules\Platform\Contracts\ActivityRecorder;
 use App\Modules\Platform\Contracts\ConversionTracker;
 use App\Modules\Platform\Contracts\EmailSender;
 use App\Modules\Platform\Contracts\InvoiceIssuer;
@@ -18,6 +19,7 @@ use App\Modules\Platform\Contracts\PrivateFileStorage;
 use App\Modules\Platform\Contracts\PushNotifier;
 use App\Modules\Platform\Contracts\SettingStore;
 use App\Modules\Platform\Services\CachedSettingStore;
+use App\Modules\Platform\Services\DatabaseActivityRecorder;
 use App\Modules\Platform\Services\ImageUploader;
 use App\Modules\Platform\Services\Kirim\KirimConversionTracker;
 use App\Modules\Platform\Services\Kirim\KirimEmailSender;
@@ -41,6 +43,7 @@ class PlatformServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(SettingStore::class, CachedSettingStore::class);
+        $this->app->singleton(ActivityRecorder::class, DatabaseActivityRecorder::class);
         $this->app->singleton(MediaStorage::class, ImageUploader::class);
         $this->app->singleton(PrivateFileStorage::class, LocalPrivateFileStorage::class);
 

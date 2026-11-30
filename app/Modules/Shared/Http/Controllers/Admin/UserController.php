@@ -9,6 +9,7 @@
 
 namespace App\Modules\Shared\Http\Controllers\Admin;
 
+use App\Modules\Platform\Contracts\ActivityRecorder;
 use App\Modules\Shared\Enums\UserRole;
 use App\Modules\Shared\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -24,6 +25,8 @@ use Inertia\Response;
  */
 class UserController
 {
+    public function __construct(private readonly ActivityRecorder $audit) {}
+
     public function index(Request $request): Response
     {
         return inertia('admin/users/index', [
@@ -74,11 +77,18 @@ class UserController
             'password' => 'kata sandi',
         ]);
 
-        User::create([
+        $user = User::create([
             ...$validated,
             'password' => Hash::make($validated['password']),
             'email_verified_at' => now(),
         ]);
+
+        $this->audit->record(
+            action: 'user.created',
+            subject: $user,
+            description: "Akun {$user->email} dibuat dengan peran {$user->role->label()}.",
+            properties: ['email' => $user->email, 'peran' => $user->role->value],
+        );
 
         return back()->with('success', 'Akun berhasil dibuat.');
     }
@@ -102,7 +112,35 @@ class UserController
             ]);
         }
 
+        $peranSebelumnya = $user->role;
+        $aktifSebelumnya = $user->is_active;
+
         $user->update($validated);
+
+        /*
+         * Hanya perubahan peran dan status aktif yang dicatat. Mengoreksi
+         * ejaan nama bukan tindakan sensitif, dan jejak audit yang penuh
+         * hal sepele tidak terbaca ketika benar-benar dibutuhkan.
+         */
+        $user->refresh();
+
+        if ($user->role !== $peranSebelumnya || $user->is_active !== $aktifSebelumnya) {
+            $this->audit->record(
+                action: 'user.access_changed',
+                subject: $user,
+                description: "Akses akun {$user->email} diubah.",
+                properties: [
+                    'peran' => [
+                        'sebelum' => $peranSebelumnya->value,
+                        'sesudah' => $user->role->value,
+                    ],
+                    'aktif' => [
+                        'sebelum' => $aktifSebelumnya,
+                        'sesudah' => $user->is_active,
+                    ],
+                ],
+            );
+        }
 
         return back()->with('success', 'Akun berhasil diperbarui.');
     }

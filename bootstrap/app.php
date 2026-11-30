@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RequireTwoFactorForStaff;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -27,6 +28,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => EnsureUserHasRole::class,
         ]);
+
+        /*
+         * Pemaksaan 2FA dipasang pada seluruh permintaan web, bukan
+         * ditempelkan per route. Area kerja staf tersebar di sepuluh
+         * berkas route milik modul masing-masing; satu berkas yang
+         * terlupa berarti satu pintu yang tetap terbuka.
+         */
+        $middleware->web(append: [RequireTwoFactorForStaff::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -14,6 +14,7 @@ use App\Modules\Certification\Enums\CertificateStatus;
 use App\Modules\Certification\Enums\CertificateType;
 use App\Modules\Certification\Models\Certificate;
 use App\Modules\Certification\Services\CertificatePdfRenderer;
+use App\Modules\Platform\Contracts\ActivityRecorder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -22,6 +23,8 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 class CertificateController
 {
+    public function __construct(private readonly ActivityRecorder $audit) {}
+
     public function index(Request $request): Response
     {
         Gate::authorize('viewAny', Certificate::class);
@@ -140,6 +143,17 @@ class CertificateController
         }
 
         $revoke->handle($certificate, $validated['reason']);
+
+        $this->audit->record(
+            action: 'certificate.revoked',
+            subject: $certificate,
+            description: "Sertifikat {$certificate->certificate_number} dicabut.",
+            properties: [
+                'certificate_number' => $certificate->certificate_number,
+                'holder_name' => $certificate->holder_name,
+                'reason' => $validated['reason'],
+            ],
+        );
 
         return back()->with('success', 'Sertifikat dicabut. Halaman verifikasi publik kini menyatakannya tidak berlaku.');
     }

@@ -71,6 +71,24 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes): array => [
             'role' => $role,
+            /*
+             * Owner dan Staf lahir dengan 2FA aktif, apa pun jalan
+             * pembuatannya. Di produksi mereka memang tidak dapat membuka
+             * area kerja tanpa itu — lihat RequireTwoFactorForStaff — dan
+             * akun uji tanpa 2FA berangkat dari keadaan yang mustahil.
+             *
+             * Diletakkan di role(), bukan di owner()/staff(), karena
+             * sebagian pengujian memanggil role() langsung dan akan
+             * terlewat. Pemaksaannya sendiri diuji lewat
+             * withoutTwoFactor().
+             */
+            ...($role === UserRole::Owner || $role === UserRole::Staff
+                ? [
+                    'two_factor_secret' => encrypt('secret'),
+                    'two_factor_recovery_codes' => encrypt(json_encode(['recovery-code-1'])),
+                    'two_factor_confirmed_at' => now(),
+                ]
+                : []),
         ]);
     }
 
@@ -88,6 +106,18 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
+        ]);
+    }
+
+    /**
+     * Tanpa 2FA. Untuk menguji pemaksaannya sendiri.
+     */
+    public function withoutTwoFactor(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'two_factor_secret' => null,
+            'two_factor_recovery_codes' => null,
+            'two_factor_confirmed_at' => null,
         ]);
     }
 

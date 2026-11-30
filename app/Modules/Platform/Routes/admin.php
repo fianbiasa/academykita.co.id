@@ -7,6 +7,7 @@
  * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
  */
 
+use App\Modules\Platform\Http\Controllers\Admin\ActivityLogController;
 use App\Modules\Platform\Http\Controllers\Admin\IntegrationController;
 use App\Modules\Platform\Http\Controllers\Admin\SettingController;
 use Illuminate\Support\Facades\Route;
@@ -19,6 +20,12 @@ Route::middleware(['web', 'auth', 'verified', 'role:owner'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function (): void {
+        /*
+         * Jejak audit khusus Owner: isinya antara lain mencatat tindakan
+         * staf sendiri, dan yang diawasi tidak boleh memegang catatannya.
+         */
+        Route::get('jejak-audit', [ActivityLogController::class, 'index'])->name('audit.index');
+
         Route::get('pengaturan', [SettingController::class, 'index'])->name('settings.index');
         Route::put('pengaturan', [SettingController::class, 'update'])->name('settings.update');
 

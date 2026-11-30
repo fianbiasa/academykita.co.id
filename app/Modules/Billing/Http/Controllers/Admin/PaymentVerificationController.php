@@ -13,6 +13,7 @@ use App\Modules\Billing\Actions\VerifyManualPayment;
 use App\Modules\Billing\Enums\PaymentStatus;
 use App\Modules\Billing\Models\Payment;
 use App\Modules\Billing\Models\PaymentProof;
+use App\Modules\Platform\Contracts\ActivityRecorder;
 use App\Modules\Shared\Enums\ReviewStatus;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,7 +25,10 @@ use Inertia\Response;
  */
 class PaymentVerificationController
 {
-    public function __construct(private readonly VerifyManualPayment $verifier) {}
+    public function __construct(
+        private readonly VerifyManualPayment $verifier,
+        private readonly ActivityRecorder $audit,
+    ) {}
 
     public function index(Request $request): Response
     {
@@ -83,7 +87,18 @@ class PaymentVerificationController
             return back()->withErrors(['proof' => 'Bukti transfer ini sudah disetujui.']);
         }
 
-        $this->verifier->approve($proof, $request->user());
+        $payment = $this->verifier->approve($proof, $request->user());
+
+        $this->audit->record(
+            action: 'payment.approved',
+            subject: $payment,
+            description: "Bukti transfer disetujui untuk tagihan {$payment->invoice_number}.",
+            properties: [
+                'invoice_number' => $payment->invoice_number,
+                'total_amount' => $payment->total_amount,
+                'proof_id' => $proof->getKey(),
+            ],
+        );
 
         return back()->with('success', 'Pembayaran dinyatakan lunas.');
     }
@@ -94,7 +109,18 @@ class PaymentVerificationController
             'reason' => ['required', 'string', 'min:10', 'max:250'],
         ], [], ['reason' => 'alasan penolakan']);
 
-        $this->verifier->reject($proof, $request->user(), $validated['reason']);
+        $payment = $this->verifier->reject($proof, $request->user(), $validated['reason']);
+
+        $this->audit->record(
+            action: 'payment.rejected',
+            subject: $payment,
+            description: "Bukti transfer ditolak untuk tagihan {$payment->invoice_number}.",
+            properties: [
+                'invoice_number' => $payment->invoice_number,
+                'proof_id' => $proof->getKey(),
+                'reason' => $validated['reason'],
+            ],
+        );
 
         return back()->with('success', 'Bukti transfer ditolak. Peserta dapat mengunggah ulang.');
     }

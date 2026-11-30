@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     Award,
+    ScrollText,
     CalendarCheck,
     BadgeCheck,
     Building2,
@@ -40,6 +41,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { index as batchesIndex } from '@/routes/admin/batches';
+import { index as auditIndex } from '@/routes/admin/audit';
 import { index as adminCertificatesIndex } from '@/routes/admin/certificates';
 import { index as adminEventsIndex } from '@/routes/admin/events';
 import { index as companiesIndex } from '@/routes/admin/companies';
@@ -170,6 +172,7 @@ const ownerNavGroup: NavGroup = {
     label: 'Sistem',
     items: [
         { title: 'Manajemen Akun', href: usersIndex(), icon: Users },
+        { title: 'Jejak Audit', href: auditIndex(), icon: ScrollText },
         { title: 'Integrasi', href: integrationsIndex(), icon: Plug },
         { title: 'Pengaturan Sistem', href: settingsIndex(), icon: Settings2 },
     ],

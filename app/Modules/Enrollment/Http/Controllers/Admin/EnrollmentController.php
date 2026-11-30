@@ -14,6 +14,7 @@ use App\Modules\Enrollment\Enums\EnrollmentStatus;
 use App\Modules\Enrollment\Events\EnrollmentVerified;
 use App\Modules\Enrollment\Models\Enrollment;
 use App\Modules\Enrollment\Models\EnrollmentDocument;
+use App\Modules\Platform\Contracts\ActivityRecorder;
 use App\Modules\Platform\Models\EmailMessage;
 use App\Modules\Scheduling\Models\Batch;
 use App\Modules\Shared\Enums\ReviewStatus;
@@ -27,6 +28,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class EnrollmentController
 {
+    public function __construct(private readonly ActivityRecorder $audit) {}
+
     public function index(Request $request): Response
     {
         $filters = $request->validate([
@@ -215,6 +218,13 @@ class EnrollmentController
 
         EnrollmentVerified::dispatch($enrollment);
 
+        $this->audit->record(
+            action: 'enrollment.verified',
+            subject: $enrollment,
+            description: "Pendaftaran {$enrollment->registration_number} diverifikasi.",
+            properties: ['registration_number' => $enrollment->registration_number],
+        );
+
         return back()->with('success', 'Pendaftaran terverifikasi. Peserta dapat mengikuti pelatihan.');
     }
 
@@ -244,6 +254,16 @@ class EnrollmentController
         ]);
 
         $enrollment->transitionTo(EnrollmentStatus::Cancelled);
+
+        $this->audit->record(
+            action: 'enrollment.cancelled',
+            subject: $enrollment,
+            description: "Pendaftaran {$enrollment->registration_number} dibatalkan staf.",
+            properties: [
+                'registration_number' => $enrollment->registration_number,
+                'reason' => $validated['reason'],
+            ],
+        );
 
         return back()->with('success', 'Pendaftaran dibatalkan dan kursinya dilepaskan.');
     }
