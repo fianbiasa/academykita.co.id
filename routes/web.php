@@ -7,6 +7,7 @@
  * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
  */
 
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Mentor\AssessmentController as MentorAssessmentController;
 use App\Http\Controllers\Mentor\BatchController as MentorBatchController;
 use App\Http\Controllers\Mentor\DashboardController as MentorDashboardController;
@@ -130,5 +131,23 @@ Route::middleware(['auth', 'verified', 'role:mentor'])
 Route::middleware(['auth', 'verified', 'signed'])
     ->get('peserta/presensi/{session:id}', SessionCheckInController::class)
     ->name('peserta.sessions.checkin');
+
+/*
+ * Laporan manajemen khusus Owner: angkanya memuat pendapatan, piutang,
+ * dan beban kerja tiap mentor. Dirakit dari empat modul sekaligus,
+ * sehingga controllernya tinggal di composition root.
+ */
+Route::middleware(['auth', 'verified', 'role:owner'])
+    ->prefix('admin/laporan')
+    ->name('admin.reports.')
+    ->group(function (): void {
+        Route::get('/', [ReportController::class, 'summary'])->name('summary');
+        Route::get('keuangan', [ReportController::class, 'finance'])->name('finance');
+        Route::get('piutang', [ReportController::class, 'receivables'])->name('receivables');
+        Route::get('operasional', [ReportController::class, 'operations'])->name('operations');
+        Route::get('{laporan}/ekspor', [ReportController::class, 'export'])
+            ->whereIn('laporan', ['keuangan', 'operasional', 'mentor'])
+            ->name('export');
+    });
 
 require __DIR__.'/settings.php';

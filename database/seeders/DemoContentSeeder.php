@@ -9,6 +9,9 @@
 
 namespace Database\Seeders;
 
+use App\Modules\Billing\Enums\PaymentProvider;
+use App\Modules\Billing\Enums\PaymentStatus;
+use App\Modules\Billing\Models\Payment;
 use App\Modules\Catalog\Enums\DeliveryMode;
 use App\Modules\Catalog\Models\TrainingScheme;
 use App\Modules\Certification\Enums\CertificateIssuer;
@@ -47,6 +50,7 @@ use App\Modules\Scheduling\Enums\BatchStatus;
 use App\Modules\Scheduling\Models\Batch;
 use App\Modules\Scheduling\Models\BatchSession;
 use App\Modules\Shared\Enums\UserRole;
+use App\Modules\Shared\Models\MentorProfile;
 use App\Modules\Shared\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -73,9 +77,11 @@ class DemoContentSeeder extends Seeder
 
         $this->seedBatches();
         $this->seedCourses();
+        $this->seedMentor();
         $this->seedParticipant();
         $this->seedCertificate();
         $this->seedEvents();
+        $this->seedPayments();
         $this->seedBlog();
         $this->seedFaqs();
         $this->seedPages();
@@ -301,6 +307,90 @@ class DemoContentSeeder extends Seeder
      * Satu sertifikat contoh, supaya halaman "Sertifikat Saya", daftar
      * admin, dan verifikasi publik punya isi untuk ditinjau.
      */
+    /**
+     * Satu mentor contoh, supaya area mentor dan laporan beban mengajar
+     * punya isi di mesin pengembang.
+     */
+    private function seedMentor(): void
+    {
+        if (User::where('role', UserRole::Mentor)->exists()) {
+            return;
+        }
+
+        $mentor = User::updateOrCreate(
+            ['email' => 'mentor@contoh.test'],
+            [
+                'name' => 'Ir. Dayat Hidayat, M.T.',
+                'password' => Hash::make('KataSandi#2026'),
+                'role' => UserRole::Mentor,
+                'is_active' => true,
+            ],
+        );
+
+        $mentor->markEmailAsVerified();
+
+        MentorProfile::updateOrCreate(
+            ['user_id' => $mentor->id],
+            ['is_assessor' => true, 'is_published' => true],
+        );
+    }
+
+    /**
+     * Pembayaran lunas tersebar beberapa bulan ke belakang.
+     *
+     * Tanpa ini laporan keuangan dan dasbor eksekutif tampil kosong di
+     * mesin pengembang, dan tidak ada yang dapat ditinjau.
+     */
+    private function seedPayments(): void
+    {
+        if (Payment::query()->exists()) {
+            return;
+        }
+
+        $enrollment = Enrollment::where('registration_number', 'REG-'.now()->year.'-900001')->first();
+
+        if ($enrollment === null) {
+            return;
+        }
+
+        $nominal = [4_500_000, 6_000_000, 5_250_000, 7_000_000, 6_500_000, 5_750_000];
+
+        foreach ($nominal as $index => $jumlah) {
+            $lunas = now()->subMonths(count($nominal) - 1 - $index)->setTime(10, 0);
+
+            Payment::create([
+                'invoice_number' => 'INV-'.$lunas->year.'-'.str_pad((string) ($index + 1), 6, '0', STR_PAD_LEFT),
+                'payable_type' => $enrollment->getMorphClass(),
+                'payable_id' => $enrollment->id,
+                'user_id' => $enrollment->user_id,
+                'provider' => PaymentProvider::Manual,
+                'amount' => $jumlah,
+                'fee_amount' => 0,
+                'total_amount' => $jumlah,
+                'status' => PaymentStatus::Paid,
+                'paid_at' => $lunas,
+                'created_at' => $lunas->copy()->subDays(3),
+            ]);
+        }
+
+        // Dua tagihan yang belum lunas, agar halaman piutang berisi.
+        foreach ([3_200_000 => 20, 4_800_000 => 5] as $jumlah => $umurHari) {
+            Payment::create([
+                'invoice_number' => 'INV-'.now()->year.'-9'.str_pad((string) $umurHari, 5, '0', STR_PAD_LEFT),
+                'payable_type' => $enrollment->getMorphClass(),
+                'payable_id' => $enrollment->id,
+                'user_id' => $enrollment->user_id,
+                'provider' => PaymentProvider::Manual,
+                'amount' => $jumlah,
+                'fee_amount' => 0,
+                'total_amount' => $jumlah,
+                'status' => PaymentStatus::Pending,
+                'expires_at' => now()->addDays(2),
+                'created_at' => now()->subDays($umurHari),
+            ]);
+        }
+    }
+
     private function seedCertificate(): void
     {
         $enrollment = Enrollment::where('registration_number', 'REG-'.now()->year.'-900001')->first();

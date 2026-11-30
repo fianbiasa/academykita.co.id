@@ -31,6 +31,7 @@ use Illuminate\Support\Carbon;
  * @property string $total_amount
  * @property Carbon|null $expires_at
  * @property Carbon|null $paid_at
+ * @property Carbon|null $refunded_at
  * @property Carbon|null $reminder_sent_at
  * @property Carbon|null $created_at
  * @property int|null $external_invoice_id
