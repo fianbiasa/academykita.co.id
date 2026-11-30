@@ -10,8 +10,20 @@
 namespace Tests\Feature;
 
 use App\Http\Middleware\SetLocale;
+use App\Modules\Catalog\Enums\CertificationBody;
+use App\Modules\Catalog\Enums\DeliveryMode;
+use App\Modules\Certification\Enums\CertificateIssuer;
+use App\Modules\Certification\Enums\CertificateStatus;
+use App\Modules\Certification\Enums\CertificateType;
+use App\Modules\Event\Enums\EventRegistrationStatus;
+use App\Modules\Event\Enums\EventStatus;
+use App\Modules\Event\Enums\EventType;
+use App\Modules\Learning\Enums\CourseAccessType;
+use App\Modules\Learning\Enums\CourseLevel;
+use App\Modules\Learning\Enums\LessonType;
 use App\Modules\Platform\Enums\SupportedLocale;
 use App\Modules\Platform\Services\UiTranslations;
+use App\Modules\Scheduling\Enums\BatchStatus;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Lang;
 use PHPUnit\Framework\Attributes\Test;
@@ -216,5 +228,66 @@ class DwibahasaTest extends TestCase
         sort($found);
 
         return $found;
+    }
+
+    // --- Label enum ----------------------------------------------------------
+
+    /**
+     * Enum yang labelnya dibaca pengunjung, dipasangkan dengan grup kamusnya.
+     *
+     * @var array<class-string<\BackedEnum>, string>
+     */
+    private const ENUM_GROUPS = [
+        CertificationBody::class => 'certification_body',
+        DeliveryMode::class => 'delivery_mode',
+        BatchStatus::class => 'batch_status',
+        CourseLevel::class => 'course_level',
+        CourseAccessType::class => 'course_access_type',
+        LessonType::class => 'lesson_type',
+        EventType::class => 'event_type',
+        EventStatus::class => 'event_status',
+        EventRegistrationStatus::class => 'event_registration_status',
+        CertificateType::class => 'certificate_type',
+        CertificateStatus::class => 'certificate_status',
+        CertificateIssuer::class => 'certificate_issuer',
+    ];
+
+    #[Test]
+    public function label_enum_mengikuti_bahasa_aktif(): void
+    {
+        $this->assertSame('Tatap Muka', DeliveryMode::Offline->label());
+        $this->assertSame('Dicabut', CertificateStatus::Revoked->label());
+
+        app()->setLocale('en');
+
+        $this->assertSame('In Person', DeliveryMode::Offline->label());
+        $this->assertSame('Revoked', CertificateStatus::Revoked->label());
+    }
+
+    /**
+     * Sebuah case enum baru yang lupa didaftarkan di kamus tidak menghasilkan
+     * galat apa pun — yang tampil di halaman adalah `ui.enums.event_type.foo`.
+     * Pagar ini yang menangkapnya, di kedua bahasa.
+     */
+    #[Test]
+    public function setiap_case_enum_punya_label_di_kedua_bahasa(): void
+    {
+        $hilang = [];
+
+        foreach (['id', 'en'] as $locale) {
+            app()->setLocale($locale);
+
+            foreach (self::ENUM_GROUPS as $enum => $group) {
+                foreach ($enum::cases() as $case) {
+                    $kunci = 'ui.enums.'.$group.'.'.$case->value;
+
+                    if ($case->label() === $kunci) {
+                        $hilang[] = $locale.': '.$kunci;
+                    }
+                }
+            }
+        }
+
+        $this->assertSame([], $hilang, "Label enum tanpa terjemahan:\n".implode("\n", $hilang));
     }
 }

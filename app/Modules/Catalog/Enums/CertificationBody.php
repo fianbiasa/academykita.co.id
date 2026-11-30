@@ -16,13 +16,15 @@ enum CertificationBody: string
     case Migas = 'migas';
     case Internal = 'internal';
 
+    /**
+     * Label yang terbaca pengunjung, diambil dari kamus dwibahasa.
+     *
+     * Kunci daunnya adalah nilai enum ini sendiri, sehingga sebuah case
+     * baru hanya perlu ditambahkan di satu tempat — bukan di sini dan di
+     * berkas lang, di mana yang kedua mudah tertinggal.
+     */
     public function label(): string
     {
-        return match ($this) {
-            self::Bnsp => 'BNSP',
-            self::Kemnaker => 'Kemnaker RI',
-            self::Migas => 'Kementerian ESDM (Migas)',
-            self::Internal => 'Sertifikat KITA',
-        };
+        return __('ui.enums.certification_body.'.$this->value);
     }
 }

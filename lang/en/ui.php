@@ -221,6 +221,85 @@ return [
         'minutes' => '±:count minutes',
     ],
 
+    'enums' => [
+        /*
+         * BNSP, Kemnaker, dan Kementerian ESDM adalah nama lembaga negara
+         * Indonesia. Keterangannya ditambahkan, namanya tidak diterjemahkan —
+         * itulah nama yang tercetak di sertifikatnya.
+         */
+        'certification_body' => [
+            'bnsp' => 'BNSP (National Certification Agency)',
+            'kemnaker' => 'Kemnaker RI (Ministry of Manpower)',
+            'migas' => 'Ministry of Energy (Oil & Gas)',
+            'internal' => 'KITA Certificate',
+        ],
+        'delivery_mode' => [
+            'offline' => 'In Person',
+            'online' => 'Online',
+            'hybrid' => 'Hybrid',
+        ],
+        'batch_status' => [
+            'draft' => 'Draft',
+            'open' => 'Registration Open',
+            'closed' => 'Registration Closed',
+            'running' => 'In Progress',
+            'completed' => 'Completed',
+            'cancelled' => 'Cancelled',
+        ],
+        'course_level' => [
+            'dasar' => 'Beginner',
+            'menengah' => 'Intermediate',
+            'lanjut' => 'Advanced',
+        ],
+        'course_access_type' => [
+            'enrolled_only' => 'Batch Participants',
+            'purchasable' => 'Available to Buy',
+            'free' => 'Free',
+        ],
+        'lesson_type' => [
+            'video' => 'Video',
+            'text' => 'Text',
+            'pdf' => 'PDF',
+            'link' => 'Link',
+            'live' => 'Live Session',
+        ],
+        'event_type' => [
+            'seminar' => 'Seminar',
+            'workshop' => 'Workshop',
+            'webinar' => 'Webinar',
+            'gathering' => 'Gathering',
+        ],
+        'event_status' => [
+            'draft' => 'Draft',
+            'published' => 'Published',
+            'closed' => 'Registration Closed',
+            'completed' => 'Completed',
+            'cancelled' => 'Cancelled',
+        ],
+        'event_registration_status' => [
+            'registered' => 'Registered',
+            'confirmed' => 'Confirmed',
+            'attended' => 'Attended',
+            'cancelled' => 'Cancelled',
+        ],
+        'certificate_type' => [
+            'pelatihan' => 'Training Certificate',
+            'kompetensi' => 'Competency Certificate',
+        ],
+        'certificate_status' => [
+            'draft' => 'Draft',
+            'issued' => 'Issued',
+            'revoked' => 'Revoked',
+            'expired' => 'Expired',
+        ],
+        'certificate_issuer' => [
+            'kita' => 'KITA',
+            'lsp' => 'Partner LSP',
+            'kemnaker' => 'Kemnaker RI (Ministry of Manpower)',
+            'migas' => 'Ministry of Energy (Oil & Gas)',
+        ],
+    ],
+
     'nav' => [
         'home' => 'Home',
         'schemes' => 'Training',

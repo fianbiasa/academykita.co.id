@@ -15,6 +15,7 @@ use App\Modules\Certification\Services\CertificateNumberGenerator;
 use App\Modules\Certification\Services\CertificatePdfRenderer;
 use App\Modules\Platform\Contracts\SettingStore;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\View;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -144,5 +145,32 @@ class CertificateNumberTest extends TestCase
 
         $this->assertStringNotContainsString('/', $name);
         $this->assertSame('Sertifikat-KITA-AK3U-2026-000001.pdf', $name);
+    }
+
+    /**
+     * Sertifikat adalah dokumen resmi. Jenis, penerbit, dan statusnya harus
+     * tercetak sama dengan yang tercatat saat diterbitkan — bukan mengikuti
+     * bahasa yang kebetulan sedang dipilih pembacanya di situs.
+     */
+    #[Test]
+    public function the_pdf_is_always_rendered_in_indonesian(): void
+    {
+        $certificate = Certificate::factory()->create();
+
+        $localeSaatMencetak = null;
+
+        View::composer('pdf.certificate', function () use (&$localeSaatMencetak): void {
+            $localeSaatMencetak = app()->getLocale();
+        });
+
+        app()->setLocale('en');
+
+        app(CertificatePdfRenderer::class)->render($certificate);
+
+        $this->assertSame('id', $localeSaatMencetak);
+
+        // Bahasa pembacanya dikembalikan: halaman setelah unduhan tidak
+        // boleh ikut berganti menjadi Indonesia.
+        $this->assertSame('en', app()->getLocale());
     }
 }

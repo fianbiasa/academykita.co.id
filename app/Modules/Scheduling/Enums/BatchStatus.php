@@ -18,16 +18,16 @@ enum BatchStatus: string
     case Completed = 'completed';
     case Cancelled = 'cancelled';
 
+    /**
+     * Label yang terbaca pengunjung, diambil dari kamus dwibahasa.
+     *
+     * Kunci daunnya adalah nilai enum ini sendiri, sehingga sebuah case
+     * baru hanya perlu ditambahkan di satu tempat — bukan di sini dan di
+     * berkas lang, di mana yang kedua mudah tertinggal.
+     */
     public function label(): string
     {
-        return match ($this) {
-            self::Draft => 'Draf',
-            self::Open => 'Pendaftaran Dibuka',
-            self::Closed => 'Pendaftaran Ditutup',
-            self::Running => 'Sedang Berjalan',
-            self::Completed => 'Selesai',
-            self::Cancelled => 'Dibatalkan',
-        };
+        return __('ui.enums.batch_status.'.$this->value);
     }
 
     /**

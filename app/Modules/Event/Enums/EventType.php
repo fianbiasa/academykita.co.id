@@ -16,13 +16,15 @@ enum EventType: string
     case Webinar = 'webinar';
     case Gathering = 'gathering';
 
+    /**
+     * Label yang terbaca pengunjung, diambil dari kamus dwibahasa.
+     *
+     * Kunci daunnya adalah nilai enum ini sendiri, sehingga sebuah case
+     * baru hanya perlu ditambahkan di satu tempat — bukan di sini dan di
+     * berkas lang, di mana yang kedua mudah tertinggal.
+     */
     public function label(): string
     {
-        return match ($this) {
-            self::Seminar => 'Seminar',
-            self::Workshop => 'Workshop',
-            self::Webinar => 'Webinar',
-            self::Gathering => 'Gathering',
-        };
+        return __('ui.enums.event_type.'.$this->value);
     }
 }

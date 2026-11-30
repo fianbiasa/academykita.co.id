@@ -226,6 +226,90 @@ return [
         'minutes' => '±:count menit',
     ],
 
+    /*
+     * Label enum yang terbaca pengunjung. Hanya enum yang benar-benar muncul
+     * di halaman publik yang dipindahkan ke sini; enum area kerja tetap
+     * menulis labelnya di kelasnya sendiri karena stafnya berbahasa
+     * Indonesia.
+     *
+     * Kunci daunnya adalah nilai enum itu sendiri, sehingga label() cukup
+     * menyusun satu kunci dan tidak perlu match() kedua yang bisa
+     * tertinggal saat sebuah case ditambahkan.
+     */
+    'enums' => [
+        'certification_body' => [
+            'bnsp' => 'BNSP',
+            'kemnaker' => 'Kemnaker RI',
+            'migas' => 'Kementerian ESDM (Migas)',
+            'internal' => 'Sertifikat KITA',
+        ],
+        'delivery_mode' => [
+            'offline' => 'Tatap Muka',
+            'online' => 'Daring',
+            'hybrid' => 'Hibrida',
+        ],
+        'batch_status' => [
+            'draft' => 'Draf',
+            'open' => 'Pendaftaran Dibuka',
+            'closed' => 'Pendaftaran Ditutup',
+            'running' => 'Sedang Berjalan',
+            'completed' => 'Selesai',
+            'cancelled' => 'Dibatalkan',
+        ],
+        'course_level' => [
+            'dasar' => 'Dasar',
+            'menengah' => 'Menengah',
+            'lanjut' => 'Lanjut',
+        ],
+        'course_access_type' => [
+            'enrolled_only' => 'Peserta Batch',
+            'purchasable' => 'Dapat Dibeli',
+            'free' => 'Gratis',
+        ],
+        'lesson_type' => [
+            'video' => 'Video',
+            'text' => 'Teks',
+            'pdf' => 'PDF',
+            'link' => 'Tautan',
+            'live' => 'Sesi Langsung',
+        ],
+        'event_type' => [
+            'seminar' => 'Seminar',
+            'workshop' => 'Workshop',
+            'webinar' => 'Webinar',
+            'gathering' => 'Gathering',
+        ],
+        'event_status' => [
+            'draft' => 'Draf',
+            'published' => 'Terbit',
+            'closed' => 'Pendaftaran Ditutup',
+            'completed' => 'Selesai',
+            'cancelled' => 'Dibatalkan',
+        ],
+        'event_registration_status' => [
+            'registered' => 'Terdaftar',
+            'confirmed' => 'Terkonfirmasi',
+            'attended' => 'Hadir',
+            'cancelled' => 'Dibatalkan',
+        ],
+        'certificate_type' => [
+            'pelatihan' => 'Sertifikat Pelatihan',
+            'kompetensi' => 'Sertifikat Kompetensi',
+        ],
+        'certificate_status' => [
+            'draft' => 'Draf',
+            'issued' => 'Terbit',
+            'revoked' => 'Dicabut',
+            'expired' => 'Kedaluwarsa',
+        ],
+        'certificate_issuer' => [
+            'kita' => 'KITA',
+            'lsp' => 'LSP Mitra',
+            'kemnaker' => 'Kemnaker RI',
+            'migas' => 'Kementerian ESDM (Migas)',
+        ],
+    ],
+
     'nav' => [
         'home' => 'Beranda',
         'schemes' => 'Pelatihan',

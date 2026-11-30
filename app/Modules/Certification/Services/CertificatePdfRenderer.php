@@ -11,6 +11,7 @@ namespace App\Modules\Certification\Services;
 
 use App\Modules\Certification\Models\Certificate;
 use App\Modules\Platform\Contracts\PrivateFileStorage;
+use App\Modules\Platform\Enums\SupportedLocale;
 use App\Modules\Shared\Services\QrCodeRenderer;
 use Barryvdh\DomPDF\Facade\Pdf;
 
@@ -47,7 +48,34 @@ class CertificatePdfRenderer
         );
     }
 
+    /**
+     * Selalu dicetak dalam bahasa Indonesia, apa pun bahasa yang sedang
+     * dipilih pembacanya.
+     *
+     * Sertifikat adalah dokumen resmi: jenis, penerbit, dan status yang
+     * tercetak di lembarannya harus sama dengan yang tercatat saat ia
+     * diterbitkan. Tanpa pagar ini, peserta yang kebetulan sedang membaca
+     * situs dalam bahasa Inggris akan mengunduh sertifikat bertuliskan
+     * "Competency Certificate" — lembaran yang tidak pernah diterbitkan
+     * dalam bentuk itu, dan tidak cocok dengan halaman verifikasinya.
+     *
+     * Berlaku pada unduhan langsung maupun pada job antrean; yang kedua
+     * memang sudah berjalan di locale bawaan, tetapi pagar ini tidak
+     * bergantung pada kebetulan itu.
+     */
     public function render(Certificate $certificate): string
+    {
+        $previous = app()->getLocale();
+        app()->setLocale(SupportedLocale::default()->value);
+
+        try {
+            return $this->renderSheet($certificate);
+        } finally {
+            app()->setLocale($previous);
+        }
+    }
+
+    private function renderSheet(Certificate $certificate): string
     {
         $url = route('certificates.verify', ['token' => $certificate->verification_token]);
 

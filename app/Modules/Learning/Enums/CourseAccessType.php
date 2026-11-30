@@ -22,13 +22,16 @@ enum CourseAccessType: string
 
     case Free = 'free';
 
+    /**
+     * Label yang terbaca pengunjung, diambil dari kamus dwibahasa.
+     *
+     * Kunci daunnya adalah nilai enum ini sendiri, sehingga sebuah case
+     * baru hanya perlu ditambahkan di satu tempat — bukan di sini dan di
+     * berkas lang, di mana yang kedua mudah tertinggal.
+     */
     public function label(): string
     {
-        return match ($this) {
-            self::EnrolledOnly => 'Peserta Batch',
-            self::Purchasable => 'Dapat Dibeli',
-            self::Free => 'Gratis',
-        };
+        return __('ui.enums.course_access_type.'.$this->value);
     }
 
     /**

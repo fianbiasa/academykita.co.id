@@ -19,15 +19,16 @@ enum LessonType: string
     /** Sesi langsung terjadwal — tautannya baru berguna pada waktunya. */
     case Live = 'live';
 
+    /**
+     * Label yang terbaca pengunjung, diambil dari kamus dwibahasa.
+     *
+     * Kunci daunnya adalah nilai enum ini sendiri, sehingga sebuah case
+     * baru hanya perlu ditambahkan di satu tempat — bukan di sini dan di
+     * berkas lang, di mana yang kedua mudah tertinggal.
+     */
     public function label(): string
     {
-        return match ($this) {
-            self::Video => 'Video',
-            self::Text => 'Teks',
-            self::Pdf => 'PDF',
-            self::Link => 'Tautan',
-            self::Live => 'Sesi Langsung',
-        };
+        return __('ui.enums.lesson_type.'.$this->value);
     }
 
     /**

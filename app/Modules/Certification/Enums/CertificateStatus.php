@@ -16,14 +16,16 @@ enum CertificateStatus: string
     case Revoked = 'revoked';
     case Expired = 'expired';
 
+    /**
+     * Label yang terbaca pengunjung, diambil dari kamus dwibahasa.
+     *
+     * Kunci daunnya adalah nilai enum ini sendiri, sehingga sebuah case
+     * baru hanya perlu ditambahkan di satu tempat — bukan di sini dan di
+     * berkas lang, di mana yang kedua mudah tertinggal.
+     */
     public function label(): string
     {
-        return match ($this) {
-            self::Draft => 'Draf',
-            self::Issued => 'Terbit',
-            self::Revoked => 'Dicabut',
-            self::Expired => 'Kedaluwarsa',
-        };
+        return __('ui.enums.certificate_status.'.$this->value);
     }
 
     /**

@@ -15,12 +15,15 @@ enum DeliveryMode: string
     case Online = 'online';
     case Hybrid = 'hybrid';
 
+    /**
+     * Label yang terbaca pengunjung, diambil dari kamus dwibahasa.
+     *
+     * Kunci daunnya adalah nilai enum ini sendiri, sehingga sebuah case
+     * baru hanya perlu ditambahkan di satu tempat — bukan di sini dan di
+     * berkas lang, di mana yang kedua mudah tertinggal.
+     */
     public function label(): string
     {
-        return match ($this) {
-            self::Offline => 'Tatap Muka',
-            self::Online => 'Daring',
-            self::Hybrid => 'Hibrida',
-        };
+        return __('ui.enums.delivery_mode.'.$this->value);
     }
 }
