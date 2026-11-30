@@ -13,6 +13,7 @@
 --}}
 @php
     $seo = data_get($page ?? [], 'props.seo');
+    $ogLocale = data_get($page ?? [], 'props.locale.tag', 'id-ID');
 @endphp
 
 @if (is_array($seo))
@@ -39,7 +40,12 @@
     <meta data-inertia="og:type" property="og:type" content="{{ $seo['type'] ?? 'website' }}">
     <meta data-inertia="og:site_name" property="og:site_name" content="{{ $seo['siteName'] ?? config('app.name') }}">
     <meta data-inertia="og:title" property="og:title" content="{{ $seo['title'] }}">
-    <meta data-inertia="og:locale" property="og:locale" content="id_ID">
+    {{--
+        Mengikuti bahasa yang sedang aktif, bukan dipaku id_ID: tag ini
+        memberi tahu pengunduh pratinjau tautan bahasa isi halamannya,
+        dan halaman yang sama memang dapat disajikan dalam dua bahasa.
+    --}}
+    <meta data-inertia="og:locale" property="og:locale" content="{{ str_replace('-', '_', $ogLocale ?? 'id-ID') }}">
     <meta data-inertia="twitter:title" name="twitter:title" content="{{ $seo['title'] }}">
     <meta data-inertia="twitter:card" name="twitter:card" content="{{ empty($seo['image']) ? 'summary' : 'summary_large_image' }}">
 

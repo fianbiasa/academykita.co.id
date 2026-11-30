@@ -6,6 +6,7 @@
  */
 
 import { Head, usePage } from '@inertiajs/react';
+import { useTranslation } from '@/lib/i18n';
 
 export interface PageSeo {
     title: string;
@@ -32,6 +33,7 @@ export interface PageSeo {
  */
 export function Seo() {
     const { seo } = usePage<{ seo?: PageSeo }>().props;
+    const { locale } = useTranslation();
 
     if (!seo) {
         return null;
@@ -69,7 +71,11 @@ export function Seo() {
                 content={seo.siteName}
             />
             <meta head-key="og:title" property="og:title" content={seo.title} />
-            <meta head-key="og:locale" property="og:locale" content="id_ID" />
+            <meta
+                head-key="og:locale"
+                property="og:locale"
+                content={locale.tag.replace('-', '_')}
+            />
             <meta
                 head-key="twitter:title"
                 name="twitter:title"

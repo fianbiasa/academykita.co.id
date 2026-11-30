@@ -80,6 +80,20 @@ class DwibahasaTest extends TestCase
             ->assertSee('<html lang="en"', false);
     }
 
+    /**
+     * Pratinjau tautan di WhatsApp dan media sosial dibaca dari HTML yang
+     * dikirim server, bukan dari React. Tag ini dulu dipaku id_ID.
+     */
+    #[Test]
+    public function og_locale_mengikuti_bahasa_aktif(): void
+    {
+        $this->get(route('home'))->assertSee('content="id_ID"', false);
+
+        $this->get(route('locale.switch', 'en'));
+
+        $this->get(route('home'))->assertSee('content="en_US"', false);
+    }
+
     #[Test]
     public function bahasa_yang_tidak_didukung_ditolak(): void
     {
