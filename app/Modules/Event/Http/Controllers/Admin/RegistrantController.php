@@ -14,7 +14,6 @@ use App\Modules\Event\Enums\EventRegistrationStatus;
 use App\Modules\Event\Models\Event;
 use App\Modules\Event\Models\EventRegistration;
 use App\Modules\Event\Services\TicketNotifier;
-use App\Modules\Platform\Support\LocalTime;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -45,7 +44,7 @@ class RegistrantController
                 'id' => $event->id,
                 'title' => $event->title,
                 'slug' => $event->slug,
-                'startsAtLabel' => $event->formatted('starts_at'),
+                'startsAtLabel' => $event->starts_at->translatedFormat('l, d F Y · H:i'),
                 'statusLabel' => $event->status->label(),
                 'quota' => $event->quota,
                 'seatsTaken' => $event->seats_taken,
@@ -74,7 +73,7 @@ class RegistrantController
                     'jobTitle' => $row->job_title,
                     'status' => $row->status->value,
                     'statusLabel' => $row->status->label(),
-                    'checkedInLabel' => LocalTime::label($row->checked_in_at, 'd M Y · H:i'),
+                    'checkedInLabel' => $row->checked_in_at?->translatedFormat('d M Y · H:i'),
                     'hasAccount' => $row->user_id !== null,
                 ]),
             'statuses' => array_map(
@@ -161,7 +160,7 @@ class RegistrantController
                     $row->company_name,
                     $row->job_title,
                     $row->status->label(),
-                    LocalTime::label($row->checked_in_at, 'Y-m-d H:i'),
+                    $row->checked_in_at?->format('Y-m-d H:i'),
                 ]);
             }
 

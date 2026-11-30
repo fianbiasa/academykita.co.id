@@ -12,7 +12,6 @@ use App\Modules\Billing\Jobs\SendPaymentDueReminders;
 use App\Modules\Billing\Jobs\SyncPaymentStatus;
 use App\Modules\Certification\Jobs\MarkExpiredCertificates;
 use App\Modules\Enrollment\Jobs\SendBatchStartReminders;
-use App\Modules\Platform\Support\LocalTime;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -28,10 +27,10 @@ Artisan::command('inspire', function () {
  * berpindah ke antrean dan penjadwal tidak tertahan oleh layanan luar yang
  * lambat.
  *
- * Setiap pekerjaan berjam tetap menyebut zonanya sendiri. Aplikasi berjalan
- * pada UTC (config/app.php), sehingga tanpa ->timezone() sebuah
- * dailyAt('08:00') menyala pukul 15:00 WIB — dan pengingat "pelatihan Anda
- * besok pagi" sampai di tangan peserta pada sore hari.
+ * Jamnya mengikuti zona waktu aplikasi, yaitu Asia/Jakarta, sehingga
+ * "08:00" berarti pagi menurut peserta — bukan menurut server. Sebelumnya
+ * aplikasi berjalan pada UTC dan kalimat itu tidak benar: pengingat
+ * "pelatihan Anda besok pagi" menyala pukul 15:00 WIB.
  *
  * withoutOverlapping() menjaga agar detak yang menumpuk — misalnya setelah
  * server sempat mati — tidak menjalankan pekerjaan yang sama berbarengan.
@@ -49,13 +48,11 @@ Schedule::job(new ExpireStalePayments)
 // dan email tengah malam hanya mengganggu.
 Schedule::job(new SendPaymentDueReminders)
     ->dailyAt('09:00')
-    ->timezone(LocalTime::ZONE)
     ->withoutOverlapping()
     ->name('billing:payment-due-reminders');
 
 Schedule::job(new SendBatchStartReminders)
     ->dailyAt('08:00')
-    ->timezone(LocalTime::ZONE)
     ->withoutOverlapping()
     ->name('enrollment:batch-start-reminders');
 
@@ -72,6 +69,5 @@ Schedule::job(new SyncPaymentStatus)
 // di antaranya karena memeriksa tanggalnya sendiri.
 Schedule::job(new MarkExpiredCertificates)
     ->dailyAt('01:00')
-    ->timezone(LocalTime::ZONE)
     ->withoutOverlapping()
     ->name('certification:mark-expired-certificates');

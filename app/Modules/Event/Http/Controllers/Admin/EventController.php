@@ -49,7 +49,7 @@ class EventController
                     'title' => $event->title,
                     'slug' => $event->slug,
                     'typeLabel' => $event->type->label(),
-                    'startsAtLabel' => $event->formatted('starts_at', 'd M Y · H:i'),
+                    'startsAtLabel' => $event->starts_at->translatedFormat('d M Y · H:i'),
                     'status' => $event->status->value,
                     'statusLabel' => $event->status->label(),
                     'isFree' => $event->isFree(),

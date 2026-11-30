@@ -13,9 +13,7 @@ use App\Modules\Catalog\Enums\DeliveryMode;
 use App\Modules\Event\Database\Factories\EventFactory;
 use App\Modules\Event\Enums\EventStatus;
 use App\Modules\Event\Enums\EventType;
-use App\Modules\Platform\Support\LocalTime;
 use App\Modules\Shared\Models\User;
-use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -137,26 +135,6 @@ class Event extends Model
     protected function past(Builder $query): void
     {
         $query->where('ends_at', '<', now())->orderByDesc('starts_at');
-    }
-
-    /**
-     * Jam dinding acara, ditandai zona waktu yang sebenarnya.
-     *
-     * Jam acara diketik staf lewat kolom `datetime-local` dan tersimpan
-     * apa adanya; yang mereka maksud selalu WIB. Lihat LocalTime untuk
-     * bedanya dengan cap waktu mesin seperti `checked_in_at`.
-     */
-    public function wallClock(string $attribute): CarbonImmutable
-    {
-        return LocalTime::wallClock($this->getAttribute($attribute));
-    }
-
-    /**
-     * Label jam acara siap tampil, tanpa konversi zona waktu.
-     */
-    public function formatted(string $attribute, string $format = 'l, d F Y · H:i'): string
-    {
-        return (string) LocalTime::wallLabel($this->getAttribute($attribute), $format);
     }
 
     public function isFree(): bool

@@ -189,6 +189,15 @@ php artisan queue:restart
 php artisan up
 ```
 
+> **Pembaruan ini sekali saja: perpindahan zona waktu.** Aplikasi pindah dari UTC ke `Asia/Jakarta`, dan migrasi `2026_01_01_002000_shift_stored_timestamps_to_jakarta` menggeser seluruh cap waktu yang sudah tersimpan sebanyak +7 jam. Jadwal acara, tanggal asesmen, dan tanggal transfer yang diketik manusia **tidak** ikut digeser — nilainya memang sudah WIB sejak awal.
+>
+> Dua hal yang perlu diperhatikan pada pembaruan ini:
+>
+> 1. **Cadangkan basis data lebih dulu** (lihat bagian 9). Penggeseran ini mengubah data, bukan hanya struktur.
+> 2. **Jangan menunda `migrate` setelah `git pull`.** Begitu kode baru hidup, baris yang ditulis sesudahnya sudah WIB; migrasinya tidak dapat membedakan baris lama dari baris baru dan akan menggeser keduanya. Karena itu urutan di atas memakai `php artisan down` lebih dulu, dan `migrate` dijalankan sebelum `up`.
+>
+> Setelah selesai, periksa `php artisan config:show app.timezone` — isinya harus `Asia/Jakarta`.
+
 `queue:restart` tidak boleh dilewatkan. Pekerja antrean memuat kode ke memori saat dijalankan dan akan terus memakai versi lama sampai di-restart — gejalanya membingungkan, karena situsnya sudah versi baru sementara emailnya masih perilaku lama.
 
 ---

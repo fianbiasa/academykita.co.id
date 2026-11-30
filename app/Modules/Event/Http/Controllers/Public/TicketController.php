@@ -10,7 +10,6 @@
 namespace App\Modules\Event\Http\Controllers\Public;
 
 use App\Modules\Event\Models\EventRegistration;
-use App\Modules\Platform\Support\LocalTime;
 use App\Modules\Platform\Support\PageMeta;
 use App\Modules\Shared\Services\QrCodeRenderer;
 use Inertia\Response;
@@ -48,7 +47,7 @@ class TicketController
                 'name' => $registration->name,
                 'statusLabel' => $registration->status->label(),
                 'isValid' => $registration->status->hasTicket(),
-                'checkedInLabel' => LocalTime::label($registration->checked_in_at),
+                'checkedInLabel' => $registration->checked_in_at?->translatedFormat('d F Y · H:i'),
                 'qrUrl' => route('events.ticket.qr', ['ticket' => $registration->ticket_code]),
             ],
             'event' => [
@@ -56,8 +55,8 @@ class TicketController
                 'slug' => $event->slug,
                 'typeLabel' => $event->type->label(),
                 'deliveryLabel' => $event->delivery_mode->label(),
-                'startsAtLabel' => $event->formatted('starts_at'),
-                'endsTimeLabel' => $event->formatted('ends_at', 'H:i'),
+                'startsAtLabel' => $event->starts_at->translatedFormat('l, d F Y · H:i'),
+                'endsTimeLabel' => $event->ends_at->format('H:i'),
                 'locationName' => $event->location_name,
                 'address' => $event->address,
                 'mapsUrl' => $event->maps_url,

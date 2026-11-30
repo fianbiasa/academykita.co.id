@@ -65,7 +65,18 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    /*
+     * Seluruh pengguna aplikasi ini berada di Indonesia bagian barat, dan
+     * jam yang mereka ketik maupun baca selalu WIB. Dibiarkan UTC, ada dua
+     * jenis waktu yang harus dibedakan terus-menerus — jam dinding yang
+     * diketik manusia versus cap waktu yang lahir dari now() — dan setiap
+     * kali salah, akibatnya diam: angka yang meleset tujuh jam tanpa galat
+     * apa pun.
+     *
+     * Timestamp yang terlanjur tersimpan sebagai UTC digeser satu kali oleh
+     * migrasi 2026_01_01_002000_shift_stored_timestamps_to_jakarta.
+     */
+    'timezone' => env('APP_TIMEZONE', 'Asia/Jakarta'),
 
     /*
     |--------------------------------------------------------------------------

@@ -12,7 +12,6 @@ namespace App\Modules\Event\Http\Controllers;
 use App\Modules\Event\Actions\CheckInRegistration;
 use App\Modules\Event\Models\Event;
 use App\Modules\Event\Models\EventRegistration;
-use App\Modules\Platform\Support\LocalTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Response;
@@ -43,7 +42,7 @@ class CheckInController
             'registration' => $this->payload($registration),
             'event' => [
                 'title' => $registration->event->title,
-                'startsAtLabel' => $registration->event->formatted('starts_at'),
+                'startsAtLabel' => $registration->event->starts_at->translatedFormat('l, d F Y · H:i'),
                 'locationName' => $registration->event->location_name,
             ],
         ]);
@@ -63,7 +62,7 @@ class CheckInController
                 'registration' => $this->payload($registration),
                 'event' => [
                     'title' => $registration->event->title,
-                    'startsAtLabel' => $registration->event->formatted('starts_at'),
+                    'startsAtLabel' => $registration->event->starts_at->translatedFormat('l, d F Y · H:i'),
                     'locationName' => $registration->event->location_name,
                 ],
                 'error' => 'Pendaftaran ini sudah dibatalkan. Tiketnya tidak berlaku.',
@@ -76,7 +75,7 @@ class CheckInController
             'registration' => $this->payload($result['registration']->load('checkedInBy:id,name')),
             'event' => [
                 'title' => $registration->event->title,
-                'startsAtLabel' => $registration->event->formatted('starts_at'),
+                'startsAtLabel' => $registration->event->starts_at->translatedFormat('l, d F Y · H:i'),
                 'locationName' => $registration->event->location_name,
             ],
             'justCheckedIn' => ! $result['alreadyCheckedIn'],
@@ -100,7 +99,7 @@ class CheckInController
             'status' => $registration->status->value,
             'statusLabel' => $registration->status->label(),
             'isValid' => $registration->status->hasTicket(),
-            'checkedInLabel' => LocalTime::label($registration->checked_in_at),
+            'checkedInLabel' => $registration->checked_in_at?->translatedFormat('d F Y · H:i'),
             'checkedIn' => $registration->hasCheckedIn(),
             'checkedInByName' => $registration->checkedInBy?->name,
         ];

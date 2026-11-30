@@ -37,7 +37,7 @@ class TicketNotifier
                 'name' => $registration->name,
                 'eventTitle' => $event->title,
                 'eventType' => $event->type->label(),
-                'schedule' => $event->formatted('starts_at').' WIB',
+                'schedule' => $event->starts_at->translatedFormat('l, d F Y · H:i').' WIB',
                 'location' => $event->delivery_mode->value === 'online'
                     ? 'Daring'
                     : ($event->location_name ?? 'Akan diinformasikan'),

@@ -87,15 +87,15 @@ class EventController
             'coverPath' => $event->cover_path,
             /*
              * Label diformat di server, bukan dikirim sebagai ISO untuk
-             * diformat peramban: aplikasi berjalan pada UTC sementara jam
-             * yang diketik staf adalah WIB, sehingga peramban akan
-             * menggeser acara pukul 09:00 menjadi 16:00. Lihat
-             * Event::TIMEZONE.
+             * diformat peramban. Peramban memformat menurut zona waktu
+             * pembacanya sendiri, sehingga seminar pukul 09:00 WIB akan
+             * tampil sebagai 11:00 di layar orang yang sedang di Jayapura
+             * — padahal yang dimaksud tetap pukul sembilan di Yogyakarta.
              */
-            'startsAtLabel' => $event->formatted('starts_at'),
-            'startsDateLabel' => $event->formatted('starts_at', 'l, d F Y'),
-            'startsTimeLabel' => $event->formatted('starts_at', 'H:i'),
-            'endsTimeLabel' => $event->formatted('ends_at', 'H:i'),
+            'startsAtLabel' => $event->starts_at->translatedFormat('l, d F Y · H:i'),
+            'startsDateLabel' => $event->starts_at->translatedFormat('l, d F Y'),
+            'startsTimeLabel' => $event->starts_at->format('H:i'),
+            'endsTimeLabel' => $event->ends_at->format('H:i'),
             'isFree' => $event->isFree(),
             'price' => $event->price,
             'seatsLeft' => $event->seatsLeft(),
@@ -120,9 +120,8 @@ class EventController
              * e-tiket.
              */
             'isOnline' => $event->delivery_mode->value !== 'offline',
-            'registrationClosesLabel' => $event->registration_closes_at === null
-                ? null
-                : $event->formatted('registration_closes_at'),
+            'registrationClosesLabel' => $event->registration_closes_at
+                ?->translatedFormat('l, d F Y · H:i'),
             'speakers' => $event->speakers ?? [],
         ];
     }
@@ -140,9 +139,8 @@ class EventController
             '@context' => 'https://schema.org',
             '@type' => 'Event',
             'name' => $event->title,
-            // schema.org menuntut ISO 8601 ber-offset benar, bukan UTC.
-            'startDate' => $event->wallClock('starts_at')->toIso8601String(),
-            'endDate' => $event->wallClock('ends_at')->toIso8601String(),
+            'startDate' => $event->starts_at->toIso8601String(),
+            'endDate' => $event->ends_at->toIso8601String(),
             'eventStatus' => $event->status->value === 'cancelled'
                 ? 'https://schema.org/EventCancelled'
                 : 'https://schema.org/EventScheduled',
@@ -184,9 +182,7 @@ class EventController
                 ? 'https://schema.org/InStock'
                 : 'https://schema.org/SoldOut',
             'url' => route('events.show', $event),
-            'validThrough' => $event
-                ->wallClock($event->registration_closes_at === null ? 'starts_at' : 'registration_closes_at')
-                ->toIso8601String(),
+            'validThrough' => ($event->registration_closes_at ?? $event->starts_at)->toIso8601String(),
         ];
 
         return $schema;

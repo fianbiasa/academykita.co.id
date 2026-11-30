@@ -167,15 +167,24 @@ class EventTicketTest extends TestCase
     }
 
     /**
-     * Aplikasi berjalan pada UTC, penggunanya di WIB. Jam acara diketik
-     * staf dan tampil apa adanya; cap waktu mesin seperti `checked_in_at`
-     * lahir dari now() dan WAJIB dikonversi. Keduanya mudah tertukar, dan
-     * akibatnya sama-sama diam: angka yang meleset tujuh jam.
+     * Seluruh waktu yang tampil adalah WIB, apa adanya.
+     *
+     * Aplikasi berjalan pada Asia/Jakarta (config/app.php), jadi jam yang
+     * diketik staf dan jam yang lahir dari now() berada pada zona yang
+     * sama. Pengujian ini memagari hal itu: dikembalikan ke UTC, kedua
+     * angka di bawah melenceng tujuh jam sekaligus.
      */
     #[Test]
-    public function the_arrival_time_is_shown_in_jakarta_time_while_the_event_hour_is_shown_as_typed(): void
+    public function every_time_shown_is_jakarta_time(): void
     {
-        $this->travelTo('2026-12-21 03:01:00');
+        /*
+         * Dipatok sebagai waktu absolut (akhiran Z), bukan '10:01' polos.
+         * String tanpa zona ditafsirkan menurut zona aplikasi dan ikut
+         * bergeser bersamanya, sehingga pengujian ini akan tetap lulus
+         * walau zonanya dikembalikan ke UTC — tidak menjaga apa pun.
+         * 03:01 UTC adalah 10:01 di Jakarta.
+         */
+        $this->travelTo('2026-12-21T03:01:00Z');
 
         $event = Event::factory()->create([
             'starts_at' => '2026-12-21 09:00:00',
@@ -187,10 +196,24 @@ class EventTicketTest extends TestCase
             ->post(route('events.checkin.store', ['ticket' => $registration->ticket_code]))
             ->assertOk()
             ->assertInertia(fn ($page) => $page
-                // 03:01 UTC adalah 10:01 di Yogyakarta.
                 ->where('registration.checkedInLabel', '21 Desember 2026 · 10:01')
-                // Jam acara yang diketik staf tampil apa adanya.
                 ->where('event.startsAtLabel', 'Senin, 21 Desember 2026 · 09:00'));
+    }
+
+    /**
+     * schema.org menuntut ISO 8601 beserta offset zona waktunya. Offset
+     * yang salah membuat Google menampilkan jam acara yang keliru di
+     * hasil pencarian.
+     */
+    #[Test]
+    public function the_event_schema_carries_the_jakarta_offset(): void
+    {
+        $event = Event::factory()->create(['starts_at' => '2026-12-21 09:00:00']);
+
+        $this->get(route('events.show', $event))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('seo.schema.0.startDate', '2026-12-21T09:00:00+07:00'));
     }
 
     #[Test]
