@@ -88,7 +88,15 @@ return new class extends Migration
              */
             $table->foreignId('affiliate_id')->nullable()->constrained()->cascadeOnDelete();
 
-            $table->morphs('commissionable');
+            /*
+             * Nama indeksnya ditulis sendiri. Nama bawaan Laravel untuk
+             * morphs di tabel ini — affiliate_commission_rates_
+             * commissionable_type_commissionable_id_index — panjangnya 70
+             * huruf, sedangkan MariaDB membatasi pengenal pada 64. SQLite
+             * di mesin pengembang tidak punya batas itu, sehingga
+             * migrasinya lolos di lokal dan gagal di produksi.
+             */
+            $table->morphs('commissionable', 'affiliate_rates_item_idx');
             $table->decimal('rate', 5, 2);
             $table->timestamps();
 
@@ -133,7 +141,7 @@ return new class extends Migration
 
             // Item yang dikomisikan (skema pelatihan atau acara), disimpan
             // demi laporan: dari sinilah "komisi per skema" dihitung.
-            $table->nullableMorphs('commissionable');
+            $table->nullableMorphs('commissionable', 'affiliate_commissions_item_idx');
 
             $table->decimal('base_amount', 14, 2);
             $table->decimal('rate', 5, 2);
