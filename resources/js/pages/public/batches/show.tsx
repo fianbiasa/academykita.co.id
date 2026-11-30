@@ -262,7 +262,7 @@ export default function BatchShow({ batch }: Props) {
                                     onClick={() =>
                                         router.post(enroll(batch.code).url)
                                     }
-                                    className="mt-5 w-full rounded-full bg-kita-green-500 px-5 py-3 text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-600"
+                                    className="mt-5 w-full rounded-full bg-kita-green-500 px-5 py-3 text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-hover"
                                 >
                                     Daftar Sekarang
                                 </button>
@@ -276,7 +276,7 @@ export default function BatchShow({ batch }: Props) {
                                             },
                                         }).url
                                     }
-                                    className="mt-5 block w-full rounded-full bg-kita-green-500 px-5 py-3 text-center text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-600"
+                                    className="mt-5 block w-full rounded-full bg-kita-green-500 px-5 py-3 text-center text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-hover"
                                 >
                                     Masuk untuk Mendaftar
                                 </Link>

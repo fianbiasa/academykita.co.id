@@ -173,7 +173,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                         {auth?.user ? (
                             <Link
                                 href={dashboard()}
-                                className="rounded-full bg-kita-green-500 px-5 py-2 text-sm font-bold text-white transition-colors hover:bg-kita-green-600"
+                                className="rounded-full bg-kita-green-500 px-5 py-2 text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-hover"
                             >
                                 Dashboard
                             </Link>
@@ -187,7 +187,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                                 </Link>
                                 <Link
                                     href={register()}
-                                    className="rounded-full bg-kita-green-500 px-5 py-2 text-sm font-bold text-white transition-colors hover:bg-kita-green-600"
+                                    className="rounded-full bg-kita-green-500 px-5 py-2 text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-hover"
                                 >
                                     Daftar Sekarang
                                 </Link>
@@ -295,7 +295,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                             className="mt-4 flex items-center justify-between gap-2 rounded-full bg-white/10 py-1.5 pr-1.5 pl-4 text-sm"
                         >
                             <span className="truncate">Chat via WhatsApp</span>
-                            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-kita-green-500 text-white">
+                            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-kita-green-500 text-kita-navy-950">
                                 <Send className="size-4" aria-hidden />
                             </span>
                         </a>
@@ -350,7 +350,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                     href={`https://wa.me/${whatsapp}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="fixed right-5 bottom-5 z-50 flex size-14 items-center justify-center rounded-full bg-kita-green-500 text-white shadow-lg transition-transform hover:scale-105"
+                    className="fixed right-5 bottom-5 z-50 flex size-14 items-center justify-center rounded-full bg-kita-green-500 text-kita-navy-950 shadow-lg transition-transform hover:scale-105"
                     aria-label="Hubungi kami lewat WhatsApp"
                 >
                     <MessageCircle className="size-6" />

@@ -77,7 +77,10 @@
     --color-kita-navy-100: oklch(0.93 0.03 272);
     --color-kita-navy-200: oklch(0.86 0.055 272);
     --color-kita-navy-300: oklch(0.74 0.085 272);
-    --color-kita-navy-400: oklch(0.6 0.115 272);
+    /* Digelapkan dari 0.6 agar teks kecil di atas putih mencapai 4.5:1
+       (WCAG AA). Pada 0.6 rasionya 4.01 — nyaris, dan "nyaris" berarti
+       tidak terbaca oleh sebagian pembaca. */
+    --color-kita-navy-400: oklch(0.57 0.115 272);
     --color-kita-navy-500: oklch(0.48 0.132 272);
     --color-kita-navy-600: oklch(0.38 0.136 272);
     --color-kita-navy-700: oklch(0.31 0.126 272);
@@ -91,9 +94,23 @@
     --color-kita-green-300: oklch(0.83 0.132 125);
     --color-kita-green-400: oklch(0.78 0.15 125);
     --color-kita-green-500: oklch(0.723 0.163 125);
-    --color-kita-green-600: oklch(0.65 0.156 125);
-    --color-kita-green-700: oklch(0.55 0.136 126);
+    /* green-600 dan 700 dipakai sebagai WARNA TEKS di atas latar terang,
+       bukan sebagai latar. Nilai aslinya (0.65 dan 0.55) hanya mencapai
+       2.9:1 dan 3.9:1 — jauh di bawah ambang WCAG AA. Hijau untuk latar
+       tetap di green-500 yang tidak diubah, sehingga warna merek pada
+       tombol dan lencana tidak bergeser. */
+    --color-kita-green-600: oklch(0.535 0.156 125);
+    --color-kita-green-700: oklch(0.515 0.136 126);
     --color-kita-green-800: oklch(0.45 0.112 127);
+
+    /* Latar tombol hijau saat disentuh kursor.
+       Token tersendiri karena green-600 kini berperan sebagai WARNA TEKS
+       dan harus gelap, sedangkan latar tombol harus tetap cukup terang
+       agar teks navy di atasnya terbaca. Satu token untuk dua peran yang
+       berlawanan itulah yang membuat hover tombol sempat turun ke 3.9:1.
+       Pada nilai ini rasionya 6.4:1 — lebih gelap dari green-500,
+       sehingga sentuhan kursor tetap terasa. */
+    --color-kita-green-hover: oklch(0.66 0.163 125);
 
     /* Latar bergantian antar bagian */
     --color-kita-mist: oklch(0.975 0.006 272);

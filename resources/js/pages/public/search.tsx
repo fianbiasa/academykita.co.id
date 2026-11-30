@@ -50,7 +50,7 @@ export default function PublicSearch({ keyword, results }: Props) {
                         />
                         <button
                             type="submit"
-                            className="shrink-0 rounded-full bg-kita-green-500 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-kita-green-600"
+                            className="shrink-0 rounded-full bg-kita-green-500 px-6 py-3 text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-hover"
                         >
                             <Search className="size-4" aria-hidden />
                             <span className="sr-only">Cari</span>

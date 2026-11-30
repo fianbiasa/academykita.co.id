@@ -137,7 +137,7 @@ export default function Home({
                         <div className="mt-8 flex flex-wrap gap-3">
                             <Link
                                 href={schemeIndex()}
-                                className="rounded-full bg-kita-green-500 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-kita-green-600"
+                                className="rounded-full bg-kita-green-500 px-6 py-3 text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-hover"
                             >
                                 Jelajahi Program
                             </Link>
@@ -527,7 +527,7 @@ export default function Home({
 
                         <Link
                             href={register()}
-                            className="rounded-full bg-kita-green-500 px-7 py-3 text-sm font-bold text-white transition-colors hover:bg-kita-green-600"
+                            className="rounded-full bg-kita-green-500 px-7 py-3 text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-hover"
                         >
                             Buat Akun Gratis →
                         </Link>

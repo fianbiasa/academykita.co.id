@@ -54,7 +54,7 @@ export function BatchCard({ batch }: { batch: BatchCardData }) {
 
                 <Link
                     href={show(batch.code)}
-                    className="flex items-center gap-1.5 rounded-full bg-kita-green-500 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-kita-green-600"
+                    className="flex items-center gap-1.5 rounded-full bg-kita-green-500 px-4 py-2 text-xs font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-hover"
                 >
                     {batch.acceptsRegistration ? 'Daftar' : 'Detail'}
                     <ArrowRight className="size-3.5" aria-hidden />

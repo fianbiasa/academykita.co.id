@@ -57,15 +57,30 @@ interface HeroStatProps {
  * Statistik inline di dalam hero, memakai ikon bergaris tanpa kartu.
  */
 export function HeroStat({ icon: Icon, value, label }: HeroStatProps) {
+    /*
+     * Struktur <dl> punya aturan yang ketat: anak langsungnya hanya boleh
+     * <dt>, <dd>, atau SATU <div> pembungkus yang isinya pun hanya dt dan
+     * dd. Ikon tidak boleh ikut masuk ke pembungkus itu, dan dua lapis
+     * div membuatnya tidak sah — pembaca layar kehilangan hubungan antara
+     * angka dan artinya.
+     *
+     * Karena itu ikonnya diletakkan DI DALAM <dd>, bersama angkanya, dan
+     * <dt> diberi padding kiri selebar ikon agar tetap sejajar seperti
+     * semula. flex-col-reverse menjaga angka tampil di atas keterangan
+     * sementara urutan DOM-nya tetap dt lalu dd.
+     */
     return (
-        <div className="flex items-center gap-2.5">
-            <Icon className="size-7 shrink-0 text-kita-green-500" aria-hidden />
-            <div>
-                <p className="text-lg leading-tight font-extrabold text-white">
-                    {value}
-                </p>
-                <p className="text-xs text-kita-navy-100">{label}</p>
-            </div>
+        <div className="flex flex-col-reverse">
+            <dt className="pl-[2.375rem] text-xs text-kita-navy-100">
+                {label}
+            </dt>
+            <dd className="flex items-center gap-2.5 text-lg leading-tight font-extrabold text-white">
+                <Icon
+                    className="size-7 shrink-0 text-kita-green-500"
+                    aria-hidden
+                />
+                {value}
+            </dd>
         </div>
     );
 }

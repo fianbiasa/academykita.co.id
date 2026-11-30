@@ -62,7 +62,7 @@ export default function EventShow({
                         &larr; Seminar &amp; Event
                     </Link>
                     <div className="mt-3 flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-kita-green-500 px-3 py-1 text-[11px] font-bold text-white">
+                        <span className="rounded-full bg-kita-green-500 px-3 py-1 text-[11px] font-bold text-kita-navy-950">
                             {event.typeLabel}
                         </span>
                         <span className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold text-white">
@@ -296,7 +296,7 @@ export default function EventShow({
                                     <button
                                         type="submit"
                                         disabled={processing}
-                                        className="mt-2 w-full rounded-md bg-kita-green-500 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-kita-green-600 disabled:opacity-60"
+                                        className="mt-2 w-full rounded-md bg-kita-green-500 px-5 py-2.5 text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-hover disabled:opacity-60"
                                     >
                                         {event.isFree
                                             ? 'Daftar Sekarang'

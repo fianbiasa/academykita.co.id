@@ -326,7 +326,7 @@ export default function SchemeShow({
 
                         <a
                             href="#jadwal"
-                            className="mt-5 block rounded-md bg-kita-green-500 px-5 py-3 text-center text-sm font-semibold text-kita-navy-950 transition-colors hover:bg-kita-green-600"
+                            className="mt-5 block rounded-md bg-kita-green-500 px-5 py-3 text-center text-sm font-semibold text-kita-navy-950 transition-colors hover:bg-kita-green-hover"
                         >
                             {batches.length > 0
                                 ? 'Lihat Jadwal & Daftar'
