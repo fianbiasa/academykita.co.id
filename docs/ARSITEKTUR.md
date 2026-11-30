@@ -702,7 +702,7 @@ Empat keputusan yang perlu diketahui sebelum menyentuhnya:
 | 2FA & Passkey   | Tersedia dari starter kit; **opsional untuk semua peran** — lihat `Shared\Tests\Feature\DuaFaktorOpsionalTest`            |
 | Otorisasi       | Policy di setiap model; middleware peran di setiap grup route                                                             |
 | CSRF            | Aktif di semua route web; hanya route webhook yang dikecualikan                                                           |
-| XSS             | React meng-escape secara bawaan. Konten HTML dari editor disanitasi di sisi server sebelum disimpan                       |
+| XSS             | React meng-escape secara bawaan. **Konten HTML dari editor TIDAK disanitasi** — lihat catatan di bawah tabel              |
 | SQL injection   | Query builder Eloquent; tanpa raw query yang digabung string                                                              |
 | Unggahan berkas | Validasi MIME sebenarnya, nama diacak, berkas sensitif di disk privat                                                     |
 | Data pribadi    | NIK & pindaian dokumen di disk privat; pertimbangkan `encrypted` cast pada `participant_profiles.nik`                     |
@@ -710,6 +710,20 @@ Empat keputusan yang perlu diketahui sebelum menyentuhnya:
 | Rahasia         | Hanya di `.env`; tidak ada kredensial yang di-commit                                                                      |
 | Jejak audit     | `activity_logs` mencatat verifikasi pembayaran, peninjauan berkas, serta penerbitan & pencabutan sertifikat               |
 | Header          | HSTS, X-Content-Type-Options, X-Frame-Options, Referrer-Policy di produksi                                                |
+
+### Catatan terbuka: konten editor tidak disanitasi
+
+Baris XSS di tabel ini dulu berbunyi "disanitasi di sisi server sebelum disimpan". Itu **tidak benar** dan tidak pernah benar — tidak ada satu pun pembersih HTML di dalam kode. Kalimat itu ditemukan saat audit keamanan (30 Nov 2026) dan diperbaiki, karena klaim keliru di dokumen keamanan lebih berbahaya daripada ketiadaan klaim: ia membuat orang berhenti bertanya.
+
+Keadaan sebenarnya:
+
+- Isi artikel, halaman statis, uraian skema, deskripsi acara, dan isi pelajaran disimpan sebagai HTML mentah dan dirender dengan `dangerouslySetInnerHTML`.
+- Hanya **Owner dan Staf** yang dapat menulisnya, lewat editor di area kerja. Tamu dan peserta tidak punya jalan apa pun ke kolom-kolom itu.
+- Artinya ini bukan XSS tersimpan yang dapat dipicu orang luar, melainkan **eskalasi dari Staf ke Owner**: staf yang berniat buruk — atau yang akunnya diambil alih — dapat menyisipkan skrip yang berjalan di peramban Owner dan bertindak atas namanya.
+
+Risiko itu naik sejak 2FA dibuat opsional (30 Nov 2026), karena satu kata sandi staf yang bocor kini cukup.
+
+**Belum diputuskan:** memasang pembersih HTML berbasis daftar-izin (`symfony/html-sanitizer` adalah pilihan yang paling masuk akal) menambah satu dependensi, dan penambahan dependensi menuntut persetujuan pemilik proyek. Menulis pembersih sendiri bukan jalan tengah yang baik — pembersih HTML buatan tangan terkenal mudah salah.
 
 ---
 
