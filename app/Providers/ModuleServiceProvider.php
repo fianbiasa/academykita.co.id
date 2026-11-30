@@ -38,6 +38,7 @@ class ModuleServiceProvider extends ServiceProvider
         'Corporate',
         'Event',
         'Content',
+        'Affiliate',
         'Platform',
     ];
 

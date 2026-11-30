@@ -93,6 +93,14 @@ class SettingSeeder extends Seeder
             ['social', 'social.instagram', 'kitasafetyacademy', 'string', 'Instagram'],
 
             // Pembayaran
+            // Program afiliasi
+            ['affiliate', 'affiliate.commission_rate', '10', 'string', 'Tarif komisi bawaan (persen)'],
+            ['affiliate', 'affiliate.hold_days', '14', 'string', 'Masa tahan komisi sebelum dapat dicairkan (hari)'],
+            ['affiliate', 'affiliate.cookie_days', '30', 'string', 'Umur penanda rujukan di peramban (hari)'],
+            ['affiliate', 'affiliate.minimum_payout', '500000', 'string', 'Minimum pengajuan pencairan (Rupiah)'],
+            ['affiliate', 'affiliate.tax_rate', '0', 'string', 'Potongan PPh atas komisi (persen, 0 = tidak memotong)'],
+            ['affiliate', 'affiliate.terms', '', 'text', 'Syarat program afiliasi yang dibaca afiliat'],
+
             ['payment', 'payment.bank_name', 'Bank Rakyat Indonesia (BRI)', 'string', 'Nama bank'],
             ['payment', 'payment.bank_account_number', '663201000013569', 'string', 'Nomor rekening'],
             ['payment', 'payment.bank_account_name', 'PT. Kompetensi Indonesia Training Academy', 'string', 'Atas nama'],

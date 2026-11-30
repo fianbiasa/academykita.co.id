@@ -74,6 +74,24 @@ Schedule::job(new MarkExpiredCertificates)
     ->name('certification:mark-expired-certificates');
 
 /*
+ * Komisi afiliasi yang masa tahannya sudah lewat.
+ *
+ * Saldo afiliat dihitung dari kolom status, bukan dari perbandingan
+ * tanggal saat dibaca. Bedanya penting: bila saldo dihitung langsung
+ * dari `matures_at <= now()`, komisi matang sendiri di tengah malam
+ * tanpa jejak, dan tidak ada tempat untuk menahan satu komisi yang
+ * sedang disengketakan.
+ *
+ * Tiap pagi sebelum jam kerja — afiliat yang membuka halamannya pagi
+ * hari sudah melihat saldo hari itu.
+ */
+Schedule::command('affiliate:mature-commissions')
+    ->dailyAt('03:00')
+    ->runInBackground()
+    ->withoutOverlapping()
+    ->name('affiliate:mature-commissions');
+
+/*
  * Gambar editor yang tidak dirujuk isi mana pun.
  *
  * Satu-satunya pekerjaan terjadwal yang berupa perintah Artisan, bukan

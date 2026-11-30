@@ -62,6 +62,14 @@ class ModuleBoundaryTest extends TestCase
          */
         'Event' => ['Catalog', 'Billing'],
         'Content' => ['Catalog'],
+        /*
+         * Affiliate duduk di atas seluruh modul komersial: ia mendengarkan
+         * event Billing dan Enrollment, lalu membaca Catalog dan Event
+         * untuk mengetahui apa yang dirujuk dan berapa tarifnya. Arahnya
+         * satu — tidak ada modul yang bergantung pada Affiliate — sehingga
+         * grafiknya tetap tidak melingkar.
+         */
+        'Affiliate' => ['Billing', 'Enrollment', 'Catalog', 'Event', 'Learning', 'Scheduling'],
         'Platform' => [],
     ];
 

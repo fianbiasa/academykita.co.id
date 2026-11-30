@@ -1,0 +1,73 @@
+<?php
+
+/**
+ * academykita.co.id — PT Kompetensi Indonesia Training Academy (KITA)
+ *
+ * @copyright 2026 Jowtech (https://jowtech.my.id)
+ * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
+ */
+
+namespace App\Modules\Affiliate\Http\Middleware;
+
+use App\Modules\Affiliate\Models\Affiliate;
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Cookie;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * Menangkap `?ref=KODE` dari tautan afiliat dan menyimpannya di peramban.
+ *
+ * Atribusinya **last-click**: tautan yang diklik paling akhir menimpa
+ * yang sebelumnya. Itu pilihan sadar — afiliat yang berhasil membawa
+ * pengunjung pada kunjungan terakhir sebelum mendaftar adalah yang
+ * mendorong keputusannya, dan aturan ini jauh lebih mudah dijelaskan
+ * kepada afiliat daripada first-click.
+ *
+ * Kodenya diperiksa ke basis data lebih dahulu. Tanpa itu, siapa pun
+ * dapat menitipkan string apa saja ke dalam cookie pengunjung lain.
+ */
+class CaptureReferral
+{
+    public const COOKIE = 'kita_ref';
+
+    public function handle(Request $request, Closure $next): Response
+    {
+        $code = $request->query('ref');
+
+        if (! is_string($code) || $code === '' || mb_strlen($code) > 32) {
+            return $next($request);
+        }
+
+        $affiliate = Affiliate::query()->active()->where('code', $code)->first();
+
+        /** @var Response $response */
+        $response = $next($request);
+
+        if ($affiliate === null) {
+            return $response;
+        }
+
+        $days = max(1, (int) (setting('affiliate.cookie_days') ?? 30));
+
+        /*
+         * Cookie-nya tidak dienkripsi Laravel — nilainya hanya kode
+         * rujukan yang memang tercetak di URL publik, dan membiarkannya
+         * polos membuatnya tetap terbaca ketika pengguna membuka
+         * peramban lain dari tautan yang sama. Yang tidak boleh adalah
+         * JavaScript halaman pihak ketiga membacanya, karena itu
+         * httpOnly tetap menyala.
+         */
+        $response->headers->setCookie(Cookie::create(
+            name: self::COOKIE,
+            value: $affiliate->code,
+            expire: now()->addDays($days),
+            path: '/',
+            secure: $request->isSecure(),
+            httpOnly: true,
+            sameSite: Cookie::SAMESITE_LAX,
+        ));
+
+        return $response;
+    }
+}

@@ -1,10 +1,17 @@
 <?php
+/**
+ * academykita.co.id — PT Kompetensi Indonesia Training Academy (KITA)
+ *
+ * @copyright 2026 Jowtech (https://jowtech.my.id)
+ * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
+ */
 
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\ThrottleAccountEmails;
+use App\Modules\Affiliate\Http\Middleware\CaptureReferral;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -28,6 +35,13 @@ return Application::configure(basePath: dirname(__DIR__))
          */
         $middleware->web(append: [
             SecurityHeaders::class,
+            /*
+             * Menangkap `?ref=` dari tautan afiliat sebelum apa pun
+             * sempat mengalihkan permintaannya. Dipasang global pada
+             * grup web karena tautan afiliat boleh menunjuk ke halaman
+             * mana pun — beranda, detail skema, atau halaman acara.
+             */
+            CaptureReferral::class,
             ThrottleAccountEmails::class,
             SetLocale::class,
             HandleInertiaRequests::class,
