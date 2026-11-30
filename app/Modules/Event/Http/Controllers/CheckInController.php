@@ -57,7 +57,7 @@ class CheckInController
             ->with('event')
             ->firstOrFail();
 
-        if (! $registration->status->hasTicket()) {
+        if (! $registration->hasValidTicket()) {
             return inertia('events/checkin', [
                 'registration' => $this->payload($registration),
                 'event' => [
@@ -65,7 +65,7 @@ class CheckInController
                     'startsAtLabel' => $registration->event->starts_at->translatedFormat('l, d F Y · H:i'),
                     'locationName' => $registration->event->location_name,
                 ],
-                'error' => 'Pendaftaran ini sudah dibatalkan. Tiketnya tidak berlaku.',
+                'error' => $registration->invalidTicketReason(),
             ]);
         }
 
@@ -98,7 +98,8 @@ class CheckInController
             'jobTitle' => $registration->job_title,
             'status' => $registration->status->value,
             'statusLabel' => $registration->status->label(),
-            'isValid' => $registration->status->hasTicket(),
+            'isValid' => $registration->hasValidTicket(),
+            'invalidReason' => $registration->invalidTicketReason(),
             'checkedInLabel' => $registration->checked_in_at?->translatedFormat('d F Y · H:i'),
             'checkedIn' => $registration->hasCheckedIn(),
             'checkedInByName' => $registration->checkedInBy?->name,

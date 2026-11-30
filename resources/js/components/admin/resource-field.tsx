@@ -21,12 +21,19 @@ export function TextField({
     min,
     max,
     className,
+    value,
+    onChange,
 }: BaseProps & {
     type?: string;
     defaultValue?: string | number | null;
     min?: number;
     max?: number;
+    /** Mode terkontrol: wajib bersama onChange. */
+    value?: string;
+    onChange?: (value: string) => void;
 }) {
+    const controlled = value !== undefined;
+
     return (
         <div className={`grid gap-1.5 ${className ?? ''}`}>
             <Label htmlFor={name}>{label}</Label>
@@ -34,7 +41,12 @@ export function TextField({
                 id={name}
                 name={name}
                 type={type}
-                defaultValue={defaultValue ?? ''}
+                {...(controlled
+                    ? {
+                          value,
+                          onChange: (event) => onChange?.(event.target.value),
+                      }
+                    : { defaultValue: defaultValue ?? '' })}
                 required={required}
                 min={min}
                 max={max}
@@ -53,11 +65,18 @@ export function TextAreaField({
     rows = 4,
     className,
     mono,
+    value,
+    onChange,
 }: BaseProps & {
     defaultValue?: string | null;
     rows?: number;
     mono?: boolean;
+    /** Mode terkontrol: wajib bersama onChange. */
+    value?: string;
+    onChange?: (value: string) => void;
 }) {
+    const controlled = value !== undefined;
+
     return (
         <div className={`grid gap-1.5 ${className ?? ''}`}>
             <Label htmlFor={name}>{label}</Label>
@@ -65,7 +84,12 @@ export function TextAreaField({
                 id={name}
                 name={name}
                 rows={rows}
-                defaultValue={defaultValue ?? ''}
+                {...(controlled
+                    ? {
+                          value,
+                          onChange: (event) => onChange?.(event.target.value),
+                      }
+                    : { defaultValue: defaultValue ?? '' })}
                 required={required}
                 className={`rounded-md border border-input bg-transparent px-3 py-2 text-sm ${mono ? 'font-mono' : ''}`}
             />

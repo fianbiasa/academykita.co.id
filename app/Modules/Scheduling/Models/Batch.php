@@ -34,6 +34,7 @@ use Illuminate\Support\Carbon;
  * @property DeliveryMode $delivery_mode
  * @property Carbon $start_date
  * @property Carbon $end_date
+ * @property Carbon|null $registration_opens_at
  * @property Carbon|null $registration_closes_at
  * @property Carbon|null $early_bird_until
  * @property int $quota
@@ -157,8 +158,25 @@ class Batch extends Model
             return false;
         }
 
+        /*
+         * Tanggal buka dihormati bila terisi. Kolomnya sudah lama ada di
+         * skema tetapi tidak pernah dibaca satu baris kode pun — jebakan
+         * diam bagi siapa pun yang mengisinya lewat seeder atau impor lalu
+         * heran kenapa pendaftaran tetap terbuka sejak awal.
+         */
+        if ($this->registration_opens_at !== null && $this->registration_opens_at->isFuture()) {
+            return false;
+        }
+
+        /*
+         * endOfDay(): kolomnya datetime, tetapi formulir admin memakai
+         * input bertipe tanggal sehingga nilainya selalu tersimpan pukul
+         * 00:00. Tanpa ini, batch yang diiklankan "pendaftaran ditutup 20
+         * Desember" sudah menolak pendaftar sejak tengah malam tanggal 20
+         * — sepanjang hari yang justru dijanjikan masih terbuka.
+         */
         return $this->registration_closes_at === null
-            || $this->registration_closes_at->isFuture();
+            || $this->registration_closes_at->endOfDay()->isFuture();
     }
 
     public function getRouteKeyName(): string

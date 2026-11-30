@@ -15,6 +15,7 @@ use App\Modules\Event\Exceptions\EventRegistrationRejected;
 use App\Modules\Event\Models\Event;
 use App\Modules\Event\Models\EventRegistration;
 use App\Modules\Event\Services\TicketNotifier;
+use App\Modules\Shared\Enums\UserRole;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -44,6 +45,23 @@ class EventRegistrationController
             'job_title' => 'jabatan',
         ]);
 
+        /*
+         * Acara berbayar diperiksa SEBELUM kursinya disimpan.
+         *
+         * Dulu barisnya disimpan lebih dulu, lalu tamu dialihkan ke login
+         * tanpa tagihan apa pun. Begitu ia kembali dan mendaftar ulang,
+         * pendaftaran lamanya menolak dengan "sudah terdaftar" — ia tidak
+         * bisa membayar, tidak bisa mengulang, tidak bisa membatalkan
+         * sendiri, dan kursinya hilang dari kuota sampai staf turun tangan.
+         */
+        if (! $event->isFree()) {
+            $rejection = $this->paymentBlocker($request);
+
+            if ($rejection !== null) {
+                return $rejection;
+            }
+        }
+
         try {
             $registration = $this->register->handle($event, $validated, $request->user());
         } catch (EventRegistrationRejected $exception) {
@@ -61,30 +79,51 @@ class EventRegistrationController
     }
 
     /**
-     * Event berbayar: tagihan diterbitkan lewat kontrak Billing, dan
-     * e-tiket menyusul setelah pembayarannya lunas — ConfirmRegistration-
-     * OnPayment yang mendengarkannya.
+     * Alasan seseorang belum boleh mendaftar acara berbayar, bila ada.
+     *
+     * Dikembalikan sebagai respons siap pakai supaya pemanggilnya berhenti
+     * sebelum menyentuh basis data sama sekali.
      */
-    private function bill(EventRegistration $registration, Request $request): RedirectResponse
+    private function paymentBlocker(Request $request): ?RedirectResponse
     {
         $payer = $request->user();
 
         if ($payer === null) {
             /*
              * Tagihan menuntut akun: pembayaran perlu ditelusuri,
-             * diverifikasi, dan dibuka kembali oleh pemiliknya. Kursinya
-             * sudah ditahan atas nama email yang didaftarkan, jadi yang
-             * tersisa hanya masuk atau mendaftar akun.
+             * diverifikasi, dan dibuka kembali oleh pemiliknya.
              */
             return to_route('login')->with(
                 'success',
-                'Kursi Anda sudah ditahan. Masuk atau buat akun untuk melanjutkan pembayaran tiket.',
+                'Tiket acara ini berbayar. Masuk atau buat akun peserta terlebih dahulu, lalu daftar kembali — kursi Anda belum terpakai.',
             );
         }
 
+        /*
+         * Halaman tagihan hanya terbuka untuk peran peserta. Tanpa
+         * pemeriksaan ini, staf atau mentor yang mendaftar akan menabrak
+         * layar 403 — setelah kursinya terlanjur tersimpan dan tagihannya
+         * terlanjur terbit.
+         */
+        if (! $payer->hasRole(UserRole::Participant)) {
+            return back()->withErrors([
+                'email' => 'Akun '.$payer->role->label().' tidak dapat membeli tiket. Gunakan akun peserta untuk mendaftar acara berbayar.',
+            ])->withInput();
+        }
+
+        return null;
+    }
+
+    /**
+     * Event berbayar: tagihan diterbitkan lewat kontrak Billing, dan
+     * e-tiket menyusul setelah pembayarannya lunas — ConfirmRegistration-
+     * OnPayment yang mengirimkannya.
+     */
+    private function bill(EventRegistration $registration, Request $request): RedirectResponse
+    {
         $result = $this->payments->handle(
             payable: $registration,
-            payer: $payer,
+            payer: $request->user(),
             amount: (float) $registration->event->price,
         );
 

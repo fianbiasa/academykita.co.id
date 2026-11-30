@@ -115,7 +115,14 @@ class Certificate extends Model
      */
     public function hasExpired(): bool
     {
-        return $this->valid_until !== null && $this->valid_until->isPast();
+        /*
+         * endOfDay(): valid_until adalah tanggal, bukan saat. Sertifikat
+         * yang berlaku "sampai 30 Mei" masih sah sepanjang tanggal 30.
+         * Tanpa ini halaman verifikasi publik menyatakannya tidak berlaku
+         * sejak tengah malam, satu hari penuh lebih awal daripada
+         * penandaan terjadwalnya sendiri.
+         */
+        return $this->valid_until !== null && $this->valid_until->endOfDay()->isPast();
     }
 
     /**

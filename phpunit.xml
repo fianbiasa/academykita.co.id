@@ -32,6 +32,13 @@
             pada skema URL bisa hijau di lokal dan merah di CI.
         -->
         <env name="APP_URL" value="http://localhost"/>
+        <!--
+            Disematkan dengan sengaja, sama alasannya dengan APP_URL di atas.
+            Sejumlah pengujian memagari bahwa jam yang tampil adalah WIB;
+            pada mesin yang .env-nya menulis APP_TIMEZONE lain, pagar itu
+            diam-diam lumpuh dan tetap hijau.
+        -->
+        <env name="APP_TIMEZONE" value="Asia/Jakarta"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>

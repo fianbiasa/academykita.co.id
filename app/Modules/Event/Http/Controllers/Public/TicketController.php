@@ -46,7 +46,8 @@ class TicketController
                 'code' => $registration->ticket_code,
                 'name' => $registration->name,
                 'statusLabel' => $registration->status->label(),
-                'isValid' => $registration->status->hasTicket(),
+                'isValid' => $registration->hasValidTicket(),
+                'invalidReason' => $registration->invalidTicketReason(),
                 'checkedInLabel' => $registration->checked_in_at?->translatedFormat('d F Y · H:i'),
                 'qrUrl' => route('events.ticket.qr', ['ticket' => $registration->ticket_code]),
             ],
@@ -64,7 +65,7 @@ class TicketController
                  * Tautan ruang daring hanya muncul di sini, bukan di
                  * halaman acara yang terbuka untuk umum.
                  */
-                'onlineUrl' => $registration->status->hasTicket() ? $event->online_url : null,
+                'onlineUrl' => $registration->hasValidTicket() ? $event->online_url : null,
                 'statusLabel' => $event->status->label(),
             ],
         ]);

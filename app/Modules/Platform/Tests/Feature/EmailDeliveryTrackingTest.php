@@ -162,7 +162,7 @@ class EmailDeliveryTrackingTest extends TestCase
         $message->refresh();
 
         $this->assertSame(EmailStatus::Delivered, $message->status);
-        $this->assertSame('2026-11-29 01:02:03', $message->delivered_at?->toDateTimeString());
+        $this->assertSame('2026-11-29 08:02:03', $message->delivered_at?->toDateTimeString());
     }
 
     #[Test]

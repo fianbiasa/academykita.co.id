@@ -12,6 +12,7 @@ use App\Modules\Billing\Jobs\SendPaymentDueReminders;
 use App\Modules\Billing\Jobs\SyncPaymentStatus;
 use App\Modules\Certification\Jobs\MarkExpiredCertificates;
 use App\Modules\Enrollment\Jobs\SendBatchStartReminders;
+use App\Modules\Event\Jobs\ReleaseUnpaidRegistrations;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -71,3 +72,11 @@ Schedule::job(new MarkExpiredCertificates)
     ->dailyAt('01:00')
     ->withoutOverlapping()
     ->name('certification:mark-expired-certificates');
+
+// Kursi acara yang tagihannya basi dilepas tiap jam, mengikuti irama
+// ExpireStalePayments yang menutup tagihannya. Lebih jarang dari itu
+// membuat acara tampil penuh padahal kursinya sudah bebas.
+Schedule::job(new ReleaseUnpaidRegistrations)
+    ->hourly()
+    ->withoutOverlapping()
+    ->name('event:release-unpaid-registrations');

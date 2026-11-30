@@ -14,6 +14,7 @@ interface Props {
         status: string;
         statusLabel: string;
         isValid: boolean;
+        invalidReason: string | null;
         checkedInLabel: string | null;
         checkedIn: boolean;
         checkedInByName: string | null;
@@ -106,6 +107,18 @@ export default function EventCheckIn({
                         )}
                     </dl>
                 </div>
+
+                {!registration.isValid &&
+                    registration.invalidReason &&
+                    !error && (
+                        <div className="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-200">
+                            <XCircle
+                                className="mt-0.5 size-5 shrink-0"
+                                aria-hidden
+                            />
+                            <p>{registration.invalidReason}</p>
+                        </div>
+                    )}
 
                 {registration.isValid && !registration.checkedIn && (
                     <Form {...store.form(registration.ticketCode)}>

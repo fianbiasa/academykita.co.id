@@ -128,7 +128,16 @@ class KirimEmailWebhookController
             return;
         }
 
-        $at = $occurredAt === null ? now() : Carbon::parse($occurredAt);
+        /*
+         * kirim.id mengirim waktunya ber-akhiran Z, dan Carbon::parse
+         * mempertahankan zona itu pada objeknya. Eloquent lalu menyimpan
+         * objek itu apa adanya — jam UTC masuk ke kolom yang dibaca
+         * sebagai WIB, sehingga email yang terkirim pukul 08:02 tercatat
+         * 01:02. Dipindahkan ke zona aplikasi lebih dulu.
+         */
+        $at = $occurredAt === null
+            ? now()
+            : Carbon::parse($occurredAt)->setTimezone(config('app.timezone'));
 
         // Pantulan dan laporan spam tidak boleh tertimpa oleh peristiwa
         // "delivered" yang datang terlambat: urutan kedatangan tidak dijamin.

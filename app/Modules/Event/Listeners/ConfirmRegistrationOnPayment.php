@@ -12,6 +12,7 @@ namespace App\Modules\Event\Listeners;
 use App\Modules\Billing\Events\PaymentSucceeded;
 use App\Modules\Event\Enums\EventRegistrationStatus;
 use App\Modules\Event\Models\EventRegistration;
+use App\Modules\Event\Services\TicketNotifier;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -23,6 +24,8 @@ use Illuminate\Support\Facades\DB;
  */
 class ConfirmRegistrationOnPayment
 {
+    public function __construct(private readonly TicketNotifier $notifier) {}
+
     public function handle(PaymentSucceeded $event): void
     {
         $payment = $event->payment;
@@ -43,9 +46,20 @@ class ConfirmRegistrationOnPayment
              * yang dibatalkan tidak dihidupkan lagi oleh pembayaran yang
              * seharusnya direfund.
              */
-            if ($registration?->status === EventRegistrationStatus::Registered) {
-                $registration->update(['status' => EventRegistrationStatus::Confirmed]);
+            if ($registration?->status !== EventRegistrationStatus::Registered) {
+                return;
             }
+
+            $registration->update(['status' => EventRegistrationStatus::Confirmed]);
+
+            /*
+             * E-tiketnya baru dikirim di sini, bukan saat pendaftaran.
+             * Tautan di dalam email itu satu-satunya cara pemegangnya
+             * membuka tiket — sebagian pendaftar tidak punya akun sama
+             * sekali — jadi tanpa pengiriman ini orang yang sudah membayar
+             * tidak punya jalan apa pun ke tiketnya.
+             */
+            $this->notifier->sendTicket($registration->refresh()->load('event'));
         });
     }
 }

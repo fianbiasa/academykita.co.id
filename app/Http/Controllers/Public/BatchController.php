@@ -45,7 +45,14 @@ class BatchController
              * Dijaga PortableSqlGuardTest agar tidak terulang.
              */
             ->when($filters['bulan'] ?? null, function ($q, string $month): void {
-                $start = CarbonImmutable::createFromFormat('Y-m', $month)->startOfMonth();
+                /*
+                 * Tanda '!' mengosongkan komponen yang tidak disebut
+                 * format. Tanpanya Carbon mewarisi TANGGAL hari ini:
+                 * dibuka tanggal 31 Januari, '2026-02' menjadi "31
+                 * Februari" yang ternormalisasi ke 3 Maret, dan saringan
+                 * "Februari" justru menampilkan batch Maret.
+                 */
+                $start = CarbonImmutable::createFromFormat('!Y-m', $month)->startOfMonth();
 
                 $q->whereBetween('start_date', [$start, $start->endOfMonth()]);
             })

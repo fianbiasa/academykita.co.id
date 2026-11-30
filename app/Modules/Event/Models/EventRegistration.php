@@ -113,6 +113,61 @@ class EventRegistration extends Model implements Invoiceable
     }
 
     /**
+     * Sudah lunas — atau memang tidak perlu dibayar.
+     *
+     * Status Confirmed hanya diberikan ConfirmRegistrationOnPayment,
+     * sehingga inilah satu-satunya penanda bahwa uangnya sudah masuk.
+     */
+    public function isPaid(): bool
+    {
+        if ($this->event->isFree()) {
+            return true;
+        }
+
+        return in_array($this->status, [
+            EventRegistrationStatus::Confirmed,
+            EventRegistrationStatus::Attended,
+        ], true);
+    }
+
+    /**
+     * Tiket yang benar-benar berlaku untuk masuk.
+     *
+     * Tidak cukup memeriksa status pendaftaran saja. Tiket acara berbayar
+     * adalah barang yang dijual: sebelum lunas ia belum berhak apa-apa,
+     * dan kode tiketnya sudah tercetak di invoice sehingga pemegangnya
+     * bisa membukanya kapan saja. Acara yang dibatalkan juga melumpuhkan
+     * seluruh tiketnya sekaligus — pembatalan adalah jalur resmi KITA
+     * menghentikan acara, karena menghapusnya sengaja dilarang.
+     */
+    public function hasValidTicket(): bool
+    {
+        return $this->status->hasTicket()
+            && $this->isPaid()
+            && $this->event->status->acceptsTicket();
+    }
+
+    /**
+     * Alasan tiket tidak berlaku, untuk ditunjukkan pemegangnya.
+     */
+    public function invalidTicketReason(): ?string
+    {
+        if (! $this->status->hasTicket()) {
+            return 'Pendaftaran ini sudah dibatalkan, tiketnya tidak berlaku.';
+        }
+
+        if (! $this->event->status->acceptsTicket()) {
+            return "Acara ini {$this->event->status->label()}. Tiket tidak berlaku untuk masuk.";
+        }
+
+        if (! $this->isPaid()) {
+            return 'Pembayaran tiket belum kami terima. E-tiket berlaku setelah pembayaran dikonfirmasi.';
+        }
+
+        return null;
+    }
+
+    /**
      * @return array{name: string, email?: ?string, phone?: ?string, company?: ?string, address?: ?string}
      */
     public function invoiceCustomer(): array

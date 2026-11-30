@@ -112,9 +112,15 @@ export default function EventShow({
                                 Pembicara
                             </h2>
                             <ul className="mt-4 space-y-4">
-                                {event.speakers.map((speaker) => (
+                                {event.speakers.map((speaker, index) => (
                                     <li
-                                        key={speaker.name}
+                                        /*
+                                         * Indeks, bukan nama: nama
+                                         * pembicara tidak dijamin unik dan
+                                         * satu orang lazim tampil dua kali
+                                         * untuk sesi berbeda.
+                                         */
+                                        key={index}
                                         className="flex gap-3 rounded-xl border border-kita-navy-100 p-4"
                                     >
                                         <Mic

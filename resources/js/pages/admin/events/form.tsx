@@ -26,6 +26,23 @@ interface Speaker {
     bio?: string | null;
 }
 
+/**
+ * Id baris yang bertahan selama komponen hidup, dipakai sebagai `key`.
+ * Indeks tidak bisa dipakai: indeks berubah begitu satu baris dihapus,
+ * dan React mencocokkan baris yang salah.
+ */
+interface SpeakerRow extends Speaker {
+    rowId: number;
+}
+
+let rowCounter = 0;
+
+function nextRowId(): number {
+    rowCounter += 1;
+
+    return rowCounter;
+}
+
 interface EventData {
     id: number;
     title: string;
@@ -63,18 +80,46 @@ export default function EventForm({
     statuses,
 }: Props) {
     const editing = event !== null;
-    const [speakers, setSpeakers] = useState<Speaker[]>(event?.speakers ?? []);
 
     /*
-     * Perubahan daftar pembicara memakai pembaruan fungsional. Menambah
-     * lalu langsung menghapus dalam satu tick akan saling menimpa bila
-     * nilainya dibaca dari closure render.
+     * Daftar pembicara dikendalikan sepenuhnya dari state, dan tiap baris
+     * diberi id sendiri.
+     *
+     * Semula barisnya memakai `key={index}` dengan input tak terkontrol
+     * (`defaultValue`). `defaultValue` hanya berlaku saat elemen pertama
+     * dipasang, sehingga menghapus baris tengah tidak melepas satu pun
+     * node DOM — React cukup memangkas baris terakhir dan menata ulang
+     * sisanya, lalu nilai barunya diabaikan peramban. Menghapus Budi dari
+     * [Andi, Budi, Citra] menyisakan [Andi, Budi] di layar dan tersimpan:
+     * yang diminta hilang bertahan, yang terakhir lenyap.
+     *
+     * Pembaruannya fungsional agar dua perubahan dalam satu tick tidak
+     * saling menimpa.
      */
-    const addSpeaker = () =>
-        setSpeakers((previous) => [...previous, { name: '' }]);
+    const [speakers, setSpeakers] = useState<SpeakerRow[]>(() =>
+        (event?.speakers ?? []).map((speaker) => ({
+            ...speaker,
+            rowId: nextRowId(),
+        })),
+    );
 
-    const removeSpeaker = (index: number) =>
-        setSpeakers((previous) => previous.filter((_, i) => i !== index));
+    const addSpeaker = () =>
+        setSpeakers((previous) => [
+            ...previous,
+            { rowId: nextRowId(), name: '', title: '', bio: '' },
+        ]);
+
+    const removeSpeaker = (rowId: number) =>
+        setSpeakers((previous) =>
+            previous.filter((row) => row.rowId !== rowId),
+        );
+
+    const editSpeaker = (rowId: number, field: keyof Speaker, value: string) =>
+        setSpeakers((previous) =>
+            previous.map((row) =>
+                row.rowId === rowId ? { ...row, [field]: value } : row,
+            ),
+        );
 
     return (
         <>
@@ -288,13 +333,20 @@ export default function EventForm({
                                 ) : (
                                     speakers.map((speaker, index) => (
                                         <div
-                                            key={index}
+                                            key={speaker.rowId}
                                             className="grid gap-3 rounded-lg border p-4 sm:grid-cols-2"
                                         >
                                             <TextField
                                                 name={`speakers[${index}][name]`}
                                                 label="Nama"
-                                                defaultValue={speaker.name}
+                                                value={speaker.name}
+                                                onChange={(value) =>
+                                                    editSpeaker(
+                                                        speaker.rowId,
+                                                        'name',
+                                                        value,
+                                                    )
+                                                }
                                                 error={
                                                     errors[
                                                         `speakers.${index}.name`
@@ -305,8 +357,13 @@ export default function EventForm({
                                             <TextField
                                                 name={`speakers[${index}][title]`}
                                                 label="Jabatan"
-                                                defaultValue={
-                                                    speaker.title ?? ''
+                                                value={speaker.title ?? ''}
+                                                onChange={(value) =>
+                                                    editSpeaker(
+                                                        speaker.rowId,
+                                                        'title',
+                                                        value,
+                                                    )
                                                 }
                                                 error={
                                                     errors[
@@ -318,7 +375,14 @@ export default function EventForm({
                                                 name={`speakers[${index}][bio]`}
                                                 label="Profil singkat"
                                                 rows={2}
-                                                defaultValue={speaker.bio ?? ''}
+                                                value={speaker.bio ?? ''}
+                                                onChange={(value) =>
+                                                    editSpeaker(
+                                                        speaker.rowId,
+                                                        'bio',
+                                                        value,
+                                                    )
+                                                }
                                                 error={
                                                     errors[
                                                         `speakers.${index}.bio`
@@ -332,7 +396,7 @@ export default function EventForm({
                                                 variant="ghost"
                                                 className="justify-self-start text-rose-600"
                                                 onClick={() =>
-                                                    removeSpeaker(index)
+                                                    removeSpeaker(speaker.rowId)
                                                 }
                                             >
                                                 <Trash2

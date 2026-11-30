@@ -9,6 +9,7 @@ interface Props {
         name: string;
         statusLabel: string;
         isValid: boolean;
+        invalidReason: string | null;
         checkedInLabel: string | null;
         qrUrl: string;
     };
@@ -43,10 +44,9 @@ export default function EventTicket({ ticket, event }: Props) {
                         </h1>
                     </div>
 
-                    {!ticket.isValid && (
+                    {ticket.invalidReason && (
                         <p className="bg-rose-50 px-6 py-3 text-sm font-medium text-rose-800">
-                            Tiket ini {ticket.statusLabel.toLowerCase()} dan
-                            tidak berlaku untuk masuk.
+                            {ticket.invalidReason}
                         </p>
                     )}
 

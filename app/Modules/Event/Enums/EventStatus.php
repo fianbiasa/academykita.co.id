@@ -41,6 +41,19 @@ enum EventStatus: string
     }
 
     /**
+     * Tiketnya masih berlaku untuk masuk.
+     *
+     * Acara yang dibatalkan melumpuhkan seluruh tiketnya sekaligus. Acara
+     * yang pendaftarannya ditutup atau sudah selesai TIDAK: orang yang
+     * sudah memegang tiket tetap berhak masuk, dan daftar hadir acara yang
+     * sudah selesai masih dibaca untuk laporan.
+     */
+    public function acceptsTicket(): bool
+    {
+        return $this !== self::Cancelled && $this !== self::Draft;
+    }
+
+    /**
      * Masih menerima pendaftar baru.
      */
     public function acceptsRegistration(): bool

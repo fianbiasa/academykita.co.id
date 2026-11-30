@@ -112,9 +112,11 @@ class RegistrantController
     {
         Gate::authorize('viewAny', EventRegistration::class);
 
-        if (! $registration->status->hasTicket()) {
+        $registration->loadMissing('event');
+
+        if (! $registration->hasValidTicket()) {
             return back()->withErrors([
-                'registration' => 'Pendaftaran yang dibatalkan tidak punya e-tiket.',
+                'registration' => $registration->invalidTicketReason(),
             ]);
         }
 
