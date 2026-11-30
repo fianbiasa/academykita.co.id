@@ -3,6 +3,7 @@ import { lazy, Suspense } from 'react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { configureI18n } from '@/lib/i18n';
+import { configureMedia } from '@/lib/media';
 
 /*
  * Layout area kerja dimuat saat dibutuhkan, bukan diimpor dari titik
@@ -54,6 +55,7 @@ void createInertiaApp({
          * disalin hanyalah bagi kode di luar React.
          */
         configureI18n(page.props);
+        configureMedia(page.props);
 
         return (
             <TooltipProvider delayDuration={0}>
@@ -80,4 +82,5 @@ void createInertiaApp({
  */
 router.on('success', (event) => {
     configureI18n(event.detail.page.props);
+    configureMedia(event.detail.page.props);
 });

@@ -1,4 +1,5 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import { mediaUrl } from '@/lib/media';
 import { ImageHint } from '@/components/admin/image-hint';
 import { RichTextField } from '@/components/admin/rich-text-field';
 import { Flash } from '@/components/admin/flash';
@@ -358,7 +359,11 @@ export default function SchemeForm({
                                         </Label>
                                         {scheme?.thumbnail_path && (
                                             <img
-                                                src={`/storage/${scheme.thumbnail_path}`}
+                                                src={
+                                                    mediaUrl(
+                                                        scheme.thumbnail_path,
+                                                    ) ?? ''
+                                                }
                                                 alt="Sampul saat ini"
                                                 width={320}
                                                 height={180}
@@ -387,7 +392,11 @@ export default function SchemeForm({
                                         </Label>
                                         {scheme?.brochure_path && (
                                             <a
-                                                href={`/storage/${scheme.brochure_path}`}
+                                                href={
+                                                    mediaUrl(
+                                                        scheme.brochure_path,
+                                                    ) ?? ''
+                                                }
                                                 className="text-sm underline"
                                             >
                                                 Brosur saat ini

@@ -64,7 +64,7 @@ class MentorController
                     'name' => $mentor->name,
                     'company' => setting('company.short_name'),
                 ]),
-                image: $mentor->avatar_path === null ? null : '/storage/'.$mentor->avatar_path,
+                image: media_url($mentor->avatar_path),
                 schema: [
                     '@context' => 'https://schema.org',
                     '@type' => 'Person',

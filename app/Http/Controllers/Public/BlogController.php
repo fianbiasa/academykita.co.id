@@ -74,7 +74,7 @@ class BlogController
             'seo' => PageMeta::make(
                 title: $post->meta_title ?? $post->title,
                 description: $post->meta_description ?? $post->excerpt,
-                image: $post->cover_path === null ? null : '/storage/'.$post->cover_path,
+                image: media_url($post->cover_path),
                 type: 'article',
                 schema: [
                     '@context' => 'https://schema.org',

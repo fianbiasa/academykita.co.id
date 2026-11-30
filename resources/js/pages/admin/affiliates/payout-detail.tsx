@@ -1,4 +1,5 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import { mediaUrl } from '@/lib/media';
 import { DataTable, StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
 import InputError from '@/components/input-error';
@@ -173,7 +174,7 @@ export default function PayoutDetail({
                             Bukti transfer
                         </h2>
                         <img
-                            src={`/storage/${payout.proofPath}`}
+                            src={mediaUrl(payout.proofPath) ?? ''}
                             alt="Bukti transfer"
                             width={480}
                             height={640}

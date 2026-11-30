@@ -1,3 +1,5 @@
+import { mediaUrl } from '@/lib/media';
+
 interface MediaImageProps {
     path: string | null | undefined;
     alt: string;
@@ -40,7 +42,7 @@ export function MediaImage({
 
     return (
         <img
-            src={`/storage/${path}`}
+            src={mediaUrl(path) ?? ''}
             alt={alt}
             width={width}
             height={height}

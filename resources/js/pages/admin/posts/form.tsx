@@ -1,4 +1,5 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import { mediaUrl } from '@/lib/media';
 import { ImageHint } from '@/components/admin/image-hint';
 import { RichTextField } from '@/components/admin/rich-text-field';
 import { Flash } from '@/components/admin/flash';
@@ -207,7 +208,9 @@ export default function PostForm({
                                     <Label htmlFor="cover">Gambar sampul</Label>
                                     {post?.cover_path && (
                                         <img
-                                            src={`/storage/${post.cover_path}`}
+                                            src={
+                                                mediaUrl(post.cover_path) ?? ''
+                                            }
                                             alt="Sampul saat ini"
                                             width={320}
                                             height={180}

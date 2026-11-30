@@ -78,7 +78,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         return Attribute::get(fn (): ?string => $this->avatar_path === null
             ? app(AvatarResolver::class)->urlFor($this->email)
-            : '/storage/'.$this->avatar_path);
+            : media_url($this->avatar_path));
     }
 
     /**

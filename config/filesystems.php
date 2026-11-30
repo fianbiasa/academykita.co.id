@@ -68,7 +68,22 @@ return [
              * jalankan `storage:link` lagi.
              */
             'root' => env('FILESYSTEM_PUBLIC_ROOT', storage_path('app/public')),
-            'url' => rtrim((string) env('APP_URL', 'http://localhost'), '/').'/storage',
+            /*
+             * Awalannya dapat diubah lewat FILESYSTEM_PUBLIC_URL.
+             *
+             * `/storage` bertabrakan dengan direktori `storage/` milik
+             * Laravel di akar proyek, dan sebagian hosting menolak alamat
+             * itu di tingkat server — 403 untuk seluruh isinya, bahkan
+             * untuk berkas yang tidak ada, dan tidak ada aturan .htaccess
+             * yang dapat membatalkannya. Produksi memakai `/media`.
+             *
+             * Sengaja relatif, bukan lengkap dengan nama domain: alamat
+             * ini ikut tersimpan ke dalam isi artikel lewat editor, dan
+             * nama domain yang tertulis di sana membuat seluruh gambar
+             * rusak begitu situsnya pindah domain. PageMeta yang
+             * melengkapinya menjadi mutlak untuk og:image.
+             */
+            'url' => rtrim((string) env('FILESYSTEM_PUBLIC_URL', '/storage'), '/'),
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

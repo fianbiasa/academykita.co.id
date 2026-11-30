@@ -128,7 +128,7 @@ class TrainingSchemeController
             'seo' => PageMeta::make(
                 title: $scheme->meta_title ?? $scheme->localizedName(),
                 description: $scheme->meta_description ?? $scheme->localizedSummary(),
-                image: $scheme->thumbnail_path === null ? null : '/storage/'.$scheme->thumbnail_path,
+                image: media_url($scheme->thumbnail_path),
                 schema: [
                     '@context' => 'https://schema.org',
                     '@type' => 'Course',

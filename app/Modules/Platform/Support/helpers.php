@@ -64,3 +64,23 @@ if (! function_exists('cari_bersih')) {
         return trim(str_replace('%', '', trim($keyword)));
     }
 }
+
+if (! function_exists('media_url')) {
+    /**
+     * Alamat berkas unggahan publik.
+     *
+     * Awalannya tidak boleh ditulis keras. `/storage` bertabrakan dengan
+     * direktori `storage/` milik Laravel di akar proyek, dan sebagian
+     * hosting menolaknya di tingkat server — satu-satunya jalan keluar
+     * adalah mengganti awalannya, yang mustahil bila awalan itu tersebar
+     * di dua puluh berkas.
+     */
+    function media_url(?string $path): ?string
+    {
+        if ($path === null || $path === '') {
+            return null;
+        }
+
+        return rtrim((string) config('filesystems.disks.public.url'), '/').'/'.ltrim($path, '/');
+    }
+}

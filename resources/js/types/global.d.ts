@@ -13,6 +13,8 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             sidebarOpen: boolean;
+            /** Awalan alamat berkas unggahan; lihat lib/media.ts. */
+            mediaBase: string;
             locale: LocaleProp;
             translations: Dictionary;
             [key: string]: unknown;

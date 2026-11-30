@@ -304,71 +304,62 @@ Perhatikan nama berkasnya: `LOG_STACK=daily`, jadi satu berkas per hari dan **ti
 
 Gejalanya khas: berkas statis di `public/` (logo, favicon) terbuka
 normal, tetapi SELURUH `/storage/...` menjawab 403 — termasuk alamat
-berkas yang memang tidak ada. Penolakan di tingkat direktori seperti itu
-berarti Apache menolak sebelum mencari berkasnya.
+berkas yang memang tidak ada.
 
-Bedakan dulu dari 404. 404 berarti symlink-nya tidak ada; 403 berarti
-symlink-nya ada tetapi tidak boleh diikuti, atau izin direktorinya
-menutup jalan.
+Penyebabnya bukan izin berkas dan bukan symlink. `/storage` bertabrakan
+dengan direktori `storage/` milik Laravel di akar proyek, dan sebagian
+hosting menolak alamat itu di tingkat server. Tidak ada aturan
+`.htaccess` yang dapat membatalkannya — penolakannya terjadi sebelum
+mod_rewrite sempat bekerja.
 
-**Langkah 1 — lihat keadaannya.**
+Cara memastikannya dalam satu perintah: ambil berkas yang sama lewat dua
+alamat.
+
+```bash
+F=skema/thumbnail/NAMA_BERKAS.png
+curl -sI "https://academykita.co.id/storage/$F"        | head -1   # 403
+curl -sI "https://academykita.co.id/public/storage/$F" | head -1   # 200
+```
+
+Bila yang kedua 200, berkasnya sehat dan hanya awalan alamatnya yang
+ditolak.
+
+**Perbaikannya: pindahkan unggahan ke `/media`.**
 
 ```bash
 cd ~/domains/academykita.co.id/public_html
-ls -la public/storage
-namei -l public/storage/
-stat -c '%a %U:%G %n' storage storage/app storage/app/public
+
+# Direktori sungguhan di dalam public/, bukan symlink
+mkdir -p public/media
+cp -a storage/app/public/. public/media/
+
+# printf, BUKAN echo: `echo ... >> .env` menempel ke baris terakhir bila
+# berkasnya tidak berakhir dengan baris baru — dan .env yang rusak
+# membuat seluruh situs 500.
+printf '\nFILESYSTEM_PUBLIC_ROOT=%s/public/media\n' "$(pwd)" >> .env
+printf 'FILESYSTEM_PUBLIC_URL=/media\n' >> .env
+tail -3 .env   # pastikan kedua baris berdiri sendiri
+
+php artisan config:clear && php artisan config:cache
 ```
 
-`namei -l` menunjukkan izin pada SETIAP tingkat jalurnya. Satu direktori
-yang tidak dapat ditelusuri di tengah rantai sudah cukup menghasilkan 403.
-
-**Langkah 2 — perbaiki izinnya.** Apache perlu dapat menelusuri seluruh
-rantai dan membaca berkasnya:
-
-```bash
-chmod 755 storage storage/app storage/app/public
-find storage/app/public -type d -exec chmod 755 {} +
-find storage/app/public -type f -exec chmod 644 {} +
-```
-
-Coba lagi alamat gambarnya. Bila masih 403, lanjut ke langkah 3.
+Sisa `public/storage` boleh dibuang setelah gambarnya terbukti tampil.
 
 > **Peringatan.** Jangan pernah menambah baris ke `.env` dengan
 > `echo ... >> .env`. Bila berkasnya tidak berakhir dengan baris baru —
 > dan `.env` hasil salinan sering begitu — teksnya menempel ke baris
 > terakhir, `.env` menjadi tidak terbaca, dan SELURUH situs menjawab 500.
-> Pakai `printf '\n...\n'` seperti di bawah, dan periksa hasilnya dengan
-> `tail` sebelum menjalankan apa pun.
 >
 > Bila terlanjur: `sed -i 's/}"NAMA_VARIABEL=/}"\nNAMA_VARIABEL=/' .env`,
 > lalu `php artisan config:clear`.
 
-**Langkah 3 — lepas dari symlink sama sekali.** Sebagian hosting memasang
-`Options -FollowSymLinks`, dan tidak ada izin berkas yang dapat
-mengatasinya. Pindahkan isinya ke direktori sungguhan di dalam `public/`,
-lalu beri tahu aplikasi di mana tempatnya:
+Setelah ini **jangan jalankan `php artisan storage:link` lagi** —
+unggahan masuk langsung ke `public/media`, tidak ada symlink yang perlu
+diikuti siapa pun.
 
-```bash
-# Buang symlink-nya, ganti dengan direktori berisi berkas yang sudah ada
-rm public/storage
-mkdir -p public/storage
-cp -a storage/app/public/. public/storage/
-
-# Tunjuk disk publik ke sana
-# printf, BUKAN echo: `echo ... >> .env` menempel ke baris terakhir bila
-# berkasnya tidak berakhir dengan baris baru — dan .env yang rusak
-# membuat seluruh situs 500.
-printf '\nFILESYSTEM_PUBLIC_ROOT=%s/public/storage\n' "$(pwd)" >> .env
-tail -3 .env   # pastikan barisnya berdiri sendiri
-php artisan config:clear && php artisan config:cache
-```
-
-Setelah ini **jangan jalankan `php artisan storage:link` lagi** — perintah itu akan mencoba
-membuat symlink di tempat yang sudah berisi direktori sungguhan.
-
-Unggahan berikutnya langsung masuk ke `public/storage`, dan tidak ada
-symlink yang perlu diikuti siapa pun.
+Alamat lama `/storage/...` yang terlanjur tersimpan di dalam isi artikel
+tidak ikut berubah. Perbaiki lewat editor, atau biarkan: jumlahnya kecil
+selama fitur ini baru dipakai.
 
 ---
 

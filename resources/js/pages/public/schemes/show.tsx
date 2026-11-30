@@ -6,6 +6,7 @@ import {
     Download,
     ShieldCheck,
 } from 'lucide-react';
+import { mediaUrl } from '@/lib/media';
 import { BatchCard } from '@/components/public/batch-card';
 import { EmptyState } from '@/components/public/empty-state';
 import PublicLayout from '@/layouts/public-layout';
@@ -353,7 +354,7 @@ export default function SchemeShow({
 
                         {scheme.brochurePath && (
                             <a
-                                href={`/storage/${scheme.brochurePath}`}
+                                href={mediaUrl(scheme.brochurePath) ?? ''}
                                 className="mt-4 flex items-center justify-center gap-2 text-sm text-kita-navy-700 hover:text-kita-green-700"
                             >
                                 <Download className="size-4" aria-hidden />

@@ -70,7 +70,7 @@ class CourseController
             'seo' => PageMeta::make(
                 title: $course->title,
                 description: $course->summary,
-                image: $course->thumbnail_path === null ? null : '/storage/'.$course->thumbnail_path,
+                image: media_url($course->thumbnail_path),
                 schema: [
                     '@context' => 'https://schema.org',
                     '@type' => 'Course',

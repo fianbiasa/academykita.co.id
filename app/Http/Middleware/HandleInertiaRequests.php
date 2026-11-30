@@ -70,6 +70,13 @@ class HandleInertiaRequests extends Middleware
                 'isAffiliate' => fn (): bool => $request->user() !== null
                     && Affiliate::query()->where('user_id', $request->user()->id)->exists(),
             ],
+            /*
+             * Awalan alamat berkas unggahan. Dibagikan supaya sisi klien
+             * tidak perlu menulisnya keras — `/storage` ditolak sebagian
+             * hosting, dan menggantinya mustahil bila awalan itu tersebar
+             * di belasan komponen.
+             */
+            'mediaBase' => (string) config('filesystems.disks.public.url'),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'company' => fn (): array => $this->company(),
             'locale' => $this->localeProp(),
