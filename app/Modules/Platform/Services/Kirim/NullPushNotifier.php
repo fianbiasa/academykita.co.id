@@ -29,7 +29,7 @@ class NullPushNotifier implements PushNotifier
         array $subscribers = [],
         array $buttons = [],
     ): ?int {
-        Log::info('Notifikasi dorong tidak dikirim: integrasi kirim.id belum dikonfigurasi.', [
+        Log::warning('Notifikasi dorong tidak dikirim: integrasi kirim.id belum dikonfigurasi.', [
             'title' => $title,
         ]);
 

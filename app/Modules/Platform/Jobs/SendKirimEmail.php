@@ -65,9 +65,18 @@ class SendKirimEmail implements ShouldQueue
     public function handle(EmailSender $sender): void
     {
         if (! $sender->isConfigured()) {
-            // Bukan kegagalan: integrasi memang belum diisi. Mengulang tidak
-            // akan mengubah apa pun sampai admin memasukkan kunci API.
-            Log::info('Email dilewati: integrasi kirim.id belum dikonfigurasi.', [
+            /*
+              * `warning`, bukan `info`. Produksi berjalan dengan
+              * LOG_LEVEL=warning, sehingga pesan `info` tidak pernah
+              * ditulis sama sekali. Padahal inilah keadaan yang PALING
+              * perlu terlihat: setiap email dibuang diam-diam, dan yang
+              * dilihat operator hanyalah berkas log yang kosong.
+              *
+              * Tetap bukan kegagalan job — mengulang tidak akan mengubah
+              * apa pun sampai admin mengisi kunci API dan memilih domain
+              * pengirim — tetapi operator harus tahu.
+              */
+            Log::warning('Email dilewati: integrasi kirim.id belum dikonfigurasi.', [
                 'to' => $this->to,
                 'subject' => $this->subject,
             ]);

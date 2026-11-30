@@ -34,7 +34,7 @@ class NullEmailSender implements EmailSender
         array $metadata = [],
         array $attachments = [],
     ): ?string {
-        Log::info('Email tidak dikirim: integrasi kirim.id belum dikonfigurasi.', [
+        Log::warning('Email tidak dikirim: integrasi kirim.id belum dikonfigurasi.', [
             'to' => $to,
             'subject' => $subject,
         ]);

@@ -258,11 +258,11 @@ Tiga perintah `*:clear` di atas aman dijalankan kapan pun: ketiganya hanya mengh
 | `UNLOADABLE_DEPENDENCY: Could not load .../resources/js/routes/...` saat build  | Cache route deploy sebelumnya menyembunyikan route baru dari Wayfinder  | `php artisan route:clear` lalu `npm run build` — lihat bagian 7                              |
 | `500` tanpa keterangan                                                          | `storage/` tidak dapat ditulis                                          | `chmod -R 775 storage bootstrap/cache`                                                       |
 | `/.env` dapat diunduh                                                           | Document root menunjuk ke akar proyek, dan mod_rewrite tidak aktif      | Perbaiki document root ke `public/`                                                          |
-| Email tidak terkirim                                                            | Pekerja antrean tidak berjalan                                          | Periksa cron antrean; `php artisan queue:failed`                                             |
 | `PhpRedisConnector ... No such file or directory` pada perintah artisan apa pun | `REDIS_HOST` menunjuk Unix socket yang tidak ada, atau dibiarkan kosong | Isi path socket + `REDIS_PORT=0`, atau pindah ke `database`; lalu `php artisan config:clear` |
 | Pembayaran online lunas di Duitku tapi tidak di situs                           | Callback tidak sampai                                                   | Lihat tabel `payment_callbacks`; rekonsiliasi otomatis menyusul paling lama 15 menit         |
 | Gambar unggahan 404                                                             | `storage:link` gagal atau symlink diblokir                              | Ulangi `php artisan storage:link`                                                            |
 | Perubahan kode tidak tampak                                                     | Konfigurasi masih ter-cache                                             | `php artisan optimize:clear` lalu cache ulang                                                |
+| Email tidak pernah sampai, kuota kirim.id tidak berkurang                       | Integrasi belum lengkap, atau antrean tidak jalan                       | Lihat **Email tidak terkirim** di bawah                                                      |
 
 Satu catatan tentang baris terakhir dan Redis: selama sambungan Redis belum beres, **jangan** memakai `optimize:clear` atau `cache:clear`. Keduanya menyentuh cache store dan gagal dengan galat yang sama, sehingga tampak seperti masalah baru. `config:clear`, `route:clear`, dan `view:clear` aman — ketiganya hanya menghapus berkas di `bootstrap/cache/`.
 
@@ -271,6 +271,36 @@ Membaca log:
 ```bash
 tail -f storage/logs/laravel-$(date +%Y-%m-%d).log
 ```
+
+Perhatikan nama berkasnya: `LOG_STACK=daily`, jadi satu berkas per hari dan **tidak ada** `laravel.log` tanpa tanggal.
+
+### Email tidak terkirim
+
+Periksa berurutan — tiga penyebabnya berbeda tetapi gejalanya mirip: tidak ada email, tidak ada galat.
+
+**1. Apakah job-nya dibuat sama sekali?**
+
+```bash
+php artisan tinker --execute 'App\Modules\Shared\Models\User::latest()->first()->sendEmailVerificationNotification(); echo "ok";'
+tail -20 storage/logs/laravel-$(date +%Y-%m-%d).log
+```
+
+**2. Apakah integrasinya lengkap?** Kunci API saja tidak cukup — domain pengirim harus ikut terpilih dan berstatus `active` di kirim.id. Tanpa salah satunya, `isConfigured()` bernilai false dan **setiap email dibuang**, dengan catatan berikut di log dan status "Dilewati" di log pengiriman:
+
+```
+Email dilewati: integrasi kirim.id belum dikonfigurasi.
+```
+
+Pilih domainnya di `/admin/integrasi`. Bila statusnya belum `active`, catatan DNS-nya belum selesai — itu hambatan #18, bukan masalah kode.
+
+**3. Apakah pekerja antrean jalan?** `SendKirimEmail` adalah job antrean. Tanpa worker, suratnya hanya menumpuk tanpa galat apa pun.
+
+```bash
+php artisan queue:work --stop-when-empty      # jalankan sekali, lihat keluarannya
+php artisan queue:failed                      # job yang menyerah setelah 5 percobaan
+```
+
+Bila ini yang kosong, periksa cron `queue:work` di bagian 5 — dan ingat `QUEUE_CONNECTION=redis`: selama sambungan Redis bermasalah, job-nya gagal sebelum sempat berjalan.
 
 ---
 
