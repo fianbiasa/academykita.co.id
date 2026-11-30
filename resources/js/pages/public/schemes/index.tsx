@@ -7,6 +7,7 @@ import { SchemeCard } from '@/components/public/scheme-card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import PublicLayout from '@/layouts/public-layout';
+import { useTranslation } from '@/lib/i18n';
 import { index } from '@/routes/schemes';
 import type { Paginated, SchemeCard as SchemeCardData } from '@/types/public';
 
@@ -24,30 +25,36 @@ interface Props {
     filters: Filters;
 }
 
-const DELIVERY_MODES = [
-    { value: '', label: 'Semua metode' },
-    { value: 'offline', label: 'Tatap muka' },
-    { value: 'online', label: 'Daring' },
-    { value: 'hybrid', label: 'Hibrida' },
-];
-
-const BODIES = [
-    { value: '', label: 'Semua lembaga' },
-    { value: 'bnsp', label: 'BNSP' },
-    { value: 'kemnaker', label: 'Kemnaker RI' },
-    { value: 'migas', label: 'Migas' },
-    { value: 'internal', label: 'Sertifikat KITA' },
-];
-
-const SORTS = [
-    { value: '', label: 'Paling relevan' },
-    { value: 'nama', label: 'Nama A–Z' },
-    { value: 'harga', label: 'Harga terendah' },
-    { value: 'terbaru', label: 'Terbaru' },
-];
-
+/*
+ * Pilihan penyaring dibangun di dalam komponen, bukan sebagai konstanta
+ * tingkat modul: labelnya datang dari kamus, dan konstanta modul hanya
+ * dihitung sekali — ia akan membeku di bahasa halaman pertama.
+ */
 export default function SchemeIndex({ schemes, fields, filters }: Props) {
+    const { t } = useTranslation();
     const [search, setSearch] = useState(filters.cari ?? '');
+
+    const deliveryModes = [
+        { value: '', label: t('schemes.all_modes') },
+        { value: 'offline', label: t('enums.delivery_mode.offline') },
+        { value: 'online', label: t('enums.delivery_mode.online') },
+        { value: 'hybrid', label: t('enums.delivery_mode.hybrid') },
+    ];
+
+    const bodies = [
+        { value: '', label: t('schemes.all_bodies') },
+        { value: 'bnsp', label: t('enums.certification_body.bnsp') },
+        { value: 'kemnaker', label: t('enums.certification_body.kemnaker') },
+        { value: 'migas', label: t('enums.certification_body.migas') },
+        { value: 'internal', label: t('enums.certification_body.internal') },
+    ];
+
+    const sorts = [
+        { value: '', label: t('schemes.sort_relevant') },
+        { value: 'nama', label: t('schemes.sort_name') },
+        { value: 'harga', label: t('schemes.sort_price') },
+        { value: 'terbaru', label: t('schemes.sort_newest') },
+    ];
 
     const applyFilter = (key: keyof Filters, value: string) => {
         router.get(
@@ -62,12 +69,10 @@ export default function SchemeIndex({ schemes, fields, filters }: Props) {
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
                     <h1 className="text-3xl font-bold text-white">
-                        Program Pelatihan
+                        {t('schemes.heading')}
                     </h1>
                     <p className="mt-2 max-w-2xl text-sm text-kita-navy-100">
-                        Skema pelatihan dan sertifikasi kompetensi yang
-                        diselenggarakan KITA. Seluruhnya berbasis praktik dan
-                        diakhiri uji kompetensi.
+                        {t('schemes.lead')}
                     </p>
                 </div>
             </div>
@@ -85,7 +90,7 @@ export default function SchemeIndex({ schemes, fields, filters }: Props) {
                             htmlFor="cari"
                             className="text-xs text-kita-navy-500"
                         >
-                            Cari program
+                            {t('schemes.search_label')}
                         </Label>
                         <div className="relative mt-1.5">
                             <Search
@@ -98,7 +103,7 @@ export default function SchemeIndex({ schemes, fields, filters }: Props) {
                                 onChange={(event) =>
                                     setSearch(event.target.value)
                                 }
-                                placeholder="Nama atau kode skema"
+                                placeholder={t('schemes.search_placeholder')}
                                 className="pl-9"
                             />
                         </div>
@@ -106,11 +111,11 @@ export default function SchemeIndex({ schemes, fields, filters }: Props) {
 
                     <FilterSelect
                         id="bidang"
-                        label="Bidang"
+                        label={t('schemes.filter_field')}
                         value={filters.bidang ?? ''}
                         onChange={(value) => applyFilter('bidang', value)}
                         options={[
-                            { value: '', label: 'Semua bidang' },
+                            { value: '', label: t('schemes.all_fields') },
                             ...fields.map((f) => ({
                                 value: f.slug,
                                 label: f.name,
@@ -120,34 +125,37 @@ export default function SchemeIndex({ schemes, fields, filters }: Props) {
 
                     <FilterSelect
                         id="lembaga"
-                        label="Lembaga sertifikasi"
+                        label={t('schemes.filter_body')}
                         value={filters.lembaga ?? ''}
                         onChange={(value) => applyFilter('lembaga', value)}
-                        options={BODIES}
+                        options={bodies}
                     />
 
                     <FilterSelect
                         id="urut"
-                        label="Urutkan"
+                        label={t('schemes.filter_sort')}
                         value={filters.urut ?? ''}
                         onChange={(value) => applyFilter('urut', value)}
-                        options={SORTS}
+                        options={sorts}
                     />
 
                     <div className="md:col-span-5">
                         <FilterSelect
                             id="metode"
-                            label="Metode pelaksanaan"
+                            label={t('schemes.filter_mode')}
                             value={filters.metode ?? ''}
                             onChange={(value) => applyFilter('metode', value)}
-                            options={DELIVERY_MODES}
+                            options={deliveryModes}
                         />
                     </div>
                 </form>
 
                 <p className="mt-6 text-sm text-kita-navy-500">
-                    Menampilkan {schemes.from ?? 0}–{schemes.to ?? 0} dari{' '}
-                    {schemes.total} program
+                    {t('schemes.showing', {
+                        from: schemes.from ?? 0,
+                        to: schemes.to ?? 0,
+                        total: schemes.total,
+                    })}
                 </p>
 
                 {schemes.data.length > 0 ? (
@@ -159,8 +167,8 @@ export default function SchemeIndex({ schemes, fields, filters }: Props) {
                 ) : (
                     <div className="mt-5">
                         <EmptyState
-                            title="Program tidak ditemukan"
-                            description="Coba ubah kata kunci atau hapus sebagian filter yang aktif."
+                            title={t('schemes.empty_title')}
+                            description={t('schemes.empty_description')}
                         />
                     </div>
                 )}

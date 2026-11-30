@@ -32,6 +32,6 @@ class ContactController
     {
         ContactMessage::create($request->validated());
 
-        return back()->with('success', 'Pesan Anda sudah kami terima. Tim KITA akan menghubungi Anda.');
+        return back()->with('success', __('ui.contact.flash_success'));
     }
 }

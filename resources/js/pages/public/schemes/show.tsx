@@ -10,6 +10,7 @@ import { BatchCard } from '@/components/public/batch-card';
 import { EmptyState } from '@/components/public/empty-state';
 import PublicLayout from '@/layouts/public-layout';
 import { formatRupiah } from '@/lib/format';
+import { useTranslation } from '@/lib/i18n';
 import { index as corporateIndex } from '@/routes/corporate';
 import { index as schemeIndex, show as schemeShow } from '@/routes/schemes';
 import type { BatchCard as BatchCardData } from '@/types/public';
@@ -57,6 +58,7 @@ export default function SchemeShow({
     testimonials,
     faqs,
 }: Props) {
+    const { t } = useTranslation();
     const hasDetail =
         scheme.description ||
         scheme.requirements.length > 0 ||
@@ -67,14 +69,14 @@ export default function SchemeShow({
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
                     <nav
-                        aria-label="Breadcrumb"
+                        aria-label={t('post.breadcrumb')}
                         className="text-xs text-kita-navy-300"
                     >
                         <Link
                             href={schemeIndex()}
                             className="hover:text-kita-green-500"
                         >
-                            Pelatihan
+                            {t('nav.schemes')}
                         </Link>
                         {scheme.field && (
                             <>
@@ -108,7 +110,7 @@ export default function SchemeShow({
                     <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4 text-sm">
                         <div>
                             <dt className="text-xs text-kita-navy-300">
-                                Lembaga sertifikasi
+                                {t('common.certification_body')}
                             </dt>
                             <dd className="mt-1 flex items-center gap-1.5 font-medium text-white">
                                 <ShieldCheck
@@ -121,33 +123,38 @@ export default function SchemeShow({
                         {scheme.durationDays && (
                             <div>
                                 <dt className="text-xs text-kita-navy-300">
-                                    Durasi
+                                    {t('common.duration')}
                                 </dt>
                                 <dd className="mt-1 flex items-center gap-1.5 font-medium text-white">
                                     <Clock
                                         className="size-4 text-kita-green-500"
                                         aria-hidden
                                     />
-                                    {scheme.durationDays} hari
+                                    {t('common.days', {
+                                        count: scheme.durationDays,
+                                    })}
                                     {scheme.durationHours &&
-                                        ` · ${scheme.durationHours} JP`}
+                                        ` · ${t('scheme.duration_hours', { count: scheme.durationHours })}`}
                                 </dd>
                             </div>
                         )}
                         {scheme.certificateValidityMonths && (
                             <div>
                                 <dt className="text-xs text-kita-navy-300">
-                                    Masa berlaku
+                                    {t('scheme.validity')}
                                 </dt>
                                 <dd className="mt-1 font-medium text-white">
-                                    {scheme.certificateValidityMonths / 12}{' '}
-                                    tahun
+                                    {t('scheme.validity_years', {
+                                        count:
+                                            scheme.certificateValidityMonths /
+                                            12,
+                                    })}
                                 </dd>
                             </div>
                         )}
                         <div>
                             <dt className="text-xs text-kita-navy-300">
-                                Biaya
+                                {t('scheme.price')}
                             </dt>
                             <dd className="mt-1 font-medium text-kita-green-500">
                                 {formatRupiah(scheme.basePrice)}
@@ -164,7 +171,7 @@ export default function SchemeShow({
                             {scheme.description && (
                                 <section>
                                     <h2 className="text-xl font-bold text-kita-navy-900">
-                                        Tentang Program
+                                        {t('scheme.about')}
                                     </h2>
                                     <div
                                         className="prose prose-sm mt-4 max-w-none text-kita-navy-700"
@@ -178,7 +185,7 @@ export default function SchemeShow({
                             {scheme.targetAudience && (
                                 <section>
                                     <h2 className="text-xl font-bold text-kita-navy-900">
-                                        Sasaran Peserta
+                                        {t('scheme.audience')}
                                     </h2>
                                     <p className="mt-3 text-sm text-kita-navy-700">
                                         {scheme.targetAudience}
@@ -188,36 +195,36 @@ export default function SchemeShow({
 
                             {scheme.requirements.length > 0 && (
                                 <ListSection
-                                    title="Persyaratan"
+                                    title={t('scheme.requirements')}
                                     items={scheme.requirements}
                                 />
                             )}
 
                             {scheme.learningOutcomes.length > 0 && (
                                 <ListSection
-                                    title="Capaian Pembelajaran"
+                                    title={t('scheme.outcomes')}
                                     items={scheme.learningOutcomes}
                                 />
                             )}
 
                             {scheme.facilities.length > 0 && (
                                 <ListSection
-                                    title="Fasilitas"
+                                    title={t('scheme.facilities')}
                                     items={scheme.facilities}
                                 />
                             )}
                         </>
                     ) : (
                         <EmptyState
-                            title="Rincian program sedang disiapkan"
-                            description="Deskripsi lengkap, persyaratan, dan silabus program ini akan segera tersedia. Hubungi tim KITA untuk informasi detail."
+                            title={t('scheme.detail_empty_title')}
+                            description={t('scheme.detail_empty_description')}
                         />
                     )}
 
                     {scheme.units.length > 0 && (
                         <section>
                             <h2 className="text-xl font-bold text-kita-navy-900">
-                                Unit Kompetensi
+                                {t('scheme.units')}
                             </h2>
                             <ul className="mt-4 divide-y divide-kita-navy-100 rounded-xl border border-kita-navy-100">
                                 {scheme.units.map((unit) => (
@@ -236,7 +243,7 @@ export default function SchemeShow({
 
                     <section id="jadwal">
                         <h2 className="text-xl font-bold text-kita-navy-900">
-                            Jadwal Tersedia
+                            {t('scheme.batches')}
                         </h2>
                         {batches.length > 0 ? (
                             <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -254,14 +261,16 @@ export default function SchemeShow({
                         ) : (
                             <div className="mt-4">
                                 <EmptyState
-                                    title="Belum ada jadwal yang dibuka"
-                                    description="Jadwal batch berikutnya untuk program ini belum diumumkan. Ajukan permintaan jadwal khusus untuk tim perusahaan Anda."
+                                    title={t('scheme.batches_empty_title')}
+                                    description={t(
+                                        'scheme.batches_empty_description',
+                                    )}
                                     action={
                                         <Link
                                             href={corporateIndex()}
                                             className="inline-block rounded-md bg-kita-navy-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-kita-navy-800"
                                         >
-                                            Ajukan Jadwal Khusus
+                                            {t('scheme.batches_empty_action')}
                                         </Link>
                                     }
                                 />
@@ -272,7 +281,7 @@ export default function SchemeShow({
                     {testimonials.length > 0 && (
                         <section>
                             <h2 className="text-xl font-bold text-kita-navy-900">
-                                Kata Alumni
+                                {t('scheme.testimonials')}
                             </h2>
                             <div className="mt-4 space-y-4">
                                 {testimonials.map((item, index) => (
@@ -297,7 +306,7 @@ export default function SchemeShow({
                     {faqs.length > 0 && (
                         <section>
                             <h2 className="text-xl font-bold text-kita-navy-900">
-                                Pertanyaan Umum
+                                {t('scheme.faqs')}
                             </h2>
                             <dl className="mt-4 divide-y divide-kita-navy-100 rounded-xl border border-kita-navy-100">
                                 {faqs.map((faq, index) => (
@@ -318,7 +327,7 @@ export default function SchemeShow({
                 <aside className="space-y-6">
                     <div className="sticky top-24 rounded-xl border border-kita-navy-100 bg-white p-6">
                         <p className="text-xs text-kita-navy-500">
-                            Biaya mulai dari
+                            {t('scheme.price_from')}
                         </p>
                         <p className="mt-1 text-2xl font-bold text-kita-navy-900">
                             {formatRupiah(scheme.basePrice)}
@@ -329,15 +338,15 @@ export default function SchemeShow({
                             className="mt-5 block rounded-md bg-kita-green-500 px-5 py-3 text-center text-sm font-semibold text-kita-navy-950 transition-colors hover:bg-kita-green-hover"
                         >
                             {batches.length > 0
-                                ? 'Lihat Jadwal & Daftar'
-                                : 'Cek Ketersediaan'}
+                                ? t('scheme.cta_batches')
+                                : t('scheme.cta_check')}
                         </a>
 
                         <Link
                             href={corporateIndex()}
                             className="mt-2 block rounded-md border border-kita-navy-100 px-5 py-3 text-center text-sm font-semibold text-kita-navy-900 hover:border-kita-navy-300"
                         >
-                            Untuk Perusahaan
+                            {t('scheme.cta_corporate')}
                         </Link>
 
                         {scheme.brochurePath && (
@@ -346,7 +355,7 @@ export default function SchemeShow({
                                 className="mt-4 flex items-center justify-center gap-2 text-sm text-kita-navy-700 hover:text-kita-green-700"
                             >
                                 <Download className="size-4" aria-hidden />
-                                Unduh brosur
+                                {t('scheme.brochure')}
                             </a>
                         )}
 
@@ -356,7 +365,9 @@ export default function SchemeShow({
                                     className="size-3.5"
                                     aria-hidden
                                 />
-                                {batches.length} jadwal tersedia
+                                {t('scheme.batches_available', {
+                                    count: batches.length,
+                                })}
                             </p>
                         )}
                     </div>
@@ -364,7 +375,7 @@ export default function SchemeShow({
                     {relatedSchemes.length > 0 && (
                         <div className="rounded-xl border border-kita-navy-100 p-6">
                             <h2 className="text-sm font-semibold text-kita-navy-900">
-                                Program Terkait
+                                {t('scheme.related')}
                             </h2>
                             <ul className="mt-3 space-y-3">
                                 {relatedSchemes.map((item) => (

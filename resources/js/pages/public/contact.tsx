@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import PublicLayout from '@/layouts/public-layout';
+import { useTranslation } from '@/lib/i18n';
 import { store } from '@/routes/contact';
 import type { CompanyInfo } from '@/types/public';
 
@@ -13,17 +14,17 @@ export default function Contact() {
         company: CompanyInfo;
         flash: { success?: string };
     }>().props;
+    const { t } = useTranslation();
 
     return (
         <>
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
                     <h1 className="text-3xl font-bold text-white">
-                        Hubungi Kami
+                        {t('contact.heading')}
                     </h1>
                     <p className="mt-2 max-w-2xl text-sm text-kita-navy-100">
-                        Tim helpdesk KITA siap membantu pertanyaan seputar
-                        program, jadwal, dan persyaratan sertifikasi.
+                        {t('contact.lead')}
                     </p>
                 </div>
             </div>
@@ -37,7 +38,7 @@ export default function Contact() {
                         />
                         <div>
                             <h2 className="text-sm font-semibold text-kita-navy-900">
-                                Alamat Kantor & Sarana Uji
+                                {t('contact.address_title')}
                             </h2>
                             <p className="mt-1 text-sm text-kita-navy-500">
                                 {company.address}
@@ -52,7 +53,7 @@ export default function Contact() {
                         />
                         <div>
                             <h2 className="text-sm font-semibold text-kita-navy-900">
-                                Email
+                                {t('contact.email_title')}
                             </h2>
                             <a
                                 href={`mailto:${company.email}`}
@@ -70,7 +71,7 @@ export default function Contact() {
                         />
                         <div>
                             <h2 className="text-sm font-semibold text-kita-navy-900">
-                                Kontak Tim Kami
+                                {t('contact.team_title')}
                             </h2>
                             <ul className="mt-1 space-y-1">
                                 {(company.phones ?? []).map((item) => (
@@ -91,12 +92,10 @@ export default function Contact() {
 
                     <div className="rounded-xl border border-kita-navy-100 bg-kita-navy-50/50 p-5">
                         <h2 className="text-sm font-semibold text-kita-navy-900">
-                            Layanan
+                            {t('contact.service_title')}
                         </h2>
                         <p className="mt-1.5 text-sm text-kita-navy-500">
-                            Melayani Pelatihan &amp; Uji Kompetensi perorangan
-                            (Public Class) maupun perusahaan (In-House Corporate
-                            Training).
+                            {t('contact.service_description')}
                         </p>
                     </div>
                 </div>
@@ -104,7 +103,7 @@ export default function Contact() {
                 <div className="lg:col-span-3">
                     <div className="rounded-xl border border-kita-navy-100 bg-white p-6">
                         <h2 className="text-lg font-bold text-kita-navy-900">
-                            Kirim Pesan
+                            {t('contact.form_title')}
                         </h2>
 
                         {flash?.success && (
@@ -126,7 +125,7 @@ export default function Contact() {
                                     <div className="grid gap-4 sm:grid-cols-2">
                                         <div className="grid gap-1.5">
                                             <Label htmlFor="name">
-                                                Nama lengkap
+                                                {t('contact.name')}
                                             </Label>
                                             <Input
                                                 id="name"
@@ -136,7 +135,9 @@ export default function Contact() {
                                             <InputError message={errors.name} />
                                         </div>
                                         <div className="grid gap-1.5">
-                                            <Label htmlFor="email">Email</Label>
+                                            <Label htmlFor="email">
+                                                {t('contact.email')}
+                                            </Label>
                                             <Input
                                                 id="email"
                                                 name="email"
@@ -152,7 +153,7 @@ export default function Contact() {
                                     <div className="grid gap-4 sm:grid-cols-2">
                                         <div className="grid gap-1.5">
                                             <Label htmlFor="phone">
-                                                Nomor telepon
+                                                {t('contact.phone')}
                                             </Label>
                                             <Input id="phone" name="phone" />
                                             <InputError
@@ -161,7 +162,7 @@ export default function Contact() {
                                         </div>
                                         <div className="grid gap-1.5">
                                             <Label htmlFor="subject">
-                                                Subjek
+                                                {t('contact.subject')}
                                             </Label>
                                             <Input
                                                 id="subject"
@@ -174,7 +175,9 @@ export default function Contact() {
                                     </div>
 
                                     <div className="grid gap-1.5">
-                                        <Label htmlFor="message">Pesan</Label>
+                                        <Label htmlFor="message">
+                                            {t('contact.message')}
+                                        </Label>
                                         <textarea
                                             id="message"
                                             name="message"
@@ -186,7 +189,7 @@ export default function Contact() {
                                     </div>
 
                                     <Button type="submit" disabled={processing}>
-                                        Kirim Pesan
+                                        {t('contact.submit')}
                                     </Button>
                                 </>
                             )}

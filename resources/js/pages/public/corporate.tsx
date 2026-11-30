@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import PublicLayout from '@/layouts/public-layout';
+import { useTranslation } from '@/lib/i18n';
 import { store } from '@/routes/corporate';
 
 interface Props {
@@ -15,26 +16,28 @@ interface Props {
 
 export default function Corporate({ schemes, benefits }: Props) {
     const { flash } = usePage<{ flash: { success?: string } }>().props;
+    const { t } = useTranslation();
 
     return (
         <>
             <div className="bg-kita-navy-950 py-16">
                 <div className="mx-auto max-w-6xl px-4">
                     <p className="text-sm font-medium tracking-wide text-kita-green-500 uppercase">
-                        In-House Corporate Training
+                        {t('corporate.eyebrow')}
                     </p>
                     <h1 className="mt-3 max-w-3xl text-3xl font-bold text-white md:text-4xl">
-                        Pelatihan K3 untuk tim Anda, di lokasi dan jadwal Anda
+                        {t('corporate.heading')}
                     </h1>
                     <p className="mt-4 max-w-2xl text-sm text-kita-navy-100">
-                        Materi disusun mengikuti risiko dan proses kerja nyata
-                        di perusahaan Anda, diakhiri uji kompetensi bersama LSP
-                        mitra.
+                        {t('corporate.lead')}
                     </p>
                 </div>
             </div>
 
-            <Section title="Keunggulan In-House" subtitle="Why In-House?">
+            <Section
+                title={t('corporate.benefits_title')}
+                subtitle="Why In-House?"
+            >
                 <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     {benefits.map((benefit) => (
                         <div
@@ -55,10 +58,10 @@ export default function Corporate({ schemes, benefits }: Props) {
             <section className="bg-kita-navy-50/50 py-16">
                 <div className="mx-auto max-w-3xl px-4">
                     <h2 className="text-2xl font-bold text-kita-navy-900">
-                        Ajukan Permintaan Penawaran
+                        {t('corporate.form_title')}
                     </h2>
                     <p className="mt-2 text-sm text-kita-navy-500">
-                        Tim KITA akan menghubungi Anda dalam 1x24 jam kerja.
+                        {t('corporate.form_lead')}
                     </p>
 
                     {flash?.success && (
@@ -79,7 +82,7 @@ export default function Corporate({ schemes, benefits }: Props) {
                             <>
                                 <div className="grid gap-1.5">
                                     <Label htmlFor="company_name">
-                                        Nama perusahaan
+                                        {t('corporate.company_name')}
                                     </Label>
                                     <Input
                                         id="company_name"
@@ -92,7 +95,7 @@ export default function Corporate({ schemes, benefits }: Props) {
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="contact_name">
-                                            Nama penanggung jawab
+                                            {t('corporate.contact_name')}
                                         </Label>
                                         <Input
                                             id="contact_name"
@@ -105,7 +108,7 @@ export default function Corporate({ schemes, benefits }: Props) {
                                     </div>
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="contact_position">
-                                            Jabatan
+                                            {t('corporate.contact_position')}
                                         </Label>
                                         <Input
                                             id="contact_position"
@@ -120,7 +123,7 @@ export default function Corporate({ schemes, benefits }: Props) {
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="contact_email">
-                                            Email
+                                            {t('corporate.contact_email')}
                                         </Label>
                                         <Input
                                             id="contact_email"
@@ -134,7 +137,7 @@ export default function Corporate({ schemes, benefits }: Props) {
                                     </div>
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="contact_phone">
-                                            Nomor telepon
+                                            {t('corporate.contact_phone')}
                                         </Label>
                                         <Input
                                             id="contact_phone"
@@ -150,7 +153,7 @@ export default function Corporate({ schemes, benefits }: Props) {
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="training_scheme_id">
-                                            Skema pelatihan yang diminati
+                                            {t('corporate.scheme')}
                                         </Label>
                                         <select
                                             id="training_scheme_id"
@@ -158,7 +161,7 @@ export default function Corporate({ schemes, benefits }: Props) {
                                             className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs"
                                         >
                                             <option value="">
-                                                Belum menentukan
+                                                {t('corporate.undecided')}
                                             </option>
                                             {schemes.map((scheme) => (
                                                 <option
@@ -175,7 +178,7 @@ export default function Corporate({ schemes, benefits }: Props) {
                                     </div>
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="participant_count">
-                                            Jumlah peserta
+                                            {t('corporate.participant_count')}
                                         </Label>
                                         <Input
                                             id="participant_count"
@@ -193,7 +196,9 @@ export default function Corporate({ schemes, benefits }: Props) {
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="preferred_start_date">
-                                            Tanggal yang diinginkan
+                                            {t(
+                                                'corporate.preferred_start_date',
+                                            )}
                                         </Label>
                                         <Input
                                             id="preferred_start_date"
@@ -208,7 +213,7 @@ export default function Corporate({ schemes, benefits }: Props) {
                                     </div>
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="delivery_mode">
-                                            Metode pelaksanaan
+                                            {t('corporate.delivery_mode')}
                                         </Label>
                                         <select
                                             id="delivery_mode"
@@ -216,16 +221,22 @@ export default function Corporate({ schemes, benefits }: Props) {
                                             className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs"
                                         >
                                             <option value="">
-                                                Belum menentukan
+                                                {t('corporate.undecided')}
                                             </option>
                                             <option value="offline">
-                                                Tatap muka
+                                                {t(
+                                                    'enums.delivery_mode.offline',
+                                                )}
                                             </option>
                                             <option value="online">
-                                                Daring
+                                                {t(
+                                                    'enums.delivery_mode.online',
+                                                )}
                                             </option>
                                             <option value="hybrid">
-                                                Hibrida
+                                                {t(
+                                                    'enums.delivery_mode.hybrid',
+                                                )}
                                             </option>
                                         </select>
                                         <InputError
@@ -236,7 +247,7 @@ export default function Corporate({ schemes, benefits }: Props) {
 
                                 <div className="grid gap-1.5">
                                     <Label htmlFor="preferred_location">
-                                        Lokasi pelaksanaan
+                                        {t('corporate.preferred_location')}
                                     </Label>
                                     <Input
                                         id="preferred_location"
@@ -249,7 +260,7 @@ export default function Corporate({ schemes, benefits }: Props) {
 
                                 <div className="grid gap-1.5">
                                     <Label htmlFor="message">
-                                        Kebutuhan tambahan
+                                        {t('corporate.message')}
                                     </Label>
                                     <textarea
                                         id="message"
@@ -261,7 +272,7 @@ export default function Corporate({ schemes, benefits }: Props) {
                                 </div>
 
                                 <Button type="submit" disabled={processing}>
-                                    Kirim Permintaan
+                                    {t('corporate.submit')}
                                 </Button>
                             </>
                         )}

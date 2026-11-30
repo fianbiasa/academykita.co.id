@@ -35,12 +35,7 @@ class CorporateController
             'clients' => fn () => Company::partners()
                 ->get(['name', 'logo_path', 'industry'])
                 ->all(),
-            'benefits' => [
-                ['title' => 'Materi disesuaikan', 'description' => 'Kurikulum dirancang mengikuti risiko dan proses kerja di lokasi Anda.'],
-                ['title' => 'Di lokasi Anda', 'description' => 'Pelatihan dapat diselenggarakan di site, kantor, atau di TUK KITA.'],
-                ['title' => 'Jadwal fleksibel', 'description' => 'Waktu pelaksanaan menyesuaikan shift dan jadwal operasional perusahaan.'],
-                ['title' => 'Sertifikasi resmi', 'description' => 'Uji kompetensi bersama LSP mitra, sertifikat diakui secara nasional.'],
-            ],
+            'benefits' => array_values(__('ui.corporate.benefits')),
         ]);
     }
 
@@ -48,9 +43,6 @@ class CorporateController
     {
         InquiryReceived::dispatch(CorporateInquiry::create($request->validated()));
 
-        return back()->with(
-            'success',
-            'Permintaan Anda sudah kami terima. Tim KITA akan menghubungi dalam 1x24 jam kerja.',
-        );
+        return back()->with('success', __('ui.corporate.flash_success'));
     }
 }

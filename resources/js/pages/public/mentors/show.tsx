@@ -3,6 +3,7 @@ import { BadgeCheck, Linkedin } from 'lucide-react';
 import { EmptyState } from '@/components/public/empty-state';
 import PublicLayout from '@/layouts/public-layout';
 import { formatDateRange } from '@/lib/format';
+import { useTranslation } from '@/lib/i18n';
 import { index as mentorsIndex } from '@/routes/mentors';
 import { show as batchShow } from '@/routes/batches';
 import { show as schemeShow } from '@/routes/schemes';
@@ -39,6 +40,7 @@ export default function MentorShow({
     schemes,
     upcomingBatches,
 }: Props) {
+    const { t } = useTranslation();
     const fullName = mentor.academicTitle
         ? `${mentor.name}, ${mentor.academicTitle}`
         : mentor.name;
@@ -48,14 +50,14 @@ export default function MentorShow({
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-4xl px-4">
                     <nav
-                        aria-label="Breadcrumb"
+                        aria-label={t('post.breadcrumb')}
                         className="text-xs text-kita-navy-300"
                     >
                         <Link
                             href={mentorsIndex()}
                             className="hover:text-kita-green-500"
                         >
-                            Pengajar
+                            {t('nav.mentors')}
                         </Link>
                     </nav>
 
@@ -66,7 +68,7 @@ export default function MentorShow({
                         {mentor.isAssessor && (
                             <span className="mt-2 flex items-center gap-1.5 rounded-full bg-kita-green-500 px-3 py-1 text-xs font-semibold text-kita-navy-950">
                                 <BadgeCheck className="size-3.5" aria-hidden />
-                                Asesor Kompetensi
+                                {t('mentor.assessor_badge')}
                             </span>
                         )}
                     </div>
@@ -79,7 +81,9 @@ export default function MentorShow({
 
                     {mentor.assessorLicenseNumber && (
                         <p className="mt-3 font-mono text-xs text-kita-navy-100">
-                            Nomor lisensi asesor: {mentor.assessorLicenseNumber}
+                            {t('mentor.license_number', {
+                                number: mentor.assessorLicenseNumber,
+                            })}
                         </p>
                     )}
 
@@ -101,7 +105,7 @@ export default function MentorShow({
                 {mentor.bio && (
                     <section>
                         <h2 className="text-xl font-bold text-kita-navy-900">
-                            Profil
+                            {t('mentor.profile')}
                         </h2>
                         <p className="mt-3 text-sm leading-relaxed text-kita-navy-700">
                             {mentor.bio}
@@ -112,7 +116,7 @@ export default function MentorShow({
                 {mentor.expertise.length > 0 && (
                     <section>
                         <h2 className="text-xl font-bold text-kita-navy-900">
-                            Bidang Keahlian
+                            {t('mentor.expertise')}
                         </h2>
                         <ul className="mt-4 flex flex-wrap gap-2">
                             {mentor.expertise.map((item) => (
@@ -130,7 +134,7 @@ export default function MentorShow({
                 {mentor.certifications.length > 0 && (
                     <section>
                         <h2 className="text-xl font-bold text-kita-navy-900">
-                            Sertifikasi
+                            {t('mentor.certifications')}
                         </h2>
                         <ul className="mt-4 divide-y divide-kita-navy-100 rounded-xl border border-kita-navy-100">
                             {mentor.certifications.map((cert, index) => (
@@ -151,7 +155,7 @@ export default function MentorShow({
 
                 <section>
                     <h2 className="text-xl font-bold text-kita-navy-900">
-                        Program yang Diampu
+                        {t('mentor.schemes')}
                     </h2>
                     <Deferred
                         data="schemes"
@@ -183,8 +187,10 @@ export default function MentorShow({
                         ) : (
                             <div className="mt-4">
                                 <EmptyState
-                                    title="Belum ada penugasan tercatat"
-                                    description="Program yang diampu pengajar ini akan muncul setelah ditugaskan ke batch."
+                                    title={t('mentor.schemes_empty_title')}
+                                    description={t(
+                                        'mentor.schemes_empty_description',
+                                    )}
                                 />
                             </div>
                         )}
@@ -195,7 +201,7 @@ export default function MentorShow({
                     {(upcomingBatches ?? []).length > 0 ? (
                         <section>
                             <h2 className="text-xl font-bold text-kita-navy-900">
-                                Jadwal Mendatang
+                                {t('mentor.upcoming')}
                             </h2>
                             <ul className="mt-4 divide-y divide-kita-navy-100 rounded-xl border border-kita-navy-100">
                                 {(upcomingBatches ?? []).map((batch) => (

@@ -5,6 +5,7 @@ import { SectionHeading } from '@/components/public/section-heading';
 import { Button } from '@/components/ui/button';
 import PublicLayout from '@/layouts/public-layout';
 import { formatRupiah } from '@/lib/format';
+import { useTranslation } from '@/lib/i18n';
 import { register } from '@/routes';
 import { index, preview } from '@/routes/courses';
 import { show as schemeShow } from '@/routes/schemes';
@@ -33,6 +34,7 @@ interface CourseData {
 }
 
 export default function PublicCourseShow({ course }: { course: CourseData }) {
+    const { t } = useTranslation();
     const totalLessons = course.modules.reduce(
         (n, module) => n + module.lessons.length,
         0,
@@ -43,11 +45,11 @@ export default function PublicCourseShow({ course }: { course: CourseData }) {
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-5xl px-4">
                     <nav
-                        aria-label="Breadcrumb"
+                        aria-label={t('post.breadcrumb')}
                         className="text-xs text-kita-navy-300"
                     >
                         <Link href={index()} className="hover:text-white">
-                            Kelas Online
+                            {t('nav.courses')}
                         </Link>
                         <span className="mx-1.5">/</span>
                         <span className="text-white">{course.title}</span>
@@ -65,13 +67,17 @@ export default function PublicCourseShow({ course }: { course: CourseData }) {
                     <div className="mt-5 flex flex-wrap gap-4 text-sm text-kita-navy-200">
                         <span className="flex items-center gap-1.5">
                             <Layers className="size-4" aria-hidden />
-                            {course.modules.length} modul · {totalLessons}{' '}
-                            pelajaran
+                            {t('course.counts', {
+                                modules: course.modules.length,
+                                lessons: totalLessons,
+                            })}
                         </span>
                         {course.estimatedMinutes !== null && (
                             <span className="flex items-center gap-1.5">
-                                <Clock className="size-4" aria-hidden />±
-                                {course.estimatedMinutes} menit
+                                <Clock className="size-4" aria-hidden />
+                                {t('courses.minutes', {
+                                    count: course.estimatedMinutes,
+                                })}
                             </span>
                         )}
                         <span>{course.level}</span>
@@ -83,7 +89,7 @@ export default function PublicCourseShow({ course }: { course: CourseData }) {
 
                     {course.scheme && (
                         <p className="mt-4 text-sm text-kita-navy-300">
-                            Menyertai pelatihan{' '}
+                            {t('course.accompanies')}{' '}
                             <Link
                                 href={schemeShow(course.scheme.slug)}
                                 className="text-kita-green-500 hover:underline"
@@ -110,12 +116,12 @@ export default function PublicCourseShow({ course }: { course: CourseData }) {
 
                         <div className="mt-10">
                             <SectionHeading
-                                title="Isi"
-                                accent="Kelas"
+                                title={t('course.content_title')}
+                                accent={t('course.content_accent')}
                                 align="left"
                                 subtitle={
                                     course.requiresSequential
-                                        ? 'Pelajaran terbuka berurutan setelah Anda terdaftar.'
+                                        ? t('course.sequential_note')
                                         : undefined
                                 }
                             />
@@ -166,7 +172,9 @@ export default function PublicCourseShow({ course }: { course: CourseData }) {
                                                     </span>
                                                     <span className="shrink-0 text-xs text-kita-navy-400">
                                                         {item.isPreview
-                                                            ? 'Pratinjau'
+                                                            ? t(
+                                                                  'course.preview_badge',
+                                                              )
                                                             : item.typeLabel}
                                                     </span>
                                                 </li>
@@ -185,7 +193,7 @@ export default function PublicCourseShow({ course }: { course: CourseData }) {
                             width={480}
                             height={270}
                             className="aspect-video w-full rounded-lg object-cover"
-                            fallback="Kelas Online"
+                            fallback={t('courses.thumbnail_fallback')}
                         />
 
                         <ul className="mt-4 space-y-2 text-sm text-kita-navy-600">
@@ -194,25 +202,22 @@ export default function PublicCourseShow({ course }: { course: CourseData }) {
                                     className="size-4 text-kita-green-600"
                                     aria-hidden
                                 />
-                                Akses dari perangkat apa pun
+                                {t('course.benefit_any_device')}
                             </li>
                             <li className="flex items-center gap-2">
                                 <CheckCircle2
                                     className="size-4 text-kita-green-600"
                                     aria-hidden
                                 />
-                                Progres belajar tersimpan
+                                {t('course.benefit_progress')}
                             </li>
                         </ul>
 
                         <Button asChild className="mt-5 w-full">
-                            <Link href={register()}>
-                                Daftar untuk Mengikuti
-                            </Link>
+                            <Link href={register()}>{t('course.cta')}</Link>
                         </Button>
                         <p className="mt-2 text-center text-xs text-kita-navy-400">
-                            Kelas terbuka otomatis setelah pendaftaran pelatihan
-                            Anda diverifikasi.
+                            {t('course.cta_note')}
                         </p>
                     </aside>
                 </div>

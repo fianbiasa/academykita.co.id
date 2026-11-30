@@ -69,7 +69,7 @@ class MentorController
                     '@context' => 'https://schema.org',
                     '@type' => 'Person',
                     'name' => $mentor->name,
-                    'jobTitle' => $profile->headline ?? 'Pengajar',
+                    'jobTitle' => $profile->headline ?? __('ui.mentor.default_job_title'),
                     'knowsAbout' => $profile->expertise ?? [],
                     'url' => route('mentors.show', $mentor),
                     'worksFor' => [

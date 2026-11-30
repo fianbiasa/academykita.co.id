@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { MediaImage } from '@/components/public/media-image';
 import PublicLayout from '@/layouts/public-layout';
 import { formatDate } from '@/lib/format';
+import { useTranslation } from '@/lib/i18n';
 import { index, show } from '@/routes/blog';
 import type { PostCard } from '@/types/public';
 
@@ -25,15 +26,17 @@ interface Props {
 }
 
 export default function BlogShow({ post, related }: Props) {
+    const { t } = useTranslation();
+
     return (
         <>
             <article className="mx-auto max-w-3xl px-4 py-12">
                 <nav
-                    aria-label="Breadcrumb"
+                    aria-label={t('post.breadcrumb')}
                     className="text-xs text-kita-navy-500"
                 >
                     <Link href={index()} className="hover:text-kita-navy-700">
-                        Blog
+                        {t('blog.heading')}
                     </Link>
                     {post.category && (
                         <>
@@ -63,7 +66,11 @@ export default function BlogShow({ post, related }: Props) {
                     {post.readingMinutes && (
                         <>
                             <span aria-hidden>·</span>
-                            <span>{post.readingMinutes} menit baca</span>
+                            <span>
+                                {t('common.reading_minutes', {
+                                    count: post.readingMinutes,
+                                })}
+                            </span>
                         </>
                     )}
                 </div>
@@ -71,7 +78,7 @@ export default function BlogShow({ post, related }: Props) {
                 {post.coverPath && (
                     <MediaImage
                         path={post.coverPath}
-                        alt={`Sampul artikel ${post.title}`}
+                        alt={t('blog.cover_alt', { title: post.title })}
                         width={1200}
                         height={630}
                         priority
@@ -103,7 +110,7 @@ export default function BlogShow({ post, related }: Props) {
                 <section className="border-t border-kita-navy-100 bg-kita-navy-50/40 py-12">
                     <div className="mx-auto max-w-3xl px-4">
                         <h2 className="text-lg font-bold text-kita-navy-900">
-                            Artikel Terkait
+                            {t('post.related')}
                         </h2>
                         <ul className="mt-5 space-y-4">
                             {related.map((item) => (

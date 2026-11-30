@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import PublicLayout from '@/layouts/public-layout';
+import { useTranslation } from '@/lib/i18n';
 import { register } from '@/routes';
 import { show } from '@/routes/courses';
 
@@ -51,23 +52,27 @@ export default function CoursePreview({
         externalUrl: string | null;
     };
 }) {
+    const { t } = useTranslation();
     const embed = embedUrl(lesson.videoProvider, lesson.videoUrl);
 
     return (
         <div className="mx-auto max-w-4xl px-4 py-12">
-            <nav aria-label="Breadcrumb" className="text-xs text-kita-navy-500">
+            <nav
+                aria-label={t('post.breadcrumb')}
+                className="text-xs text-kita-navy-500"
+            >
                 <Link href={show(course.slug)} className="hover:underline">
                     {course.title}
                 </Link>
                 <span className="mx-1.5">/</span>
-                <span>Pratinjau</span>
+                <span>{t('preview.breadcrumb_label')}</span>
             </nav>
 
             <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-kita-navy-900">
                 {lesson.title}
             </h1>
             <p className="mt-1 text-sm text-kita-navy-500">
-                Pelajaran pratinjau · {lesson.typeLabel}
+                {t('preview.lesson_caption', { type: lesson.typeLabel })}
             </p>
 
             <div className="mt-6 overflow-hidden rounded-xl border">
@@ -99,7 +104,9 @@ export default function CoursePreview({
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >
-                                Buka {lesson.typeLabel}
+                                {t('preview.open_external', {
+                                    type: lesson.typeLabel,
+                                })}
                                 <ExternalLink
                                     className="size-3.5"
                                     aria-hidden
@@ -112,14 +119,13 @@ export default function CoursePreview({
 
             <div className="mt-8 rounded-xl border border-kita-green-200 bg-kita-green-50 p-5 text-center">
                 <p className="font-semibold text-kita-navy-900">
-                    Ini baru cuplikannya.
+                    {t('preview.cta_title')}
                 </p>
                 <p className="mt-1 text-sm text-kita-navy-600">
-                    Daftar pelatihan KITA untuk membuka seluruh pelajaran di
-                    kelas ini.
+                    {t('preview.cta_lead')}
                 </p>
                 <Button asChild className="mt-4">
-                    <Link href={register()}>Daftar Sekarang</Link>
+                    <Link href={register()}>{t('nav.register')}</Link>
                 </Button>
             </div>
         </div>

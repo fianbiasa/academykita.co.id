@@ -11,6 +11,7 @@ import { Pagination } from '@/components/public/pagination';
 import { Label } from '@/components/ui/label';
 import PublicLayout from '@/layouts/public-layout';
 import { formatMonthYear } from '@/lib/format';
+import { useTranslation } from '@/lib/i18n';
 import { index } from '@/routes/batches';
 import type { BatchCard as BatchCardData, Paginated } from '@/types/public';
 
@@ -27,6 +28,7 @@ export default function BatchIndex({
     filters,
     calendar,
 }: Props) {
+    const { t } = useTranslation();
     const [view, setView] = useState<'daftar' | 'kalender'>('daftar');
     const apply = (key: string, value: string) => {
         router.get(
@@ -52,11 +54,10 @@ export default function BatchIndex({
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
                     <h1 className="text-3xl font-bold text-white">
-                        Jadwal Pelatihan
+                        {t('batches.heading')}
                     </h1>
                     <p className="mt-2 max-w-2xl text-sm text-kita-navy-100">
-                        Seluruh batch yang dibuka. Kuota terbatas dan
-                        pendaftaran ditutup beberapa hari sebelum pelaksanaan.
+                        {t('batches.lead')}
                     </p>
                 </div>
             </div>
@@ -65,11 +66,11 @@ export default function BatchIndex({
                 <div className="grid gap-4 rounded-xl border border-kita-navy-100 bg-white p-5 md:grid-cols-3">
                     <Select
                         id="bidang"
-                        label="Bidang"
+                        label={t('batches.filter_field')}
                         value={filters.bidang ?? ''}
                         onChange={(value) => apply('bidang', value)}
                         options={[
-                            { value: '', label: 'Semua bidang' },
+                            { value: '', label: t('schemes.all_fields') },
                             ...fields.map((f) => ({
                                 value: f.slug,
                                 label: f.name,
@@ -78,23 +79,32 @@ export default function BatchIndex({
                     />
                     <Select
                         id="metode"
-                        label="Metode"
+                        label={t('batches.filter_mode')}
                         value={filters.metode ?? ''}
                         onChange={(value) => apply('metode', value)}
                         options={[
-                            { value: '', label: 'Semua metode' },
-                            { value: 'offline', label: 'Tatap muka' },
-                            { value: 'online', label: 'Daring' },
-                            { value: 'hybrid', label: 'Hibrida' },
+                            { value: '', label: t('schemes.all_modes') },
+                            {
+                                value: 'offline',
+                                label: t('enums.delivery_mode.offline'),
+                            },
+                            {
+                                value: 'online',
+                                label: t('enums.delivery_mode.online'),
+                            },
+                            {
+                                value: 'hybrid',
+                                label: t('enums.delivery_mode.hybrid'),
+                            },
                         ]}
                     />
                     <Select
                         id="bulan"
-                        label="Bulan"
+                        label={t('batches.filter_month')}
                         value={filters.bulan ?? ''}
                         onChange={(value) => apply('bulan', value)}
                         options={[
-                            { value: '', label: 'Semua bulan' },
+                            { value: '', label: t('batches.all_months') },
                             ...months,
                         ]}
                     />
@@ -102,12 +112,12 @@ export default function BatchIndex({
 
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
                     <p className="text-sm text-kita-navy-500">
-                        {batches.total} jadwal ditemukan
+                        {t('batches.found', { count: batches.total })}
                     </p>
 
                     <div
                         role="group"
-                        aria-label="Pilih tampilan"
+                        aria-label={t('batches.view_group')}
                         className="flex rounded-md border border-kita-navy-100 p-0.5"
                     >
                         <button
@@ -121,7 +131,7 @@ export default function BatchIndex({
                             }
                         >
                             <List className="size-3.5" aria-hidden />
-                            Daftar
+                            {t('batches.view_list')}
                         </button>
                         <button
                             type="button"
@@ -134,7 +144,7 @@ export default function BatchIndex({
                             }
                         >
                             <CalendarDays className="size-3.5" aria-hidden />
-                            Kalender
+                            {t('batches.view_calendar')}
                         </button>
                     </div>
                 </div>
@@ -159,8 +169,8 @@ export default function BatchIndex({
                 ) : (
                     <div className="mt-5">
                         <EmptyState
-                            title="Belum ada jadwal pada filter ini"
-                            description="Coba pilih bulan atau bidang lain. Anda juga dapat mengajukan jadwal khusus untuk tim perusahaan."
+                            title={t('batches.empty_title')}
+                            description={t('batches.empty_description')}
                         />
                     </div>
                 )}

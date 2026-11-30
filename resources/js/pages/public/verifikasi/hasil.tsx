@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { BadgeCheck, CircleAlert, CircleX } from 'lucide-react';
 import PublicLayout from '@/layouts/public-layout';
 import { formatDate } from '@/lib/format';
+import { useTranslation } from '@/lib/i18n';
 import { form } from '@/routes/certificates/verify';
 
 interface Certificate {
@@ -31,12 +32,14 @@ export default function VerificationResult({
 }: {
     certificate: Certificate | null;
 }) {
+    const { t } = useTranslation();
+
     return (
         <>
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
                     <h1 className="text-3xl font-bold text-white">
-                        Hasil Verifikasi
+                        {t('verify_result.heading')}
                     </h1>
                 </div>
             </div>
@@ -49,12 +52,10 @@ export default function VerificationResult({
                             aria-hidden
                         />
                         <h2 className="mt-4 text-lg font-semibold text-kita-navy-900">
-                            Sertifikat tidak ditemukan
+                            {t('verify_result.not_found_title')}
                         </h2>
                         <p className="mt-2 text-sm text-kita-navy-500">
-                            Tautan ini tidak cocok dengan sertifikat mana pun
-                            yang kami terbitkan. Periksa kembali kode QR atau
-                            nomornya.
+                            {t('verify_result.not_found_description')}
                         </p>
                     </div>
                 ) : (
@@ -74,8 +75,10 @@ export default function VerificationResult({
                             <div>
                                 <p className="font-semibold">
                                     {certificate.is_valid
-                                        ? 'Sertifikat sah dan berlaku'
-                                        : `Sertifikat tidak berlaku — ${certificate.status}`}
+                                        ? t('verify_result.valid')
+                                        : t('verify_result.invalid', {
+                                              status: certificate.status,
+                                          })}
                                 </p>
                                 {certificate.revocation_reason && (
                                     <p className="mt-0.5 text-sm">
@@ -87,7 +90,7 @@ export default function VerificationResult({
 
                         <dl className="mt-6">
                             <Row
-                                label="Nomor sertifikat"
+                                label={t('verify_result.number')}
                                 value={
                                     <span className="font-mono text-xs">
                                         {certificate.certificate_number}
@@ -95,25 +98,31 @@ export default function VerificationResult({
                                 }
                             />
                             <Row
-                                label="Pemegang"
+                                label={t('verify_result.holder')}
                                 value={certificate.holder_name}
                             />
                             <Row
-                                label="Program"
+                                label={t('verify_result.scheme')}
                                 value={certificate.scheme_name}
                             />
-                            <Row label="Jenis" value={certificate.type} />
-                            <Row label="Penerbit" value={certificate.issuer} />
                             <Row
-                                label="Tanggal terbit"
+                                label={t('verify_result.type')}
+                                value={certificate.type}
+                            />
+                            <Row
+                                label={t('verify_result.issuer')}
+                                value={certificate.issuer}
+                            />
+                            <Row
+                                label={t('verify_result.issued_at')}
                                 value={formatDate(certificate.issued_at)}
                             />
                             <Row
-                                label="Berlaku sampai"
+                                label={t('verify_result.valid_until')}
                                 value={
                                     certificate.valid_until
                                         ? formatDate(certificate.valid_until)
-                                        : 'Tanpa batas masa berlaku'
+                                        : t('verify_result.no_expiry')
                                 }
                             />
                         </dl>
@@ -124,7 +133,7 @@ export default function VerificationResult({
                     href={form()}
                     className="mt-6 inline-block text-sm text-kita-navy-600 underline"
                 >
-                    Periksa sertifikat lain
+                    {t('verify_result.check_another')}
                 </Link>
             </div>
         </>

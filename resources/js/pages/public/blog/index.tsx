@@ -7,6 +7,7 @@ import { MediaImage } from '@/components/public/media-image';
 import { Input } from '@/components/ui/input';
 import PublicLayout from '@/layouts/public-layout';
 import { formatDate } from '@/lib/format';
+import { useTranslation } from '@/lib/i18n';
 import { index, show } from '@/routes/blog';
 import type { Paginated, PostCard } from '@/types/public';
 
@@ -18,6 +19,7 @@ interface Props {
 }
 
 export default function BlogIndex({ posts, categories, tags, filters }: Props) {
+    const { t } = useTranslation();
     const [search, setSearch] = useState(filters.cari ?? '');
 
     const apply = (next: Record<string, string | undefined>) => {
@@ -32,10 +34,11 @@ export default function BlogIndex({ posts, categories, tags, filters }: Props) {
         <>
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
-                    <h1 className="text-3xl font-bold text-white">Blog</h1>
+                    <h1 className="text-3xl font-bold text-white">
+                        {t('blog.heading')}
+                    </h1>
                     <p className="mt-2 max-w-2xl text-sm text-kita-navy-100">
-                        Wawasan seputar keselamatan kerja, regulasi, dan
-                        sertifikasi kompetensi.
+                        {t('blog.lead')}
                     </p>
                 </div>
             </div>
@@ -52,7 +55,9 @@ export default function BlogIndex({ posts, categories, tags, filters }: Props) {
                                     {post.coverPath && (
                                         <MediaImage
                                             path={post.coverPath}
-                                            alt={`Sampul artikel ${post.title}`}
+                                            alt={t('blog.cover_alt', {
+                                                title: post.title,
+                                            })}
                                             width={640}
                                             height={360}
                                             className="mb-4 aspect-video w-full rounded-xl object-cover"
@@ -88,15 +93,15 @@ export default function BlogIndex({ posts, categories, tags, filters }: Props) {
                                     <p className="mt-4 text-xs text-kita-navy-500">
                                         {formatDate(post.publishedAt)}
                                         {post.readingMinutes &&
-                                            ` · ${post.readingMinutes} menit baca`}
+                                            ` · ${t('common.reading_minutes', { count: post.readingMinutes })}`}
                                     </p>
                                 </article>
                             ))}
                         </div>
                     ) : (
                         <EmptyState
-                            title="Belum ada artikel"
-                            description="Artikel akan segera terbit. Coba hapus filter yang aktif."
+                            title={t('blog.empty_title')}
+                            description={t('blog.empty_description')}
                         />
                     )}
 
@@ -120,8 +125,8 @@ export default function BlogIndex({ posts, categories, tags, filters }: Props) {
                                 onChange={(event) =>
                                     setSearch(event.target.value)
                                 }
-                                placeholder="Cari artikel"
-                                aria-label="Cari artikel"
+                                placeholder={t('blog.search_placeholder')}
+                                aria-label={t('blog.search_placeholder')}
                                 className="pl-9"
                             />
                         </div>
@@ -130,7 +135,7 @@ export default function BlogIndex({ posts, categories, tags, filters }: Props) {
                     {categories.length > 0 && (
                         <div>
                             <h2 className="text-sm font-semibold text-kita-navy-900">
-                                Kategori
+                                {t('blog.categories')}
                             </h2>
                             <ul className="mt-3 space-y-2">
                                 {categories.map((category) => (
@@ -159,7 +164,7 @@ export default function BlogIndex({ posts, categories, tags, filters }: Props) {
                     {tags.length > 0 && (
                         <div>
                             <h2 className="text-sm font-semibold text-kita-navy-900">
-                                Tag
+                                {t('blog.tags')}
                             </h2>
                             <div className="mt-3 flex flex-wrap gap-2">
                                 {tags.map((tag) => (

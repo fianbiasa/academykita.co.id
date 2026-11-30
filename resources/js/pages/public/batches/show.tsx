@@ -7,6 +7,7 @@ import {
     formatRupiah,
     seatLabel,
 } from '@/lib/format';
+import { useTranslation } from '@/lib/i18n';
 import { login } from '@/routes';
 import { index as batchIndex, show as batchShow } from '@/routes/batches';
 import { show as schemeShow } from '@/routes/schemes';
@@ -53,6 +54,7 @@ interface Props {
 }
 
 export default function BatchShow({ batch }: Props) {
+    const { t } = useTranslation();
     const hasDiscount = batch.price !== batch.basePrice;
     const { auth, errors } = usePage<{
         auth: Auth;
@@ -65,14 +67,14 @@ export default function BatchShow({ batch }: Props) {
             <div className="bg-kita-navy-950 py-14">
                 <div className="mx-auto max-w-6xl px-4">
                     <nav
-                        aria-label="Breadcrumb"
+                        aria-label={t('post.breadcrumb')}
                         className="text-xs text-kita-navy-300"
                     >
                         <Link
                             href={batchIndex()}
                             className="hover:text-kita-green-500"
                         >
-                            Jadwal
+                            {t('nav.batches')}
                         </Link>
                         <span className="mx-2">/</span>
                         <span>{batch.code}</span>
@@ -97,7 +99,7 @@ export default function BatchShow({ batch }: Props) {
                 <div className="space-y-10 lg:col-span-2">
                     <section>
                         <h2 className="text-xl font-bold text-kita-navy-900">
-                            Informasi Pelaksanaan
+                            {t('batch.info_title')}
                         </h2>
                         <dl className="mt-4 grid gap-5 sm:grid-cols-2">
                             <div className="flex gap-3">
@@ -107,7 +109,7 @@ export default function BatchShow({ batch }: Props) {
                                 />
                                 <div>
                                     <dt className="text-xs text-kita-navy-500">
-                                        Tanggal
+                                        {t('common.date')}
                                     </dt>
                                     <dd className="text-sm font-medium text-kita-navy-900">
                                         {formatDateRange(
@@ -124,10 +126,11 @@ export default function BatchShow({ batch }: Props) {
                                 />
                                 <div>
                                     <dt className="text-xs text-kita-navy-500">
-                                        Lokasi
+                                        {t('common.location')}
                                     </dt>
                                     <dd className="text-sm font-medium text-kita-navy-900">
-                                        {batch.locationName ?? 'Daring'}
+                                        {batch.locationName ??
+                                            t('common.online')}
                                     </dd>
                                     {batch.address && (
                                         <dd className="mt-0.5 text-xs text-kita-navy-500">
@@ -143,7 +146,7 @@ export default function BatchShow({ batch }: Props) {
                                 />
                                 <div>
                                     <dt className="text-xs text-kita-navy-500">
-                                        Kuota
+                                        {t('batch.quota')}
                                     </dt>
                                     <dd className="text-sm font-medium text-kita-navy-900">
                                         {seatLabel(
@@ -161,7 +164,7 @@ export default function BatchShow({ batch }: Props) {
                                     />
                                     <div>
                                         <dt className="text-xs text-kita-navy-500">
-                                            Pendaftaran ditutup
+                                            {t('batch.registration_closes')}
                                         </dt>
                                         <dd className="text-sm font-medium text-kita-navy-900">
                                             {formatDate(
@@ -177,7 +180,7 @@ export default function BatchShow({ batch }: Props) {
                     {batch.sessions.length > 0 && (
                         <section>
                             <h2 className="text-xl font-bold text-kita-navy-900">
-                                Rangkaian Sesi
+                                {t('batch.sessions_title')}
                             </h2>
                             <ol className="mt-4 divide-y divide-kita-navy-100 rounded-xl border border-kita-navy-100">
                                 {batch.sessions.map((session, index) => (
@@ -206,7 +209,7 @@ export default function BatchShow({ batch }: Props) {
                     {batch.mentors.length > 0 && (
                         <section>
                             <h2 className="text-xl font-bold text-kita-navy-900">
-                                Pengajar
+                                {t('batch.mentors_title')}
                             </h2>
                             <ul className="mt-4 grid gap-3 sm:grid-cols-2">
                                 {batch.mentors.map((mentor) => (
@@ -232,7 +235,7 @@ export default function BatchShow({ batch }: Props) {
                 <aside>
                     <div className="sticky top-24 rounded-xl border border-kita-navy-100 bg-white p-6">
                         <p className="text-xs text-kita-navy-500">
-                            Biaya pelatihan
+                            {t('batch.price_label')}
                         </p>
                         <p className="mt-1 text-2xl font-bold text-kita-navy-900">
                             {formatRupiah(batch.price)}
@@ -244,8 +247,9 @@ export default function BatchShow({ batch }: Props) {
                         )}
                         {hasDiscount && batch.earlyBirdUntil && (
                             <p className="mt-2 rounded-md bg-kita-green-100 px-3 py-2 text-xs text-kita-green-700">
-                                Harga early bird berlaku sampai{' '}
-                                {formatDate(batch.earlyBirdUntil)}
+                                {t('batch.early_bird', {
+                                    date: formatDate(batch.earlyBirdUntil),
+                                })}
                             </p>
                         )}
 
@@ -264,7 +268,7 @@ export default function BatchShow({ batch }: Props) {
                                     }
                                     className="mt-5 w-full rounded-full bg-kita-green-500 px-5 py-3 text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-hover"
                                 >
-                                    Daftar Sekarang
+                                    {t('batch.enroll')}
                                 </button>
                             ) : (
                                 <Link
@@ -278,14 +282,14 @@ export default function BatchShow({ batch }: Props) {
                                     }
                                     className="mt-5 block w-full rounded-full bg-kita-green-500 px-5 py-3 text-center text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-hover"
                                 >
-                                    Masuk untuk Mendaftar
+                                    {t('batch.login_to_enroll')}
                                 </Link>
                             )
                         ) : (
                             <p className="mt-5 rounded-md bg-kita-navy-50 px-4 py-3 text-center text-sm text-kita-navy-500">
                                 {batch.seatsLeft === 0
-                                    ? 'Kuota batch ini sudah penuh'
-                                    : 'Pendaftaran batch ini sudah ditutup'}
+                                    ? t('batch.full')
+                                    : t('batch.closed')}
                             </p>
                         )}
 
@@ -293,7 +297,7 @@ export default function BatchShow({ batch }: Props) {
                             href={schemeShow(batch.scheme.slug)}
                             className="mt-3 block text-center text-sm text-kita-navy-700 hover:text-kita-green-700"
                         >
-                            Lihat detail program →
+                            {t('batch.see_scheme')}
                         </Link>
                     </div>
                 </aside>
