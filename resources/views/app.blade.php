@@ -36,6 +36,13 @@
             }
         </style>
 
+        {{--
+            favicon.ico disebut lebih dulu. Peramban dan perayap lama
+            meminta /favicon.ico ke akar situs apa pun yang tertulis di
+            sini, dan tanpa berkasnya setiap kunjungan meninggalkan 404
+            di konsol serta di log server.
+        --}}
+        <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
         <link rel="icon" href="/kita-favicon-192.png" sizes="192x192" type="image/png">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
