@@ -42,6 +42,23 @@ interface Props {
     statuses: Option[];
 }
 
+/** Gaya <select> asli agar tingginya sama persis dengan <Input>. */
+const SELECT =
+    'h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50';
+
+/**
+ * Keterangan yang mengisi separuh baris yang jika tidak akan menganga.
+ *
+ * Bukan tambalan: keduanya menjelaskan tanggal yang perilakunya tidak
+ * terbaca dari namanya — kapan pendaftaran benar-benar tertutup, dan
+ * sampai kapan harga early bird dipakai.
+ */
+function Catatan({ children }: { children: React.ReactNode }) {
+    return (
+        <p className={`self-end pb-2 ${text.muted} sm:pb-2.5`}>{children}</p>
+    );
+}
+
 export default function BatchForm({
     batch,
     schemes,
@@ -54,7 +71,7 @@ export default function BatchForm({
         <>
             <Head title={editing ? `Ubah ${batch.code}` : 'Tambah Batch'} />
 
-            <div className={`${layout.page}`}>
+            <div className={`${layout.page} ${layout.formPage}`}>
                 <Flash />
 
                 <h1 className={`${text.pageTitle}`}>
@@ -63,18 +80,18 @@ export default function BatchForm({
 
                 <Form
                     {...(editing ? update.form(batch.id) : store.form())}
-                    className="max-w-3xl space-y-6"
+                    className="space-y-6"
                 >
                     {({ processing, errors }) => (
                         <>
                             <section
                                 className={`space-y-4 ${surface.card} p-5`}
                             >
-                                <h2 className="text-sm font-semibold">
-                                    Program & Identitas
+                                <h2 className={text.sectionTitle}>
+                                    Program &amp; Identitas
                                 </h2>
 
-                                <div className="grid gap-4 sm:grid-cols-2">
+                                <div className={layout.formGrid}>
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="training_scheme_id">
                                             Skema pelatihan
@@ -86,7 +103,7 @@ export default function BatchForm({
                                                 batch?.training_scheme_id ?? ''
                                             }
                                             required
-                                            className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+                                            className={SELECT}
                                         >
                                             <option value="">
                                                 Pilih skema
@@ -105,6 +122,7 @@ export default function BatchForm({
                                             message={errors.training_scheme_id}
                                         />
                                     </div>
+
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="code">Kode batch</Label>
                                         {/*
@@ -127,9 +145,7 @@ export default function BatchForm({
                                         />
                                         <InputError message={errors.code} />
                                     </div>
-                                </div>
 
-                                <div className="grid gap-4 sm:grid-cols-2">
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="status">Status</Label>
                                         <select
@@ -138,7 +154,7 @@ export default function BatchForm({
                                             defaultValue={
                                                 batch?.status ?? 'draft'
                                             }
-                                            className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+                                            className={SELECT}
                                         >
                                             {statuses.map((status) => (
                                                 <option
@@ -151,6 +167,7 @@ export default function BatchForm({
                                         </select>
                                         <InputError message={errors.status} />
                                     </div>
+
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="delivery_mode">
                                             Metode pelaksanaan
@@ -162,7 +179,7 @@ export default function BatchForm({
                                                 batch?.delivery_mode ??
                                                 'offline'
                                             }
-                                            className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+                                            className={SELECT}
                                         >
                                             {deliveryModes.map((mode) => (
                                                 <option
@@ -183,11 +200,11 @@ export default function BatchForm({
                             <section
                                 className={`space-y-4 ${surface.card} p-5`}
                             >
-                                <h2 className="text-sm font-semibold">
-                                    Waktu & Lokasi
+                                <h2 className={text.sectionTitle}>
+                                    Waktu &amp; Lokasi
                                 </h2>
 
-                                <div className="grid gap-4 sm:grid-cols-3">
+                                <div className={layout.formGrid}>
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="start_date">
                                             Tanggal mulai
@@ -205,6 +222,7 @@ export default function BatchForm({
                                             message={errors.start_date}
                                         />
                                     </div>
+
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="end_date">
                                             Tanggal selesai
@@ -218,6 +236,7 @@ export default function BatchForm({
                                         />
                                         <InputError message={errors.end_date} />
                                     </div>
+
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="registration_closes_at">
                                             Batas pendaftaran
@@ -237,45 +256,51 @@ export default function BatchForm({
                                             }
                                         />
                                     </div>
-                                </div>
 
-                                <div className="grid gap-1.5">
-                                    <Label htmlFor="location_name">
-                                        Nama lokasi
-                                    </Label>
-                                    <Input
-                                        id="location_name"
-                                        name="location_name"
-                                        defaultValue={
-                                            batch?.location_name ?? ''
-                                        }
-                                    />
-                                    <InputError
-                                        message={errors.location_name}
-                                    />
-                                </div>
+                                    <Catatan>
+                                        Pendaftaran tertutup setelah tanggal ini
+                                        berakhir. Kosongkan bila dibiarkan
+                                        terbuka sampai batch dimulai.
+                                    </Catatan>
 
-                                <div className="grid gap-1.5">
-                                    <Label htmlFor="address">Alamat</Label>
-                                    <textarea
-                                        id="address"
-                                        name="address"
-                                        rows={2}
-                                        defaultValue={batch?.address ?? ''}
-                                        className="rounded-md border border-input bg-transparent px-3 py-2 text-sm"
-                                    />
-                                    <InputError message={errors.address} />
+                                    <div className="grid gap-1.5 sm:col-span-2">
+                                        <Label htmlFor="location_name">
+                                            Nama lokasi
+                                        </Label>
+                                        <Input
+                                            id="location_name"
+                                            name="location_name"
+                                            defaultValue={
+                                                batch?.location_name ?? ''
+                                            }
+                                        />
+                                        <InputError
+                                            message={errors.location_name}
+                                        />
+                                    </div>
+
+                                    <div className="grid gap-1.5 sm:col-span-2">
+                                        <Label htmlFor="address">Alamat</Label>
+                                        <textarea
+                                            id="address"
+                                            name="address"
+                                            rows={2}
+                                            defaultValue={batch?.address ?? ''}
+                                            className="min-h-[72px] rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                                        />
+                                        <InputError message={errors.address} />
+                                    </div>
                                 </div>
                             </section>
 
                             <section
                                 className={`space-y-4 ${surface.card} p-5`}
                             >
-                                <h2 className="text-sm font-semibold">
-                                    Kuota & Harga
+                                <h2 className={text.sectionTitle}>
+                                    Kuota &amp; Harga
                                 </h2>
 
-                                <div className="grid gap-4 sm:grid-cols-2">
+                                <div className={layout.formGrid}>
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="quota">
                                             Kuota peserta
@@ -290,6 +315,7 @@ export default function BatchForm({
                                         />
                                         <InputError message={errors.quota} />
                                     </div>
+
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="min_participants">
                                             Peserta minimum
@@ -307,34 +333,25 @@ export default function BatchForm({
                                             message={errors.min_participants}
                                         />
                                     </div>
-                                </div>
 
-                                <div className="grid gap-4 sm:grid-cols-3">
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="price">Harga</Label>
-                                        <Input
+                                        <Rupiah
                                             id="price"
                                             name="price"
-                                            type="number"
-                                            inputMode="numeric"
-                                            min={0}
-                                            step={1000}
                                             defaultValue={batch?.price ?? ''}
                                             required
                                         />
                                         <InputError message={errors.price} />
                                     </div>
+
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="early_bird_price">
                                             Harga early bird
                                         </Label>
-                                        <Input
+                                        <Rupiah
                                             id="early_bird_price"
                                             name="early_bird_price"
-                                            type="number"
-                                            inputMode="numeric"
-                                            min={0}
-                                            step={1000}
                                             defaultValue={
                                                 batch?.early_bird_price ?? ''
                                             }
@@ -343,6 +360,7 @@ export default function BatchForm({
                                             message={errors.early_bird_price}
                                         />
                                     </div>
+
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="early_bird_until">
                                             Berlaku sampai
@@ -359,10 +377,15 @@ export default function BatchForm({
                                             message={errors.early_bird_until}
                                         />
                                     </div>
+
+                                    <Catatan>
+                                        Harga early bird dipakai selama tanggal
+                                        pendaftaran belum melewati tanggal ini.
+                                    </Catatan>
                                 </div>
                             </section>
 
-                            <div className="flex gap-3">
+                            <div className="flex flex-wrap gap-3">
                                 <Button type="submit" disabled={processing}>
                                     {editing
                                         ? 'Simpan Perubahan'
@@ -377,6 +400,45 @@ export default function BatchForm({
                 </Form>
             </div>
         </>
+    );
+}
+
+/**
+ * Kolom nominal rupiah.
+ *
+ * Awalan "Rp" dicetak di dalam kolom, bukan di label. Tanpanya angka
+ * 5899465 terbaca sebagai sesuatu yang tak bersatuan, dan staf yang
+ * terbiasa menyalin harga bertitik dari dokumen lain tidak punya
+ * petunjuk bahwa yang diminta di sini adalah angka polos.
+ */
+function Rupiah({
+    id,
+    name,
+    defaultValue,
+    required,
+}: {
+    id: string;
+    name: string;
+    defaultValue: string | number;
+    required?: boolean;
+}) {
+    return (
+        <div className="relative">
+            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-ds-ink-faint">
+                Rp
+            </span>
+            <Input
+                id={id}
+                name={name}
+                type="number"
+                inputMode="numeric"
+                min={0}
+                step={1000}
+                defaultValue={defaultValue}
+                required={required}
+                className="pl-9"
+            />
+        </div>
     );
 }
 

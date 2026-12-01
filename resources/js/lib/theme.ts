@@ -41,6 +41,15 @@ export const layout = {
     page: 'flex flex-col gap-5 p-4 sm:p-6',
     section: 'space-y-4',
     formGrid: 'grid gap-4 sm:grid-cols-2',
+    /**
+     * Halaman form: dibatasi lebarnya lalu dipusatkan.
+     *
+     * Form yang dibiarkan selebar layar melahirkan kolom sepanjang 1.400
+     * piksel untuk mengetik sebuah kode batch. Dibatasi saja tidak cukup:
+     * tanpa dipusatkan, seluruh sisa ruang menumpuk di satu sisi dan
+     * halamannya tampak berat sebelah.
+     */
+    formPage: 'mx-auto w-full max-w-4xl',
 } as const;
 
 /**

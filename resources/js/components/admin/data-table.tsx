@@ -30,7 +30,39 @@ export function DataTable<T>({
 
     return (
         <div className={`${surface.card} overflow-hidden`}>
-            <div className="overflow-x-auto">
+            {/*
+                Layar sempit tidak mendapat tabel.
+
+                Tabel yang digeser ke samping menyembunyikan kolom paling
+                kanan — dan di seluruh halaman daftar di sini, kolom
+                paling kanan justru berisi tindakan: Ubah, Hapus, Lihat.
+                Yang tampak di ponsel hanyalah data yang tidak dapat
+                diapa-apakan, tanpa petunjuk bahwa ada yang tersembunyi.
+
+                Maka tiap baris dilipat menjadi kartu label-nilai. Isinya
+                sama persis; yang berubah hanya arah bacanya.
+            */}
+            <ul className="divide-y divide-ds-line md:hidden">
+                {rows.map((row) => (
+                    <li key={rowKey(row)} className="grid gap-2.5 px-4 py-4">
+                        {columns.map((column) => (
+                            <div
+                                key={column.header}
+                                className="flex items-start justify-between gap-3 text-[13px]"
+                            >
+                                <span className="shrink-0 pt-0.5 text-[11px] font-semibold tracking-wide text-ds-ink-faint uppercase">
+                                    {column.header}
+                                </span>
+                                <span className="min-w-0 text-right text-ds-ink">
+                                    {column.cell(row)}
+                                </span>
+                            </div>
+                        ))}
+                    </li>
+                ))}
+            </ul>
+
+            <div className="hidden overflow-x-auto md:block">
                 <table className="w-full text-[13px]">
                     <thead className="bg-ds-canvas">
                         <tr>
