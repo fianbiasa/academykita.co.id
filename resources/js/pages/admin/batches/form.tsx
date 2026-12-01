@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { index, store, update } from '@/routes/admin/batches';
+import { index as sessionsIndex } from '@/routes/admin/sessions';
 import { layout, surface, text } from '@/lib/theme';
 import { Input } from '@/components/ui/input';
 
@@ -555,6 +556,13 @@ export default function BatchForm({
                                         ? 'Simpan Perubahan'
                                         : 'Buat Batch'}
                                 </Button>
+                                {editing && (
+                                    <Button variant="outline" asChild>
+                                        <Link href={sessionsIndex(batch.id)}>
+                                            Atur Sesi
+                                        </Link>
+                                    </Button>
+                                )}
                                 <Button variant="outline" asChild>
                                     <Link href={index()}>Batal</Link>
                                 </Button>

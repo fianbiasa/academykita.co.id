@@ -7,6 +7,7 @@
  * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
  */
 
+use App\Http\Controllers\Admin\BatchSessionController;
 use App\Http\Controllers\Admin\EditorImageController;
 use App\Http\Controllers\Admin\KanalDuitkuController;
 use App\Http\Controllers\Admin\KopSertifikatController;
@@ -285,4 +286,24 @@ Route::middleware(['auth', 'verified', 'role:owner'])
     ->group(function (): void {
         Route::post('/', [KopSertifikatController::class, 'store'])->name('store');
         Route::post('hapus', [KopSertifikatController::class, 'destroy'])->name('destroy');
+    });
+
+/*
+ * Sesi (pertemuan) sebuah batch.
+ *
+ * Di composition root, bukan di berkas route modul Scheduling: sesinya
+ * milik Scheduling sedangkan presensinya milik Enrollment, dan
+ * Scheduling hanya boleh bergantung pada Catalog. Penghapusan sesi
+ * harus memeriksa presensi lebih dulu, sehingga controllernya mau tak
+ * mau menyentuh keduanya.
+ */
+Route::middleware(['auth', 'verified', 'role:owner,staff'])
+    ->prefix('admin')
+    ->name('admin.sessions.')
+    ->group(function (): void {
+        Route::get('batch/{batch:id}/sesi', [BatchSessionController::class, 'index'])->name('index');
+        Route::post('batch/{batch:id}/sesi', [BatchSessionController::class, 'store'])->name('store');
+        Route::post('batch/{batch:id}/sesi/buat-otomatis', [BatchSessionController::class, 'generate'])->name('generate');
+        Route::put('sesi/{session:id}', [BatchSessionController::class, 'update'])->name('update');
+        Route::delete('sesi/{session:id}', [BatchSessionController::class, 'destroy'])->name('destroy');
     });

@@ -12,6 +12,7 @@ import {
     edit,
     index,
 } from '@/routes/admin/batches';
+import { index as sessionsIndex } from '@/routes/admin/sessions';
 import type { Paginated } from '@/types/public';
 import { layout, text } from '@/lib/theme';
 import { hapus } from '@/lib/kirim';
@@ -142,6 +143,12 @@ export default function BatchAdminIndex({
                             className: 'text-right',
                             cell: (row) => (
                                 <div className="flex justify-end gap-2">
+                                    <Link
+                                        href={sessionsIndex(row.id)}
+                                        className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-blue-600 transition-colors hover:bg-ds-blue-50"
+                                    >
+                                        Sesi
+                                    </Link>
                                     <Link
                                         href={edit(row.id)}
                                         className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-blue-600 transition-colors hover:bg-ds-blue-50"
