@@ -10,6 +10,7 @@
 namespace App\Modules\Shared\Http\Controllers\Admin;
 
 use App\Modules\Platform\Contracts\ActivityRecorder;
+use App\Modules\Platform\Contracts\MediaStorage;
 use App\Modules\Shared\Enums\UserRole;
 use App\Modules\Shared\Models\MentorProfile;
 use App\Modules\Shared\Models\User;
@@ -30,7 +31,20 @@ use Inertia\Response;
  */
 class MentorProfileController
 {
-    public function __construct(private readonly ActivityRecorder $audit) {}
+    /**
+     * Folder foto pengajar.
+     *
+     * Terpisah dari gambar lain di disk publik supaya pembersih berkas
+     * yatim milik editor — yang menyapu gambar yang tidak dirujuk isi
+     * mana pun — tidak pernah bersinggungan dengannya. Foto pengajar
+     * dirujuk kolom basis data, bukan badan HTML.
+     */
+    private const FOLDER_FOTO = 'pengajar/foto';
+
+    public function __construct(
+        private readonly ActivityRecorder $audit,
+        private readonly MediaStorage $media,
+    ) {}
 
     public function index(Request $request): Response
     {
@@ -48,6 +62,7 @@ class MentorProfileController
                     'id' => $mentor->id,
                     'name' => $mentor->name,
                     'email' => $mentor->email,
+                    'avatarPath' => $mentor->avatar_path,
                     'isActive' => $mentor->is_active,
                     'hasProfile' => $mentor->mentorProfile !== null,
                     'headline' => $mentor->mentorProfile?->headline,
@@ -70,6 +85,7 @@ class MentorProfileController
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'avatarPath' => $user->avatar_path,
             ],
             'profile' => $profile === null ? null : [
                 'academic_title' => $profile->academic_title,
@@ -117,14 +133,34 @@ class MentorProfileController
             'assessor_license_number' => ['nullable', 'string', 'max:80', 'required_if:is_assessor,1'],
             'linkedin_url' => ['nullable', 'url', 'max:255'],
             'is_published' => ['boolean'],
-        ], [], [
+            /*
+             * Foto pengajar. Bukan sekadar hiasan: halaman /pengajar
+             * adalah salah satu bukti kredibilitas yang dibaca calon
+             * peserta korporat sebelum memutuskan, dan deretan inisial
+             * abu-abu membacanya sebagai lembaga yang belum lengkap.
+             */
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'hapus_foto' => ['boolean'],
+        ], [
+            /*
+             * Pesan bawaan Laravel menyusun kalimatnya dari nama kolom:
+             * "Kolom headline wajib diisi bila is published bernilai 1".
+             * Yang dibaca Owner adalah nama kolom basis data dan sebuah
+             * angka, bukan tanda yang baru saja dicentangnya.
+             */
+            'headline.required_if' => 'Headline wajib diisi bila profilnya diterbitkan.',
+            'assessor_license_number.required_if' => 'Nomor lisensi wajib diisi bila ditandai sebagai asesor berlisensi.',
+        ], [
             'academic_title' => 'gelar',
             'headline' => 'headline',
             'bio' => 'biografi',
             'expertise' => 'bidang keahlian',
             'assessor_license_number' => 'nomor lisensi asesor',
             'linkedin_url' => 'tautan LinkedIn',
+            'foto' => 'foto pengajar',
         ]);
+
+        $this->simpanFoto($request, $user);
 
         $sebelumnya = $user->mentorProfile;
         $asesorSebelumnya = (bool) $sebelumnya?->is_assessor;
@@ -167,6 +203,45 @@ class MentorProfileController
         }
 
         return back()->with('success', 'Profil pengajar tersimpan.');
+    }
+
+    /**
+     * Menyimpan, mengganti, atau menghapus foto pengajar.
+     *
+     * Berkas lama dibuang setiap kali yang baru masuk. Tanpa itu, disk
+     * publik menumpuk foto yang tidak dirujuk siapa pun dan tidak ada
+     * yang pernah menghapusnya — pembersih gambar yatim hanya menyisir
+     * gambar yang disisipkan editor, bukan kolom basis data.
+     */
+    private function simpanFoto(Request $request, User $user): void
+    {
+        if ($request->hasFile('foto')) {
+            $user->update([
+                'avatar_path' => $this->media->replace(
+                    $user->avatar_path,
+                    $request->file('foto'),
+                    self::FOLDER_FOTO,
+                ),
+            ]);
+
+            return;
+        }
+
+        /*
+         * `return` di atas yang penting, bukan urutannya.
+         *
+         * Mencentang "hapus" sambil memilih berkas baru adalah maksud
+         * mengganti — unggahannya sudah menangani pembuangan yang lama.
+         * Membiarkan blok ini ikut berjalan setelahnya berarti
+         * `$user->avatar_path` yang dibaca adalah jalur foto yang BARU
+         * saja tersimpan, dan yang terhapus justru berkas itu: pengajar
+         * kehilangan fotonya pada permintaan yang justru dimaksudkan
+         * menggantinya.
+         */
+        if ($request->boolean('hapus_foto') && $user->avatar_path !== null) {
+            $this->media->delete($user->avatar_path);
+            $user->update(['avatar_path' => null]);
+        }
     }
 
     /**

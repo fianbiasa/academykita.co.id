@@ -8,11 +8,13 @@ import AppLayout from '@/layouts/app-layout';
 import { edit, index } from '@/routes/admin/mentors';
 import { index as usersIndex } from '@/routes/admin/users';
 import { layout, text } from '@/lib/theme';
+import { mediaUrl } from '@/lib/media';
 
 interface Mentor {
     id: number;
     name: string;
     email: string;
+    avatarPath: string | null;
     isActive: boolean;
     hasProfile: boolean;
     headline: string | null;
@@ -101,11 +103,28 @@ export default function MentorIndex({
                         {
                             header: 'Nama',
                             cell: (m) => (
-                                <div>
-                                    <p className="font-medium">{m.name}</p>
-                                    <p className="text-xs text-ds-ink-faint">
-                                        {m.email}
-                                    </p>
+                                <div className="flex items-center gap-3">
+                                    {m.avatarPath === null ? (
+                                        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ds-canvas text-[10px] text-ds-ink-faint">
+                                            —
+                                        </span>
+                                    ) : (
+                                        <img
+                                            src={mediaUrl(m.avatarPath) ?? ''}
+                                            alt=""
+                                            aria-hidden
+                                            width={36}
+                                            height={36}
+                                            loading="lazy"
+                                            className="size-9 shrink-0 rounded-full object-cover"
+                                        />
+                                    )}
+                                    <div className="min-w-0">
+                                        <p className="font-medium">{m.name}</p>
+                                        <p className="text-xs text-ds-ink-faint">
+                                            {m.email}
+                                        </p>
+                                    </div>
                                 </div>
                             ),
                         },

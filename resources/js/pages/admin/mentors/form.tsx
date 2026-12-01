@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { Flash } from '@/components/admin/flash';
 import InputError from '@/components/input-error';
 import { CheckboxField } from '@/components/admin/resource-field';
+import { ImageHint } from '@/components/admin/image-hint';
+import { mediaUrl } from '@/lib/media';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -30,7 +32,12 @@ interface Profile {
 }
 
 interface Props {
-    mentor: { id: number; name: string; email: string };
+    mentor: {
+        id: number;
+        name: string;
+        email: string;
+        avatarPath: string | null;
+    };
     profile: Profile | null;
 }
 
@@ -202,87 +209,148 @@ export default function MentorForm({ mentor, profile }: Props) {
                                     Tampil di Halaman Publik
                                 </h2>
 
-                                <div className={layout.formGrid}>
+                                <div className="grid gap-5 sm:grid-cols-[13rem_1fr] sm:items-start">
+                                    {/*
+                                        Foto dipratinjau bulat, sama
+                                        seperti di halaman /pengajar.
+                                        Pratinjau persegi membuat wajah
+                                        yang terpotong di sisi atas baru
+                                        ketahuan setelah terbit.
+                                    */}
                                     <div className="grid gap-1.5">
-                                        <Label htmlFor="academic_title">
-                                            Gelar
+                                        <Label htmlFor="foto">
+                                            Foto pengajar
                                         </Label>
+                                        {mentor.avatarPath === null ? (
+                                            <div className="grid size-28 place-items-center rounded-full bg-ds-canvas text-xs text-ds-ink-faint">
+                                                Belum ada
+                                            </div>
+                                        ) : (
+                                            <img
+                                                src={
+                                                    mediaUrl(
+                                                        mentor.avatarPath,
+                                                    ) ?? ''
+                                                }
+                                                alt={`Foto ${mentor.name}`}
+                                                width={112}
+                                                height={112}
+                                                loading="lazy"
+                                                className="size-28 rounded-full object-cover"
+                                            />
+                                        )}
                                         <Input
-                                            id="academic_title"
-                                            name="academic_title"
-                                            defaultValue={
-                                                profile?.academic_title ?? ''
-                                            }
-                                            placeholder="S.T, M.K3"
+                                            id="foto"
+                                            name="foto"
+                                            type="file"
+                                            accept="image/jpeg,image/png,image/webp"
+                                            className="text-xs"
                                         />
-                                        <InputError
-                                            message={errors.academic_title}
+                                        <ImageHint
+                                            lebar={600}
+                                            tinggi={600}
+                                            maksMb={2}
+                                            catatan="Persegi, wajah di tengah."
                                         />
+                                        <InputError message={errors.foto} />
+                                        {mentor.avatarPath !== null && (
+                                            <CheckboxField
+                                                name="hapus_foto"
+                                                label="Hapus foto"
+                                            />
+                                        )}
                                     </div>
 
-                                    <div className="grid gap-1.5">
-                                        <Label htmlFor="linkedin_url">
-                                            Tautan LinkedIn
-                                        </Label>
-                                        <Input
-                                            id="linkedin_url"
-                                            name="linkedin_url"
-                                            type="url"
-                                            defaultValue={
-                                                profile?.linkedin_url ?? ''
-                                            }
-                                            placeholder="https://linkedin.com/in/…"
-                                        />
-                                        <InputError
-                                            message={errors.linkedin_url}
-                                        />
-                                    </div>
+                                    <div className={layout.formGrid}>
+                                        <div className="grid gap-1.5">
+                                            <Label htmlFor="academic_title">
+                                                Gelar
+                                            </Label>
+                                            <Input
+                                                id="academic_title"
+                                                name="academic_title"
+                                                defaultValue={
+                                                    profile?.academic_title ??
+                                                    ''
+                                                }
+                                                placeholder="S.T, M.K3"
+                                            />
+                                            <InputError
+                                                message={errors.academic_title}
+                                            />
+                                        </div>
 
-                                    <div className="grid gap-1.5 sm:col-span-2">
-                                        <Label htmlFor="headline">
-                                            Headline
-                                        </Label>
-                                        <Input
-                                            id="headline"
-                                            name="headline"
-                                            defaultValue={
-                                                profile?.headline ?? ''
-                                            }
-                                            placeholder="Praktisi K3 Migas 12 tahun"
-                                        />
-                                        <p className="text-xs text-muted-foreground">
-                                            Satu baris yang menjelaskan siapa
-                                            orang ini. Wajib bila profilnya
-                                            diterbitkan.
-                                        </p>
-                                        <InputError message={errors.headline} />
-                                    </div>
+                                        <div className="grid gap-1.5">
+                                            <Label htmlFor="linkedin_url">
+                                                Tautan LinkedIn
+                                            </Label>
+                                            <Input
+                                                id="linkedin_url"
+                                                name="linkedin_url"
+                                                type="url"
+                                                defaultValue={
+                                                    profile?.linkedin_url ?? ''
+                                                }
+                                                placeholder="https://linkedin.com/in/…"
+                                            />
+                                            <InputError
+                                                message={errors.linkedin_url}
+                                            />
+                                        </div>
 
-                                    <div className="grid gap-1.5 sm:col-span-2">
-                                        <Label htmlFor="bio">Biografi</Label>
-                                        <textarea
-                                            id="bio"
-                                            name="bio"
-                                            rows={5}
-                                            defaultValue={profile?.bio ?? ''}
-                                            className="min-h-[120px] rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                                        />
-                                        <InputError message={errors.bio} />
-                                    </div>
+                                        <div className="grid gap-1.5 sm:col-span-2">
+                                            <Label htmlFor="headline">
+                                                Headline
+                                            </Label>
+                                            <Input
+                                                id="headline"
+                                                name="headline"
+                                                defaultValue={
+                                                    profile?.headline ?? ''
+                                                }
+                                                placeholder="Praktisi K3 Migas 12 tahun"
+                                            />
+                                            <p className="text-xs text-muted-foreground">
+                                                Satu baris yang menjelaskan
+                                                siapa orang ini. Wajib bila
+                                                profilnya diterbitkan.
+                                            </p>
+                                            <InputError
+                                                message={errors.headline}
+                                            />
+                                        </div>
 
-                                    <div className="sm:col-span-2">
-                                        <Keahlian
-                                            nilai={profile?.expertise ?? []}
-                                            error={errors.expertise}
-                                        />
-                                    </div>
+                                        <div className="grid gap-1.5 sm:col-span-2">
+                                            <Label htmlFor="bio">
+                                                Biografi
+                                            </Label>
+                                            <textarea
+                                                id="bio"
+                                                name="bio"
+                                                rows={5}
+                                                defaultValue={
+                                                    profile?.bio ?? ''
+                                                }
+                                                className="min-h-[120px] rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                                            />
+                                            <InputError message={errors.bio} />
+                                        </div>
 
-                                    <div className="sm:col-span-2">
-                                        <SertifikasiBaris
-                                            nilai={
-                                                profile?.certifications ?? []
-                                            }
-                                        />
+                                        <div className="sm:col-span-2">
+                                            <Keahlian
+                                                nilai={profile?.expertise ?? []}
+                                                error={errors.expertise}
+                                            />
+                                        </div>
+
+                                        <div className="sm:col-span-2">
+                                            <SertifikasiBaris
+                                                nilai={
+                                                    profile?.certifications ??
+                                                    []
+                                                }
+                                            />
+                                        </div>
                                     </div>
                                 </div>
                             </section>

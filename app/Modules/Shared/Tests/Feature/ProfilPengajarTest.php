@@ -12,6 +12,8 @@ namespace App\Modules\Shared\Tests\Feature;
 use App\Modules\Shared\Models\MentorProfile;
 use App\Modules\Shared\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -184,6 +186,120 @@ class ProfilPengajarTest extends TestCase
             'action' => 'mentor.assessor_granted',
             'user_id' => $owner->id,
         ]);
+    }
+
+    #[Test]
+    public function foto_pengajar_tersimpan_di_disk_publik(): void
+    {
+        Storage::fake('public');
+        $pengajar = $this->pengajar();
+
+        $this->actingAs(User::factory()->owner()->create())
+            ->put(route('admin.mentors.update', $pengajar), $this->isian([
+                'foto' => UploadedFile::fake()->image('wajah.jpg', 600, 600),
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $pengajar->refresh();
+
+        $this->assertNotNull($pengajar->avatar_path);
+        Storage::disk('public')->assertExists($pengajar->avatar_path);
+        $this->assertStringStartsWith('pengajar/foto/', $pengajar->avatar_path);
+    }
+
+    /**
+     * Foto lama dibuang setiap kali yang baru masuk. Tanpa itu, disk
+     * publik menumpuk berkas yang tidak dirujuk siapa pun dan tidak ada
+     * yang pernah menghapusnya.
+     */
+    #[Test]
+    public function mengganti_foto_membuang_berkas_yang_lama(): void
+    {
+        Storage::fake('public');
+        $pengajar = $this->pengajar();
+        $owner = User::factory()->owner()->create();
+
+        $this->actingAs($owner)->put(route('admin.mentors.update', $pengajar), $this->isian([
+            'foto' => UploadedFile::fake()->image('lama.jpg'),
+        ]));
+
+        $lama = $pengajar->refresh()->avatar_path;
+
+        $this->actingAs($owner)->put(route('admin.mentors.update', $pengajar), $this->isian([
+            'foto' => UploadedFile::fake()->image('baru.jpg'),
+        ]));
+
+        $baru = $pengajar->refresh()->avatar_path;
+
+        $this->assertNotSame($lama, $baru);
+        Storage::disk('public')->assertMissing((string) $lama);
+        Storage::disk('public')->assertExists((string) $baru);
+    }
+
+    /**
+     * Mencentang "hapus" sambil memilih berkas baru adalah maksud
+     * mengganti.
+     *
+     * Yang dijaga: penghapusan tidak boleh ikut berjalan setelah
+     * unggahan. Bila ikut, jalur yang dibacanya adalah foto yang baru
+     * saja tersimpan — dan yang terhapus justru berkas itu.
+     */
+    #[Test]
+    public function mengunggah_foto_baru_mengalahkan_centang_hapus(): void
+    {
+        Storage::fake('public');
+        $pengajar = $this->pengajar();
+        $owner = User::factory()->owner()->create();
+
+        $this->actingAs($owner)->put(route('admin.mentors.update', $pengajar), $this->isian([
+            'foto' => UploadedFile::fake()->image('lama.jpg'),
+        ]));
+
+        $this->actingAs($owner)->put(route('admin.mentors.update', $pengajar), $this->isian([
+            'foto' => UploadedFile::fake()->image('baru.jpg'),
+            'hapus_foto' => '1',
+        ]));
+
+        $pengajar->refresh();
+
+        $this->assertNotNull($pengajar->avatar_path);
+        Storage::disk('public')->assertExists($pengajar->avatar_path);
+    }
+
+    #[Test]
+    public function centang_hapus_membuang_foto_beserta_berkasnya(): void
+    {
+        Storage::fake('public');
+        $pengajar = $this->pengajar();
+        $owner = User::factory()->owner()->create();
+
+        $this->actingAs($owner)->put(route('admin.mentors.update', $pengajar), $this->isian([
+            'foto' => UploadedFile::fake()->image('wajah.jpg'),
+        ]));
+
+        $jalur = (string) $pengajar->refresh()->avatar_path;
+
+        $this->actingAs($owner)->put(route('admin.mentors.update', $pengajar), $this->isian([
+            'hapus_foto' => '1',
+        ]));
+
+        $this->assertNull($pengajar->refresh()->avatar_path);
+        Storage::disk('public')->assertMissing($jalur);
+    }
+
+    #[Test]
+    public function berkas_yang_bukan_gambar_ditolak(): void
+    {
+        Storage::fake('public');
+        $pengajar = $this->pengajar();
+
+        $this->actingAs(User::factory()->owner()->create())
+            ->put(route('admin.mentors.update', $pengajar), $this->isian([
+                'foto' => UploadedFile::fake()->create('dokumen.pdf', 100, 'application/pdf'),
+            ]))
+            ->assertSessionHasErrors('foto');
+
+        $this->assertNull($pengajar->refresh()->avatar_path);
     }
 
     #[Test]
