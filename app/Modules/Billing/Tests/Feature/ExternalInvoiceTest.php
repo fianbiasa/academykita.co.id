@@ -308,4 +308,51 @@ class ExternalInvoiceTest extends TestCase
     {
         return (int) (new ReflectionProperty($job, 'paymentId'))->getValue($job);
     }
+
+    /**
+     * Tautan publiknya belum tentu ikut di respons pembuatan.
+     *
+     * `publish` berlangsung sebagai akibat dari permintaan yang sama, dan
+     * jawabannya kerap sudah disusun sebelum tautannya terbit. Dulu null
+     * itu ikut tersimpan apa adanya, dan satu-satunya gejalanya adalah
+     * tautan "Lihat invoice resmi" yang tidak pernah muncul di halaman
+     * tagihan peserta — padahal invoicenya ada di kirim.id, sudah terbit,
+     * dan sudah terkirim ke pelanggannya.
+     */
+    #[Test]
+    public function tautan_invoice_dibaca_ulang_ketika_respons_pembuatan_belum_memuatnya(): void
+    {
+        $this->configureKirim();
+
+        Http::fake([
+            'api.kirim.id/v1/invoice/invoices' => Http::response([
+                'id' => 4321,
+                'number' => 'INV-2026-000001',
+                'status' => 'unpaid',
+                // Persis seperti kirim.id di produksi: tautannya belum ada.
+                'public_url' => null,
+                'pdf_url' => null,
+            ], 201),
+            'api.kirim.id/v1/invoice/invoices/4321' => Http::response([
+                'id' => 4321,
+                'number' => 'INV-2026-000001',
+                'status' => 'unpaid',
+                'public_url' => 'https://kirim.id/invoice/abc/',
+                'pdf_url' => 'https://kirim.id/invoice/abc/pdf',
+            ]),
+            'api.kirim.id/v1/invoice/invoices/*' => Http::response(['ok' => true]),
+        ]);
+
+        $enrollment = Enrollment::factory()->create(['total_amount' => 5_000_000]);
+        $payment = $this->createPaymentFor($enrollment);
+
+        $this->assertSame(
+            'https://kirim.id/invoice/abc/',
+            $payment->refresh()->external_invoice_url,
+        );
+        $this->assertSame(
+            'https://kirim.id/invoice/abc/pdf',
+            $payment->external_invoice_pdf_url,
+        );
+    }
 }

@@ -61,6 +61,24 @@ class KirimInvoiceIssuer implements InvoiceIssuer
             return null;
         }
 
+        /*
+         * Tautan publiknya belum tentu ikut di respons pembuatan.
+         *
+         * `publish` berlangsung sebagai akibat dari permintaan yang sama,
+         * dan jawabannya kerap sudah disusun sebelum tautannya terbit —
+         * sehingga `public_url` dan `pdf_url` pulang sebagai null. Dulu
+         * null itu ikut tersimpan apa adanya, dan satu-satunya gejalanya
+         * adalah tautan "Lihat invoice resmi" yang tidak pernah muncul di
+         * halaman tagihan peserta, walau invoicenya ada dan sudah
+         * terkirim.
+         *
+         * Dibaca ulang sekali saja, hanya ketika memang kosong.
+         */
+        if (($invoice['public_url'] ?? null) === null) {
+            $segar = $this->client->get('/invoice/invoices/'.$invoice['id']);
+            $invoice = is_array($segar['data'] ?? null) ? $segar['data'] : $segar;
+        }
+
         return [
             'id' => (int) $invoice['id'],
             'number' => (string) ($invoice['number'] ?? ''),
