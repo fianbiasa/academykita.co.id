@@ -83,12 +83,20 @@ export function SchemeCard({ scheme }: { scheme: SchemeCardData }) {
                 </dl>
 
                 <div className="mt-auto flex items-end justify-between gap-3 pt-5">
+                    {/*
+                        Label "Mulai dari" hanya dipasang ketika ada
+                        angkanya. Tanpa batch terjadwal yang tercetak
+                        adalah "Mulai dari / Hubungi kami" — dua baris
+                        yang saling bertentangan.
+                    */}
                     <div>
-                        <p className="text-[11px] text-kita-navy-400">
-                            {t('common.from_price')}
-                        </p>
+                        {scheme.startingPrice !== null && (
+                            <p className="text-[11px] text-kita-navy-400">
+                                {t('common.from_price')}
+                            </p>
+                        )}
                         <p className="text-lg font-extrabold text-kita-navy-900">
-                            {formatRupiah(scheme.basePrice)}
+                            {formatRupiah(scheme.startingPrice)}
                         </p>
                     </div>
 

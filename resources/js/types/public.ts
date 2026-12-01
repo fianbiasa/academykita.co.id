@@ -26,7 +26,12 @@ export interface SchemeCard {
     thumbnailPath: string | null;
     durationDays: number | null;
     certificationBody: string | null;
-    basePrice: string | null;
+    /**
+     * Harga terendah di antara batch yang masih terjadwal — bukan
+     * `training_schemes.base_price`. Null berarti tidak ada batch
+     * terjadwal, dan yang ditampilkan adalah ajakan menghubungi KITA.
+     */
+    startingPrice: number | null;
     openBatchesCount?: number;
     field: { name: string; slug: string } | null;
 }

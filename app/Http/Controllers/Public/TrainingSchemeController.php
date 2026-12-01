@@ -18,11 +18,15 @@ use App\Modules\Content\Models\Testimonial;
 use App\Modules\Platform\Support\PageMeta;
 use App\Modules\Scheduling\Enums\BatchStatus;
 use App\Modules\Scheduling\Models\Batch;
+use App\Support\HargaMulaiSkema;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Inertia\Response;
 
 class TrainingSchemeController
 {
+    public function __construct(private readonly HargaMulaiSkema $hargaMulai) {}
+
     use CountsBatchSeats;
 
     public function index(Request $request): Response
@@ -48,6 +52,17 @@ class TrainingSchemeController
             ->pluck('total', 'training_scheme_id');
 
         $schemes = TrainingScheme::published()
+            ->select('training_schemes.*')
+            /*
+             * Harga mulai dihitung di dalam kueri, bukan setelahnya.
+             *
+             * Pengurutan "harga termurah" harus memakai angka yang sama
+             * dengan yang tercetak di kartu. Menghitungnya setelah
+             * paginasi berarti yang diurutkan hanyalah dua belas baris
+             * yang kebetulan ada di halaman itu, dan halaman kedua bisa
+             * memuat harga yang lebih murah daripada halaman pertama.
+             */
+            ->addSelect(['hargaMulai' => $this->subkueriHargaMulai()])
             ->with(['field:id,name,name_en,slug', 'certificationBody:id,name,name_en,slug'])
             ->when($filters['bidang'] ?? null, fn ($q, $slug) => $q->whereHas(
                 'field',
@@ -65,7 +80,13 @@ class TrainingSchemeController
             ))
             ->when(
                 ($filters['urut'] ?? null) === 'harga',
-                fn ($q) => $q->orderBy('base_price'),
+                /*
+                 * Skema tanpa batch terjadwal diletakkan paling akhir.
+                 * Tanpa itu, keduanya — SQLite maupun MariaDB —
+                 * mengurutkan NULL paling depan, sehingga daftar "termurah"
+                 * dibuka oleh skema yang justru tidak punya harga.
+                 */
+                fn ($q) => $q->orderByRaw('hargaMulai is null')->orderBy('hargaMulai'),
                 fn ($q) => match ($filters['urut'] ?? null) {
                     'nama' => $q->orderBy('name'),
                     'terbaru' => $q->latest(),
@@ -83,7 +104,9 @@ class TrainingSchemeController
                 'thumbnailPath' => $scheme->thumbnail_path,
                 'durationDays' => $scheme->duration_days,
                 'certificationBody' => $scheme->certificationBody?->localizedName(),
-                'basePrice' => $scheme->base_price,
+                'startingPrice' => $scheme->getAttribute('hargaMulai') === null
+                    ? null
+                    : (int) round((float) $scheme->getAttribute('hargaMulai')),
                 'openBatchesCount' => $openBatchCounts[$scheme->id] ?? 0,
                 'field' => $this->fieldPayload($scheme->field),
             ]);
@@ -124,6 +147,8 @@ class TrainingSchemeController
 
         $scheme->load(['field:id,name,name_en,slug', 'certificationBody:id,name,name_en,slug', 'units']);
 
+        $hargaMulai = $this->hargaMulai->untuk([(int) $scheme->id])[(int) $scheme->id] ?? null;
+
         return inertia('public/schemes/show', [
             'seo' => PageMeta::make(
                 title: $scheme->meta_title ?? $scheme->localizedName(),
@@ -141,10 +166,18 @@ class TrainingSchemeController
                         'url' => route('home'),
                     ],
                     'educationalCredentialAwarded' => $scheme->certificationBody?->localizedName(),
-                    ...($scheme->base_price === null ? [] : [
+                    /*
+                     * Offer hanya dipasang bila ada batch terjadwal.
+                     * Mengiklankan harga ke Google untuk skema yang
+                     * halamannya sendiri berkata "Hubungi kami" adalah
+                     * janji yang tidak dapat ditepati — dan Google
+                     * memperlakukan selisih harga di hasil pencarian
+                     * sebagai pelanggaran.
+                     */
+                    ...($hargaMulai === null ? [] : [
                         'offers' => [
                             '@type' => 'Offer',
-                            'price' => $scheme->base_price,
+                            'price' => $hargaMulai,
                             'priceCurrency' => 'IDR',
                         ],
                     ]),
@@ -169,7 +202,7 @@ class TrainingSchemeController
                 'durationHours' => $scheme->duration_hours,
                 'certificationBody' => $scheme->certificationBody?->localizedName(),
                 'certificateValidityMonths' => $scheme->certificate_validity_months,
-                'basePrice' => $scheme->base_price,
+                'startingPrice' => $hargaMulai,
                 'thumbnailPath' => $scheme->thumbnail_path,
                 'brochurePath' => $scheme->brochure_path,
                 'metaTitle' => $scheme->meta_title,
@@ -216,6 +249,37 @@ class TrainingSchemeController
                 ->get(['question', 'answer'])
                 ->all(),
         ]);
+    }
+
+    /**
+     * Subkueri harga terendah di antara batch terjadwal sebuah skema.
+     *
+     * Dipakai agar pengurutan dan angka yang tercetak berasal dari satu
+     * perhitungan yang sama. Syaratnya disamakan dengan
+     * App\Support\HargaMulaiSkema; bila salah satunya berubah, yang
+     * lain harus ikut.
+     *
+     * @return Builder
+     */
+    private function subkueriHargaMulai()
+    {
+        $hariIni = today()->toDateString();
+
+        return Batch::query()
+            ->selectRaw(
+                'min(case when early_bird_price is not null '
+                .'and early_bird_until is not null and early_bird_until >= ? '
+                .'then early_bird_price else price end)',
+                [$hariIni],
+            )
+            ->whereColumn('batches.training_scheme_id', 'training_schemes.id')
+            ->whereNull('batches.company_id')
+            ->where('batches.status', BatchStatus::Open->value)
+            ->where('batches.end_date', '>=', $hariIni)
+            ->where(fn ($q) => $q
+                ->whereNull('batches.registration_closes_at')
+                ->orWhere('batches.registration_closes_at', '>=', $hariIni))
+            ->getQuery();
     }
 
     /**

@@ -31,7 +31,7 @@ interface Scheme {
     durationHours: number | null;
     certificationBody: string | null;
     certificateValidityMonths: number | null;
-    basePrice: string | null;
+    startingPrice: number | null;
     brochurePath: string | null;
     metaTitle: string | null;
     metaDescription: string | null;
@@ -160,7 +160,7 @@ export default function SchemeShow({
                                 {t('scheme.price')}
                             </dt>
                             <dd className="mt-1 font-medium text-kita-green-500">
-                                {formatRupiah(scheme.basePrice)}
+                                {formatRupiah(scheme.startingPrice)}
                             </dd>
                         </div>
                     </dl>
@@ -330,10 +330,12 @@ export default function SchemeShow({
                 <aside className="space-y-6">
                     <div className="sticky top-24 rounded-xl border border-kita-navy-100 bg-white p-6">
                         <p className="text-xs text-kita-navy-500">
-                            {t('scheme.price_from')}
+                            {scheme.startingPrice === null
+                                ? t('scheme.price')
+                                : t('scheme.price_from')}
                         </p>
                         <p className="mt-1 text-2xl font-bold text-kita-navy-900">
-                            {formatRupiah(scheme.basePrice)}
+                            {formatRupiah(scheme.startingPrice)}
                         </p>
 
                         <a

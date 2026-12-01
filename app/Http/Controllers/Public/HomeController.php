@@ -17,6 +17,7 @@ use App\Modules\Content\Models\Post;
 use App\Modules\Content\Models\Testimonial;
 use App\Modules\Platform\Support\PageMeta;
 use App\Modules\Scheduling\Models\Batch;
+use App\Support\HargaMulaiSkema;
 use App\Support\TautanVideo;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
@@ -33,6 +34,8 @@ use Inertia\Response;
 class HomeController
 {
     use CountsBatchSeats;
+
+    public function __construct(private readonly HargaMulaiSkema $hargaMulai) {}
 
     public function __invoke(): Response
     {
@@ -73,14 +76,34 @@ class HomeController
                     ])
                     ->all(),
             ),
-            'featuredSchemes' => Inertia::defer(fn () => TrainingScheme::published()
-                ->featured()
-                ->with(['field:id,name,slug', 'certificationBody:id,name,name_en'])
-                ->orderBy('sort_order')
-                ->limit(6)
-                ->get()
-                ->map($this->schemeCard(...))
-                ->all(), 'utama'),
+            'featuredSchemes' => Inertia::defer(function (): array {
+                $skema = TrainingScheme::published()
+                    ->featured()
+                    ->with(['field:id,name,slug', 'certificationBody:id,name,name_en'])
+                    ->orderBy('sort_order')
+                    ->limit(6)
+                    ->get();
+
+                /*
+                 * Harga mulai dibaca sekali untuk seluruh kartu, bukan
+                 * per kartu di dalam perulangan — enam kartu berarti
+                 * enam kueri untuk satu pembukaan beranda.
+                 */
+                $ids = [];
+
+                foreach ($skema as $satu) {
+                    $ids[] = (int) $satu->id;
+                }
+
+                $harga = $this->hargaMulai->untuk($ids);
+
+                return $skema
+                    ->map(fn (TrainingScheme $satu): array => $this->schemeCard(
+                        $satu,
+                        $harga[(int) $satu->id] ?? null,
+                    ))
+                    ->all();
+            }, 'utama'),
             'upcomingBatches' => Inertia::defer(fn () => $this->withSeatsTaken(Batch::publiclyVisible())
                 ->upcoming()
                 ->with('scheme:id,name,slug')
@@ -136,7 +159,7 @@ class HomeController
     /**
      * @return array<string, mixed>
      */
-    private function schemeCard(TrainingScheme $scheme): array
+    private function schemeCard(TrainingScheme $scheme, ?int $hargaMulai): array
     {
         return [
             'code' => $scheme->code,
@@ -147,7 +170,7 @@ class HomeController
             'thumbnailPath' => $scheme->thumbnail_path,
             'durationDays' => $scheme->duration_days,
             'certificationBody' => $scheme->certificationBody?->localizedName(),
-            'basePrice' => $scheme->base_price,
+            'startingPrice' => $hargaMulai,
             'field' => $scheme->field === null ? null : [
                 'name' => $scheme->field->localizedName(),
                 'slug' => $scheme->field->slug,
