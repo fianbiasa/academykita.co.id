@@ -41,23 +41,42 @@ class SettingSeeder extends Seeder
 
             $existing = Setting::where('key', $key)->first();
 
-            // Rahasia yang sudah terisi tidak pernah ditimpa seeder —
-            // menjalankan ulang seeder tidak boleh menghapus kunci API
-            // yang sudah dimasukkan admin.
-            if ($existing !== null && $isSecret && $existing->hasValue()) {
-                continue;
-            }
-
-            Setting::updateOrCreate(
-                ['key' => $key],
-                [
+            /*
+             * Nilai yang SUDAH ADA tidak pernah ditimpa, rahasia maupun
+             * bukan.
+             *
+             * Dulu hanya rahasia yang dilindungi, dan menjalankan ulang
+             * seeder ini di produksi mengembalikan seluruh pengaturan
+             * biasa ke bawaannya: kode merchant Duitku, email pengirim,
+             * nama session WaSend, id webhook — semuanya menjadi kosong
+             * sekaligus, dan pembayaran, email, serta WhatsApp mati
+             * bersamaan tanpa satu pun pesan galat.
+             *
+             * Seeder ini memang dimaksudkan dijalankan ulang setiap
+             * penambahan pengaturan baru. Tugasnya MENGISI yang belum
+             * ada, bukan mengembalikan yang sudah diatur Owner.
+             */
+            if ($existing !== null) {
+                // Keterangan kolomnya milik kode, bukan milik Owner:
+                // label dan tipe boleh disegarkan, nilainya tidak.
+                $existing->update([
                     'group' => $group,
-                    'value' => $isSecret ? null : $value,
                     'type' => $type,
                     'is_secret' => $isSecret,
                     'label' => $label,
-                ],
-            );
+                ]);
+
+                continue;
+            }
+
+            Setting::create([
+                'key' => $key,
+                'group' => $group,
+                'value' => $isSecret ? null : $value,
+                'type' => $type,
+                'is_secret' => $isSecret,
+                'label' => $label,
+            ]);
         }
 
         app(SettingStore::class)->flush();
