@@ -21,6 +21,18 @@ interface SettingStore
     public function set(string $key, mixed $value): void;
 
     /**
+     * Menyimpan nilai yang HARUS terenkripsi.
+     *
+     * Terpisah dari set() karena enkripsinya tidak boleh bergantung pada
+     * keadaan baris yang sudah ada. Baris pengaturan yang baru pertama
+     * kali disimpan belum bertanda rahasia, sehingga set() menuliskan
+     * nilainya apa adanya — dan sebuah kunci API yang tersimpan polos
+     * tidak menunjukkan gejala apa pun sampai seseorang membaca
+     * basis datanya.
+     */
+    public function setSecret(string $key, mixed $value): void;
+
+    /**
      * @return array<string, mixed>
      */
     public function group(string $group): array;

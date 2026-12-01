@@ -22,8 +22,27 @@ class SettingController
 
     public function index(): Response
     {
-        /** @var Collection<int, Setting> $settings */
-        $settings = Setting::orderBy('group')->orderBy('key')->get();
+        /*
+         * Pengaturan rahasia TIDAK ikut ke halaman ini.
+         *
+         * Dulu nilainya dikirim apa adanya — yaitu blob terenkripsinya —
+         * lalu dirender di dalam input. Menyimpan halaman ini membuat
+         * blob itu dikirim balik dan dienkripsi SEKALI LAGI, sehingga
+         * kunci API kirim.id berubah menjadi sampah yang tidak dapat
+         * dipulihkan dengan sekali dekripsi. Gejalanya di produksi:
+         * seluruh email berhenti terkirim dengan "401 Invalid or revoked
+         * API key", seolah kuncinya dicabut penyedianya.
+         *
+         * Kunci rahasia dikelola di halaman Integrasi, yang memperlakukan
+         * kolom kosong sebagai "tidak diubah" dan tidak pernah
+         * menampilkan nilainya kembali.
+         *
+         * @var Collection<int, Setting> $settings
+         */
+        $settings = Setting::where('is_secret', false)
+            ->orderBy('group')
+            ->orderBy('key')
+            ->get();
 
         $groups = $settings
             ->groupBy('group')

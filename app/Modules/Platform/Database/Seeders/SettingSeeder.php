@@ -31,6 +31,7 @@ class SettingSeeder extends Seeder
         'integration.kirim.notif_webhook_secret',
         'integration.kirim.email_webhook_secret',
         'integration.duitku.api_key',
+        'integration.wasend.api_key',
     ];
 
     public function run(): void
@@ -121,6 +122,9 @@ class SettingSeeder extends Seeder
             ['integration', 'integration.kirim.tracking_domain', '', 'string', 'Domain pelacakan konversi'],
             ['integration', 'integration.duitku.merchant_code', '', 'string', 'Kode merchant Duitku'],
             ['integration', 'integration.duitku.api_key', '', 'string', 'Kunci API Duitku'],
+            ['integration', 'integration.wasend.api_key', '', 'string', 'Kunci API WaSend'],
+            ['integration', 'integration.wasend.session', '', 'string', 'Nama session WaSend'],
+            ['integration', 'integration.wasend.enabled', '0', 'string', 'Notifikasi WhatsApp aktif'],
             ['integration', 'integration.duitku.sandbox', '1', 'boolean', 'Duitku mode sandbox'],
 
             // SEO

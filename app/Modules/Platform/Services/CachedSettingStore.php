@@ -74,6 +74,32 @@ class CachedSettingStore implements SettingStore
     }
 
     /**
+     * Menyimpan nilai yang HARUS terenkripsi, apa pun keadaan barisnya.
+     *
+     * Tanpa metode ini, kunci API untuk integrasi BARU tersimpan polos:
+     * `set()` hanya mengenkripsi bila barisnya sudah bertanda rahasia,
+     * dan baris yang baru lahir belum. Kunci kirim.id dan Duitku luput
+     * dari jebakan itu hanya karena penyemai membuat barisnya lebih
+     * dulu — integrasi berikutnya tidak akan seberuntung itu.
+     */
+    public function setSecret(string $key, mixed $value): void
+    {
+        $setting = Setting::firstOrNew(['key' => $key]);
+
+        $setting->group ??= str_contains($key, '.') ? Str::before($key, '.') : 'general';
+        $setting->type ??= 'string';
+        $setting->is_secret = true;
+
+        $setting->value = ($value === null || $value === '')
+            ? null
+            : Crypt::encryptString((string) $value);
+
+        $setting->save();
+
+        $this->flush();
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function group(string $group): array

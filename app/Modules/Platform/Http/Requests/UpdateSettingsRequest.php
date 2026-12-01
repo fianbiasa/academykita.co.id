@@ -36,11 +36,20 @@ class UpdateSettingsRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator): void {
-            $known = Setting::pluck('key')->all();
+            /*
+             * Pengaturan rahasia sengaja TIDAK termasuk yang dikenal di
+             * sini. Halaman ini tidak pernah menampilkannya, sehingga
+             * apa pun yang dikirim untuk kunci rahasia pasti bukan nilai
+             * yang sah — paling mungkin blob terenkripsinya sendiri,
+             * yang bila disimpan akan terenkripsi dua kali dan merusak
+             * integrasinya tanpa satu pun gejala sampai email berhenti
+             * terkirim.
+             */
+            $known = Setting::where('is_secret', false)->pluck('key')->all();
 
             foreach (array_keys((array) $this->input('settings', [])) as $key) {
                 if (! in_array($key, $known, true)) {
-                    $validator->errors()->add("settings.{$key}", "Pengaturan {$key} tidak dikenal.");
+                    $validator->errors()->add("settings.{$key}", "Pengaturan {$key} tidak dapat diubah dari halaman ini.");
                 }
             }
         });

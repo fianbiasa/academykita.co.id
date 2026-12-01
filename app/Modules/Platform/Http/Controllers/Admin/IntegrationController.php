@@ -172,7 +172,13 @@ class IntegrationController
             // Tanpa aturan ini, menyimpan perubahan kecil akan menghapus
             // kunci API yang sudah terpasang.
             if ($value !== null && $value !== '') {
-                $this->settings->set($key, $value);
+                /*
+                 * setSecret, bukan set. set() hanya mengenkripsi bila
+                 * barisnya sudah bertanda rahasia, dan baris yang baru
+                 * pertama kali disimpan belum — sehingga kunci API
+                 * integrasi baru tersimpan polos tanpa satu pun gejala.
+                 */
+                $this->settings->setSecret($key, $value);
             }
         }
 

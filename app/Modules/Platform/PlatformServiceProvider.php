@@ -10,6 +10,7 @@
 namespace App\Modules\Platform;
 
 use App\Modules\Platform\Console\FlushSettings;
+use App\Modules\Platform\Console\RepairSecretSettings;
 use App\Modules\Platform\Contracts\ActivityRecorder;
 use App\Modules\Platform\Contracts\AvatarResolver;
 use App\Modules\Platform\Contracts\ConversionTracker;
@@ -115,7 +116,7 @@ class PlatformServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([FlushSettings::class]);
+            $this->commands([FlushSettings::class, RepairSecretSettings::class]);
         }
 
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
