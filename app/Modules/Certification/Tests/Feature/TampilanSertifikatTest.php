@@ -199,14 +199,23 @@ class TampilanSertifikatTest extends TestCase
      * unduhan sertifikat berakhir 500 dengan pesan "File(.png) is not
      * within the allowed path(s)" yang tidak menyebut tmp sama sekali.
      *
+     * Harus diatur lewat config, BUKAN setOption() pada instansnya:
+     * dompdf membangun kanvasnya — beserta objek yang memegang jalur
+     * ini — di dalam konstruktornya, sehingga opsi yang disetel
+     * sesudahnya tidak pernah sampai. Itulah sebab perbaikan pertama
+     * tidak mengubah apa pun di produksi.
+     *
      * Tidak dapat diuji dengan menirukan open_basedir — pengaturan itu
-     * tidak dapat diubah saat berjalan. Yang dijaga di sini jejaknya:
-     * direktori di dalam storage memang dipakai.
+     * tidak dapat diubah saat berjalan. Yang dijaga di sini dua hal yang
+     * dapat diperiksa: jalurnya berada di dalam storage, dan
+     * direktorinya benar-benar dibuat sebelum dompdf memerlukannya.
      */
     #[Test]
     public function berkas_sementara_dompdf_berada_di_dalam_storage(): void
     {
-        $jalur = storage_path('app/private/dompdf');
+        $jalur = (string) config('dompdf.options.temp_dir');
+
+        $this->assertStringStartsWith(storage_path(), $jalur);
 
         if (is_dir($jalur)) {
             rmdir($jalur);

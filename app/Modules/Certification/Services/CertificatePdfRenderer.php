@@ -80,19 +80,9 @@ class CertificatePdfRenderer
 
     private function renderSheet(Certificate $certificate): string
     {
+        $this->siapkanDirektoriSementara();
+
         return Pdf::loadView('pdf.certificate', $this->viewData($certificate))
-            /*
-             * Direktori sementara dipaksa ke dalam storage, bukan /tmp.
-             *
-             * Dompdf memanggil Imagick untuk PNG bertransparansi —
-             * logo, stempel, dan tanda tangan semuanya begitu — dan
-             * Imagick menulis berkas antara lebih dulu. Hosting ini
-             * mengunci open_basedir sehingga /tmp tidak terjangkau,
-             * tempnam() mengembalikan false, dan dompdf meledak dengan
-             * "File(.png) is not within the allowed path(s)" — pesan
-             * yang tidak menyebut tmp sama sekali.
-             */
-            ->setOption('temp_dir', $this->direktoriSementara())
             ->setPaper('a4', 'portrait')
             ->output();
     }
@@ -256,15 +246,23 @@ class CertificatePdfRenderer
         ];
     }
 
-    private function direktoriSementara(): string
+    /**
+     * Memastikan direktori sementara dompdf benar-benar ada.
+     *
+     * Jalurnya datang dari config/dompdf.php — harus di sana, bukan
+     * lewat setOption(), karena dompdf membangun kanvasnya di dalam
+     * konstruktor dan opsi yang disetel sesudahnya tidak pernah sampai.
+     * Yang tidak dapat dilakukan berkas config adalah membuat
+     * direktorinya; itu tugas baris ini. Tanpanya tempnam() gagal dan
+     * sertifikat berakhir 500.
+     */
+    private function siapkanDirektoriSementara(): void
     {
-        $jalur = storage_path('app/private/dompdf');
+        $jalur = (string) config('dompdf.options.temp_dir');
 
-        if (! is_dir($jalur)) {
+        if ($jalur !== '' && ! is_dir($jalur)) {
             mkdir($jalur, 0775, true);
         }
-
-        return $jalur;
     }
 
     private function berkasTandaTangan(string $nama): ?string
