@@ -1,5 +1,6 @@
 import { Deferred, Form, Head, router, usePage } from '@inertiajs/react';
 import {
+    MessageCircle,
     CheckCircle2,
     Copy,
     ExternalLink,
@@ -19,7 +20,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { layout, surface, text } from '@/lib/theme';
-import { test, update } from '@/routes/admin/integrations';
+import { test, testWhatsapp, update } from '@/routes/admin/integrations';
 import { register, unregister } from '@/routes/admin/integrations/webhook';
 
 const DOMAIN_FIELD = 'integration[kirim][sending_domain_id]';
@@ -129,6 +130,7 @@ export default function Integrations({
     const apiKeySet = secrets['integration.kirim.api_key'];
     const secretSet = secrets['integration.kirim.notif_webhook_secret'];
     const duitkuKeySet = secrets['integration.duitku.api_key'];
+    const wasendKeySet = secrets['integration.wasend.api_key'];
 
     const copyWebhook = async () => {
         try {
@@ -203,7 +205,15 @@ export default function Integrations({
                         disabled={!apiKeySet}
                         onClick={() => router.post(test().url)}
                     >
-                        Uji Koneksi
+                        Uji Koneksi Email
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        disabled={!wasendKeySet}
+                        onClick={() => router.post(testWhatsapp().url)}
+                    >
+                        Uji Koneksi WhatsApp
                     </Button>
                 </div>
 
@@ -750,6 +760,114 @@ export default function Integrations({
                                         Selama kode merchant dan kunci API belum
                                         diisi, peserta hanya melihat pilihan
                                         transfer manual.
+                                    </p>
+                                </div>
+                            </section>
+
+                            <section
+                                className={`${surface.card} space-y-4 p-5`}
+                            >
+                                <div className="flex items-center gap-2">
+                                    <MessageCircle
+                                        className="size-4 text-muted-foreground"
+                                        aria-hidden
+                                    />
+                                    <h2 className={text.sectionTitle}>
+                                        Notifikasi WhatsApp (WaSend)
+                                    </h2>
+                                </div>
+
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                    <div className="grid gap-1.5">
+                                        <Label htmlFor="wasend_api_key">
+                                            Kunci API
+                                            {wasendKeySet && (
+                                                <span className="ml-2 inline-flex items-center gap-1 text-xs text-emerald-700">
+                                                    <CheckCircle2
+                                                        className="size-3"
+                                                        aria-hidden
+                                                    />
+                                                    tersimpan
+                                                </span>
+                                            )}
+                                        </Label>
+                                        <Input
+                                            id="wasend_api_key"
+                                            name="integration[wasend][api_key]"
+                                            type="password"
+                                            autoComplete="off"
+                                            placeholder={
+                                                wasendKeySet
+                                                    ? 'Biarkan kosong untuk mempertahankan'
+                                                    : 'ws_… dari wasend.web.id → API Keys'
+                                            }
+                                        />
+                                        {formErrors[
+                                            'integration.wasend.api_key'
+                                        ] && (
+                                            <p className="text-xs text-rose-600">
+                                                {
+                                                    formErrors[
+                                                        'integration.wasend.api_key'
+                                                    ]
+                                                }
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    <TextField
+                                        name="integration[wasend][session]"
+                                        label="Nama session"
+                                        defaultValue={
+                                            settings[
+                                                'integration.wasend.session'
+                                            ]
+                                        }
+                                        error={
+                                            formErrors[
+                                                'integration.wasend.session'
+                                            ]
+                                        }
+                                    />
+
+                                    <SelectField
+                                        name="integration[wasend][enabled]"
+                                        label="Notifikasi WhatsApp"
+                                        defaultValue={
+                                            settings[
+                                                'integration.wasend.enabled'
+                                            ]
+                                        }
+                                        options={[
+                                            { value: '1', label: 'Aktif' },
+                                            {
+                                                value: '0',
+                                                label: 'Mati (kredensial tetap tersimpan)',
+                                            },
+                                        ]}
+                                        error={
+                                            formErrors[
+                                                'integration.wasend.enabled'
+                                            ]
+                                        }
+                                    />
+                                </div>
+
+                                <div className={`${surface.inset} p-4`}>
+                                    <p className="text-xs text-muted-foreground">
+                                        Nama session diambil dari wasend.web.id
+                                        → Sessions, dan harus berstatus{' '}
+                                        <strong>WORKING</strong> agar pesan
+                                        dapat terkirim. Tombol uji di bawah
+                                        memeriksa statusnya tanpa mengirim pesan
+                                        percobaan — pesan percobaan menghabiskan
+                                        kuota harian dan masuk ke WhatsApp orang
+                                        sungguhan.
+                                    </p>
+                                    <p className="mt-2 text-xs text-muted-foreground">
+                                        Selama saklar di atas mati, seluruh
+                                        notifikasi WhatsApp dilewati dan dicatat
+                                        sebagai "dilewati" — bukan gagal.
                                     </p>
                                 </div>
                             </section>

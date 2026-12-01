@@ -11,10 +11,13 @@ namespace App\Modules\Platform\Http\Controllers\Admin;
 
 use App\Modules\Platform\Contracts\SettingStore;
 use App\Modules\Platform\Exceptions\KirimRequestFailed;
+use App\Modules\Platform\Exceptions\WaSendRequestFailed;
 use App\Modules\Platform\Services\Kirim\EmailWebhookRegistrar;
 use App\Modules\Platform\Services\Kirim\KirimClient;
 use App\Modules\Platform\Services\Kirim\KirimPushNotifier;
 use App\Modules\Platform\Services\Kirim\SendingDomainList;
+use App\Modules\Platform\Services\WaSend\WaSendClient;
+use App\Modules\Platform\Services\WaSend\WaSendWhatsAppSender;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -36,6 +39,7 @@ class IntegrationController
         'integration.kirim.api_key',
         'integration.kirim.notif_webhook_secret',
         'integration.duitku.api_key',
+        'integration.wasend.api_key',
     ];
 
     /*
@@ -56,6 +60,8 @@ class IntegrationController
         'integration.kirim.tracking_domain',
         'integration.duitku.merchant_code',
         'integration.duitku.sandbox',
+        'integration.wasend.session',
+        'integration.wasend.enabled',
     ];
 
     public function __construct(
@@ -126,12 +132,23 @@ class IntegrationController
             'integration.duitku.api_key' => ['nullable', 'string', 'max:100'],
             'integration.duitku.merchant_code' => ['nullable', 'string', 'regex:/^[A-Za-z0-9]{3,20}$/'],
             'integration.duitku.sandbox' => ['nullable', 'in:0,1'],
+            /*
+             * Kunci WaSend berawalan `ws_` menurut dokumentasinya. Polanya
+             * dijaga di sini supaya Owner yang tidak sengaja menempel
+             * seluruh baris contoh — atau kunci layanan lain — tahu
+             * kesalahannya sebelum pesan pertama gagal terkirim.
+             */
+            'integration.wasend.api_key' => ['nullable', 'string', 'regex:/^ws_[A-Za-z0-9]{8,96}$/'],
+            'integration.wasend.session' => ['nullable', 'string', 'regex:/^[A-Za-z0-9_-]{1,40}$/'],
+            'integration.wasend.enabled' => ['nullable', 'in:0,1'],
         ], [
             'integration.kirim.api_key.regex' => 'Kunci API harus berformat api_kirim diikuti 32 huruf atau angka.',
             'integration.kirim.tracking_key.regex' => 'Kode pelacakan harus berformat kt_ diikuti huruf atau angka. Salin dari kirim.id → Pengaturan → Pelacakan Konversi.',
             'integration.kirim.tracking_domain.regex' => 'Domain pelacakan hanya boleh berisi nama domain, misalnya .academykita.co.id.',
             'integration.duitku.merchant_code.regex' => 'Kode merchant Duitku hanya berisi huruf dan angka, 3 sampai 20 karakter.',
             'integration.kirim.notif_site.regex' => 'Isi kode situsnya saja, bukan seluruh tag <script>. Salin dari kirim.id → Notifikasi → Situs.',
+            'integration.wasend.api_key.regex' => 'Kunci API WaSend berformat ws_ diikuti huruf atau angka. Salin dari wasend.web.id → API Keys.',
+            'integration.wasend.session.regex' => 'Nama session hanya boleh huruf, angka, garis bawah, dan tanda hubung. Salin dari wasend.web.id → Sessions.',
         ], [
             'integration.kirim.api_key' => 'kunci API',
             'integration.kirim.sending_domain_id' => 'ID domain pengirim',
@@ -230,5 +247,45 @@ class IntegrationController
             'Koneksi ke kirim.id berhasil.'
                 .($coins === null ? '' : " Sisa koin email: {$coins}."),
         );
+    }
+
+    /**
+     * Uji sambungan WhatsApp.
+     *
+     * Memeriksa keadaan session, bukan mengirim pesan percobaan. Pesan
+     * percobaan menghabiskan kuota harian dan masuk ke WhatsApp orang
+     * sungguhan; keadaan session sudah menjawab pertanyaan yang
+     * sebenarnya — apakah nomornya tersambung dan siap mengirim.
+     */
+    public function testWhatsApp(WaSendClient $wasend): RedirectResponse
+    {
+        if (! $wasend->isConfigured()) {
+            return back()->withErrors([
+                'wasend' => 'Kunci API dan nama session WaSend belum diisi.',
+            ]);
+        }
+
+        /*
+         * Dibuat langsung, bukan diambil dari container. Yang terdaftar
+         * di sana berubah menjadi NullWhatsAppSender ketika saklarnya
+         * masih mati — padahal justru saat itulah Owner menguji
+         * koneksinya, sebelum berani menyalakannya.
+         */
+        try {
+            $keadaan = (new WaSendWhatsAppSender($wasend))->status();
+        } catch (WaSendRequestFailed $exception) {
+            return back()->withErrors([
+                'wasend' => "Koneksi gagal ({$exception->statusCode}): {$exception->getMessage()}",
+            ]);
+        }
+
+        if (! $keadaan['connected']) {
+            return back()->withErrors([
+                'wasend' => "Session berstatus {$keadaan['status']}, belum siap mengirim. "
+                    .'Buka wasend.web.id dan pindai ulang QR-nya sampai berstatus WORKING.',
+            ]);
+        }
+
+        return back()->with('success', 'Session WhatsApp tersambung dan siap mengirim.');
     }
 }

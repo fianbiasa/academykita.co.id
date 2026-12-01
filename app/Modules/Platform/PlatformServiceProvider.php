@@ -21,6 +21,7 @@ use App\Modules\Platform\Contracts\OperationalMail;
 use App\Modules\Platform\Contracts\PrivateFileStorage;
 use App\Modules\Platform\Contracts\PushNotifier;
 use App\Modules\Platform\Contracts\SettingStore;
+use App\Modules\Platform\Contracts\WhatsAppSender;
 use App\Modules\Platform\Services\AllowlistHtmlSanitizer;
 use App\Modules\Platform\Services\CachedSettingStore;
 use App\Modules\Platform\Services\DatabaseActivityRecorder;
@@ -37,6 +38,8 @@ use App\Modules\Platform\Services\Kirim\NullPushNotifier;
 use App\Modules\Platform\Services\LocalPrivateFileStorage;
 use App\Modules\Platform\Services\NullAvatarResolver;
 use App\Modules\Platform\Services\OperationalMailer;
+use App\Modules\Platform\Services\WaSend\NullWhatsAppSender;
+use App\Modules\Platform\Services\WaSend\WaSendWhatsAppSender;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\View as ViewFactory;
 use Illuminate\Support\ServiceProvider;
@@ -82,6 +85,12 @@ class PlatformServiceProvider extends ServiceProvider
             $sender = $app->make(KirimEmailSender::class);
 
             return $sender->isConfigured() ? $sender : new NullEmailSender;
+        });
+
+        $this->app->singleton(WhatsAppSender::class, function ($app): WhatsAppSender {
+            $sender = $app->make(WaSendWhatsAppSender::class);
+
+            return $sender->isConfigured() ? $sender : new NullWhatsAppSender;
         });
 
         $this->app->singleton(PushNotifier::class, function ($app): PushNotifier {
