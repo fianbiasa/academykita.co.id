@@ -17,6 +17,7 @@ use App\Modules\Content\Models\Post;
 use App\Modules\Content\Models\Testimonial;
 use App\Modules\Platform\Support\PageMeta;
 use App\Modules\Scheduling\Models\Batch;
+use App\Support\TautanVideo;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -89,7 +90,21 @@ class HomeController
                 ->all(), 'utama'),
             'testimonials' => Inertia::defer(fn () => Testimonial::published()
                 ->limit(6)
-                ->get(['name', 'job_title', 'company_name', 'content', 'rating', 'photo_path'])
+                ->get(['slug', 'name', 'job_title', 'company_name', 'content', 'video_url', 'rating', 'photo_path'])
+                ->map(fn (Testimonial $t): array => [
+                    'slug' => $t->slug,
+                    'name' => $t->name,
+                    'job_title' => $t->job_title,
+                    'company_name' => $t->company_name,
+                    'content' => $t->content,
+                    'rating' => $t->rating,
+                    'photo_path' => $t->photo_path,
+                    // Hanya penandanya, bukan tautannya: beranda cukup
+                    // menampilkan lencana "ada video", dan alamat
+                    // sematannya dibangun di halaman detailnya sendiri.
+                    'has_video' => TautanVideo::dikenali($t->video_url),
+                ])
+                ->values()
                 ->all(), 'pendukung'),
             'partners' => Inertia::defer(fn () => Partner::published()
                 ->get(['name', 'type', 'logo_path', 'website'])

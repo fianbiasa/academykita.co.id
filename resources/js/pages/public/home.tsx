@@ -1,5 +1,6 @@
 import { Deferred, Link } from '@inertiajs/react';
 import {
+    PlayCircle,
     Award,
     BadgeCheck,
     CalendarDays,
@@ -33,6 +34,7 @@ import { index as blogIndex, show as blogShow } from '@/routes/blog';
 import { index as corporateIndex } from '@/routes/corporate';
 import { index as schemeIndex } from '@/routes/schemes';
 import { register } from '@/routes';
+import { show as testimonialShow } from '@/routes/testimonials';
 import type {
     BatchCard as BatchCardData,
     PostCard,
@@ -48,11 +50,13 @@ interface Field {
 }
 
 interface Testimonial {
+    slug: string;
     name: string;
     job_title: string | null;
     company_name: string | null;
     content: string;
     rating: number | null;
+    has_video: boolean;
 }
 
 interface HomeProps {
@@ -435,15 +439,25 @@ export default function Home({
                             />
 
                             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                                {(testimonials ?? []).map((item, index) => (
-                                    <figure
-                                        key={index}
-                                        className="rounded-2xl border border-kita-navy-100 p-6"
+                                {(testimonials ?? []).map((item) => (
+                                    <Link
+                                        key={item.slug}
+                                        href={testimonialShow(item.slug)}
+                                        className="group flex flex-col rounded-2xl border border-kita-navy-100 p-6 transition-colors hover:border-kita-green-500"
                                     >
-                                        <blockquote className="text-sm leading-relaxed text-kita-navy-700">
+                                        {item.has_video && (
+                                            <span className="mb-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-kita-green-100 px-2.5 py-1 text-xs font-semibold text-kita-green-700">
+                                                <PlayCircle
+                                                    className="size-3.5"
+                                                    aria-hidden
+                                                />
+                                                Ada video
+                                            </span>
+                                        )}
+                                        <blockquote className="line-clamp-5 flex-1 text-sm leading-relaxed text-kita-navy-700">
                                             “{item.content}”
                                         </blockquote>
-                                        <figcaption className="mt-5 flex items-center gap-3 border-t border-kita-navy-100 pt-4">
+                                        <span className="mt-5 flex items-center gap-3 border-t border-kita-navy-100 pt-4">
                                             <span className="flex size-10 items-center justify-center rounded-full bg-kita-green-100 text-sm font-bold text-kita-green-700">
                                                 {item.name.charAt(0)}
                                             </span>
@@ -460,8 +474,12 @@ export default function Home({
                                                         .join(' · ')}
                                                 </span>
                                             </span>
-                                        </figcaption>
-                                    </figure>
+                                        </span>
+
+                                        <span className="mt-3 text-xs font-semibold text-kita-green-700 group-hover:underline">
+                                            Baca selengkapnya →
+                                        </span>
+                                    </Link>
                                 ))}
                             </div>
                         </div>

@@ -32,6 +32,7 @@ use App\Http\Controllers\Public\MentorController;
 use App\Http\Controllers\Public\PartnerController;
 use App\Http\Controllers\Public\SearchController as PublicSearchController;
 use App\Http\Controllers\Public\SitemapController;
+use App\Http\Controllers\Public\TestimonialController;
 use App\Http\Controllers\Public\TrainingSchemeController;
 use App\Modules\Shared\Http\Controllers\DashboardRedirectController;
 use Illuminate\Support\Facades\Route;
@@ -59,6 +60,12 @@ Route::get('kelas/{course}/pratinjau/{lesson}', [CourseController::class, 'previ
 
 Route::get('jadwal', [BatchController::class, 'index'])->name('batches.index');
 Route::get('jadwal/{batch}', [BatchController::class, 'show'])->name('batches.show');
+
+/*
+ * Satu testimoni, dengan alamat yang dapat dibagikan. Di beranda ia
+ * hanya kutipan terpotong; di sini ia utuh beserta videonya.
+ */
+Route::get('testimoni/{testimonial}', TestimonialController::class)->name('testimonials.show');
 
 Route::get('blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('blog/feed', FeedController::class)->name('blog.feed');

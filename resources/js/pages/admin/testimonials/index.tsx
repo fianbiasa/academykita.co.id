@@ -20,6 +20,7 @@ interface Testimonial {
     job_title: string | null;
     company_name: string | null;
     content: string;
+    video_url: string | null;
     rating: number | null;
     training_scheme_id: number | null;
     schemeName: string | null;
@@ -210,6 +211,26 @@ export default function TestimonialIndex({
                                         error={errors.content}
                                         required
                                     />
+
+                                    {/*
+                                        Tautan video, bukan sematan HTML.
+                                        Pemutar dibangun server dari tautan
+                                        ini, sehingga tidak ada iframe yang
+                                        perlu melewati formulir — dan tidak
+                                        ada yang dihadang penyaring hosting.
+                                    */}
+                                    <TextField
+                                        name="video_url"
+                                        label="Tautan video (opsional)"
+                                        defaultValue={editing?.video_url ?? ''}
+                                        error={errors.video_url}
+                                    />
+                                    <p className="-mt-2 text-xs text-ds-ink-faint">
+                                        Tempel tautan dari bilah alamat:
+                                        https://youtu.be/… atau
+                                        https://drive.google.com/file/d/…
+                                    </p>
+
                                     <div className="grid gap-4 sm:grid-cols-3">
                                         <SelectField
                                             name="training_scheme_id"
