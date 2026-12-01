@@ -1,16 +1,11 @@
 import { Form, Head } from '@inertiajs/react';
 import {
-    Building2,
     CheckCircle2,
     Clock,
     Copy,
-    CreditCard,
     ExternalLink,
     FileText,
-    Hash,
     Upload,
-    User,
-    Wallet,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { StatusBadge } from '@/components/admin/data-table';
@@ -20,7 +15,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
-import { InfoPill } from '@/components/public/info-pill';
 import { reportConversion } from '@/lib/conversion';
 import { formatDate, formatRupiah } from '@/lib/format';
 import { PAYMENT_TONE, REVIEW_TONE, layout, surface, text } from '@/lib/theme';
@@ -68,15 +62,6 @@ interface Props {
     kanal: { value: string; label: string }[];
     kanalTerpilih: string | null;
 }
-
-/** Ikon per baris instruksi, dipetakan dari labelnya. */
-const PILL_ICONS: Record<string, typeof Wallet> = {
-    Bank: Building2,
-    'Nomor Rekening': CreditCard,
-    'Atas Nama': User,
-    Nominal: Wallet,
-    'Kode Invoice': Hash,
-};
 
 export default function PaymentShow({
     payment,
@@ -289,42 +274,57 @@ export default function PaymentShow({
                     </section>
                 )}
 
+                {/*
+                    Lebarnya dibatasi. Direntangkan selebar layar, kartu
+                    berisi lima baris pendek berubah menjadi bidang
+                    kosong yang jauh lebih besar daripada isinya — dan
+                    tugas menyalin nomor rekening tampak lebih rumit
+                    daripada nyatanya.
+                */}
                 <div
-                    className={`grid gap-6 ${transferManual ? 'lg:grid-cols-2' : ''}`}
+                    className={`grid max-w-5xl items-start gap-5 ${transferManual ? 'lg:grid-cols-2' : 'max-w-xl'}`}
                 >
                     {!isPaid && (
-                        <section className="rounded-2xl bg-kita-navy-900 p-6">
-                            <h2 className="text-sm font-bold tracking-wide text-white uppercase">
-                                Instruksi Pembayaran
-                            </h2>
+                        <section className={`${surface.card} overflow-hidden`}>
+                            <div className="border-b border-ds-line px-4 py-3">
+                                <h2 className={text.sectionTitle}>
+                                    {transferManual
+                                        ? 'Transfer ke rekening berikut'
+                                        : 'Instruksi pembayaran'}
+                                </h2>
+                            </div>
 
-                            <div className="mt-5 space-y-3">
+                            {/*
+                                Baris ramping berlabel kecil, bukan pil
+                                setinggi dua baris di atas blok navy. Yang
+                                dibutuhkan peserta di sini cuma menyalin
+                                nomor rekening dan nominalnya; memberi
+                                tugas itu seperempat halaman membuatnya
+                                tampak jauh lebih rumit daripada nyatanya.
+                            */}
+                            <dl className="divide-y divide-ds-line">
                                 {Object.entries(instruction.details).map(
                                     ([label, value]) => (
                                         <div
                                             key={label}
-                                            className="flex items-center gap-2"
+                                            className="flex items-center gap-3 px-4 py-2.5"
                                         >
-                                            <div className="min-w-0 flex-1">
-                                                <InfoPill
-                                                    icon={
-                                                        PILL_ICONS[label] ??
-                                                        Wallet
-                                                    }
-                                                    label={label}
-                                                    value={value}
-                                                />
-                                            </div>
+                                            <dt className="w-24 shrink-0 text-[10px] font-semibold tracking-wide text-ds-ink-faint uppercase">
+                                                {label}
+                                            </dt>
+                                            <dd className="min-w-0 flex-1 text-[13px] font-semibold text-ds-ink">
+                                                {value}
+                                            </dd>
                                             <button
                                                 type="button"
                                                 onClick={() =>
                                                     copy(label, value)
                                                 }
                                                 aria-label={`Salin ${label}`}
-                                                className="shrink-0 rounded-full p-2 text-white/70 hover:bg-white/10 hover:text-white"
+                                                className="shrink-0 rounded-lg p-1.5 text-ds-ink-faint transition-colors hover:bg-ds-blue-50 hover:text-ds-blue-600"
                                             >
                                                 {copied === label ? (
-                                                    <CheckCircle2 className="size-4 text-kita-green-500" />
+                                                    <CheckCircle2 className="size-4 text-emerald-600" />
                                                 ) : (
                                                     <Copy className="size-4" />
                                                 )}
@@ -332,7 +332,7 @@ export default function PaymentShow({
                                         </div>
                                     ),
                                 )}
-                            </div>
+                            </dl>
 
                             {/*
                                 Sebelumnya redirectUrl tidak pernah dirender
@@ -340,36 +340,37 @@ export default function PaymentShow({
                                 di halaman tanpa satu pun cara membayarnya.
                             */}
                             {instruction.redirectUrl && (
-                                <Button
-                                    asChild
-                                    className="mt-5 w-full bg-kita-green-500 font-bold text-kita-navy-950 hover:bg-kita-green-hover"
-                                >
-                                    <a
-                                        href={instruction.redirectUrl}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
-                                        Bayar Sekarang
-                                        <ExternalLink
-                                            className="size-4"
-                                            aria-hidden
-                                        />
-                                    </a>
-                                </Button>
+                                <div className="px-4 pt-3">
+                                    <Button asChild className="w-full">
+                                        <a
+                                            href={instruction.redirectUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
+                                            Bayar Sekarang
+                                            <ExternalLink
+                                                className="size-4"
+                                                aria-hidden
+                                            />
+                                        </a>
+                                    </Button>
+                                </div>
                             )}
 
-                            {instruction.note && (
-                                <p className="mt-5 border-t border-white/15 pt-4 text-xs text-kita-navy-100">
-                                    {instruction.note}
-                                </p>
-                            )}
+                            <div className="space-y-1 px-4 py-3">
+                                {instruction.note && (
+                                    <p className={text.muted}>
+                                        {instruction.note}
+                                    </p>
+                                )}
 
-                            {payment.expiresAt && (
-                                <p className="mt-2 text-xs text-kita-green-300">
-                                    Batas pembayaran:{' '}
-                                    {formatDate(payment.expiresAt)}
-                                </p>
-                            )}
+                                {payment.expiresAt && (
+                                    <p className="text-xs font-medium text-amber-700">
+                                        Batas pembayaran:{' '}
+                                        {formatDate(payment.expiresAt)}
+                                    </p>
+                                )}
+                            </div>
                         </section>
                     )}
 
