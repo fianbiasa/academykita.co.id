@@ -107,10 +107,22 @@ export default function BatchForm({
                                     </div>
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="code">Kode batch</Label>
+                                        {/*
+                                            Pengisi otomatis dimatikan.
+                                            Kode batch bukan data pribadi
+                                            yang pantas diingat peramban,
+                                            dan pengelola sandi menempelkan
+                                            ikonnya sendiri di dalam kolom
+                                            — menimpa awal teks yang sedang
+                                            diketik staf.
+                                        */}
                                         <Input
                                             id="code"
                                             name="code"
                                             defaultValue={batch?.code ?? ''}
+                                            autoComplete="off"
+                                            data-1p-ignore
+                                            data-lpignore="true"
                                             required
                                         />
                                         <InputError message={errors.code} />
@@ -304,7 +316,9 @@ export default function BatchForm({
                                             id="price"
                                             name="price"
                                             type="number"
+                                            inputMode="numeric"
                                             min={0}
+                                            step={1000}
                                             defaultValue={batch?.price ?? ''}
                                             required
                                         />
@@ -318,7 +332,9 @@ export default function BatchForm({
                                             id="early_bird_price"
                                             name="early_bird_price"
                                             type="number"
+                                            inputMode="numeric"
                                             min={0}
+                                            step={1000}
                                             defaultValue={
                                                 batch?.early_bird_price ?? ''
                                             }

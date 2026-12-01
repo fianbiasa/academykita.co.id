@@ -80,8 +80,19 @@ class BatchController
                 'registration_closes_at' => $batch->registration_closes_at?->toDateString(),
                 'quota' => $batch->quota,
                 'min_participants' => $batch->min_participants,
-                'price' => $batch->price,
-                'early_bird_price' => $batch->early_bird_price,
+                /*
+                 * Dikirim sebagai bilangan bulat, bukan desimal.
+                 *
+                 * Kolomnya decimal(…,2), sehingga Eloquent memulangkan
+                 * "2789500.00" — dan kolom isian angka menampilkannya
+                 * sebagai "2789500,00" mengikuti pemisah desimal lokal.
+                 * Rupiah tidak pernah bersen; yang terbaca staf hanyalah
+                 * angka yang tampak salah ketik.
+                 */
+                'price' => (int) round((float) $batch->price),
+                'early_bird_price' => $batch->early_bird_price === null
+                    ? null
+                    : (int) round((float) $batch->early_bird_price),
                 'early_bird_until' => $batch->early_bird_until?->toDateString(),
                 'status' => $batch->status->value,
                 'notes' => $batch->notes,
