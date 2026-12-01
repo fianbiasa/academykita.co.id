@@ -176,6 +176,45 @@ class PenugasanPengajarBatchTest extends TestCase
      * Mentor hanya melihat batch yang ditugaskan kepadanya — inilah yang
      * membuat penugasan ini ada gunanya sama sekali.
      */
+    /**
+     * Lima kolom ini sudah lama diterima StoreBatchRequest tetapi tidak
+     * pernah ada di formulirnya. Akibat yang paling terasa: batch
+     * Daring tidak punya tempat untuk tautan meeting-nya.
+     */
+    #[Test]
+    public function judul_tautan_meeting_peta_dan_catatan_ikut_tersimpan(): void
+    {
+        $this->actingAs(User::factory()->owner()->create())
+            ->post(route('admin.batches.store'), $this->isian([
+                'title' => 'Angkatan Khusus Desember',
+                'delivery_mode' => 'online',
+                'maps_url' => 'https://maps.app.goo.gl/contoh',
+                'online_meeting_url' => 'https://meet.google.com/abc-defg-hij',
+                'notes' => 'Permintaan PT Contoh, instruktur tamu.',
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('batches', [
+            'code' => 'UJI-2026-01',
+            'title' => 'Angkatan Khusus Desember',
+            'maps_url' => 'https://maps.app.goo.gl/contoh',
+            'online_meeting_url' => 'https://meet.google.com/abc-defg-hij',
+            'notes' => 'Permintaan PT Contoh, instruktur tamu.',
+        ]);
+    }
+
+    #[Test]
+    public function tautan_yang_bukan_url_ditolak(): void
+    {
+        $this->actingAs(User::factory()->owner()->create())
+            ->post(route('admin.batches.store'), $this->isian([
+                'online_meeting_url' => 'bukan-alamat',
+            ]))
+            ->assertSessionHasErrors('online_meeting_url');
+
+        $this->assertDatabaseCount('batches', 0);
+    }
+
     #[Test]
     public function mentor_hanya_melihat_batch_yang_ditugaskan_kepadanya(): void
     {

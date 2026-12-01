@@ -333,6 +333,22 @@ export default function BatchForm({
                                         <InputError message={errors.code} />
                                     </div>
 
+                                    <div className="grid gap-1.5 sm:col-span-2">
+                                        <Label htmlFor="title">
+                                            Judul batch{' '}
+                                            <span className="font-normal text-muted-foreground">
+                                                (opsional)
+                                            </span>
+                                        </Label>
+                                        <Input
+                                            id="title"
+                                            name="title"
+                                            defaultValue={batch?.title ?? ''}
+                                            placeholder="Kosongkan untuk memakai nama skemanya"
+                                        />
+                                        <InputError message={errors.title} />
+                                    </div>
+
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="status">Status</Label>
                                         <select
@@ -477,6 +493,49 @@ export default function BatchForm({
                                         />
                                         <InputError message={errors.address} />
                                     </div>
+
+                                    <div className="grid gap-1.5">
+                                        <Label htmlFor="maps_url">
+                                            Tautan Google Maps
+                                        </Label>
+                                        <Input
+                                            id="maps_url"
+                                            name="maps_url"
+                                            type="url"
+                                            defaultValue={batch?.maps_url ?? ''}
+                                            placeholder="https://maps.app.goo.gl/…"
+                                        />
+                                        <InputError message={errors.maps_url} />
+                                    </div>
+
+                                    {/*
+                                        Tautan meeting tingkat batch,
+                                        dipakai bila seluruh pertemuan
+                                        memakai tautan yang sama. Tiap
+                                        sesi boleh menimpanya lewat
+                                        halaman Atur Sesi.
+                                    */}
+                                    <div className="grid gap-1.5">
+                                        <Label htmlFor="online_meeting_url">
+                                            Tautan meeting
+                                        </Label>
+                                        <Input
+                                            id="online_meeting_url"
+                                            name="online_meeting_url"
+                                            type="url"
+                                            defaultValue={
+                                                batch?.online_meeting_url ?? ''
+                                            }
+                                            placeholder="https://meet.google.com/…"
+                                        />
+                                        <p className="text-xs text-muted-foreground">
+                                            Untuk metode Daring dan Hibrida.
+                                            Dapat ditimpa per sesi.
+                                        </p>
+                                        <InputError
+                                            message={errors.online_meeting_url}
+                                        />
+                                    </div>
                                 </div>
                             </section>
 
@@ -588,6 +647,27 @@ export default function BatchForm({
                                         pendaftaran belum melewati tanggal ini.
                                     </Catatan>
                                 </div>
+                            </section>
+
+                            <section
+                                className={`space-y-3 ${surface.card} p-5`}
+                            >
+                                <h2 className={text.sectionTitle}>
+                                    Catatan Internal
+                                </h2>
+                                <p className={text.muted}>
+                                    Hanya terlihat Owner dan Staf. Tidak pernah
+                                    tampil di situs publik maupun di halaman
+                                    peserta.
+                                </p>
+                                <textarea
+                                    id="notes"
+                                    name="notes"
+                                    rows={3}
+                                    defaultValue={batch?.notes ?? ''}
+                                    className="min-h-[88px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                                />
+                                <InputError message={errors.notes} />
                             </section>
 
                             <div className="flex flex-wrap gap-3">
