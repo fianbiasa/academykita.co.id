@@ -2,8 +2,8 @@
 
 |              |                                                                                                                                                                                                       |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Versi**    | 1.0                                                                                                                                                                                                   |
-| **Tanggal**  | 29 November 2026                                                                                                                                                                                      |
+| **Versi**    | 1.1                                                                                                                                                                                                   |
+| **Tanggal**  | 1 Desember 2026                                                                                                                                                                                       |
 | **DBMS**     | SQLite (pengembangan lokal) → MySQL 8 (produksi)                                                                                                                                                      |
 | **Konvensi** | Nama tabel jamak snake_case · PK `id` (bigint unsigned auto-increment) · FK `{tabel_tunggal}_id` · `created_at`/`updated_at` di semua tabel · `deleted_at` hanya di tabel yang ditandai _soft delete_ |
 
@@ -22,9 +22,10 @@
 9. [Kehadiran & Asesmen](#9-kehadiran--asesmen)
 10. [Sertifikat](#10-sertifikat)
 11. [Konten & Pemasaran](#11-konten--pemasaran)
-12. [Sistem](#12-sistem)
-13. [Daftar Enum](#13-daftar-enum)
-14. [Catatan Desain](#14-catatan-desain)
+12. [Program Afiliasi](#12-program-afiliasi)
+13. [Sistem](#13-sistem)
+14. [Daftar Enum](#14-daftar-enum)
+15. [Catatan Desain](#15-catatan-desain)
 
 ---
 
@@ -62,7 +63,17 @@
   posts ──N:1── post_categories      events ──1:N──► event_registrations
     │ N:M
    tags
+
+  affiliates ──1:N──► affiliate_referrals ──1:1──► affiliate_commissions
+       │ 1:N                                              │ N:1
+  affiliate_clicks                                 affiliate_payouts
+       │ 1:N
+  affiliate_commission_rates
+
+  training_schemes ──N:1──► certification_bodies
 ```
+
+**Catatan peta.** `affiliate_referrals.referrable` dan `affiliate_commissions.commissionable` bersifat polimorfik: yang direferensikan dapat berupa `Enrollment` maupun `EventRegistration`, sebagaimana `payments.payable`.
 
 ---
 
@@ -78,7 +89,8 @@ Satu tabel untuk keempat peran. Tabel bawaan starter kit, diperluas.
 | name                      | string(150)          | Nama lengkap                                                         |
 | email                     | string(180) unique   |                                                                      |
 | phone                     | string(25) nullable  | Format E.164, mis. `+628139449099`                                   |
-| password                  | string               | Hashed                                                               |
+| phone_verified_at         | timestamp nullable   | Diisi setelah kode WhatsApp pertama diverifikasi                     |
+| password                  | string **nullable**  | Hashed. Kosong untuk peserta — lihat catatan di bawah                |
 | role                      | enum                 | `owner` · `staff` · `mentor` · `participant` — default `participant` |
 | job_title                 | string(120) nullable | Jabatan, untuk staff/mentor (mis. "Kepala Bidang Teknis Pelatihan")  |
 | avatar_path               | string nullable      |                                                                      |
@@ -94,6 +106,10 @@ Satu tabel untuk keempat peran. Tabel bawaan starter kit, diperluas.
 
 **Indeks:** `role`, `is_active`, `email` (unique)
 
+**Mengapa `password` boleh kosong.** Peserta tidak punya kata sandi sama sekali: mereka masuk dengan kode sekali pakai yang dikirim ke WhatsApp. Kolomnya tetap ada karena Owner, Staf, dan Mentor masih memakainya. Akun tanpa kata sandi tidak dapat melewati jalur masuk biasa — `password` yang `null` membuat `Hash::check` selalu gagal — sehingga satu-satunya pintu bagi peserta adalah kode WhatsApp. Lihat ARSITEKTUR.md §4b.
+
+**`phone_verified_at` menggantikan `email_verified_at` bagi peserta.** Yang dibuktikan saat mendaftar adalah penguasaan atas nomor WhatsApp, bukan atas kotak surat; nomor itulah yang dipakai tim KITA menghubungi peserta pada hari pelatihan.
+
 ### `participant_profiles`
 
 Data tambahan peserta. Dipisah dari `users` karena hanya relevan untuk satu peran, dan berisi **data pribadi sensitif** yang perlu kontrol akses lebih ketat.
@@ -102,7 +118,7 @@ Data tambahan peserta. Dipisah dari `users` karena hanya relevan untuk satu pera
 | ----------------------- | -------------------- | --------------------------------------------------------------------- |
 | id                      | bigint PK            |                                                                       |
 | user_id                 | FK users unique      | 1:1, cascade delete                                                   |
-| nik                     | string(16) nullable  | **Sensitif.** Pertimbangkan enkripsi at-rest                          |
+| nik                     | string(16) nullable  | **Sensitif**, cast `encrypted` — tersimpan terenkripsi                |
 | birth_place             | string(100) nullable |                                                                       |
 | birth_date              | date nullable        |                                                                       |
 | gender                  | enum nullable        | `male` · `female`                                                     |
@@ -135,9 +151,9 @@ Data tambahan peserta. Dipisah dari `users` karena hanya relevan untuk satu pera
 | is_published            | boolean              | Tampil di halaman publik "Mentor Kami"             |
 | created_at / updated_at | timestamp            |                                                    |
 
-### `permissions` + `role_permissions` _(disiapkan, belum dipakai Fase 1)_
+### `permissions` + `role_permissions` _(dirancang, tidak dibuat)_
 
-Jika kelak Staff perlu dipisah per bidang. Fase 1 memakai `users.role` saja.
+> **Belum ada di basis data.** Dua tabel ini direncanakan untuk saat Staf perlu dipisah per bidang, tetapi migrasinya tidak pernah ditulis dan seluruh aplikasi sampai hari ini memakai `users.role` saja. Rancangannya disimpan di sini sebagai titik tolak, bukan sebagai keterangan tentang basis data yang berjalan.
 
 | `permissions` | Tipe                                      |
 | ------------- | ----------------------------------------- |
@@ -177,38 +193,57 @@ Bidang unggulan — 3 baris sesuai company profile.
 
 Skema pelatihan & sertifikasi — 17 baris awal. **Inti katalog.**
 
-| Kolom                       | Tipe                   | Keterangan                                                                                   |
-| --------------------------- | ---------------------- | -------------------------------------------------------------------------------------------- |
-| id                          | bigint PK              |                                                                                              |
-| training_field_id           | FK training_fields     | restrict on delete                                                                           |
-| code                        | string(30) unique      | Kode internal, mis. `AK3U`, `TKBT`, `AGT`                                                    |
-| name                        | string(180)            | Mis. "Ahli K3 Umum"                                                                          |
-| name_en                     | string(180) nullable   | Mis. "General OHS Expert"                                                                    |
-| slug                        | string(200) unique     | Dipakai di URL `/pelatihan/{slug}`                                                           |
-| summary                     | string(300) nullable   | Satu kalimat untuk kartu katalog                                                             |
-| summary_en                  | string(300) nullable   |                                                                                              |
-| description                 | longtext nullable      | HTML dari editor                                                                             |
-| target_audience             | text nullable          | Siapa yang cocok ikut                                                                        |
-| requirements                | json nullable          | Array string prasyarat — mis. `["Pendidikan min. SMA/SMK", "Pengalaman kerja min. 2 tahun"]` |
-| learning_outcomes           | json nullable          | Array string capaian pembelajaran                                                            |
-| facilities                  | json nullable          | Array string — modul, konsumsi, APD, sertifikat                                              |
-| duration_days               | tinyint nullable       |                                                                                              |
-| duration_hours              | smallint nullable      | Total jam pelajaran                                                                          |
-| delivery_modes              | json                   | Array dari `offline` · `online` · `hybrid`                                                   |
-| certification_body          | enum                   | `bnsp` · `kemnaker` · `migas` · `internal`                                                   |
-| certificate_validity_months | smallint nullable      | `null` = berlaku selamanya                                                                   |
-| base_price                  | decimal(12,2) nullable | Harga acuan; batch boleh menimpa                                                             |
-| thumbnail_path              | string nullable        |                                                                                              |
-| brochure_path               | string nullable        | PDF brosur yang bisa diunduh                                                                 |
-| is_featured                 | boolean                | Tampil di landing page                                                                       |
-| is_published                | boolean                |                                                                                              |
-| sort_order                  | smallint               |                                                                                              |
-| meta_title                  | string(180) nullable   | SEO                                                                                          |
-| meta_description            | string(300) nullable   | SEO                                                                                          |
-| created_at / updated_at     | timestamp              |                                                                                              |
-| deleted_at                  | timestamp nullable     | _soft delete_                                                                                |
+| Kolom                       | Tipe                             | Keterangan                                                                                   |
+| --------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------- |
+| id                          | bigint PK                        |                                                                                              |
+| training_field_id           | FK training_fields               | restrict on delete                                                                           |
+| code                        | string(30) unique                | Kode internal, mis. `AK3U`, `TKBT`, `AGT`                                                    |
+| name                        | string(180)                      | Mis. "Ahli K3 Umum"                                                                          |
+| name_en                     | string(180) nullable             | Mis. "General OHS Expert"                                                                    |
+| slug                        | string(200) unique               | Dipakai di URL `/pelatihan/{slug}`                                                           |
+| summary                     | string(300) nullable             | Satu kalimat untuk kartu katalog                                                             |
+| summary_en                  | string(300) nullable             |                                                                                              |
+| description                 | longtext nullable                | HTML dari editor                                                                             |
+| target_audience             | text nullable                    | Siapa yang cocok ikut                                                                        |
+| requirements                | json nullable                    | Array string prasyarat — mis. `["Pendidikan min. SMA/SMK", "Pengalaman kerja min. 2 tahun"]` |
+| learning_outcomes           | json nullable                    | Array string capaian pembelajaran — menjadi lampiran kurikulum di sertifikat                 |
+| learning_outcomes_en        | json nullable                    | Terjemahan `learning_outcomes`, dipasangkan **menurut urutan**                               |
+| facilities                  | json nullable                    | Array string — modul, konsumsi, APD, sertifikat                                              |
+| duration_days               | tinyint nullable                 |                                                                                              |
+| duration_hours              | smallint nullable                | Total jam pelajaran                                                                          |
+| delivery_modes              | json                             | Array dari `offline` · `online` · `hybrid`                                                   |
+| certification_body_id       | FK certification_bodies nullable | Menggantikan enum `certification_body` yang lama                                             |
+| certificate_validity_months | smallint nullable                | `null` = berlaku selamanya                                                                   |
+| base_price                  | decimal(12,2) nullable           | Harga acuan; batch boleh menimpa                                                             |
+| thumbnail_path              | string nullable                  |                                                                                              |
+| brochure_path               | string nullable                  | PDF brosur yang bisa diunduh                                                                 |
+| is_featured                 | boolean                          | Tampil di landing page                                                                       |
+| is_published                | boolean                          |                                                                                              |
+| sort_order                  | smallint                         |                                                                                              |
+| meta_title                  | string(180) nullable             | SEO                                                                                          |
+| meta_description            | string(300) nullable             | SEO                                                                                          |
+| created_at / updated_at     | timestamp                        |                                                                                              |
+| deleted_at                  | timestamp nullable               | _soft delete_                                                                                |
 
 **Indeks:** `training_field_id`, `is_published`, `is_featured`, `slug` (unique), `code` (unique)
+
+**`requirements` dan `learning_outcomes` diisi dari halaman admin,** bukan hanya dari penyemai. Keduanya adalah baris yang dapat ditambah dan dihapus di formulir skema; baris kosong dibuang sebelum validasi. Pasangan Inggrisnya dicocokkan **menurut indeks**, bukan menurut isi, sehingga menghapus satu baris Indonesia tidak menggeser terjemahan baris-baris di bawahnya.
+
+### `certification_bodies`
+
+Lembaga penerbit sertifikat — BNSP, Kemnaker, Migas, atau KITA sendiri.
+
+| Kolom                   | Tipe            | Keterangan                                |
+| ----------------------- | --------------- | ----------------------------------------- |
+| id                      | bigint PK       |                                           |
+| name                    | string          | Mis. "Badan Nasional Sertifikasi Profesi" |
+| name_en                 | string nullable |                                           |
+| slug                    | string          | Mis. `bnsp`                               |
+| description             | string nullable |                                           |
+| sort_order              | integer         | Default 0                                 |
+| created_at / updated_at | timestamp       |                                           |
+
+**Dahulu sebuah enum PHP.** Empat nilai yang ditulis di kode berarti menambah lembaga kelima — yang terjadi setiap kali KITA bermitra dengan LSP baru — menuntut deploy. Kini sebuah tabel yang dikelola dari `/admin/lembaga-sertifikasi`.
 
 ### `scheme_units`
 
@@ -306,26 +341,30 @@ _Unique gabungan `(batch_id, user_id, role)`_
 
 Pendaftaran seorang peserta ke sebuah batch. **Tabel transaksional paling penting.**
 
-| Kolom                   | Tipe                  | Keterangan                                                                                                                  |
-| ----------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| id                      | bigint PK             |                                                                                                                             |
-| registration_number     | string(40) unique     | Mis. `REG-2026-000123`                                                                                                      |
-| batch_id                | FK batches            | restrict on delete                                                                                                          |
-| user_id                 | FK users              | Peserta                                                                                                                     |
-| company_id              | FK companies nullable | Terisi bila didaftarkan perusahaan                                                                                          |
-| source                  | enum                  | `public` · `corporate` · `manual` (dibuat staff)                                                                            |
-| status                  | enum                  | `draft` · `pending_documents` · `pending_payment` · `paid` · `verified` · `active` · `completed` · `cancelled` · `refunded` |
-| price                   | decimal(12,2)         | Harga saat mendaftar (disalin dari batch — **jangan** ikut berubah bila harga batch diubah)                                 |
-| discount_amount         | decimal(12,2)         | Default 0                                                                                                                   |
-| total_amount            | decimal(12,2)         | `price - discount_amount`                                                                                                   |
-| discount_note           | string(180) nullable  | Mis. "Early bird", "Grup 5 orang"                                                                                           |
-| notes                   | text nullable         | Catatan internal staff                                                                                                      |
-| verified_by             | FK users nullable     | Staff yang memverifikasi                                                                                                    |
-| verified_at             | timestamp nullable    |                                                                                                                             |
-| cancelled_at            | timestamp nullable    |                                                                                                                             |
-| cancellation_reason     | string(250) nullable  |                                                                                                                             |
-| completed_at            | timestamp nullable    |                                                                                                                             |
-| created_at / updated_at | timestamp             |                                                                                                                             |
+| Kolom                   | Tipe                  | Keterangan                                                                                                                                  |
+| ----------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| id                      | bigint PK             |                                                                                                                                             |
+| registration_number     | string(40) unique     | Mis. `REG-2026-000123`                                                                                                                      |
+| batch_id                | FK batches            | restrict on delete                                                                                                                          |
+| user_id                 | FK users              | Peserta                                                                                                                                     |
+| company_id              | FK companies nullable | Terisi bila didaftarkan perusahaan                                                                                                          |
+| source                  | enum                  | `public` · `corporate` · `manual` (dibuat staff)                                                                                            |
+| status                  | enum                  | `draft` · `pending_documents` · `pending_payment` · `paid` · `verified` · `active` · `completed` · `cancelled` · `refunded`                 |
+| price                   | decimal(12,2)         | Harga saat mendaftar (disalin dari batch — **jangan** ikut berubah bila harga batch diubah)                                                 |
+| discount_amount         | decimal(12,2)         | Default 0                                                                                                                                   |
+| total_amount            | decimal(12,2)         | `price - discount_amount`                                                                                                                   |
+| discount_note           | string(180) nullable  | Mis. "Early bird", "Grup 5 orang"                                                                                                           |
+| notes                   | text nullable         | Catatan internal staff                                                                                                                      |
+| verified_by             | FK users nullable     | Staff yang memverifikasi                                                                                                                    |
+| verified_at             | timestamp nullable    |                                                                                                                                             |
+| cancelled_at            | timestamp nullable    |                                                                                                                                             |
+| cancellation_reason     | string(250) nullable  |                                                                                                                                             |
+| completed_at            | timestamp nullable    |                                                                                                                                             |
+| doc_reminder_count      | tinyint               | Berapa kali pengingat berkas sudah dikirim                                                                                                  |
+| doc_reminder_at         | datetime nullable     | Pengingat berkas terakhir                                                                                                                   |
+| batch_reminder_sent_at  | datetime nullable     | Pengingat H-3 lewat email — memberi waktu mengurus izin kerja dan perjalanan                                                                |
+| wa_reminder_sent_at     | datetime nullable     | Pengingat H-1 lewat WhatsApp. Maksudnya berbeda dari yang H-3, dan kolomnya terpisah agar satu kanal yang gagal tidak membungkam kanal lain |
+| created_at / updated_at | timestamp             |                                                                                                                                             |
 
 _Unique gabungan `(batch_id, user_id)`_ — satu peserta tidak bisa mendaftar dua kali di batch yang sama.
 
@@ -425,33 +464,42 @@ Dirancang **agnostik terhadap penyedia** sejak awal: Duitku adalah salah satu dr
 
 ### `payments`
 
-| Kolom                   | Tipe                       | Keterangan                                                           |
-| ----------------------- | -------------------------- | -------------------------------------------------------------------- |
-| id                      | bigint PK                  |                                                                      |
-| invoice_number          | string(40) unique          | Mis. `INV-2026-000123`                                               |
-| payable_type            | string                     | Morf: `Enrollment` atau `EventRegistration`                          |
-| payable_id              | bigint                     |                                                                      |
-| user_id                 | FK users nullable          | Pembayar                                                             |
-| provider                | enum                       | `manual` · `duitku`                                                  |
-| method                  | string(40) nullable        | Mis. `qris`, `va_bri`, `va_bca`, `bank_transfer`                     |
-| method_label            | string(80) nullable        | Label tampilan dari gateway                                          |
-| amount                  | decimal(12,2)              |                                                                      |
-| fee_amount              | decimal(12,2)              | Biaya gateway, default 0                                             |
-| total_amount            | decimal(12,2)              | `amount + fee_amount`                                                |
-| status                  | enum                       | `pending` · `paid` · `expired` · `failed` · `refunded` · `cancelled` |
-| merchant_order_id       | string(60) unique nullable | Referensi kita yang dikirim ke Duitku                                |
-| gateway_reference       | string(80) nullable        | `reference` dari Duitku                                              |
-| payment_url             | string nullable            | URL/`paymentUrl` dari Duitku POP                                     |
-| va_number               | string(40) nullable        |                                                                      |
-| qris_payload            | text nullable              | String QRIS untuk dirender jadi QR                                   |
-| expires_at              | datetime nullable          |                                                                      |
-| paid_at                 | datetime nullable          |                                                                      |
-| refunded_at             | datetime nullable          |                                                                      |
-| verified_by             | FK users nullable          | Terisi untuk pembayaran manual                                       |
-| raw_response            | json nullable              | Respons gateway apa adanya, untuk debugging                          |
-| created_at / updated_at | timestamp                  |                                                                      |
+| Kolom                    | Tipe                       | Keterangan                                                           |
+| ------------------------ | -------------------------- | -------------------------------------------------------------------- |
+| id                       | bigint PK                  |                                                                      |
+| invoice_number           | string(40) unique          | Mis. `INV-2026-000123`                                               |
+| payable_type             | string                     | Morf: `Enrollment` atau `EventRegistration`                          |
+| payable_id               | bigint                     |                                                                      |
+| user_id                  | FK users nullable          | Pembayar                                                             |
+| provider                 | enum                       | `manual` · `duitku`                                                  |
+| method                   | string(40) nullable        | Mis. `qris`, `va_bri`, `va_bca`, `bank_transfer`                     |
+| method_label             | string(80) nullable        | Label tampilan dari gateway                                          |
+| amount                   | decimal(12,2)              |                                                                      |
+| fee_amount               | decimal(12,2)              | Biaya gateway, default 0                                             |
+| total_amount             | decimal(12,2)              | `amount + fee_amount`                                                |
+| status                   | enum                       | `pending` · `paid` · `expired` · `failed` · `refunded` · `cancelled` |
+| merchant_order_id        | string(60) unique nullable | Referensi kita yang dikirim ke Duitku                                |
+| gateway_reference        | string(80) nullable        | `reference` dari Duitku                                              |
+| payment_url              | string nullable            | URL/`paymentUrl` dari Duitku POP                                     |
+| va_number                | string(40) nullable        |                                                                      |
+| qris_payload             | text nullable              | String QRIS untuk dirender jadi QR                                   |
+| expires_at               | datetime nullable          |                                                                      |
+| paid_at                  | datetime nullable          |                                                                      |
+| refunded_at              | datetime nullable          |                                                                      |
+| verified_by              | FK users nullable          | Terisi untuk pembayaran manual                                       |
+| unique_code              | smallint nullable          | 101–999, ditambahkan sekali ke nominal transfer manual               |
+| external_invoice_id      | string nullable            | ID invoice di kirim.id                                               |
+| external_invoice_url     | string nullable            | Halaman invoice yang dapat dibuka peserta                            |
+| external_invoice_pdf_url | string nullable            | Unduhan PDF invoice                                                  |
+| reminder_sent_at         | datetime nullable          | Pengingat tagihan yang belum lunas                                   |
+| raw_response             | json nullable              | Respons gateway apa adanya, untuk debugging                          |
+| created_at / updated_at  | timestamp                  |                                                                      |
 
 **Indeks:** `payable_type + payable_id`, `status`, `merchant_order_id` (unique), `invoice_number` (unique)
+
+**`unique_code` dihitung sekali, lalu disimpan.** Kode unik transfer manual — tiga digit yang ditambahkan ke nominal supaya dua peserta berharga sama tidak mengirim jumlah yang identik — tidak boleh lahir ulang setiap halaman dibuka. Bila dihitung saat dibaca, nominal yang tercetak di layar berubah tiap kali peserta menyegarkan halaman, dan yang ditransfer tidak akan cocok dengan yang dicari staf.
+
+**`method` diisi sebelum peserta meninggalkan situs.** Untuk `provider = duitku`, kanal pilihan peserta (`BC`, `I1`, `NQ`, …) disimpan di sini beserta namanya di `method_label`. Mengganti kanal membuang `payment_url` dan `gateway_reference` yang lama, sebab tautan Duitku terikat pada kanal yang menerbitkannya.
 
 ### `payment_proofs`
 
@@ -582,6 +630,18 @@ _Unique gabungan `(course_id, user_id)`_
 | created_at / updated_at | timestamp             |                             |
 
 _Unique gabungan `(user_id, lesson_id)`_
+
+### `lesson_notes`
+
+Catatan pribadi peserta pada sebuah pelajaran. Hanya terlihat oleh penulisnya.
+
+| Kolom                   | Tipe       | Keterangan     |
+| ----------------------- | ---------- | -------------- |
+| id                      | bigint PK  |                |
+| user_id                 | FK users   | cascade delete |
+| lesson_id               | FK lessons | cascade delete |
+| body                    | text       |                |
+| created_at / updated_at | timestamp  |                |
 
 ### `quizzes`
 
@@ -908,22 +968,138 @@ Halaman statis yang dikelola admin (Tentang Kami, Legalitas, Kebijakan Privasi, 
 
 ---
 
-## 12. Sistem
+## 12. Program Afiliasi
+
+Mitra yang mengirim pendaftar lewat tautan ber-kode, lalu menerima komisi setelah pembayarannya lunas dan melewati masa tahan.
+
+### `affiliates`
+
+| Kolom                   | Tipe              | Keterangan                                          |
+| ----------------------- | ----------------- | --------------------------------------------------- |
+| id                      | bigint PK         |                                                     |
+| user_id                 | FK users          | cascade delete — afiliat selalu punya akun          |
+| code                    | string            | Kode pada tautan, mis. `/?ref=KITA01`               |
+| business_name           | string nullable   |                                                     |
+| commission_rate         | decimal nullable  | Tarif khusus afiliat ini; kosong = pakai tarif umum |
+| status                  | enum              | `active` · `suspended` — default `active`           |
+| npwp                    | text nullable     | **Sensitif**, terenkripsi                           |
+| bank_name               | string nullable   |                                                     |
+| bank_account_number     | text nullable     | **Sensitif**, terenkripsi                           |
+| bank_account_holder     | string nullable   |                                                     |
+| notes                   | text nullable     | Catatan internal                                    |
+| approved_by             | FK users nullable | set null on delete                                  |
+| created_at / updated_at | timestamp         |                                                     |
+
+### `affiliate_clicks`
+
+Satu baris per kunjungan unik lewat tautan afiliasi.
+
+| Kolom        | Tipe          | Keterangan                                  |
+| ------------ | ------------- | ------------------------------------------- |
+| id           | bigint PK     |                                             |
+| affiliate_id | FK affiliates | cascade delete                              |
+| landing_path | string        | Halaman yang dituju tautan                  |
+| source       | string        | Asal kedatangan — default `langsung`        |
+| device       | string        | `ponsel` · `tablet` · `desktop` · `lainnya` |
+| visitor_hash | string        | Penanda peramban, **bukan** alamat IP       |
+| created_at   | timestamp     |                                             |
+
+**Mengapa `visitor_hash`, bukan IP.** Satu kantor di balik satu NAT tampak sebagai satu pengunjung bila dihitung dari IP, sementara satu orang di jaringan seluler tampak sebagai banyak. Penanda peramban juga membuat memuat ulang halaman tidak terhitung sebagai klik baru.
+
+### `affiliate_referrals`
+
+Atribusi: pendaftaran atau pendaftaran acara yang lahir dari seorang afiliat.
+
+| Kolom                   | Tipe            | Keterangan                                  |
+| ----------------------- | --------------- | ------------------------------------------- |
+| id                      | bigint PK       |                                             |
+| affiliate_id            | FK affiliates   | cascade delete                              |
+| referrable_type         | string          | Morf: `Enrollment` atau `EventRegistration` |
+| referrable_id           | bigint          |                                             |
+| landing_path            | string nullable |                                             |
+| attributed_at           | datetime        | Saat atribusi dikunci                       |
+| created_at / updated_at | timestamp       |                                             |
+
+### `affiliate_commission_rates`
+
+Tarif komisi per objek. `affiliate_id` kosong berarti tarif umum yang berlaku bagi semua afiliat.
+
+| Kolom                   | Tipe                   | Keterangan                     |
+| ----------------------- | ---------------------- | ------------------------------ |
+| id                      | bigint PK              |                                |
+| affiliate_id            | FK affiliates nullable | Kosong = tarif umum            |
+| commissionable_type     | string                 | Morf: skema, batch, atau acara |
+| commissionable_id       | bigint                 |                                |
+| rate                    | decimal                | Persen                         |
+| created_at / updated_at | timestamp              |                                |
+
+### `affiliate_commissions`
+
+| Kolom                   | Tipe                          | Keterangan                                    |
+| ----------------------- | ----------------------------- | --------------------------------------------- |
+| id                      | bigint PK                     |                                               |
+| affiliate_id            | FK affiliates                 | cascade delete                                |
+| affiliate_referral_id   | FK affiliate_referrals        | cascade delete                                |
+| commissionable_type     | string nullable               | Morf                                          |
+| commissionable_id       | bigint nullable               |                                               |
+| base_amount             | decimal                       | Nominal yang dikomisikan                      |
+| rate                    | decimal                       | Tarif yang dipakai, disalin saat komisi lahir |
+| amount                  | decimal                       | `base_amount × rate`                          |
+| status                  | enum                          | `pending` · `matured` · `paid` · `cancelled`  |
+| matures_at              | datetime                      | Akhir masa tahan                              |
+| cancelled_reason        | string nullable               |                                               |
+| affiliate_payout_id     | FK affiliate_payouts nullable | set null on delete                            |
+| created_at / updated_at | timestamp                     |                                               |
+
+**Mengapa `rate` disalin.** Alasannya sama dengan `enrollments.price`: menghitung ulang dari tarif yang berlaku hari ini akan diam-diam mengubah komisi yang sudah dijanjikan.
+
+**Mengapa ada masa tahan.** Pembayaran dapat dikembalikan, dan pendaftaran dapat dibatalkan, berminggu-minggu setelah lunas. Komisi yang langsung dapat dicairkan berarti uang keluar untuk pendaftaran yang kemudian batal.
+
+### `affiliate_payouts`
+
+| Kolom                   | Tipe              | Keterangan                                     |
+| ----------------------- | ----------------- | ---------------------------------------------- |
+| id                      | bigint PK         |                                                |
+| affiliate_id            | FK affiliates     | cascade delete                                 |
+| reference               | string            | Nomor pencairan                                |
+| gross_amount            | decimal           |                                                |
+| tax_amount              | decimal           | Default 0                                      |
+| net_amount              | decimal           | `gross_amount - tax_amount`                    |
+| status                  | enum              | `requested` · `approved` · `paid` · `rejected` |
+| bank_name               | string nullable   | Disalin dari afiliat saat pencairan diminta    |
+| bank_account_number     | text nullable     | **Sensitif**, terenkripsi                      |
+| bank_account_holder     | string nullable   |                                                |
+| proof_path              | string nullable   | Bukti transfer, disk privat                    |
+| notes                   | text nullable     |                                                |
+| requested_at            | datetime          |                                                |
+| processed_at            | datetime nullable |                                                |
+| processed_by            | FK users nullable | set null on delete                             |
+| created_at / updated_at | timestamp         |                                                |
+
+**Rekening disalin ke baris pencairan.** Afiliat boleh mengganti nomor rekeningnya kapan saja; pencairan yang sudah terjadi harus tetap mencatat ke mana uangnya benar-benar dikirim.
+
+---
+
+## 13. Sistem
 
 ### `settings`
 
 Konfigurasi key-value untuk data yang bisa diubah admin tanpa deploy ulang.
 
-| Kolom | Tipe                 | Keterangan                                                 |
-| ----- | -------------------- | ---------------------------------------------------------- |
-| id    | bigint PK            |                                                            |
-| group | string(50)           | `company` · `contact` · `payment` · `seo` · `social`       |
-| key   | string(100) unique   | Mis. `company.nib`, `payment.bank_account_number`          |
-| value | text nullable        |                                                            |
-| type  | enum                 | `string` · `text` · `number` · `boolean` · `json` · `file` |
-| label | string(180) nullable |                                                            |
+| Kolom | Tipe                 | Keterangan                                                                                         |
+| ----- | -------------------- | -------------------------------------------------------------------------------------------------- |
+| id    | bigint PK            |                                                                                                    |
+| group | string(50)           | `affiliate` · `certificate` · `company` · `contact` · `integration` · `payment` · `seo` · `social` |
+| key   | string(100) unique   | Mis. `company.nib`, `payment.bank_account_number`                                                  |
+| value | text nullable        |                                                                                                    |
+| type  | enum                 | `string` · `text` · `number` · `boolean` · `json` · `file`                                         |
+| label | string(180) nullable |                                                                                                    |
 
 **Terisi awal dari company profile:** nama perusahaan, SK AHU, NIB, NPWP, alamat, email, Instagram, ketiga nomor kontak, dan rekening BRI.
+
+**Penyemai tidak pernah menimpa nilai yang sudah ada.** Menjalankan ulang `SettingSeeder` — yang terjadi pada setiap deploy yang menyertakan `db:seed` — hanya menyegarkan label, tipe, dan grupnya. Tanpa penjagaan ini, satu kali seed mengembalikan seluruh konfigurasi produksi ke nilai bawaan, termasuk kredensial yang baru diisi.
+
+**Rahasia disimpan terenkripsi.** Kunci API Duitku, kirim.id, dan WaSend masuk lewat `SettingStore::setSecret()` dan tidak pernah dikirim kembali ke antarmuka; halaman pengaturan hanya memberitahu bahwa nilainya sudah tersimpan. Mengirim formulir dengan kolom rahasia kosong berarti _pertahankan yang lama_, bukan _kosongkan_.
 
 ### `activity_logs`
 
@@ -944,21 +1120,78 @@ Jejak audit untuk tindakan sensitif.
 
 **Indeks:** `user_id`, `subject_type + subject_id`, `action`, `created_at`
 
+### `email_messages`
+
+Catatan setiap email yang dikirim lewat kirim.id, dengan status kirimnya.
+
+| Kolom                   | Tipe              | Keterangan                                                       |
+| ----------------------- | ----------------- | ---------------------------------------------------------------- |
+| id                      | bigint PK         |                                                                  |
+| message_id              | string nullable   | ID pesan di kirim.id — **inilah** yang dipakai menanyakan status |
+| to                      | string            |                                                                  |
+| subject                 | string            |                                                                  |
+| purpose                 | string nullable   | Mis. `verifikasi`, `tagihan`, `pengingat`                        |
+| related_type            | string nullable   | Morf ke pendaftaran, tagihan, dan seterusnya                     |
+| related_id              | bigint nullable   |                                                                  |
+| status                  | enum              | `queued` · `sent` · `delivered` · `bounced` · `complained`       |
+| delivered_at            | datetime nullable |                                                                  |
+| bounced_at              | datetime nullable |                                                                  |
+| bounce_reason           | string nullable   |                                                                  |
+| complained_at           | datetime nullable |                                                                  |
+| created_at / updated_at | timestamp         |                                                                  |
+
+**Statusnya disamakan ulang tiap jam.** Webhook kirim.id dapat hilang — jaringan putus, aplikasi sedang di-deploy — dan pesan yang sebenarnya sudah sampai tertinggal berstatus `sent` selamanya. Sebuah perintah terjadwal menanyakan ulang pesan yang tertinggal lewat `GET /messages/{message_id}` dan menyamakan statusnya.
+
+### `whatsapp_messages`
+
+Setara `email_messages` untuk kanal WhatsApp lewat WaSend.
+
+| Kolom                   | Tipe              | Keterangan                                                |
+| ----------------------- | ----------------- | --------------------------------------------------------- |
+| id                      | bigint PK         |                                                           |
+| to                      | string            | Nomor tujuan                                              |
+| purpose                 | string nullable   | Mis. `kode_masuk`, `tagihan`, `lunas`, `pengingat_berkas` |
+| provider_message_id     | string nullable   |                                                           |
+| status                  | enum              | `queued` · `sent` · `delivered` · `failed`                |
+| failure_reason          | string nullable   |                                                           |
+| idempotency_key         | string nullable   | Mencegah satu pesan terkirim dua kali                     |
+| related_type            | string nullable   | Morf                                                      |
+| related_id              | bigint nullable   |                                                           |
+| delivered_at            | datetime nullable |                                                           |
+| created_at / updated_at | timestamp         |                                                           |
+
+### `webhook_events`
+
+Log mentah setiap webhook masuk — kirim.id maupun WaSend. Setara `payment_callbacks` bagi gateway pembayaran: menjaga idempotensi dan menyediakan jejak saat sebuah pesan dipersoalkan.
+
+| Kolom        | Tipe              | Keterangan                            |
+| ------------ | ----------------- | ------------------------------------- |
+| id           | bigint PK         |                                       |
+| provider     | string            | `kirim` · `wasend`                    |
+| event        | string nullable   | Nama peristiwa                        |
+| external_id  | string nullable   |                                       |
+| payload      | text              | Isi permintaan apa adanya             |
+| ip_address   | string nullable   |                                       |
+| status       | string            | `received` · `processed` · `rejected` |
+| processed_at | datetime nullable |                                       |
+| created_at   | timestamp         |                                       |
+
+**Tanda tangan yang ditolak tetap dicatat,** dengan `status = rejected`. Webhook yang diam-diam dibuang berarti serangan maupun salah konfigurasi sama-sama tidak meninggalkan gejala apa pun.
+
 ### Tabel bawaan Laravel
 
-`cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `sessions`, `password_reset_tokens`, `notifications`, `passkeys`.
+`cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `sessions`, `password_reset_tokens`, `passkeys`.
 
 ---
 
-## 13. Daftar Enum
+## 14. Daftar Enum
 
-Semua enum di bawah diimplementasikan sebagai **PHP backed enum** di `app/Enums/`, bukan string lepas.
+Semua enum di bawah diimplementasikan sebagai **PHP backed enum** di `app/Modules/{Modul}/Enums/`, bukan string lepas. Masing-masing tinggal di modul pemiliknya — `PaymentStatus` di Billing, `BatchStatus` di Scheduling — sehingga batas antarmodul terbaca dari lokasi berkasnya.
 
 | Enum                      | Nilai                                                                                                    |
 | ------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `UserRole`                | owner, staff, mentor, participant                                                                        |
 | `DeliveryMode`            | offline, online, hybrid                                                                                  |
-| `CertificationBody`       | bnsp, kemnaker, migas, internal                                                                          |
 | `BatchStatus`             | draft, open, closed, running, completed, cancelled                                                       |
 | `SessionType`             | teori, praktik, asesmen, pembukaan, penutupan                                                            |
 | `BatchMentorRole`         | lead, assistant, assessor                                                                                |
@@ -982,10 +1215,29 @@ Semua enum di bawah diimplementasikan sebagai **PHP backed enum** di `app/Enums/
 | `PublishStatus`           | draft, scheduled, published, archived                                                                    |
 | `EventType`               | seminar, workshop, webinar, gathering                                                                    |
 | `EventRegistrationStatus` | registered, confirmed, attended, cancelled                                                               |
+| `EventStatus`             | draft, published, cancelled, completed                                                                   |
+| `PostType`                | teks, video                                                                                              |
+| `VideoProvider`           | youtube, vimeo, drive, berkas                                                                            |
+| `EmailStatus`             | queued, sent, delivered, bounced, complained                                                             |
+| `WhatsAppStatus`          | queued, sent, delivered, failed                                                                          |
+| `MessageStatus`           | baru, dibaca, dibalas, diarsipkan                                                                        |
+| `SupportedLocale`         | id, en                                                                                                   |
+| `AffiliateStatus`         | active, suspended                                                                                        |
+| `CommissionStatus`        | pending, matured, paid, cancelled                                                                        |
+| `PayoutStatus`            | requested, approved, paid, rejected                                                                      |
+| `CertificateIssuer`       | Penerbit yang tercetak di sertifikat                                                                     |
+| `AssessmentType`          | Jenis asesmen                                                                                            |
+| `AttendanceMethod`        | Cara presensi dicatat                                                                                    |
+| `CourseLevel`             | Tingkat kesulitan kelas                                                                                  |
+| `LessonProgressStatus`    | in_progress, completed                                                                                   |
+| `Gender`                  | male, female                                                                                             |
+| `LastEducation`           | sd, smp, sma_smk, d1, d2, d3, d4_s1, s2, s3                                                              |
+
+> **`CertificationBody` sudah bukan enum.** Lembaga sertifikasi kini sebuah tabel yang dikelola dari halaman admin; lihat `certification_bodies` di §3.
 
 ---
 
-## 14. Catatan Desain
+## 15. Catatan Desain
 
 **Mengapa `price` disalin ke `enrollments`.** Harga batch bisa berubah (early bird berakhir, kenaikan harga). Pendaftaran yang sudah masuk harus mengunci harga saat itu. Menghitung ulang dari `batches.price` akan diam-diam mengubah tagihan peserta lama.
 
@@ -996,5 +1248,9 @@ Semua enum di bawah diimplementasikan sebagai **PHP backed enum** di `app/Enums/
 **Mengapa berkas peserta tidak di `public/`.** Pindaian KTP dan ijazah adalah data pribadi menurut UU PDP. Disk `public` Laravel membuat berkas dapat diakses siapa pun yang tahu URL-nya. Seluruh berkas peserta masuk disk `private` dan disajikan lewat controller yang memeriksa Policy.
 
 **Mengapa `activity_logs` ditulis sendiri, bukan pakai paket.** Kebutuhannya sempit — hanya beberapa tindakan sensitif, bukan seluruh perubahan model. Satu tabel sederhana lebih mudah di-query untuk laporan audit dibanding struktur generik.
+
+**Mengapa pesan email dan WhatsApp punya tabelnya sendiri.** Keduanya adalah janji kepada peserta — "tagihan sudah dikirim", "pengingat sudah sampai" — dan tanpa catatan, satu-satunya cara menjawab "apakah saya sudah dikirimi?" adalah bertanya kepada penyedia lewat dasbor mereka. Yang dicatat bukan isinya, melainkan tujuan, maksud, dan nasibnya.
+
+**Mengapa `payment_callbacks` dan `webhook_events` tidak disatukan.** Keduanya memang log webhook, tetapi yang satu menentukan uang berpindah tangan dan punya kolom yang hanya bermakna bagi gateway pembayaran — `merchant_order_id`, `is_signature_valid`, keterkaitan dengan `payments`. Menyatukannya berarti setengah kolomnya selalu kosong di setiap baris.
 
 **Soft delete dipakai terbatas** hanya pada `users`, `training_schemes`, `batches`, `courses`, dan `posts` — entitas yang punya riwayat transaksi dan tidak boleh hilang. Tabel transaksional seperti `enrollments` dan `payments` **tidak** dihapus, melainkan diubah statusnya menjadi `cancelled`.

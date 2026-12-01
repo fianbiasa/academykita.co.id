@@ -2,8 +2,8 @@
 
 |                    |                                                  |
 | ------------------ | ------------------------------------------------ |
-| **Versi**          | 1.0                                              |
-| **Tanggal**        | 29 November 2026                                 |
+| **Versi**          | 1.1                                              |
+| **Tanggal**        | 1 Desember 2026                                  |
 | **Lingkungan dev** | Laravel Herd (macOS) — `http://academykita.test` |
 
 ---
@@ -14,18 +14,20 @@ Versi berikut **terverifikasi** dari instalasi yang ada, bukan asumsi.
 
 ### Backend
 
-| Komponen          | Versi       | Catatan                                           |
-| ----------------- | ----------- | ------------------------------------------------- |
-| PHP               | 8.4.28      | Memakai property promotion, backed enum, readonly |
-| Laravel Framework | 13.44.1     |                                                   |
-| Inertia Laravel   | ^3.0        | Adapter sisi server                               |
-| Laravel Fortify   | ^1.37       | Autentikasi, 2FA, passkey                         |
-| Laravel Wayfinder | ^0.1.14     | Membuat fungsi TypeScript dari route Laravel      |
-| Laravel Chisel    | ^0.1.0      |                                                   |
-| Laravel Boost     | ^2.2 (dev)  | MCP server untuk bantuan pengembangan             |
-| Larastan          | ^3.9 (dev)  | Analisis statis                                   |
-| Laravel Pint      | ^1.27 (dev) | Formatter kode                                    |
-| PHPUnit           | ^12.5 (dev) | Kerangka pengujian                                |
+| Komponen                | Versi       | Catatan                                           |
+| ----------------------- | ----------- | ------------------------------------------------- |
+| PHP                     | 8.4.28      | Memakai property promotion, backed enum, readonly |
+| Laravel Framework       | 13.44.1     |                                                   |
+| Inertia Laravel         | ^3.0        | Adapter sisi server                               |
+| Laravel Fortify         | ^1.37       | Autentikasi, 2FA, passkey                         |
+| Laravel Wayfinder       | ^0.1.14     | Membuat fungsi TypeScript dari route Laravel      |
+| Laravel Chisel          | ^0.1.0      |                                                   |
+| Laravel Boost           | ^2.2 (dev)  | MCP server untuk bantuan pengembangan             |
+| Larastan                | ^3.9 (dev)  | Analisis statis                                   |
+| Laravel Pint            | ^1.32 (dev) | Formatter kode                                    |
+| PHPUnit                 | ^12.5 (dev) | Kerangka pengujian                                |
+| barryvdh/laravel-dompdf | 3.1.2       | Render sertifikat dan e-tiket menjadi PDF         |
+| symfony/html-sanitizer  | 8.2.0       | Pembersih HTML daftar-izin untuk konten editor    |
 
 ### Frontend
 
@@ -144,7 +146,8 @@ app/
 │   ├── Corporate/       Company, CorporateInquiry
 │   ├── Event/           Event, EventRegistration, e-tiket, check-in QR
 │   ├── Content/         Post, Page, Faq, Testimonial, Partner
-│   └── Platform/        Setting, ActivityLog, audit, notifikasi
+│   ├── Affiliate/       Affiliate, atribusi, komisi, masa tahan, pencairan
+│   └── Platform/        Setting, ActivityLog, audit, email & WhatsApp, pembersih HTML
 └── Providers/           AppServiceProvider, FortifyServiceProvider, ModuleServiceProvider
 ```
 
@@ -240,13 +243,16 @@ Platform        ← Shared
 
 Kode yang memadukan beberapa modul tinggal **di luar** modul, pada composition root:
 
-| Lokasi                                               | Isi                                                                                   |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `app/Http/Controllers/Public/`                       | Seluruh controller halaman publik — hampir semuanya membaca dari dua modul atau lebih |
-| `app/Http/Controllers/Admin/DashboardController.php` | Ringkasan operasional lintas modul                                                    |
-| `app/Http/Middleware/`                               | Middleware lintas modul                                                               |
-| `database/seeders/DemoContentSeeder.php`             | Data contoh yang menyentuh empat modul                                                |
-| `routes/web.php`                                     | Route publik                                                                          |
+| Lokasi                                                   | Isi                                                                                      |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `app/Http/Controllers/Public/`                           | Seluruh controller halaman publik — hampir semuanya membaca dari dua modul atau lebih    |
+| `app/Http/Controllers/Admin/DashboardController.php`     | Ringkasan operasional lintas modul                                                       |
+| `app/Http/Controllers/Admin/KanalDuitkuController.php`   | Daftar kanal Duitku — datanya milik Billing, halamannya milik Platform                   |
+| `app/Http/Controllers/Admin/KopSertifikatController.php` | Unggahan stempel & tanda tangan — berkasnya milik Certification, halamannya Platform     |
+| `app/Actions/`, `app/Concerns/`                          | Langkah pendaftaran yang menyentuh Scheduling, Enrollment, Billing, dan Shared sekaligus |
+| `app/Http/Middleware/`                                   | Middleware lintas modul                                                                  |
+| `database/seeders/DemoContentSeeder.php`                 | Data contoh yang menyentuh empat modul                                                   |
+| `routes/web.php`                                         | Route publik                                                                             |
 
 Modul tetap memiliki domainnya: model, action, policy, migrasi, dan **CRUD admin** miliknya sendiri (`app/Modules/*/Http/Controllers/Admin/`, `app/Modules/*/Routes/admin.php`).
 
@@ -460,6 +466,37 @@ Middleware hanya menjaga **pintu masuk area**. Otorisasi tingkat baris — "ment
 
 ---
 
+## 4b. Masuk Tanpa Kata Sandi
+
+Peserta **tidak punya kata sandi**. Mereka masuk dengan kode enam angka yang dikirim ke WhatsApp. Owner, Staf, dan Mentor tetap memakai kata sandi dan Fortify seperti biasa.
+
+### Alasannya
+
+Peserta membuka akun ini beberapa kali seumur hidup: sekali mendaftar, sekali mengunggah berkas, sekali mengunduh sertifikat. Kata sandi yang dipakai sejarang itu selalu lupa, dan jalur pemulihannya — tautan reset lewat email — adalah tempat alur pendaftaran paling banyak kehilangan orang. Nomor WhatsApp-nya sudah wajib diisi, sudah diverifikasi saat mendaftar, dan sudah menjadi kanal yang dipakai tim KITA menghubunginya.
+
+### Cara kerjanya
+
+| Hal             | Nilai                                                            |
+| --------------- | ---------------------------------------------------------------- |
+| Panjang kode    | 6 angka                                                          |
+| Masa berlaku    | 300 detik (5 menit) — `KodeMasukWhatsApp::BERLAKU_DETIK`         |
+| Percobaan salah | 3 — `KodeMasukWhatsApp::MAKS_SALAH`, setelah itu kode dibuang    |
+| Penyimpanan     | Cache, **sebagai hash**, bukan teks biasa                        |
+| Route           | `masuk.whatsapp`, `masuk.whatsapp.send`, `masuk.whatsapp.verify` |
+
+Kodenya di-hash dengan cara yang sama seperti kata sandi. Kode yang tersimpan apa adanya berarti siapa pun yang dapat membaca cache — dump Redis, berkas sesi, log — dapat masuk sebagai peserta mana pun yang sedang menunggu kodenya.
+
+**Tiga percobaan, lalu kodenya dibuang,** bukan sekadar dibatasi lajunya. Enam angka hanya sejuta kemungkinan; tanpa batas percobaan, menebaknya adalah urusan menit.
+
+### Akibat pada basis data dan alur
+
+- `users.password` menjadi **nullable**. Akun tanpa kata sandi tidak dapat melewati jalur masuk biasa sama sekali, sebab `Hash::check` terhadap `null` selalu gagal.
+- Yang diverifikasi saat mendaftar adalah `phone_verified_at`, bukan `email_verified_at`.
+- `App\Http\Middleware\PastikanAkunTerverifikasi` menggantikan middleware `verified` bawaan untuk halaman peserta.
+- Pendaftaran pelatihan menjadi satu halaman: pilih jadwal → isi data → terima kode WhatsApp → tagihan. Berkas persyaratan diminta **setelah** pembayaran, bukan sebelum, supaya tidak ada yang berhenti di tengah jalan karena pindaian ijazahnya tidak ada di ponsel.
+
+---
+
 ## 5. Integrasi Pembayaran
 
 ### Abstraksi
@@ -482,19 +519,38 @@ interface PaymentGateway
 
 ### Duitku
 
-Memakai SDK resmi `duitkupg/duitku-php` (**penambahan dependensi ini perlu persetujuan sebelum dipasang** — lihat `AGENTS.md`).
+**Tanpa SDK — dan itu keputusan keamanan.** Rencana semula memakai `duitkupg/duitku-php`. SDK itu **tidak punya versi rilis bertag**, dan ia menyetel `CURLOPT_SSL_VERIFYPEER` ke `false` pada jalur yang membawa kunci API — artinya siapa pun yang berada di tengah jaringan dapat menyamar sebagai Duitku dan memanen kredensial merchant. Keduanya sendiri-sendiri sudah cukup menjadi alasan menolak.
+
+Yang dipakai adalah klien sendiri, `Billing\Services\Duitku\DuitkuClient`, di atas HTTP client Laravel. Kontraknya dibaca dari kode SDK resmi (`Duitku/Pop.php` dan `Duitku/Config.php`) karena `docs.duitku.com` menolak akses otomatis. Dua perbedaan yang disengaja: tanda tangan callback dibandingkan dengan `hash_equals` (SDK-nya memakai `==`), dan kredensialnya datang dari tabel `settings`, bukan dari variabel lingkungan.
 
 Alur Duitku POP:
 
-| Langkah             | Operasi SDK                                                 | Yang kita lakukan                                                                                                                                                                                                |
-| ------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Buat tagihan     | `\Duitku\Pop::createInvoice($params, $config)`              | Kirim `paymentAmount`, `merchantOrderId`, `productDetails`, `email`, `phoneNumber`, `customerDetail`, `itemDetails`, `callbackUrl`, `returnUrl`, `expiryPeriod`. Simpan `paymentUrl` & `reference` ke `payments` |
-| 2. Peserta membayar | —                                                           | Diarahkan ke `paymentUrl` (QRIS / VA / e-wallet)                                                                                                                                                                 |
-| 3. Callback         | `\Duitku\Pop::callback($config)`                            | Duitku memanggil `callbackUrl` kita secara server-to-server                                                                                                                                                      |
-| 4. Kembali ke situs | —                                                           | Peserta diarahkan ke `returnUrl`; **jangan** jadikan ini sumber kebenaran status                                                                                                                                 |
-| 5. Rekonsiliasi     | `\Duitku\Pop::transactionStatus($merchantOrderId, $config)` | Job terjadwal memeriksa pembayaran `pending` yang belum menerima callback                                                                                                                                        |
+| Langkah             | Endpoint                                                  | Yang kita lakukan                                                                                                                                      |
+| ------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 0. Daftar kanal     | `GET /webapi/api/merchant/paymentmethod/getpaymentmethod` | Membaca kanal yang aktif untuk sebuah nominal, lengkap dengan `paymentName`, `paymentImage`, dan `totalFee`                                            |
+| 1. Buat tagihan     | `POST /api/merchant/createInvoice`                        | Kirim `paymentAmount`, `merchantOrderId`, `paymentMethod`, `callbackUrl`, `returnUrl`, `expiryPeriod`. Simpan `paymentUrl` & `reference` ke `payments` |
+| 2. Peserta membayar | —                                                         | Diarahkan ke `paymentUrl` kanal yang **sudah dipilihnya di situs ini**                                                                                 |
+| 3. Callback         | —                                                         | Duitku memanggil `callbackUrl` kita secara server-to-server                                                                                            |
+| 4. Kembali ke situs | —                                                         | Peserta diarahkan ke `returnUrl`; **jangan** jadikan ini sumber kebenaran status                                                                       |
+| 5. Rekonsiliasi     | `POST /api/merchant/transactionStatus`                    | Job terjadwal memeriksa pembayaran `pending` yang belum menerima callback                                                                              |
 
 `statusCode` dari Duitku: `00` sukses · `01` pending · selainnya gagal/kedaluwarsa.
+
+Dua base URL yang berbeda, dan ini mudah terlewat: `api-sandbox.duitku.com` / `api-prod.duitku.com` untuk transaksi, `sandbox.duitku.com` / `passport.duitku.com` untuk daftar kanal.
+
+### Kanal pembayaran ditentukan admin
+
+Satu akun merchant Duitku mengaktifkan lusinan kanal — kartu kredit, paylater, belasan virtual account bank yang tidak dipakai siapa pun di sini, sebagian berbiaya lebih mahal bagi lembaga. Menyodorkan semuanya berarti peserta memilih di antara pilihan yang tidak dimengertinya.
+
+Yang ditawarkan kini irisan dari dua himpunan: **yang dicentang admin** di `/admin/integrasi`, dan **yang masih aktif di Duitku untuk nominal tagihan itu**. Irisan, bukan sekadar daftar admin — kanal yang sudah dinonaktifkan di Duitku akan gagal saat dipakai, dan peserta baru mengetahuinya setelah terlanjur memilih.
+
+Halaman pengaturan menampilkan logo bank dan namanya, bukan kode kanal. Logonya dihosting Duitku dan tidak disalin ke sini: kanalnya berganti sendiri dari waktu ke waktu, dan salinan yang usang justru memasang logo bank yang sudah tidak dilayani. Logo yang gagal dimuat jatuh kembali ke kode kanalnya — satu kanal di akun ini memang mengirim `paymentImage` yang hanya berisi nama foldernya saja.
+
+Pengaturannya kosong berarti perilaku lama: peserta diarahkan ke halaman pilihan milik Duitku.
+
+### Kode unik transfer manual
+
+Nominal transfer manual ditambahi tiga digit (101–999) supaya dua peserta dengan harga yang sama tidak mengirim jumlah yang identik, dan staf dapat mencocokkan mutasi rekening tanpa menebak. Kodenya **dihitung sekali lalu disimpan** di `payments.unique_code`; bila dihitung saat dibaca, nominal yang tercetak di layar berubah setiap kali peserta menyegarkan halaman.
 
 ### Pengamanan callback
 
@@ -508,22 +564,22 @@ Endpoint callback adalah permukaan serang yang paling berisiko di aplikasi ini �
 
 Route callback **dikecualikan dari verifikasi CSRF** (ini permintaan server-to-server) dan **tidak** memakai middleware sesi.
 
-### Konfigurasi lingkungan
+### Konfigurasi
 
-```dotenv
-PAYMENT_DEFAULT_PROVIDER=duitku
+**Tidak ada kredensial Duitku di `.env`.** Kode merchant, kunci API, dan mode sandbox disimpan di tabel `settings` dan diisi dari `/admin/integrasi`; kunci API masuk lewat `SettingStore::setSecret()` dan tidak pernah dikirim kembali ke antarmuka.
 
-DUITKU_MERCHANT_CODE=
-DUITKU_API_KEY=
-DUITKU_SANDBOX=true
-DUITKU_CALLBACK_URL="${APP_URL}/webhook/duitku/callback"
-DUITKU_RETURN_URL="${APP_URL}/peserta/pembayaran/selesai"
-DUITKU_EXPIRY_MINUTES=1440
+| Pengaturan                         | Isi                                    |
+| ---------------------------------- | -------------------------------------- |
+| `integration.duitku.merchant_code` | Kode merchant                          |
+| `integration.duitku.api_key`       | **Rahasia**, terenkripsi               |
+| `integration.duitku.sandbox`       | `1` uji coba · `0` uang sungguhan      |
+| `integration.duitku.channels`      | JSON daftar kode kanal yang ditawarkan |
 
-BANK_NAME="Bank Rakyat Indonesia (BRI)"
-BANK_ACCOUNT_NUMBER=663201000013569
-BANK_ACCOUNT_NAME="PT. Kompetensi Indonesia Training Academy"
-```
+URL callback tidak perlu didaftarkan di dashboard Duitku: ia dikirim bersama setiap permintaan pembayaran. Halaman pengaturan menampilkannya apa adanya agar dapat diperiksa.
+
+Rekening transfer manual juga pengaturan, bukan `.env` — grup `payment`.
+
+> **Selama kode merchant dan kunci API belum diisi, peserta hanya melihat pilihan transfer manual.** Tidak ada layar galat; `PaymentGatewayManager::available()` sekadar tidak menawarkan Duitku.
 
 > **Pengujian lokal:** callback Duitku tidak bisa menjangkau `academykita.test`. Gunakan `herd share` (ngrok) untuk mendapat URL publik sementara, lalu daftarkan di dashboard sandbox Duitku.
 
@@ -571,6 +627,58 @@ Tiga lapis pertahanan: verifikasi **HMAC-SHA256** atas body mentah terhadap head
 ### Yang belum terpakai
 
 Webhook email (`/email/developer/webhook`) belum dibaca maupun dipasang, sehingga status pengiriman per email belum dilacak balik. Penerbitan invoice sudah ada kontraknya tetapi belum dirangkai ke alur pembayaran.
+
+---
+
+## 5c. Integrasi WaSend (WhatsApp)
+
+Pesan WhatsApp dikirim lewat **WaSend** (`https://wasend.web.id/api/v1`). Seperti kirim.id dan Duitku, kredensialnya pengaturan admin, bukan `.env`.
+
+| Pengaturan                   | Isi                                 |
+| ---------------------------- | ----------------------------------- |
+| `integration.wasend.api_key` | **Rahasia**, terenkripsi            |
+| `integration.wasend.session` | Nama sesi perangkat yang tersambung |
+| `integration.wasend.enabled` | Saklar induk                        |
+
+Yang dikirim lewat WhatsApp:
+
+| Maksud             | Kapan                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------- |
+| `kode_masuk`       | Peserta meminta kode untuk mendaftar atau masuk                                       |
+| `tagihan`          | Tagihan terbit                                                                        |
+| `lunas`            | Pembayaran dikonfirmasi                                                               |
+| `pengingat_berkas` | Berkas persyaratan belum lengkap                                                      |
+| `pengingat_batch`  | H-1 sebelum pelatihan dimulai — melengkapi pengingat email H-3, bukan menggantikannya |
+
+### Keputusan desain
+
+**Pengirimnya di balik sebuah kontrak.** `Platform\Contracts\WhatsAppSender` punya dua implementasi: `WaSendWhatsAppSender` dan `NullWhatsAppSender`. Yang kedua dipakai saat integrasinya dimatikan atau belum dikonfigurasi, dan dipakai seluruh tes. Tanpa itu, setiap tes yang menyentuh pendaftaran akan mencoba menghubungi WaSend.
+
+**Setiap pesan dicatat** di `whatsapp_messages`, dengan `idempotency_key` supaya satu peristiwa tidak melahirkan dua pesan ketika job diulang.
+
+**WhatsApp tidak pernah menjadi syarat.** Pengiriman yang gagal dicatat dan dibiarkan; pendaftaran, tagihan, dan pelunasan tetap berjalan. Satu-satunya pengecualian adalah kode masuk — di sana kegagalannya memang disampaikan kepada peserta, sebab tanpa kodenya ia tidak dapat melanjutkan.
+
+**Pengingat batch email dan WhatsApp punya kolom sendiri** (`batch_reminder_sent_at` untuk H-3, `wa_reminder_sent_at` untuk H-1). Maksud keduanya berbeda — yang H-3 memberi waktu mengurus izin kerja dan perjalanan, yang H-1 mengingatkan jam dan tempatnya — dan satu kolom bersama berarti kanal yang gagal membungkam kanal yang masih bisa dicoba.
+
+---
+
+## 5d. Sertifikat PDF
+
+Sertifikat dan e-tiket dirender dengan **dompdf** (`barryvdh/laravel-dompdf`) dari templat Blade, bukan dari HTML yang dirakit di PHP.
+
+### Dua hal yang menghabiskan paling banyak waktu
+
+**Opsi dompdf harus datang dari `config/dompdf.php`, bukan `setOption()`.** Dompdf membangun kanvasnya **di dalam konstruktor**, dan kanvas itulah yang memegang `temp_dir`. `setOption('temp_dir', …)` setelah objeknya lahir tidak mengubah apa pun; `setPaper()` hanya membangun ulang kanvas bila ukurannya berganti. Gejalanya di produksi adalah 500 tanpa pesan yang berarti, karena `open_basedir` pada pool PHP-FPM melarang `/tmp`.
+
+**Tata letak harus tabel dan posisi absolut, bukan flex atau grid.** Dompdf tidak mengenal keduanya. Apa pun yang tampak benar di peramban harus diterjemahkan ulang; posisi absolut yang bersarang di dalam posisi absolut pun lolos dari induknya, sehingga footer sertifikat sengaja dibiarkan mengalir.
+
+### Stempel dan tanda tangan
+
+Keduanya **diunggah dari halaman Pengaturan**, bukan disalin lewat SSH. Penyalinan manual punya tiga jebakan yang sama-sama tidak bergejala: namanya harus diganti saat menyalin, kepemilikannya menjadi `root` bila disalin sebagai root, dan foldernya harus dibuat lebih dulu. Bila satu saja meleset, sertifikat tetap terbit — hanya tanpa tanda tangan — dan baru ketahuan ketika ada perusahaan menanyakan keabsahannya.
+
+Berkasnya tinggal di `storage/app/private/kop-sertifikat/`, **terpisah** dari `sertifikat/` yang berisi PDF hasil terbitan. Hanya PNG yang diterima: stempel dan tanda tangan dibubuhkan menumpuk di atas garis nama, dan JPEG tidak mengenal transparansi.
+
+Controllernya, `App\Http\Controllers\Admin\KopSertifikatController`, tinggal di composition root — berkasnya milik modul Certification, halaman pengaturannya milik Platform, dan keduanya tidak boleh saling bergantung.
 
 ---
 
@@ -698,32 +806,40 @@ Empat keputusan yang perlu diketahui sebelum menyentuhnya:
 
 | Area            | Tindakan                                                                                                                  |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Autentikasi     | Fortify — hash bcrypt, verifikasi email, pembatasan percobaan login                                                       |
+| Autentikasi     | Fortify untuk Owner/Staf/Mentor. Peserta tanpa kata sandi — kode WhatsApp 6 angka, di-hash, 5 menit, 3 percobaan (§4b)    |
 | 2FA & Passkey   | Tersedia dari starter kit; **opsional untuk semua peran** — lihat `Shared\Tests\Feature\DuaFaktorOpsionalTest`            |
 | Otorisasi       | Policy di setiap model; middleware peran di setiap grup route                                                             |
 | CSRF            | Aktif di semua route web; hanya route webhook yang dikecualikan                                                           |
-| XSS             | React meng-escape secara bawaan. **Konten HTML dari editor TIDAK disanitasi** — lihat catatan di bawah tabel              |
+| XSS             | React meng-escape secara bawaan. Konten HTML dari editor dibersihkan daftar-izin di sisi server sebelum disimpan          |
 | SQL injection   | Query builder Eloquent; tanpa raw query yang digabung string                                                              |
 | Unggahan berkas | Validasi MIME sebenarnya, nama diacak, berkas sensitif di disk privat                                                     |
-| Data pribadi    | NIK & pindaian dokumen di disk privat; pertimbangkan `encrypted` cast pada `participant_profiles.nik`                     |
+| Data pribadi    | `participant_profiles.nik`, nomor rekening & NPWP afiliat memakai cast `encrypted`; pindaian dokumen di disk privat       |
 | Rate limiting   | Login (Fortify), form kontak & inquiry (6/menit), pencarian verifikasi sertifikat (10/menit), callback webhook (60/menit) |
 | Rahasia         | Hanya di `.env`; tidak ada kredensial yang di-commit                                                                      |
 | Jejak audit     | `activity_logs` mencatat verifikasi pembayaran, peninjauan berkas, serta penerbitan & pencabutan sertifikat               |
 | Header          | HSTS, X-Content-Type-Options, X-Frame-Options, Referrer-Policy di produksi                                                |
 
-### Catatan terbuka: konten editor tidak disanitasi
+### Konten editor: pembersih daftar-izin
 
-Baris XSS di tabel ini dulu berbunyi "disanitasi di sisi server sebelum disimpan". Itu **tidak benar** dan tidak pernah benar — tidak ada satu pun pembersih HTML di dalam kode. Kalimat itu ditemukan saat audit keamanan (30 Nov 2026) dan diperbaiki, karena klaim keliru di dokumen keamanan lebih berbahaya daripada ketiadaan klaim: ia membuat orang berhenti bertanya.
+Baris XSS di tabel ini pernah berbunyi "disanitasi di sisi server sebelum disimpan" padahal tidak ada satu pun pembersih HTML di dalam kode. Kalimat itu ditemukan saat audit keamanan (30 Nov 2026) dan dikoreksi lebih dulu menjadi pengakuan terbuka, sebab klaim keliru di dokumen keamanan lebih berbahaya daripada ketiadaan klaim: ia membuat orang berhenti bertanya. **Pembersihnya kemudian benar-benar dipasang pada hari yang sama.**
 
-Keadaan sebenarnya:
+Keadaan sekarang: `Platform\Services\AllowlistHtmlSanitizer` di atas `symfony/html-sanitizer`, dipakai lewat trait `Platform\Concerns\SanitisesHtml` oleh setiap controller yang menerima HTML — artikel, halaman statis, uraian skema, deskripsi acara, isi pelajaran, dan panduan.
 
-- Isi artikel, halaman statis, uraian skema, deskripsi acara, dan isi pelajaran disimpan sebagai HTML mentah dan dirender dengan `dangerouslySetInnerHTML`.
-- Hanya **Owner dan Staf** yang dapat menulisnya, lewat editor di area kerja. Tamu dan peserta tidak punya jalan apa pun ke kolom-kolom itu.
-- Artinya ini bukan XSS tersimpan yang dapat dipicu orang luar, melainkan **eskalasi dari Staf ke Owner**: staf yang berniat buruk — atau yang akunnya diambil alih — dapat menyisipkan skrip yang berjalan di peramban Owner dan bertindak atas namanya.
+Yang dijaga, dan mengapa:
 
-Risiko itu naik sejak 2FA dibuat opsional (30 Nov 2026), karena satu kata sandi staf yang bocor kini cukup.
+| Aturan                                      | Alasan                                                                                                                       |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Daftar-izin tag dan atribut                 | Daftar-larangan selalu tertinggal dari tag berikutnya yang ditemukan orang                                                   |
+| Skema tautan `https`, `http`, `mailto` saja | Tanpa ini `javascript:` pada `href` tetap lolos meski seluruh `<script>` dibuang                                             |
+| Skema media tanpa `data:`                   | Editor mengunggah gambarnya ke disk; satu tangkapan layar 2 MB sebagai base64 menjadi ~2,7 juta huruf dalam satu baris tabel |
+| URL relatif diizinkan                       | Tanpa itu `/pelatihan`, `#syarat`, dan seluruh `<img src="/storage/…">` kehilangan alamatnya **diam-diam** saat disimpan     |
+| `rel="noopener noreferrer"` dipaksakan      | Tautan keluar tidak boleh membawa serta tab aslinya                                                                          |
 
-**Belum diputuskan:** memasang pembersih HTML berbasis daftar-izin (`symfony/html-sanitizer` adalah pilihan yang paling masuk akal) menambah satu dependensi, dan penambahan dependensi menuntut persetujuan pemilik proyek. Menulis pembersih sendiri bukan jalan tengah yang baik — pembersih HTML buatan tangan terkenal mudah salah.
+Ini **bukan** semata-mata pertahanan terhadap orang luar: hanya Owner dan Staf yang dapat menulis ke kolom-kolom itu. Yang dicegah adalah eskalasi dari Staf ke Owner — staf yang berniat buruk, atau yang akunnya diambil alih, menyisipkan skrip yang berjalan di peramban Owner dan bertindak atas namanya. Risiko itu naik sejak 2FA dibuat opsional (30 Nov 2026), karena satu kata sandi staf yang bocor kini cukup.
+
+### Satu hal yang masih mengganjal
+
+- **Host produksi memblokir `PUT`, `PATCH`, dan `DELETE`.** Seluruh formulir area kerja memakai `POST` dengan `_method`. Ini bukan lubang keamanan, tetapi membuat route modul tidak dapat menuliskan verbanya apa adanya — mudah terlupa saat menambah halaman baru.
 
 ---
 

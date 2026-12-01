@@ -4,8 +4,8 @@
 | ------------------ | ----------------------------------------------- |
 | **Produk**         | academykita.co.id                               |
 | **Pemilik produk** | PT Kompetensi Indonesia Training Academy (KITA) |
-| **Versi dokumen**  | 1.0                                             |
-| **Tanggal**        | 29 November 2026                                |
+| **Versi dokumen**  | 1.1                                             |
+| **Tanggal**        | 1 Desember 2026                                 |
 | **Status**         | Disetujui untuk pembangunan Fase 1              |
 | **Lingkungan dev** | Laravel Herd — `http://academykita.test`        |
 
@@ -179,12 +179,17 @@ Katalog disusun dua tingkat: **Bidang Unggulan** → **Skema Pelatihan**.
 
 ```
 Pengunjung → Katalog skema → Detail skema → Pilih batch (lihat sisa kuota)
-  → Daftar / Login → Isi data diri → Upload berkas persyaratan
-  → Pilih metode bayar → Bayar (Duitku/QRIS atau transfer manual + bukti)
+  → Isi data diri → Kode WhatsApp → Bayar (kanal Duitku pilihan admin,
+                                            atau transfer manual berkode unik)
+  → Unggah berkas persyaratan  ← diminta SETELAH bayar
   → Staff verifikasi berkas & pembayaran → Status "Terverifikasi"
   → Akses kelas online terbuka → Ikut pelatihan → Asesmen
   → Sertifikat terbit → Peserta unduh
 ```
+
+Peserta yang sudah punya akun dan datanya sudah terverifikasi langsung melompat dari "Pilih batch" ke "Bayar".
+
+Alur ini **diubah pada 1 Desember 2026**. Yang lama menaruh "Daftar/Login" dan "Upload berkas" sebelum pembayaran — lima halaman terpisah, dengan kata sandi yang harus dibuat dan pindaian ijazah yang harus ada di ponsel saat itu juga. Lihat keputusan produk #7 dan #8.
 
 **B. Permintaan In-House Corporate Training**
 
@@ -203,7 +208,17 @@ Peserta terverifikasi → Dashboard → Kelas saya → Modul → Pelajaran (vide
   → Lulus nilai minimum → Syarat sertifikat terpenuhi
 ```
 
-**D. Verifikasi Sertifikat (publik)**
+**D. Program Afiliasi**
+
+```
+Afiliat bagikan tautan ber-kode → Pengunjung masuk lewat tautan (klik dicatat)
+  → Mendaftar pelatihan atau acara → Atribusi dikunci
+  → Pembayaran lunas → Komisi lahir berstatus "pending"
+  → Masa tahan lewat → "matured" → Afiliat minta pencairan
+  → Owner setujui & tandai lunas
+```
+
+**E. Verifikasi Sertifikat (publik)**
 
 ```
 Siapa pun → /verifikasi → Masukkan nomor sertifikat atau pindai QR
@@ -261,27 +276,40 @@ Kontras warna memenuhi WCAG 2.1 AA, navigasi keyboard berfungsi, form punya labe
 
 ## 6. Keputusan Produk yang Sudah Ditetapkan
 
-| #   | Keputusan                                                                           | Alasan                                                                                                   |
-| --- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| 1   | Peserta adalah peran penuh dengan akun login                                        | Dibutuhkan untuk akses LMS, unduh sertifikat, dan riwayat pelatihan                                      |
-| 2   | Pembayaran: **Duitku/QRIS** sebagai jalur utama, transfer manual BRI tetap tersedia | Gateway mempercepat verifikasi; manual tetap diperlukan untuk klien korporat yang membayar lewat invoice |
-| 3   | LMS penuh (modul, video, kuis, progres, sertifikat)                                 | Online Class adalah produk tersendiri, bukan sekadar tautan Zoom                                         |
-| 4   | Fase 1 = web publik + katalog + pendaftaran + blog                                  | Mendahulukan yang langsung menghasilkan lead                                                             |
-| 5   | Halaman verifikasi sertifikat publik masuk lingkup                                  | Biaya pembangunan kecil, nilai kepercayaan besar bagi lembaga sertifikasi                                |
-| 6   | Satu tabel `users` dengan kolom `role`                                              | 4 peran saja, belum butuh sistem izin granular                                                           |
+| #   | Keputusan                                                                            | Alasan                                                                                                                                                                                          |
+| --- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Peserta adalah peran penuh dengan akun login                                         | Dibutuhkan untuk akses LMS, unduh sertifikat, dan riwayat pelatihan                                                                                                                             |
+| 2   | Pembayaran: **Duitku/QRIS** sebagai jalur utama, transfer manual BRI tetap tersedia  | Gateway mempercepat verifikasi; manual tetap diperlukan untuk klien korporat yang membayar lewat invoice                                                                                        |
+| 3   | LMS penuh (modul, video, kuis, progres, sertifikat)                                  | Online Class adalah produk tersendiri, bukan sekadar tautan Zoom                                                                                                                                |
+| 4   | Fase 1 = web publik + katalog + pendaftaran + blog                                   | Mendahulukan yang langsung menghasilkan lead                                                                                                                                                    |
+| 5   | Halaman verifikasi sertifikat publik masuk lingkup                                   | Biaya pembangunan kecil, nilai kepercayaan besar bagi lembaga sertifikasi                                                                                                                       |
+| 6   | Satu tabel `users` dengan kolom `role`                                               | 4 peran saja, belum butuh sistem izin granular                                                                                                                                                  |
+| 7   | **Peserta tidak punya kata sandi** — masuk dengan kode WhatsApp 6 angka              | Peserta membuka akunnya beberapa kali seumur hidup; kata sandi sejarang itu selalu lupa, dan jalur reset lewat email adalah tempat alur pendaftaran paling banyak kehilangan orang (1 Des 2026) |
+| 8   | **Berkas persyaratan diminta setelah pembayaran**, bukan sebelum                     | Meminta pindaian KTP dan ijazah di tengah jalan menghentikan orang yang berkasnya tidak ada di ponsel saat itu — dan yang berhenti di sana jarang kembali (1 Des 2026)                          |
+| 9   | **Notifikasi WhatsApp dipakai**, lewat WaSend, berdampingan dengan email             | Menutup pertanyaan terbuka #6. Peserta di Indonesia jauh lebih responsif di WA (1 Des 2026)                                                                                                     |
+| 10  | **Kanal pembayaran Duitku ditentukan admin**, dipilih peserta sebelum keluar situs   | Satu akun merchant mengaktifkan lusinan kanal; menyodorkan semuanya membuat peserta memilih di antara pilihan yang tidak dimengertinya, sebagian berbiaya lebih mahal bagi lembaga (1 Des 2026) |
+| 11  | **Program afiliasi masuk lingkup**, dengan masa tahan sebelum komisi dapat dicairkan | Pembayaran dapat dikembalikan berminggu-minggu setelah lunas; komisi yang langsung cair berarti uang keluar untuk pendaftaran yang kemudian batal (30 Nov 2026)                                 |
+| 12  | **Lembaga sertifikasi dikelola sebagai data**, bukan enum di kode                    | Setiap kemitraan LSP baru tidak boleh menuntut deploy (30 Nov 2026)                                                                                                                             |
+| 13  | **Satu tampilan saja** — mode terang/gelap dicabut                                   | KITA punya satu identitas visual; dua tema berarti dua rangkaian keputusan warna yang harus dijaga kontrasnya masing-masing (30 Nov 2026)                                                       |
+| 14  | **Kredensial pihak luar disimpan di pengaturan**, bukan `.env`                       | Mengganti kunci API Duitku atau kirim.id tidak boleh menuntut akses SSH ke server                                                                                                               |
 
 ## 7. Pertanyaan Terbuka
 
 Hal-hal berikut belum diputuskan dan **tidak memblokir** Fase 1, tapi perlu jawaban sebelum fase terkait dibangun:
 
-| #   | Pertanyaan                                                                                                                  | Dibutuhkan sebelum |
-| --- | --------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| 1   | Pustaka pembuat PDF sertifikat — `dompdf` (ringan, CSS terbatas) atau `spatie/browsershot` (butuh Chromium, hasil presisi)? | Fase 4             |
-| 2   | Harga per skema — satu harga tetap, atau berbeda per batch/early bird? Skema DB sudah menampung keduanya.                   | Fase 2             |
-| 3   | Apakah peserta In-House perlu akun individual, atau cukup didaftarkan kolektif oleh PIC perusahaan?                         | Fase 2             |
-| 4   | Nomor sertifikat — format resmi dari LSP, atau penomoran internal KITA?                                                     | Fase 4             |
-| 5   | Hosting produksi — Laravel Cloud, VPS, atau shared hosting? Menentukan strategi queue & penyimpanan berkas.                 | Sebelum rilis      |
-| 6   | Apakah perlu notifikasi WhatsApp (mis. Fonnte/Wablas) selain email? Peserta di Indonesia lebih responsif di WA.             | Fase 2             |
+| #   | Pertanyaan                                                                                          | Dibutuhkan sebelum |
+| --- | --------------------------------------------------------------------------------------------------- | ------------------ |
+| 3   | Apakah peserta In-House perlu akun individual, atau cukup didaftarkan kolektif oleh PIC perusahaan? | Fase 2             |
+| 4   | Nomor sertifikat — format resmi dari LSP, atau penomoran internal KITA?                             | Fase 4             |
+
+### Yang sudah terjawab
+
+| #   | Pertanyaan                     | Jawaban                                                                                                                                       |
+| --- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Pustaka pembuat PDF sertifikat | **dompdf** (`barryvdh/laravel-dompdf`). Tanpa Chromium, jadi dapat berjalan di shared hosting                                                 |
+| 2   | Harga per skema atau per batch | Keduanya: `training_schemes.base_price` sebagai acuan, `batches.price` menimpanya, plus early bird                                            |
+| 5   | Hosting produksi               | Shared hosting DirectAdmin. Konsekuensinya nyata: `open_basedir` membatasi berkas sementara dompdf, dan host memblokir `PUT`/`PATCH`/`DELETE` |
+| 6   | Notifikasi WhatsApp            | **Ya**, lewat WaSend — lihat keputusan #9                                                                                                     |
 
 ---
 

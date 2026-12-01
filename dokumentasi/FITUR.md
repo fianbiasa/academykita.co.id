@@ -1,9 +1,9 @@
 # FITUR — academykita.co.id
 
-|             |                  |
-| ----------- | ---------------- |
-| **Versi**   | 1.0              |
-| **Tanggal** | 29 November 2026 |
+|             |                 |
+| ----------- | --------------- |
+| **Versi**   | 1.1             |
+| **Tanggal** | 1 Desember 2026 |
 
 Dokumen ini merinci setiap fitur dan menandai **fase** pembangunannya. Status pengerjaan dilacak terpisah di [PROGRESS.md](PROGRESS.md).
 
@@ -19,6 +19,7 @@ Dokumen ini merinci setiap fitur dan menandai **fase** pembangunannya. Status pe
 - [D. Staff](#d-staff)
 - [E. Owner](#e-owner)
 - [F. Fitur Lintas Peran](#f-fitur-lintas-peran)
+- [G. Program Afiliasi](#g-program-afiliasi-f6)
 
 ---
 
@@ -135,7 +136,13 @@ Meta title/description per halaman, Open Graph + Twitter Card, `sitemap.xml` din
 
 ### B1. Pendaftaran Akun `F0`
 
-Daftar via email + kata sandi, atau langsung dari alur pendaftaran batch. Verifikasi email wajib sebelum bisa mendaftar pelatihan. Dilengkapi 2FA dan passkey opsional (bawaan Fortify).
+**Peserta tidak punya kata sandi.** Yang diisi hanyalah nama, email, dan nomor WhatsApp; kode enam angka dikirim ke WhatsApp dan diketik di halaman yang sama. Kode berlaku 5 menit, salah tiga kali kodenya dibuang.
+
+Masuk kembali memakai jalur yang sama lewat `/masuk-whatsapp`: masukkan nomor, terima kode, masuk. Tidak ada "lupa kata sandi", sebab tidak ada kata sandi yang dapat dilupakan.
+
+Owner, Staf, dan Mentor tetap memakai email + kata sandi lewat Fortify, dengan 2FA dan passkey opsional.
+
+Alasannya ada di ARSITEKTUR.md §4b: peserta membuka akun ini beberapa kali seumur hidup, dan kata sandi yang dipakai sejarang itu selalu lupa — jalur pemulihannya adalah tempat alur pendaftaran paling banyak kehilangan orang.
 
 ### B2. Dashboard Peserta `F2`
 
@@ -143,15 +150,18 @@ Ringkasan: pelatihan aktif, tugas yang menunggu (berkas belum lengkap, pembayara
 
 ### B3. Alur Pendaftaran Pelatihan `F2`
 
-Lima langkah dengan indikator progres:
+**Satu halaman, empat langkah** — bukan lagi lima halaman terpisah:
 
-| Langkah                   | Isi                                                                | Validasi                                                      |
-| ------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------- |
-| 1. Pilih batch            | Konfirmasi skema & batch                                           | Batch `open`, kuota tersisa, belum melewati batas pendaftaran |
-| 2. Data diri              | Lengkapi `participant_profiles`                                    | NIK 16 digit, nomor telepon valid, data wajib terisi          |
-| 3. Unggah berkas          | KTP, ijazah, pas foto, surat pengalaman (sesuai persyaratan skema) | Tipe MIME, ukuran maks 5 MB, kelengkapan                      |
-| 4. Ringkasan & pembayaran | Rincian harga, diskon early bird bila berlaku, pilih metode bayar  | Perhitungan total                                             |
-| 5. Bayar                  | Duitku (QRIS/VA/e-wallet) atau transfer manual + unggah bukti      | —                                                             |
+| Langkah         | Isi                                                                  | Validasi                                                      |
+| --------------- | -------------------------------------------------------------------- | ------------------------------------------------------------- |
+| 1. Pilih jadwal | Konfirmasi skema & batch                                             | Batch `open`, kuota tersisa, belum melewati batas pendaftaran |
+| 2. Isi data     | Nama, email, WhatsApp, kota, alamat, dan sisa `participant_profiles` | Nomor WhatsApp valid; data wajib terisi                       |
+| 3. Validasi     | Kode enam angka lewat WhatsApp                                       | 5 menit, 3 percobaan                                          |
+| 4. Bayar        | Kanal Duitku pilihan admin, atau transfer manual berkode unik        | Perhitungan total, early bird bila berlaku                    |
+
+**Berkas persyaratan diminta setelah pembayaran,** bukan sebelum. Meminta pindaian KTP dan ijazah di tengah jalan menghentikan orang yang berkasnya tidak ada di ponsel saat itu juga — dan yang berhenti di sana jarang kembali. Pengingat berkas dikirim lewat email dan WhatsApp setelahnya.
+
+Peserta yang sudah punya akun dan datanya sudah terverifikasi cukup memilih jadwal lalu membayar; langkah 2 dan 3 dilewati.
 
 Kursi dipesan dengan penguncian baris batch di dalam transaksi, sehingga kuota tidak bisa kelebihan terjual.
 
@@ -161,7 +171,13 @@ Daftar berkas yang diunggah per pendaftaran, lengkap dengan status (menunggu / d
 
 ### B5. Pembayaran & Invoice `F2`
 
-Riwayat pembayaran, status, batas waktu pembayaran dengan hitung mundur, tombol lanjutkan pembayaran, unduh invoice PDF, dan unggah bukti transfer untuk jalur manual.
+Riwayat pembayaran, status, batas waktu dengan hitung mundur, tombol lanjutkan pembayaran, unduh invoice PDF, dan unggah bukti transfer untuk jalur manual.
+
+Halaman tagihan **tidak menampilkan semua cara bayar sekaligus**. Yang terlihat hanyalah cara yang sedang dipilih; sisanya ada di balik satu tindakan. Sebelumnya instruksi transfer saja memakan seperempat halaman sebelum peserta sempat memutuskan apa pun.
+
+Untuk Duitku, peserta memilih kanalnya — BCA VA, BNI VA, QRIS, dan seterusnya — **sebelum** meninggalkan situs ini, lengkap dengan logo bank dan biaya layanannya. Yang ditawarkan ditentukan admin.
+
+Untuk transfer manual, nominalnya ditambahi **kode unik tiga digit** supaya staf dapat mencocokkan mutasi rekening tanpa menebak.
 
 ### B6. Pelatihan Saya `F2`
 
@@ -289,6 +305,16 @@ Mengelola testimoni, mitra, FAQ, dan halaman statis.
 
 Kotak masuk dari form kontak dengan penandaan status dan penanggung jawab.
 
+### D15. Manajemen Lembaga Sertifikasi `F1`
+
+BNSP, Kemnaker, Migas, dan KITA sendiri dikelola sebagai data, bukan sebagai pilihan yang ditulis di kode. Dulu sebuah enum PHP — menambah lembaga kelima, yang terjadi setiap kali KITA bermitra dengan LSP baru, menuntut deploy.
+
+### D16. Editor Kaya & Gambar `F1`
+
+Artikel, halaman statis, uraian skema, deskripsi acara, dan isi pelajaran ditulis di editor kaya (TipTap), bukan di kotak teks HTML mentah. Gambar diunggah langsung dari editor; petunjuk ukuran sampul ditampilkan di tempat unggahannya.
+
+HTML yang dihasilkan **dibersihkan dengan daftar-izin di sisi server** sebelum disimpan — lihat ARSITEKTUR.md §8. Gambar yang tidak dirujuk isi mana pun dibersihkan oleh perintah terjadwal.
+
 ---
 
 ## E. Owner
@@ -323,25 +349,52 @@ Riwayat tindakan sensitif dengan filter pengguna, aksi, dan rentang waktu — me
 
 Refund pembayaran, pencabutan sertifikat, dan pembatalan batch — tindakan yang tidak dapat dilakukan Staff.
 
+### E8. Integrasi `F2`
+
+Satu halaman untuk seluruh pihak luar. **Tidak ada kredensial di `.env`** — semuanya diisi di sini dan disimpan terenkripsi.
+
+| Integrasi    | Yang diatur                                                                |
+| ------------ | -------------------------------------------------------------------------- |
+| **Duitku**   | Kode merchant, kunci API, mode sandbox/produksi, dan kanal yang ditawarkan |
+| **kirim.id** | Kunci API, domain pengirim, webhook notifikasi, pelacakan konversi         |
+| **WaSend**   | Kunci API, nama sesi perangkat, saklar induk                               |
+
+Kanal Duitku ditampilkan dengan **logo bank dan namanya**, bukan kode dua huruf, beserta biaya layanan per kanal. Daftarnya dibaca langsung dari akun merchant dan dapat dimuat ulang kapan saja.
+
+Kolom rahasia yang dikosongkan berarti _pertahankan yang lama_, bukan _kosongkan_.
+
+### E9. Berkas Sertifikat `F4`
+
+Stempel dan tanda tangan diunggah dari halaman Pengaturan, bukan disalin lewat SSH. PNG saja — keduanya dibubuhkan menumpuk di atas garis nama, dan JPEG tidak mengenal transparansi.
+
 ---
 
 ## F. Fitur Lintas Peran
 
 ### F1. Notifikasi `F2`
 
-| Pemicu                            | Penerima         | Kanal                 |
-| --------------------------------- | ---------------- | --------------------- |
-| Pendaftaran dibuat                | Peserta + Staff  | Email, dalam aplikasi |
-| Berkas disetujui/ditolak          | Peserta          | Email, dalam aplikasi |
-| Pembayaran diterima               | Peserta + Staff  | Email, dalam aplikasi |
-| Batas pembayaran H-1              | Peserta          | Email                 |
-| Pengingat batch H-3 & H-1         | Peserta + Mentor | Email                 |
-| Sertifikat terbit                 | Peserta          | Email                 |
-| Sertifikat akan kadaluarsa (H-60) | Peserta          | Email                 |
-| Permintaan korporat baru          | Staff            | Email, dalam aplikasi |
-| Kuis esai perlu dinilai           | Mentor           | Dalam aplikasi        |
+Dua kanal: **email** lewat kirim.id dan **WhatsApp** lewat WaSend. Keduanya mencatat setiap pesan beserta nasibnya, di `email_messages` dan `whatsapp_messages`.
 
-Notifikasi WhatsApp belum diputuskan — lihat PRD §7 butir 6.
+| Pemicu                            | Penerima         | Kanal                           |
+| --------------------------------- | ---------------- | ------------------------------- |
+| Kode masuk / pendaftaran          | Peserta          | WhatsApp                        |
+| Pendaftaran dibuat                | Peserta + Staff  | Email, WhatsApp, dalam aplikasi |
+| Tagihan terbit                    | Peserta          | Email, WhatsApp                 |
+| Pembayaran diterima               | Peserta + Staff  | Email, WhatsApp, dalam aplikasi |
+| Berkas belum lengkap              | Peserta          | Email, WhatsApp                 |
+| Berkas disetujui/ditolak          | Peserta          | Email, dalam aplikasi           |
+| Pengingat batch H-3               | Peserta + Mentor | Email                           |
+| Pengingat batch H-1               | Peserta          | WhatsApp                        |
+| Sertifikat terbit                 | Peserta          | Email                           |
+| Sertifikat akan kadaluarsa (H-60) | Peserta          | Email                           |
+| Permintaan korporat baru          | Staff            | Email, dalam aplikasi           |
+| Kuis esai perlu dinilai           | Mentor           | Dalam aplikasi                  |
+
+**Urutan pesannya mengikuti alur, bukan sebaliknya.** Karena berkas kini diminta setelah pembayaran, pesan "lengkapi berkas" baru dikirim setelah tagihan lunas — sebelumnya ia datang lebih dulu dan menyuruh peserta mengerjakan langkah yang belum ada.
+
+**Kegagalan WhatsApp tidak menghentikan apa pun,** kecuali kode masuk: di sana peserta memang harus diberi tahu, sebab tanpa kodenya ia tidak dapat melanjutkan.
+
+**Status email disamakan ulang tiap jam.** Webhook kirim.id dapat hilang, dan pesan yang sebenarnya sudah sampai akan tertinggal berstatus `sent` selamanya. Sebuah perintah terjadwal menanyakan ulang pesan yang tertinggal dan menyamakan statusnya.
 
 ### F2. Pencarian Global `F6`
 
@@ -361,6 +414,44 @@ Pencabutannya sampai ke akar — bukan sekadar tombolnya disembunyikan. Varian `
 
 Seluruh halaman publik dan dashboard peserta dioptimalkan untuk ponsel — mayoritas peserta mengakses dari perangkat seluler.
 
+**Area kerja ikut, termasuk tabelnya.** Tabel daftar di admin dulu hanya dapat digeser ke samping di layar sempit, dan yang tersembunyi di ujung kanan justru kolom tindakan: Ubah, Salin, Arsipkan. Di bawah lebar `md` tiap baris kini dilipat menjadi kartu label-nilai — satu perubahan di komponen `DataTable` yang berlaku untuk seluruh halaman daftar.
+
 ### F6. Dwibahasa ID/EN `F6`
 
-Kolom `name_en` dan `summary_en` sudah disediakan sejak awal. Pengalih bahasa penuh diaktifkan di fase akhir.
+Seluruh halaman publik, halaman autentikasi, acara, dan e-tiket tersedia dalam Bahasa Indonesia dan Inggris. Bahasanya dipilih per sesi, bukan per URL.
+
+Kamusnya dijaga sebuah architecture test: setiap kunci `t('…')` yang dipakai antarmuka harus ada di **kedua** kamus. Kunci yang hilang tidak menimbulkan galat apa pun — React menampilkan kuncinya mentah-mentah, dan `auth.sign_in` pernah terpampang di halaman daftar selama berhari-hari tanpa satu pun tes gagal.
+
+### F7. Panduan Area Kerja `F6`
+
+Panduan di `/docs`, hanya untuk Owner dan Staf: fungsi tiap menu dan langkah kerjanya. Isinya dikelola seperti konten lain, lewat editor kaya.
+
+---
+
+## G. Program Afiliasi `F6`
+
+Mitra yang mengirim pendaftar lewat tautan ber-kode, lalu menerima komisi setelah pembayarannya lunas dan melewati masa tahan.
+
+### G1. Tautan & Atribusi
+
+Setiap afiliat punya kode pada tautan, mis. `academykita.co.id/?ref=KITA01`. Kunjungan dicatat beserta halaman tujuan, asal kedatangan, dan jenis perangkat.
+
+**Pengunjung unik dihitung dari penanda peramban, bukan alamat IP.** Satu kantor di balik satu NAT tampak sebagai satu pengunjung bila dihitung dari IP, sementara satu orang di jaringan seluler tampak sebagai banyak. Memuat ulang halaman juga tidak terhitung sebagai klik baru.
+
+Atribusi berlaku untuk pendaftaran pelatihan **dan** pendaftaran acara.
+
+### G2. Komisi & Masa Tahan
+
+Tarif dapat ditetapkan umum, per afiliat, atau per objek — skema, batch, maupun acara. Tarif yang dipakai **disalin** ke baris komisi saat komisi lahir, supaya perubahan tarif hari ini tidak diam-diam mengubah komisi yang sudah dijanjikan.
+
+Komisi tidak langsung dapat dicairkan. Ada masa tahan, sebab pembayaran dapat dikembalikan dan pendaftaran dapat dibatalkan berminggu-minggu setelah lunas.
+
+### G3. Pencairan
+
+Afiliat meminta pencairan; Owner menyetujui, menandai lunas, atau menolak dengan alasan. Nomor rekening **disalin ke baris pencairan** — afiliat boleh menggantinya kapan saja, dan pencairan yang sudah terjadi harus tetap mencatat ke mana uangnya benar-benar dikirim.
+
+Nomor rekening dan NPWP tersimpan terenkripsi.
+
+### G4. Halaman Afiliat & Admin
+
+Afiliat melihat statistik klik, asal kedatangan, konversi, komisi berjalan, dan riwayat pencairannya sendiri. Owner mengelola afiliat, tarif, dan pencairan dari area kerja; akun yang sudah ada dapat dijadikan afiliat tanpa membuat akun baru.
