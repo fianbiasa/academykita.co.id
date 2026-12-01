@@ -29,11 +29,16 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $slug
  * @property-read CertificationBody|null $certificationBody
  * @property array<int, string>|null $requirements
+ * @property array<int, string>|null $learning_outcomes
+ * @property array<int, string>|null $learning_outcomes_en
+ * @property string|null $name_en
+ * @property int|null $duration_hours
+ * @property int|null $duration_days
  * @property bool $is_published
  */
 #[Fillable([
     'training_field_id', 'code', 'name', 'name_en', 'slug', 'summary', 'summary_en',
-    'description', 'target_audience', 'requirements', 'learning_outcomes', 'facilities',
+    'description', 'target_audience', 'requirements', 'learning_outcomes', 'learning_outcomes_en', 'facilities',
     'duration_days', 'duration_hours', 'delivery_modes', 'certification_body_id',
     'certificate_validity_months', 'base_price', 'thumbnail_path', 'brochure_path',
     'is_featured', 'is_published', 'sort_order', 'meta_title', 'meta_description',
@@ -51,6 +56,7 @@ class TrainingScheme extends Model
         return [
             'requirements' => 'array',
             'learning_outcomes' => 'array',
+            'learning_outcomes_en' => 'array',
             'facilities' => 'array',
             'delivery_modes' => 'array',
             'base_price' => 'decimal:2',

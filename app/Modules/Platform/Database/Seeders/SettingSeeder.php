@@ -128,6 +128,11 @@ class SettingSeeder extends Seeder
             ['integration', 'integration.duitku.sandbox', '1', 'boolean', 'Duitku mode sandbox'],
             ['integration', 'integration.duitku.channels', '[]', 'json', 'Metode pembayaran Duitku yang ditawarkan'],
 
+            ['certificate', 'certificate.signed_place', 'Yogyakarta', 'string', 'Kota penerbitan sertifikat'],
+            ['certificate', 'certificate.signatory_name', '', 'string', 'Nama penanda tangan sertifikat'],
+            ['certificate', 'certificate.signatory_role', 'Direktur', 'string', 'Jabatan penanda tangan'],
+            ['certificate', 'certificate.signatory_role_en', 'Executive Director', 'string', 'Jabatan penanda tangan (Inggris)'],
+
             // SEO
             ['seo', 'seo.title', 'KITA — Pelatihan & Uji Kompetensi K3 Bersertifikat', 'string', 'Judul situs'],
             ['seo', 'seo.description', 'Lembaga pelatihan dan Tempat Uji Kompetensi bidang K3. 17 skema sertifikasi, kurikulum 70% praktik, mentor praktisi berpengalaman.', 'text', 'Deskripsi situs'],

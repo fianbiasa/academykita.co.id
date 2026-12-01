@@ -32,6 +32,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $verification_token
  * @property string $holder_name
  * @property string $scheme_name
+ *
+ * Relasi skema BOLEH kosong: kolomnya nullable, dan sertifikat kursus
+ * daring memang tidak terikat skema pelatihan mana pun. Tanpa penanda
+ * nullable di sini, analisa statis menjanjikan objek yang selalu ada —
+ * dan \$certificate->scheme->name menjadi galat fatal yang baru muncul
+ * di produksi, pada sertifikat kursus pertama yang dicetak.
+ * @property-read TrainingScheme|null $scheme
  * @property CertificateType $type
  * @property CertificateIssuer $issuer
  * @property CertificateStatus $status
