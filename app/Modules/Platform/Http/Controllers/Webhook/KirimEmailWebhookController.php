@@ -9,6 +9,7 @@
 
 namespace App\Modules\Platform\Http\Controllers\Webhook;
 
+use App\Modules\Platform\Concerns\MencatatWebhookDitolak;
 use App\Modules\Platform\Contracts\SettingStore;
 use App\Modules\Platform\Enums\EmailStatus;
 use App\Modules\Platform\Models\EmailMessage;
@@ -38,6 +39,8 @@ use Illuminate\Support\Facades\Log;
  */
 class KirimEmailWebhookController
 {
+    use MencatatWebhookDitolak;
+
     public const SECRET_SETTING = 'integration.kirim.email_webhook_secret';
 
     public function __construct(private readonly SettingStore $settings) {}
@@ -57,13 +60,7 @@ class KirimEmailWebhookController
             hash_hmac('sha256', $raw, $secret),
             (string) $request->header('X-Kirim-Signature', ''),
         )) {
-            WebhookEvent::create([
-                'provider' => 'kirim-email',
-                'event' => null,
-                'payload' => ['raw_length' => strlen($raw)],
-                'ip_address' => $request->ip(),
-                'status' => 'rejected_invalid',
-            ]);
+            $this->catatTandaTanganDitolak('kirim-email', null, strlen($raw), $request->ip());
 
             return response()->json(['message' => 'Tanda tangan tidak valid.'], 401);
         }

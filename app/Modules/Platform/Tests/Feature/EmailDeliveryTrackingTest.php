@@ -22,6 +22,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
@@ -114,6 +115,83 @@ class EmailDeliveryTrackingTest extends TestCase
 
         $this->assertSame('rejected_invalid', WebhookEvent::sole()->status);
         $this->assertSame(EmailStatus::Queued, $message->fresh()?->status);
+    }
+
+    /**
+     * Penolakan harus terdengar, bukan hanya tercatat.
+     *
+     * Satu baris `rejected_invalid` di tabel yang tak pernah dibuka
+     * siapa pun bukan pemberitahuan. Rahasia yang basi pernah membuat
+     * seluruh peristiwa pengiriman ditolak berjam-jam tanpa satu pun
+     * baris log, dan status email membeku tanpa ada yang tahu.
+     */
+    #[Test]
+    public function penolakan_tanda_tangan_dicatat_di_log(): void
+    {
+        $this->enableWebhook();
+        Log::spy();
+
+        $this->send([
+            'event' => 'delivered',
+            'message_id' => 'msg_abc123',
+        ], signature: 'tanda-tangan-palsu')->assertStatus(401);
+
+        Log::shouldHaveReceived('warning')
+            ->withArgs(fn (string $pesan, array $konteks): bool => str_contains($pesan, 'tanda tangan')
+                && $konteks['provider'] === 'kirim-email'
+                && $konteks['penolakan_beruntun'] === 1)
+            ->once();
+    }
+
+    /**
+     * Angka beruntunnya yang mengubah keluhan menjadi diagnosis: satu
+     * penolakan adalah derau, deretan penolakan tanpa satu pun yang
+     * lolos hanya berarti rahasianya basi.
+     */
+    #[Test]
+    public function penolakan_beruntun_dihitung_sejak_peristiwa_terakhir_yang_lolos(): void
+    {
+        $this->enableWebhook();
+        $message = $this->queuedMessage();
+
+        // Satu penolakan LAMA, lalu satu peristiwa sah. Penolakan lama
+        // inilah yang membuktikan hitungannya benar-benar dimulai ulang
+        // dan bukan sekadar mencacah seluruh penolakan yang pernah ada:
+        // tanpa pengaturan ulang, yang tercatat nanti 4, bukan 3.
+        $this->send([
+            'event' => 'delivered',
+            'message_id' => 'msg_lama',
+        ], signature: 'tanda-tangan-palsu')->assertStatus(401);
+
+        $this->send([
+            'event' => 'delivered',
+            'message_id' => $message->message_id,
+            'occurred_at' => '2026-11-29T01:00:00Z',
+        ])->assertOk();
+
+        $tercatat = [];
+        Log::shouldReceive('warning')->andReturnUsing(
+            function (string $pesan, array $konteks) use (&$tercatat): void {
+                $tercatat[] = $konteks;
+            },
+        );
+
+        foreach ([1, 2, 3] as $keberapa) {
+            $this->send([
+                'event' => 'delivered',
+                'message_id' => 'msg_lain_'.$keberapa,
+            ], signature: 'tanda-tangan-palsu')->assertStatus(401);
+        }
+
+        /*
+         * Seluruh urutannya diperiksa, bukan angka terakhirnya saja.
+         * Tanpa pengaturan ulang urutannya menjadi 2-3-4, yang tetap
+         * memuat angka 3 — memeriksa satu angka saja tidak membuktikan
+         * apa pun.
+         */
+        $this->assertSame([1, 2, 3], array_column($tercatat, 'penolakan_beruntun'));
+        $this->assertStringContainsString('basi', (string) $tercatat[2]['dugaan']);
+        $this->assertStringNotContainsString('basi', (string) $tercatat[0]['dugaan']);
     }
 
     #[Test]

@@ -9,6 +9,7 @@
 
 namespace App\Modules\Platform\Http\Controllers\Webhook;
 
+use App\Modules\Platform\Concerns\MencatatWebhookDitolak;
 use App\Modules\Platform\Contracts\SettingStore;
 use App\Modules\Platform\Models\WebhookEvent;
 use Illuminate\Http\JsonResponse;
@@ -31,6 +32,8 @@ use Illuminate\Support\Facades\Log;
  */
 class KirimNotifWebhookController
 {
+    use MencatatWebhookDitolak;
+
     public const SECRET_SETTING = 'integration.kirim.notif_webhook_secret';
 
     public function __construct(private readonly SettingStore $settings) {}
@@ -51,14 +54,7 @@ class KirimNotifWebhookController
         $expected = hash_hmac('sha256', $raw, $secret);
 
         if (! hash_equals($expected, $signature)) {
-            WebhookEvent::create([
-                'provider' => 'kirim',
-                'event' => $event,
-                'external_id' => null,
-                'payload' => ['raw_length' => strlen($raw)],
-                'ip_address' => $request->ip(),
-                'status' => 'rejected_invalid',
-            ]);
+            $this->catatTandaTanganDitolak('kirim', $event, strlen($raw), $request->ip());
 
             return response()->json(['message' => 'Tanda tangan tidak valid.'], 401);
         }
