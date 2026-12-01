@@ -44,6 +44,14 @@ class KanalDuitkuController
                 fn (string $kode, array $kanal): array => [
                     'value' => $kode,
                     'label' => $kanal['label'],
+                    /*
+                     * Logo dan biaya ikut dikirim. Tanpa keduanya yang
+                     * tampil di halaman pengaturan hanyalah kode dua
+                     * huruf — "I1", "M2", "NQ" — dan tidak seorang pun
+                     * dapat menebak bank mana yang sedang dicentang.
+                     */
+                    'logo' => $kanal['logo'],
+                    'fee' => $kanal['fee'],
                 ],
                 array_keys($tersedia),
                 array_values($tersedia),

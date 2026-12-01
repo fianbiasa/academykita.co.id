@@ -11,13 +11,14 @@ import {
     TrendingUp,
     Wallet,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
 import { SelectField, TextField } from '@/components/admin/resource-field';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
+import { formatRupiah } from '@/lib/format';
 import { layout, surface, text } from '@/lib/theme';
 import { test, testWhatsapp, update } from '@/routes/admin/integrations';
 import { channels as duitkuChannels } from '@/routes/admin/duitku';
@@ -126,14 +127,37 @@ interface Props {
  * Kosong berarti peserta diarahkan ke halaman Duitku dan memilih di sana
  * — perilaku sebelum pengaturan ini ada.
  */
-function PilihKanalDuitku({ terpilih }: { terpilih: string[] }) {
-    const [tersedia, setTersedia] = useState<
-        { value: string; label: string }[] | null
-    >(null);
+interface KanalDuitku {
+    value: string;
+    label: string;
+    /** URL logo di server Duitku; null bila daftarnya belum dimuat. */
+    logo: string | null;
+    /** Biaya layanan kanal ini, dalam rupiah. */
+    fee: number;
+}
+
+function PilihKanalDuitku({
+    terpilih,
+    terpasang,
+}: {
+    terpilih: string[];
+    terpasang: boolean;
+}) {
+    const [tersedia, setTersedia] = useState<KanalDuitku[] | null>(null);
     const [memuat, setMemuat] = useState(false);
     const [galat, setGalat] = useState<string | null>(null);
 
-    const muat = async () => {
+    /*
+     * Kanal yang logonya gagal dimuat.
+     *
+     * Bukan kemungkinan teoretis: akun ini punya satu kanal yang
+     * `paymentImage`-nya hanya berisi nama foldernya saja, tanpa nama
+     * berkas. Tanpa penjagaan ini yang tergambar adalah ikon gambar
+     * rusak — lebih buruk daripada kode kanal yang hendak digantikan.
+     */
+    const [logoGagal, setLogoGagal] = useState<Record<string, true>>({});
+
+    const muat = useCallback(async () => {
         setMemuat(true);
         setGalat(null);
 
@@ -155,12 +179,38 @@ function PilihKanalDuitku({ terpilih }: { terpilih: string[] }) {
         } finally {
             setMemuat(false);
         }
-    };
+    }, []);
+
+    /*
+     * Daftarnya dimuat sendiri saat halaman terbuka, selama kredensial
+     * Duitku memang sudah tersimpan.
+     *
+     * Semula menunggu tombol ditekan, dengan alasan satu panggilan ke
+     * Duitku bisa lambat. Yang luput: sebelum ditekan, yang tampak
+     * hanyalah kode kanal yang tersimpan — "I1", "M2", "NQ" — tanpa
+     * nama maupun logo. Pemilik membaca halamannya, tidak mengerti bank
+     * mana yang sedang dicentang, dan tidak punya alasan menduga bahwa
+     * menekan tombol itulah yang memunculkan namanya.
+     *
+     * Panggilannya tidak menahan apa pun: halamannya sudah tergambar
+     * lebih dulu, dan daftarnya menyusul di tempatnya sendiri.
+     */
+    useEffect(() => {
+        if (terpasang) {
+            void muat();
+        }
+    }, [terpasang, muat]);
 
     // Yang sudah dipilih tetap tampil walau daftarnya belum dimuat,
     // sehingga menyimpan perubahan lain tidak menghapus pilihan ini.
-    const daftar =
-        tersedia ?? terpilih.map((kode) => ({ value: kode, label: kode }));
+    const daftar: KanalDuitku[] =
+        tersedia ??
+        terpilih.map((kode) => ({
+            value: kode,
+            label: kode,
+            logo: null,
+            fee: 0,
+        }));
 
     return (
         <div className={`${surface.inset} p-4`}>
@@ -177,7 +227,11 @@ function PilihKanalDuitku({ terpilih }: { terpilih: string[] }) {
                     onClick={muat}
                     disabled={memuat}
                 >
-                    {memuat ? 'Memuat…' : 'Muat dari Duitku'}
+                    {memuat
+                        ? 'Memuat…'
+                        : tersedia === null
+                          ? 'Muat dari Duitku'
+                          : 'Muat ulang'}
                 </Button>
             </div>
 
@@ -188,17 +242,74 @@ function PilihKanalDuitku({ terpilih }: { terpilih: string[] }) {
                     {daftar.map((kanal) => (
                         <label
                             key={kanal.value}
-                            className="flex items-center gap-2 rounded-lg border border-ds-line px-3 py-2 text-[13px] has-checked:border-ds-blue-500 has-checked:bg-ds-blue-50"
+                            className="flex items-center gap-2.5 rounded-lg border border-ds-line px-3 py-2 text-[13px] has-checked:border-ds-blue-500 has-checked:bg-ds-blue-50"
                         >
                             <input
                                 type="checkbox"
                                 name="integration[duitku][channels][]"
                                 value={kanal.value}
                                 defaultChecked={terpilih.includes(kanal.value)}
-                                className="size-4 accent-ds-blue-600"
+                                className="size-4 shrink-0 accent-ds-blue-600"
                             />
-                            {kanal.label}
+
+                            {/*
+                                Logonya dihosting Duitku, tidak disalin ke
+                                sini: kanalnya berganti sendiri dari waktu
+                                ke waktu, dan salinan yang usang justru
+                                memasang logo bank yang sudah tidak
+                                dilayani. Yang gagal dimuat jatuh kembali
+                                ke kodenya, bukan ke ikon rusak.
+                            */}
+                            {kanal.logo === null || logoGagal[kanal.value] ? (
+                                <span className="grid h-6 w-11 shrink-0 place-items-center rounded bg-ds-canvas font-mono text-[10px] text-ds-ink-faint">
+                                    {kanal.value}
+                                </span>
+                            ) : (
+                                <img
+                                    src={kanal.logo}
+                                    alt=""
+                                    aria-hidden
+                                    loading="lazy"
+                                    onError={() =>
+                                        setLogoGagal((sebelumnya) => ({
+                                            ...sebelumnya,
+                                            [kanal.value]: true,
+                                        }))
+                                    }
+                                    className="h-6 w-11 shrink-0 object-contain"
+                                />
+                            )}
+
+                            <span className="min-w-0 flex-1 truncate">
+                                {kanal.label}
+                            </span>
+
+                            {/*
+                                Biaya layanan per kanal. Yang menentukan
+                                kanal mana ditawarkan berhak tahu mana
+                                yang menagih Rp 4.000 dan mana yang
+                                menagih persenan dari harga pelatihan.
+                            */}
+                            {kanal.fee > 0 && (
+                                <span className="shrink-0 text-[11px] text-ds-ink-faint tabular-nums">
+                                    {formatRupiah(kanal.fee)}
+                                </span>
+                            )}
                         </label>
+                    ))}
+                </div>
+            )}
+
+            {memuat && tersedia === null && (
+                <div
+                    className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3"
+                    aria-hidden
+                >
+                    {[0, 1, 2].map((i) => (
+                        <div
+                            key={i}
+                            className="h-[42px] animate-pulse rounded-lg bg-ds-canvas"
+                        />
                     ))}
                 </div>
             )}
@@ -840,7 +951,10 @@ export default function Integrations({
                                     />
                                 </div>
 
-                                <PilihKanalDuitku terpilih={duitkuChannels} />
+                                <PilihKanalDuitku
+                                    terpilih={duitkuChannels}
+                                    terpasang={duitkuKeySet}
+                                />
 
                                 <div className={`${surface.inset} p-4`}>
                                     <p className={text.label}>URL callback</p>
