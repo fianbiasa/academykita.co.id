@@ -46,3 +46,4 @@ yarn-error.log
 
 # Materi klien (berisi data pribadi: NPWP, rekening, nomor HP staf)
 /dokumentasi/*.pdf
+/dokumentasi/**/*.pdf
