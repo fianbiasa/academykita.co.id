@@ -10,6 +10,7 @@
 namespace App\Modules\Scheduling\Http\Requests;
 
 use App\Modules\Catalog\Enums\DeliveryMode;
+use App\Modules\Scheduling\Enums\BatchMentorRole;
 use App\Modules\Scheduling\Enums\BatchStatus;
 use App\Modules\Scheduling\Models\Batch;
 use App\Modules\Shared\Enums\UserRole;
@@ -52,6 +53,28 @@ class StoreBatchRequest extends FormRequest
             'early_bird_until' => ['nullable', 'date', 'required_with:early_bird_price', 'before:start_date'],
             'status' => ['required', new Enum(BatchStatus::class)],
             'notes' => ['nullable', 'string', 'max:2000'],
+
+            /*
+             * Penugasan pengajar. Sebelum ini `batch_mentors` tidak punya
+             * jalur tulis sama sekali, sehingga setiap mentor membuka area
+             * kerjanya dan menemukan daftar batch kosong — tidak dapat
+             * merekam presensi, tidak dapat menilai asesmen.
+             */
+            'mentors' => ['nullable', 'array', 'max:10'],
+            'mentors.*.user_id' => [
+                'nullable',
+                'integer',
+                /*
+                 * Harus benar-benar berperan Mentor. Memeriksa keberadaan
+                 * id saja membuat seorang peserta — atau siapa pun yang
+                 * punya akun — dapat ditugaskan mengajar lewat id yang
+                 * dikirim sendiri, lengkap dengan hak membuka daftar
+                 * peserta dan merekam presensi mereka.
+                 */
+                Rule::exists('users', 'id')->where('role', UserRole::Mentor->value),
+            ],
+            'mentors.*.role' => ['nullable', new Enum(BatchMentorRole::class)],
+            'mentors.*.fee' => ['nullable', 'numeric', 'min:0', 'max:999999999'],
         ];
     }
 

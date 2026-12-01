@@ -12,11 +12,16 @@ namespace App\Modules\Scheduling\Http\Controllers\Admin;
 use App\Modules\Catalog\Enums\DeliveryMode;
 use App\Modules\Catalog\Models\TrainingScheme;
 use App\Modules\Platform\Contracts\ActivityRecorder;
+use App\Modules\Scheduling\Enums\BatchMentorRole;
 use App\Modules\Scheduling\Enums\BatchStatus;
 use App\Modules\Scheduling\Http\Requests\StoreBatchRequest;
 use App\Modules\Scheduling\Models\Batch;
+use App\Modules\Shared\Enums\UserRole;
+use App\Modules\Shared\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Inertia\Response;
 
 class BatchController
@@ -51,19 +56,38 @@ class BatchController
 
     public function create(): Response
     {
-        return inertia('admin/batches/form', $this->formOptions() + ['batch' => null]);
+        return inertia('admin/batches/form', $this->formOptions() + ['batch' => null, 'mentors' => []]);
     }
 
     public function store(StoreBatchRequest $request): RedirectResponse
     {
-        Batch::create($request->validated() + ['created_by' => $request->user()->id]);
+        $data = $request->validated();
 
-        return to_route('admin.batches.index')->with('success', 'Batch berhasil dibuat.');
+        $batch = DB::transaction(function () use ($data, $request): Batch {
+            $batch = Batch::create(
+                Arr::except($data, ['mentors']) + ['created_by' => $request->user()->id],
+            );
+
+            $this->simpanPengajar($batch, $data['mentors'] ?? []);
+
+            return $batch;
+        });
+
+        return to_route('admin.batches.edit', $batch)->with('success', 'Batch berhasil dibuat.');
     }
 
     public function edit(Batch $batch): Response
     {
+        $batch->load('mentors');
+
         return inertia('admin/batches/form', $this->formOptions() + [
+            'mentors' => $batch->mentors->map(fn (User $mentor): array => [
+                'user_id' => (int) $mentor->id,
+                'role' => (string) $mentor->getRelationValue('pivot')->role,
+                'fee' => $mentor->getRelationValue('pivot')->fee === null
+                    ? null
+                    : (int) round((float) $mentor->getRelationValue('pivot')->fee),
+            ])->all(),
             'batch' => [
                 'id' => $batch->id,
                 'training_scheme_id' => $batch->training_scheme_id,
@@ -103,8 +127,13 @@ class BatchController
     public function update(StoreBatchRequest $request, Batch $batch): RedirectResponse
     {
         $sebelum = $batch->status;
+        $data = $request->validated();
 
-        $batch->update($request->validated());
+        DB::transaction(function () use ($batch, $data): void {
+            $batch->update(Arr::except($data, ['mentors']));
+
+            $this->simpanPengajar($batch, $data['mentors'] ?? []);
+        });
 
         /*
          * Perubahan status dicatat, bukan setiap penyuntingan.
@@ -165,12 +194,92 @@ class BatchController
     }
 
     /**
+     * Menulis ulang penugasan pengajar sebuah batch.
+     *
+     * Dihapus lalu ditulis ulang, bukan di-sync: kunci uniknya
+     * (batch, pengajar, peran) mengizinkan satu orang muncul dua kali
+     * pada batch yang sama — instruktur utama yang juga asesornya — dan
+     * sync() tidak dapat menyatakan itu karena berkunci pada pengajarnya
+     * saja.
+     *
+     * @param  array<int, array{user_id?: int|null, role?: string|null, fee?: mixed}>  $baris
+     */
+    private function simpanPengajar(Batch $batch, array $baris): void
+    {
+        $batch->mentors()->detach();
+
+        $terpasang = [];
+
+        foreach ($baris as $satu) {
+            $pengajarId = $satu['user_id'] ?? null;
+
+            if ($pengajarId === null) {
+                continue;
+            }
+
+            $peran = $satu['role'] ?? BatchMentorRole::Lead->value;
+            $kunci = "{$pengajarId}:{$peran}";
+
+            /*
+             * Pasangan yang sama disaring di sini, bukan dibiarkan
+             * menabrak indeks unik. Dua baris identik adalah kekeliruan
+             * mengisi formulir, dan jawabannya bukan layar galat
+             * melainkan diabaikan diam-diam — yang tersimpan tetap
+             * persis seperti yang dimaksud staf.
+             */
+            if (isset($terpasang[$kunci])) {
+                continue;
+            }
+
+            $terpasang[$kunci] = true;
+
+            $batch->mentors()->attach($pengajarId, [
+                'role' => $peran,
+                'fee' => ($satu['fee'] ?? null) === null ? null : (float) $satu['fee'],
+            ]);
+        }
+    }
+
+    /**
+     * @return list<array{id: int, name: string, headline: ?string, isAssessor: bool}>
+     */
+    private function daftarPengajar(): array
+    {
+        $daftar = [];
+
+        $pengajar = User::query()
+            ->where('role', UserRole::Mentor->value)
+            ->where('is_active', true)
+            ->with('mentorProfile')
+            ->orderBy('name')
+            ->get();
+
+        foreach ($pengajar as $mentor) {
+            $daftar[] = [
+                'id' => (int) $mentor->id,
+                'name' => $mentor->name,
+                'headline' => $mentor->mentorProfile?->headline,
+                'isAssessor' => (bool) $mentor->mentorProfile?->is_assessor,
+            ];
+        }
+
+        return $daftar;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function formOptions(): array
     {
         return [
             'schemes' => TrainingScheme::orderBy('name')->get(['id', 'name', 'code', 'base_price'])->all(),
+            'mentorOptions' => $this->daftarPengajar(),
+            'mentorRoles' => collect(BatchMentorRole::cases())
+                ->map(fn (BatchMentorRole $peran): array => [
+                    'value' => $peran->value,
+                    'label' => $peran->label(),
+                ])
+                ->all(),
             'deliveryModes' => collect(DeliveryMode::cases())
                 ->map(fn (DeliveryMode $mode): array => ['value' => $mode->value, 'label' => $mode->label()])
                 ->all(),

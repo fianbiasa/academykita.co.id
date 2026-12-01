@@ -1,4 +1,5 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import { useState } from 'react';
 import { Flash } from '@/components/admin/flash';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -35,11 +36,27 @@ interface Batch {
     notes: string | null;
 }
 
+interface MentorOption {
+    id: number;
+    name: string;
+    headline: string | null;
+    isAssessor: boolean;
+}
+
+interface Penugasan {
+    user_id: number;
+    role: string;
+    fee: number | null;
+}
+
 interface Props {
     batch: Batch | null;
     schemes: { id: number; name: string; code: string }[];
     deliveryModes: Option[];
     statuses: Option[];
+    mentorOptions: MentorOption[];
+    mentorRoles: Option[];
+    mentors: Penugasan[];
 }
 
 /** Gaya <select> asli agar tingginya sama persis dengan <Input>. */
@@ -59,11 +76,141 @@ function Catatan({ children }: { children: React.ReactNode }) {
     );
 }
 
+/**
+ * Penugasan pengajar pada sebuah batch.
+ *
+ * Tanpa baris di sini, mentor membuka area kerjanya dan menemukan daftar
+ * batch yang kosong: ia tidak dapat merekam presensi, tidak dapat
+ * menilai asesmen, dan tidak ada satu pun pesan yang menjelaskan
+ * sebabnya. Seluruh halaman mentor menyaring berdasarkan tabel ini.
+ */
+function Pengajar({
+    pilihan,
+    peran,
+    terpasang,
+}: {
+    pilihan: MentorOption[];
+    peran: Option[];
+    terpasang: Penugasan[];
+}) {
+    const [baris, setBaris] = useState<number[]>(
+        Array.from({ length: Math.max(terpasang.length, 1) }, (_, i) => i),
+    );
+
+    if (pilihan.length === 0) {
+        return (
+            <p className={text.muted}>
+                Belum ada akun berperan Mentor yang aktif. Buat lewat{' '}
+                <Link
+                    href="/admin/pengguna"
+                    className="font-medium text-ds-blue-600"
+                >
+                    Manajemen Akun
+                </Link>
+                , lalu isi profilnya di{' '}
+                <Link
+                    href="/admin/pengajar"
+                    className="font-medium text-ds-blue-600"
+                >
+                    Pengajar
+                </Link>
+                .
+            </p>
+        );
+    }
+
+    return (
+        <div className="grid gap-3">
+            {baris.map((kunci, i) => (
+                <div
+                    key={kunci}
+                    className="grid gap-2 sm:grid-cols-[1fr_auto_auto_auto] sm:items-center"
+                >
+                    <select
+                        name={`mentors[${i}][user_id]`}
+                        defaultValue={terpasang[i]?.user_id ?? ''}
+                        className={SELECT}
+                        aria-label={`Pengajar ${i + 1}`}
+                    >
+                        <option value="">Pilih pengajar</option>
+                        {pilihan.map((mentor) => (
+                            <option key={mentor.id} value={mentor.id}>
+                                {mentor.name}
+                                {mentor.isAssessor ? ' — asesor' : ''}
+                            </option>
+                        ))}
+                    </select>
+
+                    <select
+                        name={`mentors[${i}][role]`}
+                        defaultValue={terpasang[i]?.role ?? 'lead'}
+                        className={`${SELECT} sm:w-44`}
+                        aria-label={`Peran pengajar ${i + 1}`}
+                    >
+                        {peran.map((p) => (
+                            <option key={p.value} value={p.value}>
+                                {p.label}
+                            </option>
+                        ))}
+                    </select>
+
+                    <div className="relative sm:w-44">
+                        <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-ds-ink-faint">
+                            Rp
+                        </span>
+                        <Input
+                            name={`mentors[${i}][fee]`}
+                            type="number"
+                            inputMode="numeric"
+                            min={0}
+                            step={50000}
+                            defaultValue={terpasang[i]?.fee ?? ''}
+                            placeholder="Honorarium"
+                            aria-label={`Honorarium pengajar ${i + 1}`}
+                            className="pl-9"
+                        />
+                    </div>
+
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        onClick={() =>
+                            setBaris((kini) =>
+                                kini.length === 1
+                                    ? kini
+                                    : kini.filter((k) => k !== kunci),
+                            )
+                        }
+                        aria-label={`Hapus pengajar ${i + 1}`}
+                    >
+                        ×
+                    </Button>
+                </div>
+            ))}
+
+            <div>
+                <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() =>
+                        setBaris((kini) => [...kini, Math.max(...kini, -1) + 1])
+                    }
+                >
+                    Tambah pengajar
+                </Button>
+            </div>
+        </div>
+    );
+}
+
 export default function BatchForm({
     batch,
     schemes,
     deliveryModes,
     statuses,
+    mentorOptions,
+    mentorRoles,
+    mentors,
 }: Props) {
     const editing = batch !== null;
 
@@ -291,6 +438,23 @@ export default function BatchForm({
                                         <InputError message={errors.address} />
                                     </div>
                                 </div>
+                            </section>
+
+                            <section
+                                className={`space-y-4 ${surface.card} p-5`}
+                            >
+                                <h2 className={text.sectionTitle}>Pengajar</h2>
+                                <p className={text.muted}>
+                                    Hanya pengajar yang ditugaskan di sini dapat
+                                    membuka batch ini, merekam presensi, dan
+                                    menilai asesmen pesertanya.
+                                </p>
+
+                                <Pengajar
+                                    pilihan={mentorOptions}
+                                    peran={mentorRoles}
+                                    terpasang={mentors}
+                                />
                             </section>
 
                             <section

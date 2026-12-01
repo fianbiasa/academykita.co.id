@@ -1,0 +1,194 @@
+<?php
+
+/**
+ * academykita.co.id — PT Kompetensi Indonesia Training Academy (KITA)
+ *
+ * @copyright 2026 Jowtech (https://jowtech.my.id)
+ * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
+ */
+
+namespace App\Modules\Scheduling\Tests\Feature;
+
+use App\Modules\Catalog\Models\TrainingScheme;
+use App\Modules\Scheduling\Enums\BatchMentorRole;
+use App\Modules\Scheduling\Models\Batch;
+use App\Modules\Shared\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * Penugasan pengajar pada sebuah batch.
+ *
+ * Seluruh halaman mentor menyaring lewat tabel `batch_mentors`. Sebelum
+ * penugasan ini dapat diisi, tabelnya hanya pernah ditulis penyemai demo
+ * — sehingga setiap mentor membuka area kerjanya dan menemukan daftar
+ * batch kosong, tanpa dapat merekam presensi maupun menilai asesmen.
+ */
+class PenugasanPengajarBatchTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /**
+     * @param  array<string, mixed>  $ganti
+     * @return array<string, mixed>
+     */
+    private function isian(array $ganti = []): array
+    {
+        return [
+            'training_scheme_id' => TrainingScheme::factory()->create()->id,
+            'code' => 'UJI-2026-01',
+            'delivery_mode' => 'offline',
+            'start_date' => now()->addMonth()->toDateString(),
+            'end_date' => now()->addMonth()->addDays(3)->toDateString(),
+            'quota' => 20,
+            'price' => 2_500_000,
+            'status' => 'open',
+            ...$ganti,
+        ];
+    }
+
+    #[Test]
+    public function pengajar_yang_ditugaskan_tersimpan_beserta_peran_dan_honornya(): void
+    {
+        $pengajar = User::factory()->mentor()->create();
+
+        $this->actingAs(User::factory()->owner()->create())
+            ->post(route('admin.batches.store'), $this->isian([
+                'mentors' => [
+                    ['user_id' => $pengajar->id, 'role' => 'lead', 'fee' => '1500000'],
+                ],
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('batch_mentors', [
+            'user_id' => $pengajar->id,
+            'role' => BatchMentorRole::Lead->value,
+            'fee' => 1500000,
+        ]);
+    }
+
+    /**
+     * Memeriksa keberadaan id saja membuat siapa pun yang punya akun —
+     * seorang peserta, misalnya — dapat ditugaskan mengajar lewat id yang
+     * dikirim sendiri, lengkap dengan hak membuka daftar peserta batch
+     * itu dan merekam presensi mereka.
+     */
+    #[Test]
+    public function akun_yang_bukan_pengajar_ditolak(): void
+    {
+        $peserta = User::factory()->participant()->create();
+
+        $this->actingAs(User::factory()->owner()->create())
+            ->post(route('admin.batches.store'), $this->isian([
+                'mentors' => [['user_id' => $peserta->id, 'role' => 'lead']],
+            ]))
+            ->assertSessionHasErrors('mentors.0.user_id');
+
+        $this->assertDatabaseCount('batch_mentors', 0);
+    }
+
+    /**
+     * Satu orang boleh muncul dua kali pada batch yang sama dengan peran
+     * berbeda — instruktur utama yang juga asesornya. Kunci uniknya
+     * memang (batch, pengajar, peran).
+     */
+    #[Test]
+    public function satu_orang_boleh_memegang_dua_peran_pada_batch_yang_sama(): void
+    {
+        $pengajar = User::factory()->mentor()->create();
+
+        $this->actingAs(User::factory()->owner()->create())
+            ->post(route('admin.batches.store'), $this->isian([
+                'mentors' => [
+                    ['user_id' => $pengajar->id, 'role' => 'lead'],
+                    ['user_id' => $pengajar->id, 'role' => 'assessor'],
+                ],
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('batch_mentors', 2);
+    }
+
+    /**
+     * Dua baris yang persis sama adalah kekeliruan mengisi formulir.
+     * Jawabannya bukan layar galat dari indeks unik yang menabrak,
+     * melainkan baris kembarnya diabaikan.
+     */
+    #[Test]
+    public function baris_kembar_tidak_menabrak_indeks_unik(): void
+    {
+        $pengajar = User::factory()->mentor()->create();
+
+        $this->actingAs(User::factory()->owner()->create())
+            ->post(route('admin.batches.store'), $this->isian([
+                'mentors' => [
+                    ['user_id' => $pengajar->id, 'role' => 'lead'],
+                    ['user_id' => $pengajar->id, 'role' => 'lead'],
+                ],
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('batch_mentors', 1);
+    }
+
+    #[Test]
+    public function baris_tanpa_pengajar_dilewati(): void
+    {
+        $this->actingAs(User::factory()->owner()->create())
+            ->post(route('admin.batches.store'), $this->isian([
+                'mentors' => [['user_id' => null, 'role' => 'lead', 'fee' => null]],
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('batch_mentors', 0);
+    }
+
+    /**
+     * Menyunting batch tanpa menyentuh bagian pengajar tidak boleh
+     * menghapus penugasannya. Formulirnya selalu mengirim ulang seluruh
+     * baris, jadi yang diuji di sini adalah bahwa penulisan ulang itu
+     * memulihkan keadaan yang sama.
+     */
+    #[Test]
+    public function menyunting_batch_mempertahankan_penugasan_yang_dikirim_ulang(): void
+    {
+        $pengajar = User::factory()->mentor()->create();
+        $batch = Batch::factory()->create();
+        $batch->mentors()->attach($pengajar->id, ['role' => 'lead', 'fee' => 1_000_000]);
+
+        $this->actingAs(User::factory()->owner()->create())
+            ->put(route('admin.batches.update', $batch), $this->isian([
+                'training_scheme_id' => $batch->training_scheme_id,
+                'code' => $batch->code,
+                'quota' => 30,
+                'mentors' => [
+                    ['user_id' => $pengajar->id, 'role' => 'lead', 'fee' => '1000000'],
+                ],
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('batch_mentors', 1);
+        $this->assertDatabaseHas('batches', ['id' => $batch->id, 'quota' => 30]);
+    }
+
+    /**
+     * Mentor hanya melihat batch yang ditugaskan kepadanya — inilah yang
+     * membuat penugasan ini ada gunanya sama sekali.
+     */
+    #[Test]
+    public function mentor_hanya_melihat_batch_yang_ditugaskan_kepadanya(): void
+    {
+        $pengajar = User::factory()->mentor()->create();
+        $miliknya = Batch::factory()->create(['code' => 'MILIK-SAYA']);
+        Batch::factory()->create(['code' => 'BUKAN-MILIK-SAYA']);
+
+        $miliknya->mentors()->attach($pengajar->id, ['role' => 'lead']);
+
+        $this->actingAs($pengajar)
+            ->get(route('mentor.batches.index'))
+            ->assertOk()
+            ->assertSee('MILIK-SAYA')
+            ->assertDontSee('BUKAN-MILIK-SAYA');
+    }
+}
