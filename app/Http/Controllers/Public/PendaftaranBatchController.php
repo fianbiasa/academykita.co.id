@@ -9,7 +9,7 @@
 
 namespace App\Http\Controllers\Public;
 
-use App\Actions\Fortify\CreateNewUser;
+use App\Actions\BuatAkunPeserta;
 use App\Modules\Billing\Contracts\PaymentCreator;
 use App\Modules\Billing\Enums\PaymentProvider;
 use App\Modules\Billing\Services\PaymentGatewayManager;
@@ -60,7 +60,7 @@ class PendaftaranBatchController
         private readonly PaymentCreator $payments,
         private readonly PaymentGatewayManager $gateways,
         private readonly KodeMasukWhatsApp $kode,
-        private readonly CreateNewUser $akunBaru,
+        private readonly BuatAkunPeserta $akunBaru,
     ) {}
 
     public function form(Request $request, Batch $batch): Response
@@ -104,11 +104,9 @@ class PendaftaranBatchController
      */
     public function akun(Request $request, Batch $batch): RedirectResponse
     {
-        // Aturan dan pembuatan profilnya dipakai ulang dari pendaftaran
-        // biasa. Menyalinnya ke sini berarti dua tempat yang harus
-        // diubah setiap kali syarat datanya berubah, dan satu di
-        // antaranya pasti terlewat.
-        $calon = $this->akunBaru->create($request->all());
+        // Tanpa kata sandi: peserta masuk dengan kode WhatsApp ke nomor
+        // yang sedang dibuktikannya di langkah berikutnya.
+        $calon = $this->akunBaru->handle($request->all());
 
         $request->session()->put(self::SESI_CALON, $calon->getKey());
 

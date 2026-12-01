@@ -10,6 +10,7 @@
 use App\Http\Controllers\Admin\CompanyController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Modules\Shared\Http\Controllers\Auth\KodeWhatsAppController;
+use App\Modules\Shared\Http\Controllers\Auth\MasukWhatsAppController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -55,4 +56,26 @@ Route::middleware(['web', 'throttle:two-factor'])->group(function (): void {
         ->name('two-factor.whatsapp.send');
     Route::post('two-factor-whatsapp/verifikasi', [KodeWhatsAppController::class, 'verifikasi'])
         ->name('two-factor.whatsapp.verify');
+});
+
+/*
+ * Masuk dengan kode WhatsApp, tanpa kata sandi — khusus peserta.
+ *
+ * Lajunya dibatasi ketat karena dua alasan berbeda. Mengirim kode
+ * memicu pesan WhatsApp sungguhan atas permintaan siapa pun dari
+ * internet; mencoba kode adalah tebakan enam digit terhadap sebuah akun.
+ * Pembatas `two-factor` yang sama dipakai untuk percobaan kodenya,
+ * sedangkan pengirimannya dibatasi lebih rapat lagi per alamat.
+ */
+Route::middleware('web')->group(function (): void {
+    Route::get('masuk-whatsapp', [MasukWhatsAppController::class, 'form'])
+        ->name('masuk.whatsapp');
+
+    Route::post('masuk-whatsapp', [MasukWhatsAppController::class, 'kirim'])
+        ->middleware('throttle:3,1')
+        ->name('masuk.whatsapp.send');
+
+    Route::post('masuk-whatsapp/kode', [MasukWhatsAppController::class, 'masuk'])
+        ->middleware('throttle:two-factor')
+        ->name('masuk.whatsapp.verify');
 });

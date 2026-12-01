@@ -1,7 +1,6 @@
 import { Form, Head } from '@inertiajs/react';
 import { CalendarDays, Check, MapPin } from 'lucide-react';
 import InputError from '@/components/input-error';
-import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -157,8 +156,8 @@ function IsiData({ batchCode }: { batchCode: string }) {
                 Data Diri
             </h2>
             <p className="mt-1 text-sm text-kita-navy-500">
-                Akun Anda dibuat otomatis dari data ini. Tidak perlu mendaftar
-                terpisah.
+                Akun Anda dibuat otomatis dari data ini — tanpa kata sandi.
+                Nanti Anda masuk dengan kode WhatsApp.
             </p>
 
             <Form
@@ -213,33 +212,6 @@ function IsiData({ batchCode }: { batchCode: string }) {
                             <Label htmlFor="address">Alamat</Label>
                             <Input id="address" name="address" required />
                             <InputError message={errors.address} />
-                        </div>
-
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <div className="grid gap-2">
-                                <Label htmlFor="password">Kata sandi</Label>
-                                <PasswordInput
-                                    id="password"
-                                    name="password"
-                                    autoComplete="new-password"
-                                    required
-                                />
-                                <InputError message={errors.password} />
-                            </div>
-                            <div className="grid gap-2">
-                                <Label htmlFor="password_confirmation">
-                                    Ulangi kata sandi
-                                </Label>
-                                <PasswordInput
-                                    id="password_confirmation"
-                                    name="password_confirmation"
-                                    autoComplete="new-password"
-                                    required
-                                />
-                                <InputError
-                                    message={errors.password_confirmation}
-                                />
-                            </div>
                         </div>
 
                         <Button

@@ -3,6 +3,7 @@ import InputError from '@/components/input-error';
 import PasskeyVerify from '@/components/passkey-verify';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
+import { whatsapp as masukWhatsApp } from '@/routes/masuk';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -107,6 +108,19 @@ export default function Login({ status, canResetPassword }: Props) {
                                 {processing && <Spinner />}
                                 {t('auth.login_submit')}
                             </Button>
+                        </div>
+
+                        {/*
+                            Peserta tidak punya kata sandi: akunnya lahir
+                            dari formulir pendaftaran pelatihan, dan
+                            nomornya sudah terbukti di sana. Tanpa jalan
+                            ini, mereka berdiri di depan kolom sandi yang
+                            tidak pernah mereka isi.
+                        */}
+                        <div className="text-center text-sm text-muted-foreground">
+                            <TextLink href={masukWhatsApp()}>
+                                Masuk dengan kode WhatsApp
+                            </TextLink>
                         </div>
 
                         <div className="text-center text-sm text-muted-foreground">
