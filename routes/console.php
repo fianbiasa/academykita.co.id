@@ -14,6 +14,7 @@ use App\Modules\Certification\Jobs\MarkExpiredCertificates;
 use App\Modules\Enrollment\Jobs\SendBatchStartReminders;
 use App\Modules\Enrollment\Jobs\SendWhatsAppBatchReminders;
 use App\Modules\Event\Jobs\ReleaseUnpaidRegistrations;
+use App\Modules\Platform\Jobs\SyncEmailStatus;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -131,3 +132,17 @@ Schedule::job(new ReleaseUnpaidRegistrations)
     ->hourly()
     ->withoutOverlapping()
     ->name('event:release-unpaid-registrations');
+
+/*
+ * Status email yang tertinggal disamakan tiap jam.
+ *
+ * Webhook bisa hilang — rahasia penanda tangan yang basi pernah menelan
+ * lima jam peristiwa pengiriman — dan ketika itu terjadi halaman admin
+ * menampilkan "Dalam Antrean" untuk email yang sudah dibaca penerimanya.
+ * Tiap jam sudah cukup: yang dipulihkan adalah catatan, bukan email itu
+ * sendiri, dan emailnya sendiri tidak pernah tertahan.
+ */
+Schedule::job(new SyncEmailStatus)
+    ->hourly()
+    ->withoutOverlapping()
+    ->name('platform:sync-email-status');
