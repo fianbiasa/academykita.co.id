@@ -1,4 +1,4 @@
-import { Form, Head, Link, router } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
 import {
     ChevronDown,
     ChevronUp,
@@ -23,6 +23,7 @@ import {
 } from '@/routes/admin/modules';
 import { edit, reorder } from '@/routes/admin/courses';
 import { layout, surface, text } from '@/lib/theme';
+import { hapus, perbarui } from '@/lib/kirim';
 
 interface ModuleData {
     id: number;
@@ -125,7 +126,7 @@ export default function CourseBuilder({
         });
 
     const saveOrder = () =>
-        router.put(
+        perbarui(
             reorder(course.id).url,
             {
                 modules: order.map((module) => ({
@@ -245,7 +246,7 @@ export default function CourseBuilder({
                                                     `Hapus modul"${module.title}" beserta ${module.lessons.length} pelajarannya?`,
                                                 )
                                             ) {
-                                                router.delete(
+                                                hapus(
                                                     destroyModule(module.id)
                                                         .url,
                                                 );
@@ -358,7 +359,7 @@ export default function CourseBuilder({
                                                             `Hapus pelajaran"${lesson.title}"?`,
                                                         )
                                                     ) {
-                                                        router.delete(
+                                                        hapus(
                                                             destroyLesson(
                                                                 lesson.id,
                                                             ).url,

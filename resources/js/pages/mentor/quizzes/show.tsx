@@ -1,4 +1,4 @@
-import { Form, Head, Link, router } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import { Flash } from '@/components/admin/flash';
 import {
@@ -19,6 +19,7 @@ import {
     store as storeQuestion,
 } from '@/routes/mentor/questions';
 import { index, update } from '@/routes/mentor/quizzes';
+import { hapus } from '@/lib/kirim';
 
 interface Option {
     id: number;
@@ -225,7 +226,7 @@ export default function MentorQuizShow({
                                     type="button"
                                     onClick={() => {
                                         if (confirm('Hapus soal ini?')) {
-                                            router.delete(
+                                            hapus(
                                                 destroyQuestion(question.id)
                                                     .url,
                                             );

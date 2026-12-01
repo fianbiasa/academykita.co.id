@@ -9,6 +9,7 @@ import { create, destroy, edit, index } from '@/routes/admin/schemes';
 import type { Paginated } from '@/types/public';
 import { layout, text } from '@/lib/theme';
 import { SearchField } from '@/components/admin/search-field';
+import { hapus } from '@/lib/kirim';
 
 interface Row {
     id: number;
@@ -147,9 +148,7 @@ export default function SchemeAdminIndex({
                                                     `Arsipkan skema "${row.name}"?`,
                                                 )
                                             ) {
-                                                router.delete(
-                                                    destroy(row.id).url,
-                                                );
+                                                hapus(destroy(row.id).url);
                                             }
                                         }}
                                         className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-rose-ink transition-colors hover:bg-ds-rose"

@@ -32,6 +32,7 @@ import {
     store as storeDocument,
 } from '@/routes/peserta/documents';
 import { show as showPayment } from '@/routes/peserta/payments';
+import { hapus } from '@/lib/kirim';
 
 interface Document {
     id: number;
@@ -229,7 +230,7 @@ export default function EnrollmentShow({ enrollment, documentTypes }: Props) {
                                                                 `Hapus ${doc.typeLabel}?`,
                                                             )
                                                         ) {
-                                                            router.delete(
+                                                            hapus(
                                                                 destroyDocument(
                                                                     doc.id,
                                                                 ).url,
@@ -586,7 +587,7 @@ export default function EnrollmentShow({ enrollment, documentTypes }: Props) {
                                             'Batalkan pendaftaran ini? Kursi Anda akan dilepaskan.',
                                         )
                                     ) {
-                                        router.delete(
+                                        hapus(
                                             cancel(
                                                 enrollment.registrationNumber,
                                             ).url,

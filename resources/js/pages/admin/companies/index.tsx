@@ -13,6 +13,7 @@ import AppLayout from '@/layouts/app-layout';
 import { layout, surface, text } from '@/lib/theme';
 import { destroy, index, store, update } from '@/routes/admin/companies';
 import { Input } from '@/components/ui/input';
+import { hapus } from '@/lib/kirim';
 
 interface Company {
     id: number;
@@ -213,9 +214,7 @@ export default function CompanyIndex({ companies, filters }: Props) {
                                                     `Hapus perusahaan"${row.name}"?`,
                                                 )
                                             ) {
-                                                router.delete(
-                                                    destroy(row.id).url,
-                                                );
+                                                hapus(destroy(row.id).url);
                                             }
                                         }}
                                         className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-rose-ink transition-colors hover:bg-ds-rose"

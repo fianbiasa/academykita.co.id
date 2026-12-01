@@ -6,6 +6,7 @@ import AppLayout from '@/layouts/app-layout';
 import { index, update } from '@/routes/admin/messages';
 import type { Paginated } from '@/types/public';
 import { layout, text } from '@/lib/theme';
+import { perbarui } from '@/lib/kirim';
 
 interface Row {
     id: number;
@@ -121,7 +122,7 @@ export default function MessageIndex({
                                 <select
                                     value={row.status}
                                     onChange={(event) =>
-                                        router.put(update(row.id).url, {
+                                        perbarui(update(row.id).url, {
                                             status: event.target.value,
                                         })
                                     }

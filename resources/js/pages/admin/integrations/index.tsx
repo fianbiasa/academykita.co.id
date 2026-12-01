@@ -22,6 +22,7 @@ import { layout, surface, text } from '@/lib/theme';
 import { test, testWhatsapp, update } from '@/routes/admin/integrations';
 import { register, unregister } from '@/routes/admin/integrations/webhook';
 import { Input } from '@/components/ui/input';
+import { hapus } from '@/lib/kirim';
 
 const DOMAIN_FIELD = 'integration[kirim][sending_domain_id]';
 const DOMAIN_KEY = 'integration.kirim.sending_domain_id';
@@ -414,9 +415,7 @@ export default function Integrations({
                                     <Button
                                         type="button"
                                         variant="outline"
-                                        onClick={() =>
-                                            router.delete(unregister().url)
-                                        }
+                                        onClick={() => hapus(unregister().url)}
                                     >
                                         Hapus Pendaftaran
                                     </Button>

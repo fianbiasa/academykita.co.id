@@ -1,4 +1,4 @@
-import { Form, Head, router } from '@inertiajs/react';
+import { Form, Head } from '@inertiajs/react';
 import { useState } from 'react';
 import { DataTable, StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
@@ -13,6 +13,7 @@ import AppLayout from '@/layouts/app-layout';
 import { formatDate } from '@/lib/format';
 import { destroy, store, update } from '@/routes/admin/partners';
 import { layout, surface, text } from '@/lib/theme';
+import { hapus } from '@/lib/kirim';
 
 interface Partner {
     id: number;
@@ -148,9 +149,7 @@ export default function PartnerIndex({
                                                     `Hapus mitra "${row.name}"?`,
                                                 )
                                             ) {
-                                                router.delete(
-                                                    destroy(row.id).url,
-                                                );
+                                                hapus(destroy(row.id).url);
                                             }
                                         }}
                                         className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-rose-ink transition-colors hover:bg-ds-rose"

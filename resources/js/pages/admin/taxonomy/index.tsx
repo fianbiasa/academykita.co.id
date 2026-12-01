@@ -1,4 +1,4 @@
-import { Form, Head, router, usePage } from '@inertiajs/react';
+import { Form, Head, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { DataTable } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
@@ -8,6 +8,7 @@ import AppLayout from '@/layouts/app-layout';
 import * as categoryRoutes from '@/routes/admin/taxonomy/categories';
 import * as tagRoutes from '@/routes/admin/taxonomy/tags';
 import { surface, text } from '@/lib/theme';
+import { hapus } from '@/lib/kirim';
 
 interface Category {
     id: number;
@@ -110,7 +111,7 @@ export default function TaxonomyIndex({
                                                         `Hapus kategori"${row.name}"?`,
                                                     )
                                                 ) {
-                                                    router.delete(
+                                                    hapus(
                                                         categoryRoutes.destroy(
                                                             row.id,
                                                         ).url,
@@ -251,7 +252,7 @@ export default function TaxonomyIndex({
                                                     `Hapus tag"${tag.name}"?`,
                                                 )
                                             ) {
-                                                router.delete(
+                                                hapus(
                                                     tagRoutes.destroy(tag.id)
                                                         .url,
                                                 );
