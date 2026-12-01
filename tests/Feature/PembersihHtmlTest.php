@@ -186,6 +186,7 @@ class PembersihHtmlTest extends TestCase
         $this->actingAs($owner)->post(route('admin.posts.store'), [
             'title' => 'Regulasi K3 Terbaru',
             'slug' => 'regulasi-k3-terbaru',
+            'type' => 'text',
             'content' => '<p>Isi sah.</p><script>fetch("/admin/pengguna")</script>',
             'status' => 'draft',
         ])->assertSessionHasNoErrors();

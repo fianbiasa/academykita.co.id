@@ -11,6 +11,8 @@ interface Props {
         title: string;
         slug: string;
         excerpt: string | null;
+        type: string;
+        videoEmbed: string | null;
         content: string;
         coverPath: string | null;
         publishedAt: string;
@@ -75,15 +77,35 @@ export default function BlogShow({ post, related }: Props) {
                     )}
                 </div>
 
-                {post.coverPath && (
-                    <MediaImage
-                        path={post.coverPath}
-                        alt={t('blog.cover_alt', { title: post.title })}
-                        width={1200}
-                        height={630}
-                        priority
-                        className="mt-8 aspect-[1200/630] w-full rounded-xl object-cover"
-                    />
+                {/*
+                    Artikel video menaruh pemutarnya menggantikan gambar
+                    sampul, bukan di bawahnya. Yang datang menonton tidak
+                    perlu menggulir melewati gambar diam lebih dulu.
+                */}
+                {post.type === 'video' && post.videoEmbed ? (
+                    <div className="mt-8 overflow-hidden rounded-xl border border-kita-navy-100 bg-black">
+                        <div className="aspect-video">
+                            <iframe
+                                src={post.videoEmbed}
+                                title={post.title}
+                                className="size-full"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                referrerPolicy="strict-origin-when-cross-origin"
+                                allowFullScreen
+                            />
+                        </div>
+                    </div>
+                ) : (
+                    post.coverPath && (
+                        <MediaImage
+                            path={post.coverPath}
+                            alt={t('blog.cover_alt', { title: post.title })}
+                            width={1200}
+                            height={630}
+                            priority
+                            className="mt-8 aspect-[1200/630] w-full rounded-xl object-cover"
+                        />
+                    )
                 )}
 
                 <div

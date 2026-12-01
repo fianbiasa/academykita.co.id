@@ -7,6 +7,7 @@ import { MediaImage } from '@/components/public/media-image';
 import { Input } from '@/components/ui/input';
 import PublicLayout from '@/layouts/public-layout';
 import { formatDate } from '@/lib/format';
+import { PlayOverlay, VideoBadge } from '@/components/public/video-badge';
 import { useTranslation } from '@/lib/i18n';
 import { index, show } from '@/routes/blog';
 import type { Paginated, PostCard } from '@/types/public';
@@ -53,30 +54,36 @@ export default function BlogIndex({ posts, categories, tags, filters }: Props) {
                                     className="flex flex-col rounded-xl border border-kita-navy-100 bg-white p-5 transition-shadow hover:shadow-lg"
                                 >
                                     {post.coverPath && (
-                                        <MediaImage
-                                            path={post.coverPath}
-                                            alt={t('blog.cover_alt', {
-                                                title: post.title,
-                                            })}
-                                            width={640}
-                                            height={360}
-                                            className="mb-4 aspect-video w-full rounded-xl object-cover"
-                                        />
+                                        <div className="relative mb-4">
+                                            <MediaImage
+                                                path={post.coverPath}
+                                                alt={t('blog.cover_alt', {
+                                                    title: post.title,
+                                                })}
+                                                width={640}
+                                                height={360}
+                                                className="aspect-video w-full rounded-xl object-cover"
+                                            />
+                                            {post.isVideo && <PlayOverlay />}
+                                        </div>
                                     )}
 
-                                    {post.category && (
-                                        <Link
-                                            href={index({
-                                                query: {
-                                                    kategori:
-                                                        post.category.slug,
-                                                },
-                                            })}
-                                            className="text-xs font-medium text-kita-navy-600 hover:text-kita-green-700"
-                                        >
-                                            {post.category.name}
-                                        </Link>
-                                    )}
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        {post.category && (
+                                            <Link
+                                                href={index({
+                                                    query: {
+                                                        kategori:
+                                                            post.category.slug,
+                                                    },
+                                                })}
+                                                className="text-xs font-medium text-kita-navy-600 hover:text-kita-green-700"
+                                            >
+                                                {post.category.name}
+                                            </Link>
+                                        )}
+                                        {post.isVideo && <VideoBadge />}
+                                    </div>
                                     <h2 className="mt-2 text-base font-semibold text-kita-navy-900">
                                         <Link
                                             href={show(post.slug)}

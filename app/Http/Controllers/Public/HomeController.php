@@ -104,6 +104,7 @@ class HomeController
                     'slug' => $post->slug,
                     'excerpt' => $post->excerpt,
                     'coverPath' => $post->cover_path,
+                    'isVideo' => $post->type->isVideo(),
                     'publishedAt' => $post->published_at?->toDateString(),
                     'readingMinutes' => $post->reading_minutes,
                     'category' => $post->category?->only(['name', 'slug']),

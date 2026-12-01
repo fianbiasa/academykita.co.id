@@ -10,6 +10,7 @@
 namespace App\Modules\Content\Models;
 
 use App\Modules\Content\Database\Factories\PostFactory;
+use App\Modules\Content\Enums\PostType;
 use App\Modules\Content\Enums\PublishStatus;
 use App\Modules\Shared\Models\User;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -26,11 +27,13 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property string $title
  * @property string $slug
+ * @property PostType $type
+ * @property string|null $video_url
  * @property PublishStatus $status
  * @property Carbon|null $published_at
  */
 #[Fillable([
-    'post_category_id', 'author_id', 'title', 'slug', 'excerpt', 'content', 'cover_path',
+    'post_category_id', 'author_id', 'title', 'type', 'video_url', 'slug', 'excerpt', 'content', 'cover_path',
     'status', 'published_at', 'reading_minutes', 'meta_title', 'meta_description', 'is_featured',
 ])]
 class Post extends Model
@@ -45,6 +48,7 @@ class Post extends Model
     {
         return [
             'status' => PublishStatus::class,
+            'type' => PostType::class,
             'published_at' => 'datetime',
             'is_featured' => 'boolean',
         ];

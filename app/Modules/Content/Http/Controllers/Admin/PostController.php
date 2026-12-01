@@ -75,6 +75,8 @@ class PostController
                 'post_category_id' => $post->post_category_id,
                 'title' => $post->title,
                 'slug' => $post->slug,
+                'type' => $post->type->value,
+                'video_url' => $post->video_url,
                 'excerpt' => $post->excerpt,
                 'content' => $post->content,
                 'status' => $post->status->value,

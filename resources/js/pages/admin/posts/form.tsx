@@ -1,6 +1,7 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { mediaUrl } from '@/lib/media';
 import { ImageHint } from '@/components/admin/image-hint';
+import { useState } from 'react';
 import { RichTextField } from '@/components/admin/rich-text-field';
 import { Flash } from '@/components/admin/flash';
 import { CheckboxField } from '@/components/admin/resource-field';
@@ -17,6 +18,8 @@ interface Post {
     post_category_id: number | null;
     title: string;
     slug: string;
+    type: string;
+    video_url: string | null;
     excerpt: string | null;
     content: string;
     status: string;
@@ -43,6 +46,7 @@ export default function PostForm({
     statuses,
 }: Props) {
     const editing = post !== null;
+    const [jenis, setJenis] = useState<string>(post?.type ?? 'text');
 
     return (
         <>
@@ -74,6 +78,55 @@ export default function PostForm({
                                     />
                                     <InputError message={errors.title} />
                                 </div>
+
+                                {/*
+                                    Jenis artikel menentukan bentuk
+                                    halamannya. Artikel video menaruh
+                                    pemutarnya lebih dulu dan teksnya
+                                    menjadi keterangan.
+                                */}
+                                <div className="grid gap-1.5">
+                                    <Label htmlFor="type">Jenis artikel</Label>
+                                    <select
+                                        id="type"
+                                        name="type"
+                                        value={jenis}
+                                        onChange={(e) =>
+                                            setJenis(e.target.value)
+                                        }
+                                        className="h-10 rounded-md border border-input bg-transparent px-3 text-sm"
+                                    >
+                                        <option value="text">
+                                            Artikel Teks
+                                        </option>
+                                        <option value="video">
+                                            Artikel Video
+                                        </option>
+                                    </select>
+                                    <InputError message={errors.type} />
+                                </div>
+
+                                {jenis === 'video' && (
+                                    <div className="grid gap-1.5">
+                                        <Label htmlFor="video_url">
+                                            Tautan video
+                                        </Label>
+                                        <Input
+                                            id="video_url"
+                                            name="video_url"
+                                            defaultValue={post?.video_url ?? ''}
+                                            placeholder="https://youtu.be/… atau https://drive.google.com/file/d/…"
+                                            required
+                                        />
+                                        <p className="text-xs text-ds-ink-faint">
+                                            Tempel tautan dari bilah alamat
+                                            peramban. YouTube atau Google Drive.
+                                        </p>
+                                        <InputError
+                                            message={errors.video_url}
+                                        />
+                                    </div>
+                                )}
 
                                 <div className="grid gap-1.5">
                                     <Label htmlFor="slug">Slug URL</Label>

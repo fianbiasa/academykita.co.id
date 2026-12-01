@@ -51,6 +51,7 @@ export interface PostCard {
     slug: string;
     excerpt: string | null;
     coverPath: string | null;
+    isVideo: boolean;
     publishedAt: string | null;
     readingMinutes: number | null;
     category: { name: string; slug: string } | null;

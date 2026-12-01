@@ -344,6 +344,7 @@ return [
         'heading' => 'Blog',
         'lead' => 'Wawasan seputar keselamatan kerja, regulasi, dan sertifikasi kompetensi.',
         'cover_alt' => 'Sampul artikel :title',
+        'video_badge' => 'Video',
         'search_placeholder' => 'Cari artikel',
         'categories' => 'Kategori',
         'tags' => 'Tag',

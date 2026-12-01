@@ -13,6 +13,7 @@ use App\Modules\Content\Models\Post;
 use App\Modules\Content\Models\PostCategory;
 use App\Modules\Content\Models\Tag;
 use App\Modules\Platform\Support\PageMeta;
+use App\Support\TautanVideo;
 use Illuminate\Http\Request;
 use Inertia\Response;
 
@@ -98,6 +99,13 @@ class BlogController
             'post' => [
                 'title' => $post->title,
                 'slug' => $post->slug,
+                'type' => $post->type->value,
+                /*
+                 * Alamat sematan, bukan tautan mentah milik staf.
+                 * Diterjemahkan di server supaya halaman publik tidak
+                 * pernah merender apa pun yang diketik langsung.
+                 */
+                'videoEmbed' => TautanVideo::sematan($post->video_url),
                 'excerpt' => $post->excerpt,
                 'content' => $post->content,
                 'coverPath' => $post->cover_path,
@@ -134,6 +142,10 @@ class BlogController
             'slug' => $post->slug,
             'excerpt' => $post->excerpt,
             'coverPath' => $post->cover_path,
+            // Cukup penandanya. Daftar blog tidak memutar apa pun; ia
+            // hanya perlu memberi tahu pembaca bahwa yang menunggu di
+            // balik judul ini tontonan, bukan bacaan.
+            'isVideo' => $post->type->isVideo(),
             'publishedAt' => $post->published_at?->toDateString(),
             'readingMinutes' => $post->reading_minutes,
             'category' => $post->category?->only(['name', 'slug']),

@@ -334,6 +334,7 @@ return [
         'heading' => 'Blog',
         'lead' => 'Insight on workplace safety, regulations, and competency certification.',
         'cover_alt' => 'Cover image for :title',
+        'video_badge' => 'Video',
         'search_placeholder' => 'Search articles',
         'categories' => 'Categories',
         'tags' => 'Tags',

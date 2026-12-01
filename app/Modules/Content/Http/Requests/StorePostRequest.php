@@ -9,10 +9,12 @@
 
 namespace App\Modules\Content\Http\Requests;
 
+use App\Modules\Content\Enums\PostType;
 use App\Modules\Content\Enums\PublishStatus;
 use App\Modules\Content\Models\Post;
 use App\Modules\Platform\Concerns\SanitisesHtml;
 use App\Modules\Shared\Enums\UserRole;
+use App\Rules\TautanVideoDikenali;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
@@ -48,6 +50,16 @@ class StorePostRequest extends FormRequest
             'slug' => ['required', 'string', 'max:230', Rule::unique('posts', 'slug')->ignore($postId)],
             'excerpt' => ['nullable', 'string', 'max:400'],
             'content' => ['required', 'string'],
+            'type' => ['required', Rule::enum(PostType::class)],
+            /*
+             * Wajib hanya ketika jenisnya video. Artikel video tanpa
+             * videonya bukan artikel video — ia halaman kosong yang
+             * menjanjikan tontonan.
+             */
+            'video_url' => [
+                Rule::requiredIf(fn (): bool => $this->input('type') === PostType::Video->value),
+                'nullable', 'string', 'max:500', new TautanVideoDikenali,
+            ],
             'status' => ['required', new Enum(PublishStatus::class)],
             'published_at' => ['nullable', 'date', 'required_if:status,published'],
             'reading_minutes' => ['nullable', 'integer', 'min:1', 'max:120'],
@@ -71,6 +83,8 @@ class StorePostRequest extends FormRequest
             'slug' => 'slug',
             'excerpt' => 'ringkasan',
             'content' => 'isi artikel',
+            'type' => 'jenis artikel',
+            'video_url' => 'tautan video',
             'status' => 'status',
             'published_at' => 'tanggal tayang',
             'cover' => 'gambar sampul',

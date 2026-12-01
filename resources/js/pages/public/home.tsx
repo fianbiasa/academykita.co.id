@@ -24,6 +24,7 @@ import { SchemeCard } from '@/components/public/scheme-card';
 import { SectionHeading } from '@/components/public/section-heading';
 import { SkeletonGrid } from '@/components/public/skeleton-grid';
 import { HeroStat, StatCard } from '@/components/public/stat-card';
+import { VideoBadge } from '@/components/public/video-badge';
 import PublicLayout from '@/layouts/public-layout';
 import { formatDate } from '@/lib/format';
 import { useTranslation } from '@/lib/i18n';
@@ -494,11 +495,14 @@ export default function Home({
                                         href={blogShow(post.slug)}
                                         className="group rounded-2xl bg-white p-5 shadow-sm transition-shadow hover:shadow-lg"
                                     >
-                                        {post.category && (
-                                            <span className="inline-block rounded-full bg-kita-green-100 px-3 py-1 text-xs font-semibold text-kita-green-700">
-                                                {post.category.name}
-                                            </span>
-                                        )}
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            {post.category && (
+                                                <span className="inline-block rounded-full bg-kita-green-100 px-3 py-1 text-xs font-semibold text-kita-green-700">
+                                                    {post.category.name}
+                                                </span>
+                                            )}
+                                            {post.isVideo && <VideoBadge />}
+                                        </div>
                                         <h3 className="mt-3 line-clamp-2 text-base font-bold text-kita-navy-900 group-hover:text-kita-green-700">
                                             {post.title}
                                         </h3>
