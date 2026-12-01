@@ -190,6 +190,34 @@ class TampilanSertifikatTest extends TestCase
     }
 
     /**
+     * Berkas sementara dompdf harus tinggal di dalam storage.
+     *
+     * Dompdf memanggil Imagick untuk PNG bertransparansi — logo,
+     * stempel, dan tanda tangan semuanya begitu — dan Imagick menulis
+     * berkas antara lebih dulu. Hosting produksi mengunci open_basedir
+     * sehingga /tmp tidak terjangkau: tempnam() mengembalikan false, dan
+     * unduhan sertifikat berakhir 500 dengan pesan "File(.png) is not
+     * within the allowed path(s)" yang tidak menyebut tmp sama sekali.
+     *
+     * Tidak dapat diuji dengan menirukan open_basedir — pengaturan itu
+     * tidak dapat diubah saat berjalan. Yang dijaga di sini jejaknya:
+     * direktori di dalam storage memang dipakai.
+     */
+    #[Test]
+    public function berkas_sementara_dompdf_berada_di_dalam_storage(): void
+    {
+        $jalur = storage_path('app/private/dompdf');
+
+        if (is_dir($jalur)) {
+            rmdir($jalur);
+        }
+
+        $this->renderer()->render($this->sertifikatDariPelatihan($this->skema()));
+
+        $this->assertDirectoryExists($jalur);
+    }
+
+    /**
      * HTML yang dicetak, bukan PDF-nya.
      *
      * Isi PDF terkompresi dan tidak terbaca tes; tanpa ini satu-satunya

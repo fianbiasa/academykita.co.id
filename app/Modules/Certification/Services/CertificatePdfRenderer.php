@@ -81,6 +81,18 @@ class CertificatePdfRenderer
     private function renderSheet(Certificate $certificate): string
     {
         return Pdf::loadView('pdf.certificate', $this->viewData($certificate))
+            /*
+             * Direktori sementara dipaksa ke dalam storage, bukan /tmp.
+             *
+             * Dompdf memanggil Imagick untuk PNG bertransparansi —
+             * logo, stempel, dan tanda tangan semuanya begitu — dan
+             * Imagick menulis berkas antara lebih dulu. Hosting ini
+             * mengunci open_basedir sehingga /tmp tidak terjangkau,
+             * tempnam() mengembalikan false, dan dompdf meledak dengan
+             * "File(.png) is not within the allowed path(s)" — pesan
+             * yang tidak menyebut tmp sama sekali.
+             */
+            ->setOption('temp_dir', $this->direktoriSementara())
             ->setPaper('a4', 'portrait')
             ->output();
     }
@@ -242,6 +254,17 @@ class CertificatePdfRenderer
             'signaturePath' => $this->berkasTandaTangan('tanda-tangan.png'),
             'stampPath' => $this->berkasTandaTangan('stempel.png'),
         ];
+    }
+
+    private function direktoriSementara(): string
+    {
+        $jalur = storage_path('app/private/dompdf');
+
+        if (! is_dir($jalur)) {
+            mkdir($jalur, 0775, true);
+        }
+
+        return $jalur;
     }
 
     private function berkasTandaTangan(string $nama): ?string
