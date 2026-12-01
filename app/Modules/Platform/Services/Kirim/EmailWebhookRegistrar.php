@@ -60,10 +60,21 @@ class EmailWebhookRegistrar
     /**
      * Mendaftarkan webhook dan menyimpan secret-nya.
      *
+     * Pendaftaran lama dihapus lebih dulu. Tanpa itu, mendaftar ulang —
+     * satu-satunya cara memulihkan rahasia yang basi — meninggalkan dua
+     * webhook pada URL yang sama: yang baru terverifikasi, yang lama
+     * ditolak selamanya. Peristiwanya memang tersaring deduplikasi,
+     * tetapi penolakannya tidak pernah berhenti, padahal justru
+     * peringatan itulah yang seharusnya menandai kerusakan sungguhan.
+     *
      * @throws KirimRequestFailed
      */
     public function register(string $url): void
     {
+        if ($this->webhookId() !== null) {
+            $this->unregister();
+        }
+
         $response = $this->client->post('/webhooks', [
             'url' => $url,
             'event_types' => self::EVENT_TYPES,

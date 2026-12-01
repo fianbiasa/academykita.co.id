@@ -441,6 +441,38 @@ class EmailDeliveryTrackingTest extends TestCase
         $this->assertSame(EmailStatus::Delivered, $message->fresh()?->status);
     }
 
+    /**
+     * Mendaftar ulang adalah satu-satunya cara memulihkan rahasia yang
+     * basi. Kalau pendaftaran lama ditinggalkan hidup, webhook lama
+     * terus mengirim ke URL yang sama dan terus ditolak — peringatan
+     * kerusakan berubah menjadi derau abadi.
+     */
+    #[Test]
+    public function mendaftar_ulang_menghapus_pendaftaran_yang_lama(): void
+    {
+        $this->serveOverHttps();
+
+        app(SettingStore::class)->set(KirimClient::API_KEY_SETTING, 'kunci-uji');
+        app(SettingStore::class)->set(EmailWebhookRegistrar::ID_SETTING, 'wh_lama');
+
+        Http::fake([
+            'api.kirim.id/v1/webhooks/wh_lama' => Http::response(['deleted' => true]),
+            'api.kirim.id/v1/webhooks' => Http::response([
+                'id' => 'wh_baru',
+                'secret' => 'whsec-baru',
+            ], 201),
+        ]);
+
+        $this->actingAs(User::factory()->owner()->create())
+            ->post(route('admin.integrations.webhook.register'))
+            ->assertRedirect();
+
+        Http::assertSent(fn ($request): bool => $request->method() === 'DELETE'
+            && str_contains($request->url(), '/webhooks/wh_lama'));
+
+        $this->assertSame('wh_baru', app(EmailWebhookRegistrar::class)->webhookId());
+    }
+
     #[Test]
     public function pendaftaran_hanya_berlangganan_peristiwa_yang_kita_olah(): void
     {
