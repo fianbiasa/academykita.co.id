@@ -1,4 +1,9 @@
-import { Form, Head, setLayoutProps } from '@inertiajs/react';
+import { Form, Head, router, setLayoutProps } from '@inertiajs/react';
+import { MessageCircle } from 'lucide-react';
+import {
+    send as kirimKode,
+    verify as verifikasiKode,
+} from '@/routes/two-factor/whatsapp';
 import { REGEXP_ONLY_DIGITS } from 'input-otp';
 import { useMemo, useState } from 'react';
 import InputError from '@/components/input-error';
@@ -16,6 +21,7 @@ import { store } from '@/routes/two-factor/login';
 export default function TwoFactorChallenge() {
     const { t } = useTranslation();
     const [showRecoveryInput, setShowRecoveryInput] = useState<boolean>(false);
+    const [modeWhatsApp, setModeWhatsApp] = useState<boolean>(false);
     const [code, setCode] = useState<string>('');
 
     const authConfigContent = useMemo<{
@@ -131,6 +137,82 @@ export default function TwoFactorChallenge() {
                         </>
                     )}
                 </Form>
+
+                {/*
+                    Pilihan kedua, bukan pengganti. Aplikasi authenticator
+                    tetap yang utama; jalur ini untuk keadaan ketika
+                    authenticator tidak terjangkau — ponsel tertinggal,
+                    aplikasi terhapus, atau email pemulihan sedang macet.
+                */}
+                <div className="mt-6 border-t pt-6">
+                    {!modeWhatsApp ? (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setModeWhatsApp(true);
+                                router.post(
+                                    kirimKode().url,
+                                    {},
+                                    {
+                                        preserveScroll: true,
+                                    },
+                                );
+                            }}
+                            className="flex w-full items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                        >
+                            <MessageCircle className="size-4" aria-hidden />
+                            Kirim kode lewat WhatsApp
+                        </button>
+                    ) : (
+                        <Form {...verifikasiKode.form()} className="space-y-3">
+                            {({ processing: memproses, errors: galat }) => (
+                                <>
+                                    <p className="text-center text-sm text-muted-foreground">
+                                        Kode 6 digit dikirim ke WhatsApp Anda.
+                                        Berlaku 5 menit.
+                                    </p>
+
+                                    <Input
+                                        name="kode"
+                                        inputMode="numeric"
+                                        autoComplete="one-time-code"
+                                        maxLength={6}
+                                        placeholder="123456"
+                                        className="text-center tracking-[0.5em]"
+                                        autoFocus
+                                    />
+                                    <InputError message={galat.kode} />
+                                    <InputError message={galat.wa} />
+
+                                    <Button
+                                        type="submit"
+                                        variant="brand"
+                                        className="w-full"
+                                        disabled={memproses}
+                                    >
+                                        Masuk dengan Kode WhatsApp
+                                    </Button>
+
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            router.post(
+                                                kirimKode().url,
+                                                {},
+                                                {
+                                                    preserveScroll: true,
+                                                },
+                                            )
+                                        }
+                                        className="w-full text-center text-sm text-muted-foreground underline underline-offset-4"
+                                    >
+                                        Kirim ulang kode
+                                    </button>
+                                </>
+                            )}
+                        </Form>
+                    )}
+                </div>
             </div>
         </>
     );

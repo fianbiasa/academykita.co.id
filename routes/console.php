@@ -12,6 +12,7 @@ use App\Modules\Billing\Jobs\SendPaymentDueReminders;
 use App\Modules\Billing\Jobs\SyncPaymentStatus;
 use App\Modules\Certification\Jobs\MarkExpiredCertificates;
 use App\Modules\Enrollment\Jobs\SendBatchStartReminders;
+use App\Modules\Enrollment\Jobs\SendWhatsAppBatchReminders;
 use App\Modules\Event\Jobs\ReleaseUnpaidRegistrations;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -56,6 +57,16 @@ Schedule::job(new SendBatchStartReminders)
     ->dailyAt('08:00')
     ->withoutOverlapping()
     ->name('enrollment:batch-start-reminders');
+
+/*
+ * Pengingat terakhir lewat WhatsApp, sehari sebelum mulai. Pukul
+ * sembilan, bukan subuh: pesan WhatsApp yang datang terlalu pagi
+ * dibaca sambil setengah bangun lalu dilupakan.
+ */
+Schedule::job(new SendWhatsAppBatchReminders)
+    ->dailyAt('09:00')
+    ->withoutOverlapping()
+    ->name('enrollment:batch-whatsapp-reminders');
 
 // Rekonsiliasi pembayaran gateway yang callback-nya tidak pernah sampai.
 // Seperempat jam sekali cukup: peserta yang sudah membayar menunggu paling

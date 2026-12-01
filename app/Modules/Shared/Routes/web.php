@@ -9,6 +9,7 @@
 
 use App\Http\Controllers\Admin\CompanyController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Modules\Shared\Http\Controllers\Auth\KodeWhatsAppController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -37,4 +38,21 @@ Route::middleware(['web', 'auth', 'verified'])->group(function (): void {
             Route::delete('perusahaan/{company:id}', [CompanyController::class, 'destroy'])->name('companies.destroy');
         });
 
+});
+
+/*
+ * Kode masuk lewat WhatsApp: pilihan kedua di layar dua faktor.
+ *
+ * Tanpa `auth` — yang membukanya justru orang yang BELUM masuk, baru
+ * lolos pemeriksaan sandi. Penantangnya dikenali dari `login.id` milik
+ * Fortify di sesi, bukan dari masukan permintaan.
+ *
+ * Dibatasi laju dengan pembatas `two-factor` yang sama seperti
+ * percobaan kode authenticator: lima per menit per penantang.
+ */
+Route::middleware(['web', 'throttle:two-factor'])->group(function (): void {
+    Route::post('two-factor-whatsapp', [KodeWhatsAppController::class, 'kirim'])
+        ->name('two-factor.whatsapp.send');
+    Route::post('two-factor-whatsapp/verifikasi', [KodeWhatsAppController::class, 'verifikasi'])
+        ->name('two-factor.whatsapp.verify');
 });
