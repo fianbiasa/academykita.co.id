@@ -14,8 +14,10 @@ use App\Modules\Certification\Jobs\MarkExpiredCertificates;
 use App\Modules\Enrollment\Jobs\SendBatchStartReminders;
 use App\Modules\Enrollment\Jobs\SendDocumentReminders;
 use App\Modules\Enrollment\Jobs\SendWhatsAppBatchReminders;
+use App\Modules\Enrollment\Jobs\SyncEnrollmentProgress;
 use App\Modules\Event\Jobs\ReleaseUnpaidRegistrations;
 use App\Modules\Platform\Jobs\SyncEmailStatus;
+use App\Modules\Scheduling\Jobs\SyncBatchStatus;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -59,6 +61,28 @@ Schedule::job(new SendBatchStartReminders)
     ->dailyAt('08:00')
     ->withoutOverlapping()
     ->name('enrollment:batch-start-reminders');
+
+/*
+ * Status batch dan status pendaftaran dimajukan mengikuti tanggalnya.
+ *
+ * Pukul satu dini hari, sebelum pengingat pagi. Batch yang hari ini
+ * dimulai sudah berstatus "Sedang Berjalan" ketika staf membuka area
+ * kerjanya, dan pendaftaran yang pelatihannya berakhir kemarin sudah
+ * terbaca "Selesai".
+ *
+ * Urutannya sengaja: batch lebih dulu, baru pendaftarannya. Keduanya
+ * membaca tanggal yang sama, jadi urutan ini bukan syarat kebenaran —
+ * hanya agar keadaan yang terbaca staf tidak pernah setengah jalan.
+ */
+Schedule::job(new SyncBatchStatus)
+    ->dailyAt('01:10')
+    ->withoutOverlapping()
+    ->name('scheduling:sync-batch-status');
+
+Schedule::job(new SyncEnrollmentProgress)
+    ->dailyAt('01:20')
+    ->withoutOverlapping()
+    ->name('enrollment:sync-progress');
 
 /*
  * Pengingat terakhir lewat WhatsApp, sehari sebelum mulai. Pukul
