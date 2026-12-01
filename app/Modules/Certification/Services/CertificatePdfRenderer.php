@@ -30,6 +30,32 @@ class CertificatePdfRenderer
 {
     public const DIRECTORY = 'sertifikat';
 
+    /**
+     * Tempat stempel dan tanda tangan direktur.
+     *
+     * Terpisah dari DIRECTORY, yang bertambah satu berkas setiap
+     * sertifikat terbit: pembersihan arsip lama tidak boleh ikut
+     * menghapus tanda tangan.
+     */
+    public const DIREKTORI_KOP = 'kop-sertifikat';
+
+    public const BERKAS_TANDA_TANGAN = 'tanda-tangan.png';
+
+    public const BERKAS_STEMPEL = 'stempel.png';
+
+    /**
+     * Jalur sebuah berkas kop, ada maupun tidak.
+     *
+     * Publik agar halaman pengaturan dapat menyimpan ke tempat yang
+     * SAMA dengan yang dibaca pencetak. Dua tempat yang dirangkai
+     * sendiri-sendiri akan berbeda suatu hari, dan gejalanya nihil —
+     * sertifikat tetap terbit, hanya tanpa tanda tangan.
+     */
+    public static function jalurKop(string $nama): string
+    {
+        return storage_path('app/private/'.self::DIREKTORI_KOP.'/'.$nama);
+    }
+
     public function __construct(
         private readonly QrCodeRenderer $qr,
         private readonly PrivateFileStorage $files,
@@ -241,8 +267,8 @@ class CertificatePdfRenderer
              * berkasnya tetap menghasilkan sertifikat yang utuh, bukan
              * PDF bergambar rusak.
              */
-            'signaturePath' => $this->berkasTandaTangan('tanda-tangan.png'),
-            'stampPath' => $this->berkasTandaTangan('stempel.png'),
+            'signaturePath' => $this->berkasTandaTangan(self::BERKAS_TANDA_TANGAN),
+            'stampPath' => $this->berkasTandaTangan(self::BERKAS_STEMPEL),
         ];
     }
 
@@ -276,7 +302,7 @@ class CertificatePdfRenderer
      */
     private function berkasTandaTangan(string $nama): ?string
     {
-        $jalur = storage_path('app/private/kop-sertifikat/'.$nama);
+        $jalur = self::jalurKop($nama);
 
         return is_file($jalur) ? $jalur : null;
     }

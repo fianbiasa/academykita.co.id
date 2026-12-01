@@ -9,6 +9,7 @@
 
 namespace App\Modules\Platform\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\KopSertifikatController;
 use App\Modules\Platform\Contracts\SettingStore;
 use App\Modules\Platform\Http\Requests\UpdateSettingsRequest;
 use App\Modules\Platform\Models\Setting;
@@ -58,6 +59,12 @@ class SettingController
 
         return inertia('admin/settings', [
             'groups' => $groups,
+            /*
+             * Keadaan berkas kop dibaca lewat composition root: berkasnya
+             * milik modul Certification, yang tidak boleh diimpor dari
+             * sini. Lihat dokumentasi/ARSITEKTUR.md §3.
+             */
+            'kop' => KopSertifikatController::terpasang(),
             'groupLabels' => [
                 'company' => 'Identitas & Legalitas',
                 'contact' => 'Kontak',

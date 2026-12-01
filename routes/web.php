@@ -9,6 +9,7 @@
 
 use App\Http\Controllers\Admin\EditorImageController;
 use App\Http\Controllers\Admin\KanalDuitkuController;
+use App\Http\Controllers\Admin\KopSertifikatController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SearchController as AdminSearchController;
 use App\Http\Controllers\LocaleController;
@@ -267,3 +268,21 @@ Route::post('register/kode', [DaftarAkunController::class, 'kode'])
 Route::middleware(['auth', 'verified', 'role:owner'])
     ->get('admin/integrasi/kanal-duitku', KanalDuitkuController::class)
     ->name('admin.duitku.channels');
+
+/*
+ * Stempel dan tanda tangan sertifikat.
+ *
+ * Di composition root, bukan di berkas route modul Platform: berkasnya
+ * milik Certification sedangkan halamannya milik Platform, dan keduanya
+ * tidak boleh saling bergantung.
+ *
+ * Penghapusan memakai POST, bukan DELETE — hosting memblokir DELETE,
+ * PUT, dan PATCH. Lihat commit e31f3db.
+ */
+Route::middleware(['auth', 'verified', 'role:owner'])
+    ->prefix('admin/pengaturan/kop-sertifikat')
+    ->name('admin.kop.')
+    ->group(function (): void {
+        Route::post('/', [KopSertifikatController::class, 'store'])->name('store');
+        Route::post('hapus', [KopSertifikatController::class, 'destroy'])->name('destroy');
+    });
