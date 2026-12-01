@@ -32,7 +32,7 @@ export default function Register({ langkah, phoneMasked }: Props) {
 
             <p className="mt-6 text-center text-sm text-muted-foreground">
                 {t('auth.have_account')}{' '}
-                <TextLink href={login()}>{t('auth.sign_in')}</TextLink>
+                <TextLink href={login()}>{t('auth.login_submit')}</TextLink>
             </p>
         </>
     );
