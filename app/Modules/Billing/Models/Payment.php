@@ -40,7 +40,7 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable([
     'invoice_number', 'payable_type', 'payable_id', 'user_id', 'provider', 'method',
-    'method_label', 'amount', 'fee_amount', 'total_amount', 'status', 'merchant_order_id',
+    'method_label', 'amount', 'fee_amount', 'total_amount', 'unique_code', 'status', 'merchant_order_id',
     'gateway_reference', 'payment_url', 'va_number', 'qris_payload', 'expires_at',
     'paid_at', 'refunded_at', 'verified_by', 'raw_response',
     'external_invoice_id', 'external_invoice_url', 'external_invoice_pdf_url',
