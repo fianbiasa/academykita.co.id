@@ -33,6 +33,15 @@ class DuitkuClient
 
     public const PRODUCTION_URL = 'https://api-prod.duitku.com';
 
+    /**
+     * Daftar metode pembayaran tinggal di host yang BERBEDA dari API
+     * transaksinya, dan memakai tanda tangan dengan rumus berbeda pula.
+     * Menyamakannya dengan baseUrl() membuat permintaannya selalu 404.
+     */
+    public const SANDBOX_WEBAPI_URL = 'https://sandbox.duitku.com';
+
+    public const PRODUCTION_WEBAPI_URL = 'https://passport.duitku.com';
+
     public const MERCHANT_CODE_SETTING = 'integration.duitku.merchant_code';
 
     public const API_KEY_SETTING = 'integration.duitku.api_key';
@@ -61,6 +70,45 @@ class DuitkuClient
     public function baseUrl(): string
     {
         return $this->isSandbox() ? self::SANDBOX_URL : self::PRODUCTION_URL;
+    }
+
+    /**
+     * Metode pembayaran yang aktif di akun merchant, untuk nominal tertentu.
+     *
+     * Sumber: https://docs.duitku.com/api/id/#get-payment-method
+     *   POST /webapi/api/merchant/paymentmethod/getpaymentmethod
+     *   signature = sha256(merchantcode + amount + datetime + apiKey)
+     *
+     * Nominalnya ikut menentukan: sebagian kanal punya batas minimum dan
+     * maksimum, sehingga daftar untuk tagihan lima juta tidak sama dengan
+     * daftar untuk lima puluh ribu.
+     *
+     * @return array<string, mixed>
+     *
+     * @throws DuitkuRequestFailed
+     */
+    public function paymentMethods(int $amount): array
+    {
+        $datetime = now()->format('Y-m-d H:i:s');
+        $merchantCode = (string) $this->merchantCode();
+
+        $response = Http::acceptJson()
+            ->asJson()
+            ->timeout(20)
+            ->connectTimeout(8)
+            ->post($this->webapiUrl().'/webapi/api/merchant/paymentmethod/getpaymentmethod', [
+                'merchantcode' => $merchantCode,
+                'amount' => (string) $amount,
+                'datetime' => $datetime,
+                'signature' => hash('sha256', $merchantCode.$amount.$datetime.$this->apiKey()),
+            ]);
+
+        return $this->handle($response);
+    }
+
+    public function webapiUrl(): string
+    {
+        return $this->isSandbox() ? self::SANDBOX_WEBAPI_URL : self::PRODUCTION_WEBAPI_URL;
     }
 
     /**

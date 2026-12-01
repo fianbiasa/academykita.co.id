@@ -8,6 +8,7 @@
  */
 
 use App\Http\Controllers\Admin\EditorImageController;
+use App\Http\Controllers\Admin\KanalDuitkuController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SearchController as AdminSearchController;
 use App\Http\Controllers\LocaleController;
@@ -255,3 +256,14 @@ Route::post('register/kode-ulang', [DaftarAkunController::class, 'kirimUlang'])
 Route::post('register/kode', [DaftarAkunController::class, 'kode'])
     ->middleware('throttle:10,1')
     ->name('register.code');
+
+/*
+ * Daftar kanal pembayaran Duitku untuk halaman Pengaturan Integrasi.
+ *
+ * Di composition root, bukan di berkas route modul Platform: daftarnya
+ * milik Billing, dan Platform tidak boleh bergantung padanya. Hak akses
+ * dan prefiksnya disamakan dengan halaman yang memakainya.
+ */
+Route::middleware(['auth', 'verified', 'role:owner'])
+    ->get('admin/integrasi/kanal-duitku', KanalDuitkuController::class)
+    ->name('admin.duitku.channels');

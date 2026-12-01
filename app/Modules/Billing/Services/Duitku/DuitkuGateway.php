@@ -139,7 +139,7 @@ class DuitkuGateway implements PaymentGateway
         $payer = $payment->payer;
         $label = 'Pembayaran '.$payment->invoice_number;
 
-        return [
+        return array_filter([
             'paymentAmount' => (int) round((float) $payment->total_amount),
             'merchantOrderId' => $payment->invoice_number,
             'productDetails' => mb_substr($label, 0, self::MAX_PRODUCT_DETAILS),
@@ -150,10 +150,17 @@ class DuitkuGateway implements PaymentGateway
                 'price' => (int) round((float) $payment->total_amount),
                 'quantity' => 1,
             ]],
+            /*
+             * Dikirim HANYA bila peserta sudah memilih kanalnya. Tanpa
+             * field ini Duitku menampilkan halaman pilihannya sendiri —
+             * perilaku lama, yang tetap berlaku selama admin belum
+             * menentukan kanal mana saja yang ditawarkan.
+             */
+            'paymentMethod' => $payment->method !== '' ? $payment->method : null,
             'callbackUrl' => route('webhook.duitku'),
             'returnUrl' => route('peserta.payments.show', $payment),
             'expiryPeriod' => $this->expiryMinutes($payment),
-        ];
+        ], fn (mixed $nilai): bool => $nilai !== null);
     }
 
     private function expiryMinutes(Payment $payment): int

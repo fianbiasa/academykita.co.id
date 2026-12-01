@@ -64,6 +64,20 @@ class IntegrationController
         'integration.wasend.enabled',
     ];
 
+    /**
+     * @return list<string>
+     */
+    private function asArray(mixed $nilai): array
+    {
+        if (is_string($nilai)) {
+            $nilai = json_decode($nilai, true);
+        }
+
+        return is_array($nilai)
+            ? array_values(array_filter($nilai, fn (mixed $k): bool => is_string($k) && $k !== ''))
+            : [];
+    }
+
     public function __construct(
         private readonly SettingStore $settings,
         private readonly KirimClient $client,
@@ -83,6 +97,15 @@ class IntegrationController
             'webhookUrl' => route('webhook.kirim.notif'),
             'emailWebhookUrl' => route('webhook.kirim.email'),
             'duitkuCallbackUrl' => route('webhook.duitku'),
+            /*
+             * Kanal mana saja yang ditawarkan. Daftar yang TERSEDIA
+             * dibaca terpisah lewat admin.duitku.channels — memanggil
+             * Duitku dari sini berarti modul Platform bergantung pada
+             * Billing, dan batas itu dijaga ModuleBoundaryTest.
+             */
+            'duitkuChannels' => $this->asArray(
+                $this->settings->get('integration.duitku.channels', []),
+            ),
             // Snippet notifikasi tidak berguna tanpa service worker di akar
             // situs, dan berkas itu harus diunduh dari dasbor kirim.id —
             // isinya tidak didokumentasikan, jadi tidak boleh dikarang.
@@ -132,6 +155,8 @@ class IntegrationController
             'integration.duitku.api_key' => ['nullable', 'string', 'max:100'],
             'integration.duitku.merchant_code' => ['nullable', 'string', 'regex:/^[A-Za-z0-9]{3,20}$/'],
             'integration.duitku.sandbox' => ['nullable', 'in:0,1'],
+            'integration.duitku.channels' => ['nullable', 'array'],
+            'integration.duitku.channels.*' => ['string', 'max:10'],
             /*
              * Kunci WaSend berawalan `ws_` menurut dokumentasinya. Polanya
              * dijaga di sini supaya Owner yang tidak sengaja menempel
@@ -164,6 +189,17 @@ class IntegrationController
         foreach (self::PLAIN_FIELDS as $key) {
             $this->settings->set($key, data_get($validated, $key) ?? '');
         }
+
+        /*
+         * Disimpan terpisah karena bentuknya daftar, bukan teks. Tidak
+         * boleh ikut PLAIN_FIELDS yang memaksa setiap nilai menjadi
+         * string — daftar kanal yang berubah menjadi "Array" membuat
+         * seluruh pilihan admin hilang tanpa satu pun pesan galat.
+         */
+        $this->settings->set(
+            'integration.duitku.channels',
+            array_values(data_get($validated, 'integration.duitku.channels') ?? []),
+        );
 
         foreach (self::SECRET_FIELDS as $key) {
             $value = data_get($validated, $key);

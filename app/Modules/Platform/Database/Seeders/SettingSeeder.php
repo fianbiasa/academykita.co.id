@@ -126,6 +126,7 @@ class SettingSeeder extends Seeder
             ['integration', 'integration.wasend.session', '', 'string', 'Nama session WaSend'],
             ['integration', 'integration.wasend.enabled', '0', 'string', 'Notifikasi WhatsApp aktif'],
             ['integration', 'integration.duitku.sandbox', '1', 'boolean', 'Duitku mode sandbox'],
+            ['integration', 'integration.duitku.channels', '[]', 'json', 'Metode pembayaran Duitku yang ditawarkan'],
 
             // SEO
             ['seo', 'seo.title', 'KITA — Pelatihan & Uji Kompetensi K3 Bersertifikat', 'string', 'Judul situs'],

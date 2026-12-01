@@ -14,6 +14,7 @@ use App\Modules\Billing\Enums\PaymentProvider;
 use App\Modules\Billing\Enums\PaymentStatus;
 use App\Modules\Billing\Exceptions\DuitkuRequestFailed;
 use App\Modules\Billing\Models\Payment;
+use App\Modules\Billing\Services\Duitku\KanalDuitku;
 use App\Modules\Billing\Services\PaymentGatewayManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,6 +29,7 @@ class PaymentController
     public function __construct(
         private readonly PaymentGatewayManager $gateways,
         private readonly SubmitPaymentProof $submitProof,
+        private readonly KanalDuitku $channels,
     ) {}
 
     public function index(Request $request): Response
@@ -92,6 +94,8 @@ class PaymentController
             'currentProvider' => $payment->provider->value,
             'canChooseProvider' => $this->mayChooseProvider($payment)
                 && count($this->gateways->available()) > 1,
+            'kanal' => $this->kanalOptions($payment),
+            'kanalTerpilih' => $payment->method !== '' ? $payment->method : null,
         ]);
     }
 
@@ -145,6 +149,41 @@ class PaymentController
     }
 
     /**
+     * Memilih kanal Duitku — BCA VA, QRIS, OVO, dan seterusnya.
+     *
+     * Tanpa ini peserta mendarat di halaman Duitku yang menyodorkan
+     * seluruh kanal akun merchant: kartu kredit, paylater, belasan
+     * virtual account bank yang tidak dipakai siapa pun di sini. Yang
+     * ditawarkan kini ditentukan admin, dan peserta memilih sebelum
+     * meninggalkan situs ini.
+     *
+     * Tautan pembayaran lama dibuang: tautan Duitku terikat pada kanal
+     * yang menerbitkannya, jadi mempertahankannya berarti peserta
+     * memilih BCA lalu tetap diantar ke kanal sebelumnya.
+     */
+    public function chooseChannel(Request $request, Payment $payment): RedirectResponse
+    {
+        abort_unless($payment->user_id === $request->user()->id, 403);
+        abort_unless($this->mayChooseProvider($payment), 403);
+        abort_unless($payment->provider === PaymentProvider::Duitku, 403);
+
+        $ditawarkan = $this->channels->ditawarkan((int) round((float) $payment->total_amount));
+
+        $validated = $request->validate([
+            'kanal' => ['required', 'string', Rule::in(array_keys($ditawarkan))],
+        ], [], ['kanal' => 'metode pembayaran']);
+
+        $payment->update([
+            'method' => $validated['kanal'],
+            'method_label' => $ditawarkan[$validated['kanal']],
+            'payment_url' => null,
+            'gateway_reference' => null,
+        ]);
+
+        return back();
+    }
+
+    /**
      * Cara pembayaran hanya boleh diganti selama tagihannya masih
      * terbuka dan belum kedaluwarsa. Bukti transfer yang sudah menunggu
      * verifikasi pun menutup pilihan: staf sedang memeriksanya.
@@ -153,6 +192,30 @@ class PaymentController
     {
         return $payment->status === PaymentStatus::Pending
             && ! $payment->isExpired();
+    }
+
+    /**
+     * Kanal yang ditawarkan untuk tagihan ini.
+     *
+     * Kosong berarti admin belum menentukan apa pun, dan perilakunya
+     * kembali seperti sebelum fitur ini ada: peserta diarahkan ke
+     * halaman Duitku dan memilih di sana.
+     *
+     * @return list<array{value: string, label: string}>
+     */
+    private function kanalOptions(Payment $payment): array
+    {
+        if ($payment->provider !== PaymentProvider::Duitku || ! $this->mayChooseProvider($payment)) {
+            return [];
+        }
+
+        $ditawarkan = $this->channels->ditawarkan((int) round((float) $payment->total_amount));
+
+        return array_map(
+            fn (string $kode, string $nama): array => ['value' => $kode, 'label' => $nama],
+            array_keys($ditawarkan),
+            array_values($ditawarkan),
+        );
     }
 
     /**

@@ -20,6 +20,7 @@ import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { layout, surface, text } from '@/lib/theme';
 import { test, testWhatsapp, update } from '@/routes/admin/integrations';
+import { channels as duitkuChannels } from '@/routes/admin/duitku';
 import { register, unregister } from '@/routes/admin/integrations/webhook';
 import { Input } from '@/components/ui/input';
 import { hapus } from '@/lib/kirim';
@@ -107,11 +108,108 @@ interface Props {
     webhookUrl: string;
     emailWebhookUrl: string;
     duitkuCallbackUrl: string;
+    duitkuChannels: string[];
     sendingDomains?: SendingDomain[];
     pushServiceWorkerInstalled: boolean;
     pushServiceWorkerUrl: string;
     emailWebhookRegistered: boolean;
     docsUrl: string;
+}
+
+/**
+ * Memilih metode pembayaran Duitku yang ditawarkan kepada peserta.
+ *
+ * Daftarnya dibaca atas permintaan, bukan saat halaman dibuka: satu
+ * panggilan ke Duitku bisa lambat, dan pemilik yang hanya ingin mengubah
+ * alamat email tidak perlu menunggunya.
+ *
+ * Kosong berarti peserta diarahkan ke halaman Duitku dan memilih di sana
+ * — perilaku sebelum pengaturan ini ada.
+ */
+function PilihKanalDuitku({ terpilih }: { terpilih: string[] }) {
+    const [tersedia, setTersedia] = useState<
+        { value: string; label: string }[] | null
+    >(null);
+    const [memuat, setMemuat] = useState(false);
+    const [galat, setGalat] = useState<string | null>(null);
+
+    const muat = async () => {
+        setMemuat(true);
+        setGalat(null);
+
+        try {
+            const res = await fetch(duitkuChannels().url, {
+                headers: { Accept: 'application/json' },
+            });
+
+            if (!res.ok) {
+                throw new Error(String(res.status));
+            }
+
+            const data = await res.json();
+            setTersedia(data.channels ?? []);
+        } catch {
+            setGalat(
+                'Gagal membaca daftar dari Duitku. Pastikan kode merchant dan kunci API sudah tersimpan.',
+            );
+        } finally {
+            setMemuat(false);
+        }
+    };
+
+    // Yang sudah dipilih tetap tampil walau daftarnya belum dimuat,
+    // sehingga menyimpan perubahan lain tidak menghapus pilihan ini.
+    const daftar =
+        tersedia ?? terpilih.map((kode) => ({ value: kode, label: kode }));
+
+    return (
+        <div className={`${surface.inset} p-4`}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <p className={text.label}>Metode pembayaran ditawarkan</p>
+                    <p className={`mt-1 ${text.muted}`}>
+                        Kosongkan untuk memakai halaman pilihan milik Duitku.
+                    </p>
+                </div>
+                <Button
+                    type="button"
+                    variant="outline"
+                    onClick={muat}
+                    disabled={memuat}
+                >
+                    {memuat ? 'Memuat…' : 'Muat dari Duitku'}
+                </Button>
+            </div>
+
+            {galat && <p className="mt-3 text-sm text-rose-600">{galat}</p>}
+
+            {daftar.length > 0 && (
+                <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    {daftar.map((kanal) => (
+                        <label
+                            key={kanal.value}
+                            className="flex items-center gap-2 rounded-lg border border-ds-line px-3 py-2 text-[13px] has-checked:border-ds-blue-500 has-checked:bg-ds-blue-50"
+                        >
+                            <input
+                                type="checkbox"
+                                name="integration[duitku][channels][]"
+                                value={kanal.value}
+                                defaultChecked={terpilih.includes(kanal.value)}
+                                className="size-4 accent-ds-blue-600"
+                            />
+                            {kanal.label}
+                        </label>
+                    ))}
+                </div>
+            )}
+
+            {tersedia !== null && tersedia.length === 0 && (
+                <p className={`mt-3 ${text.muted}`}>
+                    Duitku tidak mengembalikan satu pun metode aktif.
+                </p>
+            )}
+        </div>
+    );
 }
 
 export default function Integrations({
@@ -120,6 +218,7 @@ export default function Integrations({
     webhookUrl,
     emailWebhookUrl,
     duitkuCallbackUrl,
+    duitkuChannels,
     pushServiceWorkerInstalled,
     pushServiceWorkerUrl,
     emailWebhookRegistered,
@@ -740,6 +839,8 @@ export default function Integrations({
                                         }
                                     />
                                 </div>
+
+                                <PilihKanalDuitku terpilih={duitkuChannels} />
 
                                 <div className={`${surface.inset} p-4`}>
                                     <p className={text.label}>URL callback</p>

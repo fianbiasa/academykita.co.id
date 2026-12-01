@@ -22,5 +22,6 @@ Route::middleware(['web', 'auth', 'verified', 'role:participant'])
         Route::get('pembayaran', [PaymentController::class, 'index'])->name('payments.index');
         Route::get('pembayaran/{payment}', [PaymentController::class, 'show'])->name('payments.show');
         Route::post('pembayaran/{payment}/cara', [PaymentController::class, 'chooseProvider'])->name('payments.provider');
+        Route::post('pembayaran/{payment}/kanal', [PaymentController::class, 'chooseChannel'])->name('payments.channel');
         Route::post('pembayaran/{payment}/bukti', [PaymentController::class, 'storeProof'])->name('payments.proof.store');
     });

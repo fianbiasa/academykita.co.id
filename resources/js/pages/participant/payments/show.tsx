@@ -25,7 +25,10 @@ import { reportConversion } from '@/lib/conversion';
 import { formatDate, formatRupiah } from '@/lib/format';
 import { PAYMENT_TONE, REVIEW_TONE, layout, surface, text } from '@/lib/theme';
 import * as proof from '@/routes/peserta/payments/proof';
-import { provider as providerRoute } from '@/routes/peserta/payments';
+import {
+    channel as channelRoute,
+    provider as providerRoute,
+} from '@/routes/peserta/payments';
 
 interface Proof {
     id: number;
@@ -62,6 +65,8 @@ interface Props {
     providers: { value: string; label: string; description: string }[];
     currentProvider: string;
     canChooseProvider: boolean;
+    kanal: { value: string; label: string }[];
+    kanalTerpilih: string | null;
 }
 
 /** Ikon per baris instruksi, dipetakan dari labelnya. */
@@ -79,6 +84,8 @@ export default function PaymentShow({
     providers,
     currentProvider,
     canChooseProvider,
+    kanal,
+    kanalTerpilih,
 }: Props) {
     const [copied, setCopied] = useState<string | null>(null);
     const transferManual = currentProvider === 'manual';
@@ -223,6 +230,61 @@ export default function PaymentShow({
                                     );
                                 })}
                             </div>
+                        </div>
+                    </section>
+                )}
+
+                {/*
+                    Kanal dipilih di sini, bukan di halaman Duitku. Halaman
+                    mereka menyodorkan seluruh kanal akun merchant — kartu
+                    kredit, paylater, belasan virtual account bank yang tidak
+                    dipakai siapa pun di sini — dan peserta diminta memilih
+                    di antara nama yang tidak dikenalnya.
+                */}
+                {kanal.length > 0 && (
+                    <section className={`${surface.card} p-5`}>
+                        <h2 className={text.sectionTitle}>Pilih Metode</h2>
+                        <p className={`mt-1 ${text.muted}`}>
+                            Anda langsung diarahkan ke metode yang dipilih.
+                        </p>
+
+                        <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                            {kanal.map((item) => {
+                                const dipilih = item.value === kanalTerpilih;
+
+                                return (
+                                    <Form
+                                        key={item.value}
+                                        {...channelRoute.form(
+                                            payment.invoiceNumber,
+                                        )}
+                                    >
+                                        {({ processing }) => (
+                                            <>
+                                                <input
+                                                    type="hidden"
+                                                    name="kanal"
+                                                    value={item.value}
+                                                />
+                                                <button
+                                                    type="submit"
+                                                    disabled={
+                                                        processing || dipilih
+                                                    }
+                                                    aria-pressed={dipilih}
+                                                    className={`w-full rounded-xl border px-3 py-2.5 text-left text-[13px] font-semibold transition-colors disabled:cursor-default ${
+                                                        dipilih
+                                                            ? 'border-ds-blue-500 bg-ds-blue-50 text-ds-blue-700'
+                                                            : 'border-ds-line text-ds-ink-soft hover:border-ds-blue-200'
+                                                    }`}
+                                                >
+                                                    {item.label}
+                                                </button>
+                                            </>
+                                        )}
+                                    </Form>
+                                );
+                            })}
                         </div>
                     </section>
                 )}
