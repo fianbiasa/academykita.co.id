@@ -50,7 +50,7 @@ class MentorController
         abort_unless(
             $mentor->role === UserRole::Mentor
                 && $mentor->is_active
-                && $mentor->mentorProfile->is_published,
+                && $mentor->mentorProfile?->is_published,
             404,
         );
 

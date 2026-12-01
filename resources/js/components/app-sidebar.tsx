@@ -30,6 +30,7 @@ import {
     Receipt,
     Settings2,
     Tags,
+    UserCog,
     Users,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
@@ -76,6 +77,7 @@ import { index as testimonialsIndex } from '@/routes/admin/testimonials';
 import { index as affiliatesIndex } from '@/routes/admin/affiliates';
 import { index as coursesIndex } from '@/routes/admin/courses';
 import { index as usersIndex } from '@/routes/admin/users';
+import { index as adminMentorsIndex } from '@/routes/admin/mentors';
 import { dashboard as mentorDashboard } from '@/routes/mentor';
 import { index as mentorAssessmentsIndex } from '@/routes/mentor/assessments';
 import { index as mentorBatchesIndex } from '@/routes/mentor/batches';
@@ -208,6 +210,16 @@ const ownerNavGroup: NavGroup = {
             icon: ChartNoAxesCombined,
         },
         { title: 'Manajemen Akun', href: usersIndex(), icon: Users },
+        {
+            /*
+             * Ikut Owner, bukan Staf. Tanda asesor yang diatur di halaman
+             * ini menentukan siapa yang boleh menetapkan hasil Kompeten,
+             * dan dari situlah sertifikat kompetensi terbit.
+             */
+            title: 'Pengajar',
+            href: adminMentorsIndex(),
+            icon: UserCog,
+        },
         { title: 'Jejak Audit', href: auditIndex(), icon: ScrollText },
         { title: 'Integrasi', href: integrationsIndex(), icon: Plug },
         { title: 'Pengaturan Sistem', href: settingsIndex(), icon: Settings2 },
