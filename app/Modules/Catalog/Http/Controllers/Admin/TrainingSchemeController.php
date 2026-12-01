@@ -77,6 +77,7 @@ class TrainingSchemeController
                 'target_audience' => $scheme->target_audience,
                 'requirements' => $scheme->requirements ?? [],
                 'learning_outcomes' => $scheme->learning_outcomes ?? [],
+                'learning_outcomes_en' => $scheme->learning_outcomes_en ?? [],
                 'facilities' => $scheme->facilities ?? [],
                 'duration_days' => $scheme->duration_days,
                 'duration_hours' => $scheme->duration_hours,

@@ -58,6 +58,8 @@ class StoreTrainingSchemeRequest extends FormRequest
             'requirements.*' => ['string', 'max:250'],
             'learning_outcomes' => ['nullable', 'array'],
             'learning_outcomes.*' => ['string', 'max:250'],
+            'learning_outcomes_en' => ['nullable', 'array'],
+            'learning_outcomes_en.*' => ['string', 'max:250'],
             'facilities' => ['nullable', 'array'],
             'facilities.*' => ['string', 'max:250'],
             'duration_days' => ['nullable', 'integer', 'min:1', 'max:120'],
@@ -92,5 +94,54 @@ class StoreTrainingSchemeRequest extends FormRequest
             'thumbnail' => 'gambar sampul',
             'brochure' => 'brosur',
         ];
+    }
+
+    /**
+     * Membuang baris kurikulum yang kosong — BERPASANGAN.
+     *
+     * Kedua daftarnya dipasangkan menurut urutan saat dicetak di
+     * lampiran sertifikat. Membuang baris kosong di masing-masing daftar
+     * secara terpisah menggeser pasangannya: unit ketiga mendapat
+     * terjemahan unit keempat, dan sertifikat resmi keluar dengan
+     * terjemahan yang salah tanpa ada yang menyadarinya.
+     *
+     * Baris yang sisi Indonesianya kosong dibuang seluruhnya. Unit tanpa
+     * nama bukan unit, betapa pun lengkap terjemahannya.
+     */
+    protected function prepareForValidation(): void
+    {
+        $id = $this->input('learning_outcomes');
+        $en = $this->input('learning_outcomes_en');
+
+        if (! is_array($id)) {
+            return;
+        }
+
+        $en = is_array($en) ? array_values($en) : [];
+        $bersihId = [];
+        $bersihEn = [];
+
+        foreach (array_values($id) as $i => $baris) {
+            /*
+             * Baris kosong tiba sebagai null, bukan string kosong:
+             * middleware TrimStrings memangkas spasinya lebih dulu, lalu
+             * ConvertEmptyStringsToNull mengubah sisanya. Memeriksa
+             * trim() di sini hanya menyiratkan pagar yang tidak pernah
+             * tercapai.
+             */
+            if (! is_string($baris)) {
+                continue;
+            }
+
+            $pasangan = $en[$i] ?? null;
+
+            $bersihId[] = trim($baris);
+            $bersihEn[] = is_string($pasangan) ? trim($pasangan) : '';
+        }
+
+        $this->merge([
+            'learning_outcomes' => $bersihId,
+            'learning_outcomes_en' => $bersihEn,
+        ]);
     }
 }

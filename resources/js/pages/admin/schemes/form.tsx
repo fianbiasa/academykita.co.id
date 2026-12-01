@@ -1,4 +1,5 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import { useState } from 'react';
 import { mediaUrl } from '@/lib/media';
 import { ImageHint } from '@/components/admin/image-hint';
 import { RichTextField } from '@/components/admin/rich-text-field';
@@ -38,6 +39,8 @@ interface Scheme {
     sort_order: number;
     meta_title: string | null;
     meta_description: string | null;
+    learning_outcomes: string[] | null;
+    learning_outcomes_en: string[] | null;
     thumbnail_path: string | null;
     brochure_path: string | null;
 }
@@ -47,6 +50,90 @@ interface Props {
     fields: { id: number; name: string }[];
     certificationBodies: { value: number; label: string }[];
     deliveryModes: Option[];
+}
+
+/**
+ * Daftar unit kurikulum, berpasangan Indonesia–Inggris.
+ *
+ * Dicetak di lampiran sertifikat, dan alumni membawanya melamar ke
+ * perusahaan asing — karena itu kedua bahasanya diisi berdampingan,
+ * bukan di dua tempat terpisah yang mudah tertinggal sebelah.
+ *
+ * Barisnya tersimpan menurut urutan: baris Indonesia ke-3 berpasangan
+ * dengan baris Inggris ke-3. Karena itu barisnya ditambah dan dihapus
+ * berpasangan pula, tidak sendiri-sendiri.
+ */
+function Kurikulum({
+    id,
+    en,
+    error,
+}: {
+    id: string[];
+    en: string[];
+    error?: string;
+}) {
+    const awal = Math.max(id.length, en.length, 1);
+    const [baris, setBaris] = useState<number[]>(
+        Array.from({ length: awal }, (_, i) => i),
+    );
+
+    return (
+        <div className="grid gap-2">
+            <Label>Kurikulum pelatihan</Label>
+            <p className="text-xs text-muted-foreground">
+                Dicetak sebagai lampiran sertifikat. Kolom Inggris boleh
+                dikosongkan — unitnya tetap tercetak.
+            </p>
+
+            <div className="mt-1 grid gap-2">
+                {baris.map((kunci, i) => (
+                    <div key={kunci} className="flex items-start gap-2">
+                        <span className="w-6 shrink-0 pt-2.5 text-xs text-muted-foreground">
+                            {i + 1}.
+                        </span>
+                        <Input
+                            name="learning_outcomes[]"
+                            defaultValue={id[i] ?? ''}
+                            placeholder="Merancang Strategi Pengendalian Risiko K3"
+                        />
+                        <Input
+                            name="learning_outcomes_en[]"
+                            defaultValue={en[i] ?? ''}
+                            placeholder="Designing OHS Risk Control Strategies"
+                        />
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={() =>
+                                setBaris((kini) =>
+                                    kini.length === 1
+                                        ? kini
+                                        : kini.filter((k) => k !== kunci),
+                                )
+                            }
+                            aria-label={`Hapus unit ${i + 1}`}
+                        >
+                            ×
+                        </Button>
+                    </div>
+                ))}
+            </div>
+
+            <div>
+                <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() =>
+                        setBaris((kini) => [...kini, Math.max(...kini, -1) + 1])
+                    }
+                >
+                    Tambah unit
+                </Button>
+            </div>
+
+            <InputError message={error} />
+        </div>
+    );
 }
 
 export default function SchemeForm({
@@ -191,6 +278,15 @@ export default function SchemeForm({
                                     label="Deskripsi lengkap"
                                     defaultValue={scheme?.description ?? ''}
                                     error={errors.description}
+                                />
+
+                                <Kurikulum
+                                    id={scheme?.learning_outcomes ?? []}
+                                    en={scheme?.learning_outcomes_en ?? []}
+                                    error={
+                                        errors.learning_outcomes ??
+                                        errors.learning_outcomes_en
+                                    }
                                 />
 
                                 <div className="grid gap-1.5">
