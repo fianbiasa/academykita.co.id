@@ -11,6 +11,7 @@ namespace App\Modules\Enrollment\Tests\Feature;
 
 use App\Modules\Billing\Actions\SubmitPaymentProof;
 use App\Modules\Billing\Contracts\PaymentCreator;
+use App\Modules\Billing\Events\PaymentSucceeded;
 use App\Modules\Billing\Models\Payment;
 use App\Modules\Enrollment\Actions\UploadEnrollmentDocument;
 use App\Modules\Enrollment\Contracts\EnrollmentCreator;
@@ -176,6 +177,35 @@ class NotificationFlowTest extends TestCase
         Queue::assertPushed(
             SendKirimEmail::class,
             fn (SendKirimEmail $job): bool => $job->purpose === 'payment.staff',
+        );
+    }
+
+    /**
+     * Setelah lunas, yang menunggu peserta adalah berkasnya — bukan
+     * tagihan yang sudah dibayar.
+     *
+     * Urutannya berubah ketika berkas tidak lagi mendahului pembayaran,
+     * dan ajakan yang masih menunjuk tagihan lunas membuat peserta
+     * berputar-putar di halaman yang tidak menyisakan satu pun tindakan.
+     */
+    #[Test]
+    public function email_lunas_mengarahkan_peserta_ke_berkasnya(): void
+    {
+        $enrollment = Enrollment::factory()->create();
+        $payment = Payment::factory()->create([
+            'payable_type' => $enrollment->getMorphClass(),
+            'payable_id' => $enrollment->getKey(),
+            'user_id' => $enrollment->user_id,
+        ]);
+
+        Queue::fake();
+
+        PaymentSucceeded::dispatch($payment);
+
+        Queue::assertPushed(
+            SendKirimEmail::class,
+            fn (SendKirimEmail $job): bool => $job->purpose === 'payment.verified'
+                && str_contains($job->html, $enrollment->registration_number),
         );
     }
 }

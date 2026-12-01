@@ -20,8 +20,8 @@
     </table>
 
     <p style="margin:0 0 8px;font-size:14px;line-height:1.7;color:#333a4d;">
-        <strong>Langkah berikutnya:</strong> unggah berkas persyaratan — KTP,
-        ijazah terakhir, dan pas foto. Setelah berkas disetujui, Anda dapat
-        melanjutkan ke pembayaran.
+        <strong>Langkah berikutnya:</strong> selesaikan pembayaran agar kursi
+        Anda terkunci. Berkas persyaratan — KTP, ijazah terakhir, dan pas foto
+        — diunggah setelah pembayaran diterima.
     </p>
 </x-mail-layout>

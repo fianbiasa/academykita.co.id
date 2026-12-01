@@ -44,7 +44,7 @@ class SendEnrollmentNotifications
                 'totalAmount' => $this->rupiah($enrollment->total_amount),
             ],
             actionUrl: route('peserta.enrollments.show', $enrollment),
-            actionLabel: 'Lengkapi Berkas',
+            actionLabel: 'Lanjutkan Pembayaran',
             idempotencyKey: "enrollment-created-{$enrollment->id}",
             purpose: 'enrollment.created',
             related: $enrollment,
@@ -96,6 +96,13 @@ class SendEnrollmentNotifications
             return;
         }
 
+        /*
+         * Diarahkan ke halaman pendaftarannya, bukan ke tagihan yang
+         * baru saja lunas. Tagihan yang sudah dibayar tidak menyisakan
+         * satu pun tindakan; yang menunggu peserta adalah berkasnya.
+         */
+        $enrollment = $payment->payable;
+
         $this->mail->queue(
             to: $payer->email,
             subject: "Pembayaran {$payment->invoice_number} terverifikasi",
@@ -107,8 +114,10 @@ class SendEnrollmentNotifications
                 'totalAmount' => $this->rupiah($payment->total_amount),
                 'paidAt' => $payment->paid_at?->translatedFormat('j F Y, H:i') ?? '-',
             ],
-            actionUrl: route('peserta.payments.show', $payment),
-            actionLabel: 'Lihat Tagihan',
+            actionUrl: $enrollment instanceof Enrollment
+                ? route('peserta.enrollments.show', $enrollment)
+                : route('peserta.payments.show', $payment),
+            actionLabel: 'Unggah Berkas',
             idempotencyKey: "payment-verified-{$payment->id}",
             purpose: 'payment.verified',
             related: $payment,

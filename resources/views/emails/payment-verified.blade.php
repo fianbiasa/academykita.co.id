@@ -18,6 +18,12 @@
         @endforeach
     </table>
 
+    <p style="margin:0 0 8px;font-size:14px;line-height:1.7;color:#333a4d;">
+        <strong>Langkah berikutnya:</strong> unggah berkas persyaratan — KTP,
+        ijazah terakhir, dan pas foto — agar pendaftaran Anda dapat
+        diverifikasi.
+    </p>
+
     <p style="margin:0;font-size:14px;line-height:1.7;color:#333a4d;">
         Tim KITA akan menghubungi Anda menjelang pelaksanaan pelatihan.
     </p>
