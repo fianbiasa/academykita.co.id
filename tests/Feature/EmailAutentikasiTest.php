@@ -10,6 +10,7 @@
 namespace Tests\Feature;
 
 use App\Modules\Platform\Jobs\SendKirimEmail;
+use App\Modules\Platform\Jobs\SendWhatsApp;
 use App\Modules\Shared\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
@@ -38,8 +39,16 @@ class EmailAutentikasiTest extends TestCase
         Mail::fake();
     }
 
+    /**
+     * Pendaftaran peserta TIDAK lagi lewat email.
+     *
+     * Dulu tautan verifikasi dikirim ke inbox dan peserta harus keluar
+     * dari alurnya untuk membukanya. Sekarang nomornya dibuktikan lewat
+     * kode WhatsApp di halaman yang sama — dan itu tidak boleh diam-diam
+     * berubah kembali menjadi email tanpa ada yang menyadarinya.
+     */
     #[Test]
-    public function pendaftaran_mengantre_email_verifikasi_lewat_kirim_id(): void
+    public function pendaftaran_peserta_memakai_whatsapp_bukan_email(): void
     {
         $this->post('/register', [
             'name' => 'Budi Santoso',
@@ -47,15 +56,14 @@ class EmailAutentikasiTest extends TestCase
             'phone' => '081234567890',
             'city' => 'Yogyakarta',
             'address' => 'Jl. Contoh No. 1',
-            'password' => 'KataSandi#2026',
-            'password_confirmation' => 'KataSandi#2026',
         ])->assertSessionHasNoErrors();
 
         Queue::assertPushed(
-            SendKirimEmail::class,
-            fn (SendKirimEmail $job): bool => $job->to === 'budi@contoh.test'
-                && str_contains($job->subject, 'Verifikasi'),
+            SendWhatsApp::class,
+            fn (SendWhatsApp $job): bool => $job->to === '6281234567890',
         );
+
+        Queue::assertNotPushed(SendKirimEmail::class);
 
         /*
          * Pagar sebenarnya. Mailer bawaan Laravel tidak boleh ikut

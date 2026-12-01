@@ -161,7 +161,13 @@ return [
     */
 
     'features' => [
-        Features::registration(),
+        /*
+         * Pendaftaran peserta diurus aplikasi sendiri, bukan Fortify.
+         * Akun peserta tidak punya kata sandi dan dibuktikan lewat kode
+         * WhatsApp — dua hal yang tidak dikenal alur bawaan Fortify.
+         * URL-nya tetap /register, karena ditaut dari lima halaman publik.
+         */
+        // Features::registration(),
         Features::resetPasswords(),
         Features::emailVerification(),
         Features::twoFactorAuthentication([

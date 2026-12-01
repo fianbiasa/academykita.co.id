@@ -58,6 +58,21 @@ class MarkExternalInvoicePaid implements ShouldQueue
             return;
         }
 
-        $issuer->markPaid((int) $invoiceId);
+        if (! $issuer->markPaid((int) $invoiceId)) {
+            return;
+        }
+
+        /*
+         * Dikirim ulang setelah ditandai lunas.
+         *
+         * Menandai lunas hanya mengubah status di kirim.id; tidak ada
+         * surat apa pun yang berangkat. Peserta menerima invoice tagihan
+         * saat terbit, lalu tidak pernah menerima versi lunasnya — dan
+         * dokumen itulah yang ia butuhkan untuk klaim ke kantornya.
+         */
+        $issuer->send(
+            (int) $invoiceId,
+            note: 'Invoice ini sudah LUNAS. Terima kasih atas pembayarannya.',
+        );
     }
 }

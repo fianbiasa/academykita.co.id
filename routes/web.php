@@ -25,6 +25,7 @@ use App\Http\Controllers\Public\BlogController;
 use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\CorporateController;
 use App\Http\Controllers\Public\CourseController;
+use App\Http\Controllers\Public\DaftarAkunController;
 use App\Http\Controllers\Public\FaqController;
 use App\Http\Controllers\Public\FeedController;
 use App\Http\Controllers\Public\HomeController;
@@ -231,3 +232,26 @@ Route::middleware(['auth', 'verified', 'role:owner'])
     });
 
 require __DIR__.'/settings.php';
+
+/*
+ * Membuat akun peserta tanpa langsung mendaftar pelatihan.
+ *
+ * Untuk yang belum menemukan jadwal yang cocok — tanpa pintu ini ia harus
+ * menunggu sampai ada batch dibuka hanya demi bisa punya akun.
+ *
+ * Dibatasi lajunya karena keduanya memicu pesan WhatsApp sungguhan atas
+ * permintaan siapa pun dari internet.
+ */
+Route::get('register', [DaftarAkunController::class, 'form'])->name('register');
+
+Route::post('register', [DaftarAkunController::class, 'simpan'])
+    ->middleware('throttle:5,1')
+    ->name('register.store');
+
+Route::post('register/kode-ulang', [DaftarAkunController::class, 'kirimUlang'])
+    ->middleware('throttle:3,1')
+    ->name('register.resend');
+
+Route::post('register/kode', [DaftarAkunController::class, 'kode'])
+    ->middleware('throttle:10,1')
+    ->name('register.code');

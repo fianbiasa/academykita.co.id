@@ -10,12 +10,12 @@
 namespace App\Http\Controllers\Public;
 
 use App\Actions\BuatAkunPeserta;
+use App\Concerns\MendaftarkanPeserta;
 use App\Modules\Billing\Contracts\PaymentCreator;
 use App\Modules\Billing\Enums\PaymentProvider;
 use App\Modules\Billing\Services\PaymentGatewayManager;
 use App\Modules\Enrollment\Contracts\EnrollmentCreator;
 use App\Modules\Enrollment\Enums\EnrollmentStatus;
-use App\Modules\Platform\Jobs\SendWhatsApp;
 use App\Modules\Scheduling\Models\Batch;
 use App\Modules\Shared\Models\User;
 use App\Modules\Shared\Services\KodeMasukWhatsApp;
@@ -46,14 +46,7 @@ use Throwable;
  */
 class PendaftaranBatchController
 {
-    /**
-     * Akun yang sudah dibuat tetapi nomornya belum terbukti.
-     *
-     * Disimpan di sesi, bukan dikirim lewat formulir: id yang dapat
-     * diketik sendiri berarti siapa pun dapat menebak id orang lain dan
-     * mencoba kodenya.
-     */
-    private const SESI_CALON = 'pendaftaran.calon_id';
+    use MendaftarkanPeserta;
 
     public function __construct(
         private readonly EnrollmentCreator $enrollments,
@@ -62,6 +55,11 @@ class PendaftaranBatchController
         private readonly KodeMasukWhatsApp $kode,
         private readonly BuatAkunPeserta $akunBaru,
     ) {}
+
+    protected function kodeMasuk(): KodeMasukWhatsApp
+    {
+        return $this->kode;
+    }
 
     public function form(Request $request, Batch $batch): Response
     {
@@ -108,7 +106,7 @@ class PendaftaranBatchController
         // yang sedang dibuktikannya di langkah berikutnya.
         $calon = $this->akunBaru->handle($request->all());
 
-        $request->session()->put(self::SESI_CALON, $calon->getKey());
+        $this->ingatCalon($request, $calon);
 
         $this->kirimKode($calon);
 
@@ -152,7 +150,7 @@ class PendaftaranBatchController
 
         $calon->tandaiNomorTerverifikasi();
 
-        $request->session()->forget(self::SESI_CALON);
+        $this->lupakanCalon($request);
         Auth::login($calon);
         $request->session()->regenerate();
 
@@ -193,36 +191,6 @@ class PendaftaranBatchController
         );
 
         return to_route('peserta.payments.show', $payment);
-    }
-
-    private function kirimKode(User $calon): void
-    {
-        $kode = $this->kode->terbitkan($calon);
-
-        SendWhatsApp::dispatch(
-            to: (string) NomorWhatsApp::baku($calon->phone),
-            text: "Kode pendaftaran Academy KITA: *{$kode}*\n\n"
-                .'Berlaku 5 menit. JANGAN berikan kode ini kepada siapa pun, '
-                .'termasuk yang mengaku staf KITA.',
-            purpose: 'enrollment.otp',
-            idempotencyKey: 'daftar-otp-'.$calon->getKey().'-'.substr(hash('sha256', $kode), 0, 16),
-            relatedType: $calon->getMorphClass(),
-            relatedId: $calon->getKey(),
-        );
-    }
-
-    private function calon(Request $request): ?User
-    {
-        $id = $request->session()->get(self::SESI_CALON);
-
-        if (! is_int($id) && ! is_string($id)) {
-            return null;
-        }
-
-        $calon = User::find($id);
-
-        // Nomor yang sudah terbukti berarti langkahnya sudah lewat.
-        return $calon?->phone_verified_at === null ? $calon : null;
     }
 
     /**

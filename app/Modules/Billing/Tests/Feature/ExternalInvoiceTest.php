@@ -355,4 +355,90 @@ class ExternalInvoiceTest extends TestCase
             $payment->external_invoice_pdf_url,
         );
     }
+
+    /**
+     * Menandai lunas saja tidak mengirimkan surat apa pun.
+     *
+     * Peserta menerima invoice tagihan saat terbit, lalu tidak pernah
+     * menerima versi lunasnya — padahal dokumen itulah yang ia butuhkan
+     * untuk klaim ke kantornya. Pernah terjadi di produksi: invoice 63
+     * berstatus lunas di kirim.id, tanpa satu pun kiriman menyusul.
+     */
+    #[Test]
+    public function invoice_dikirim_ulang_setelah_ditandai_lunas(): void
+    {
+        $this->configureKirim();
+
+        Http::fake([
+            'api.kirim.id/v1/invoice/invoices' => Http::response([
+                'id' => 4321,
+                'number' => 'INV-2026-000001',
+                'status' => 'unpaid',
+                'public_url' => 'https://kirim.id/invoice/abc/',
+                'pdf_url' => 'https://kirim.id/invoice/abc/pdf',
+            ], 201),
+            'api.kirim.id/v1/invoice/invoices/*' => Http::response(['ok' => true]),
+        ]);
+
+        $payment = $this->createPaymentFor(Enrollment::factory()->create());
+
+        // Penerbitannya sendiri sudah memanggil /send sekali. Yang
+        // dibuktikan di sini adalah kiriman KEDUA, setelah pelunasan.
+        $sebelum = $this->jumlahKiriman();
+
+        (new MarkExternalInvoicePaid($payment->id))->handle(app(InvoiceIssuer::class));
+
+        Http::assertSent(
+            fn ($request): bool => str_ends_with($request->url(), '/invoice/invoices/4321/paid'),
+        );
+        $this->assertSame($sebelum + 1, $this->jumlahKiriman());
+    }
+
+    /**
+     * Pelunasan yang gagal tidak boleh diikuti kiriman yang menyatakan
+     * sebaliknya: invoice di kirim.id masih berstatus belum dibayar.
+     */
+    #[Test]
+    public function invoice_tidak_dikirim_ulang_bila_pelunasannya_gagal(): void
+    {
+        $this->configureKirim();
+
+        /*
+         * Satu panggilan fake saja. Memanggilnya dua kali hanya menumpuk
+         * stub: pola yang didaftarkan lebih dulu tetap menang, sehingga
+         * jawaban 422 yang ditambahkan belakangan tidak pernah terpakai.
+         */
+        Http::fake([
+            'api.kirim.id/v1/invoice/invoices/4321/paid' => Http::response(
+                ['message' => 'Invoice sudah dibatalkan.'],
+                422,
+            ),
+            'api.kirim.id/v1/invoice/invoices' => Http::response([
+                'id' => 4321,
+                'number' => 'INV-2026-000001',
+                'status' => 'unpaid',
+                'public_url' => 'https://kirim.id/invoice/abc/',
+                'pdf_url' => 'https://kirim.id/invoice/abc/pdf',
+            ], 201),
+            'api.kirim.id/v1/invoice/invoices/*' => Http::response(['ok' => true]),
+        ]);
+
+        $payment = $this->createPaymentFor(Enrollment::factory()->create());
+
+        $sebelum = $this->jumlahKiriman();
+
+        (new MarkExternalInvoicePaid($payment->id))->handle(app(InvoiceIssuer::class));
+
+        $this->assertSame($sebelum, $this->jumlahKiriman());
+    }
+
+    /**
+     * Berapa kali invoice dikirimkan ke pelanggannya sejauh ini.
+     */
+    private function jumlahKiriman(): int
+    {
+        return Http::recorded(
+            fn ($request): bool => str_ends_with($request->url(), '/invoice/invoices/4321/send'),
+        )->count();
+    }
 }

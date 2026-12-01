@@ -12,6 +12,7 @@ use App\Modules\Billing\Jobs\SendPaymentDueReminders;
 use App\Modules\Billing\Jobs\SyncPaymentStatus;
 use App\Modules\Certification\Jobs\MarkExpiredCertificates;
 use App\Modules\Enrollment\Jobs\SendBatchStartReminders;
+use App\Modules\Enrollment\Jobs\SendDocumentReminders;
 use App\Modules\Enrollment\Jobs\SendWhatsAppBatchReminders;
 use App\Modules\Event\Jobs\ReleaseUnpaidRegistrations;
 use App\Modules\Platform\Jobs\SyncEmailStatus;
@@ -146,3 +147,16 @@ Schedule::job(new SyncEmailStatus)
     ->hourly()
     ->withoutOverlapping()
     ->name('platform:sync-email-status');
+
+/*
+ * Pengingat berkas bagi yang sudah membayar.
+ *
+ * Sekali sehari pada jam kerja sudah cukup: yang dikejar bukan menit,
+ * melainkan peserta yang lupa selama berhari-hari. Jamnya sengaja pagi
+ * agar pesannya terbaca saat orang masih sempat mengurusnya, bukan
+ * tengah malam.
+ */
+Schedule::job(new SendDocumentReminders)
+    ->dailyAt('09:30')
+    ->withoutOverlapping()
+    ->name('enrollment:document-reminders');
