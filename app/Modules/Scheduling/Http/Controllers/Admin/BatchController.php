@@ -11,6 +11,7 @@ namespace App\Modules\Scheduling\Http\Controllers\Admin;
 
 use App\Modules\Catalog\Enums\DeliveryMode;
 use App\Modules\Catalog\Models\TrainingScheme;
+use App\Modules\Platform\Contracts\ActivityRecorder;
 use App\Modules\Scheduling\Enums\BatchStatus;
 use App\Modules\Scheduling\Http\Requests\StoreBatchRequest;
 use App\Modules\Scheduling\Models\Batch;
@@ -20,6 +21,8 @@ use Inertia\Response;
 
 class BatchController
 {
+    public function __construct(private readonly ActivityRecorder $audit) {}
+
     public function index(Request $request): Response
     {
         return inertia('admin/batches/index', [
@@ -88,7 +91,34 @@ class BatchController
 
     public function update(StoreBatchRequest $request, Batch $batch): RedirectResponse
     {
+        $sebelum = $batch->status;
+
         $batch->update($request->validated());
+
+        /*
+         * Perubahan status dicatat, bukan setiap penyuntingan.
+         *
+         * Membatalkan atau menutup sebuah batch menyembunyikannya dari
+         * situs publik, menghentikan pendaftaran, dan menyentuh peserta
+         * yang mungkin sudah membayar — tetapi sebelum baris ini,
+         * satu-satunya jejaknya adalah kolom updated_at. Ketika dua batch
+         * mendadak berstatus "Dibatalkan", tidak ada cara menjawab siapa
+         * yang mengubahnya dan kapan; yang tersisa hanyalah saling
+         * bertanya.
+         */
+        if ($batch->status !== $sebelum) {
+            $this->audit->record(
+                action: 'batch.status_changed',
+                subject: $batch,
+                description: "Status batch {$batch->code} diubah dari "
+                    ."{$sebelum->label()} menjadi {$batch->status->label()}.",
+                properties: [
+                    'code' => $batch->code,
+                    'dari' => $sebelum->value,
+                    'menjadi' => $batch->status->value,
+                ],
+            );
+        }
 
         return to_route('admin.batches.index')->with('success', 'Batch berhasil diperbarui.');
     }
@@ -96,6 +126,16 @@ class BatchController
     public function destroy(Batch $batch): RedirectResponse
     {
         $batch->delete();
+
+        // Mengarsipkan menghilangkan batch dari seluruh daftar. Tanpa
+        // catatan ini, batch yang lenyap tidak dapat ditelusuri sama
+        // sekali — bahkan updated_at pun tidak berubah.
+        $this->audit->record(
+            action: 'batch.archived',
+            subject: $batch,
+            description: "Batch {$batch->code} diarsipkan.",
+            properties: ['code' => $batch->code],
+        );
 
         return back()->with('success', 'Batch diarsipkan.');
     }
