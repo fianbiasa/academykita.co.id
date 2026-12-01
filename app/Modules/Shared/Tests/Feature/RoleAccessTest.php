@@ -37,7 +37,15 @@ class RoleAccessTest extends TestCase
     #[DataProvider('roleAreas')]
     public function peran_dapat_membuka_areanya_sendiri(UserRole $role, string $area): void
     {
-        $user = User::factory()->role($role)->create();
+        /*
+         * Peserta dibangun lewat state `participant()` yang membawa
+         * nomor WhatsApp, kota, dan alamat. Tanpa ketiganya ia dialihkan
+         * ke halaman pengisian kontak — dan tes ini akan memeriksa
+         * pengalihan itu, bukan hak aksesnya.
+         */
+        $user = $role === UserRole::Participant
+            ? User::factory()->participant()->create()
+            : User::factory()->role($role)->create();
 
         $this->actingAs($user)->get($area)->assertOk();
     }
@@ -108,6 +116,9 @@ class RoleAccessTest extends TestCase
         $this->post('/register', [
             'name' => 'Budi Santoso',
             'email' => 'budi@example.test',
+            'phone' => '081234567890',
+            'city' => 'Yogyakarta',
+            'address' => 'Jl. Contoh No. 1',
             'password' => 'KataSandi#2026',
             'password_confirmation' => 'KataSandi#2026',
         ]);

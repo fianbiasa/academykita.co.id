@@ -6,6 +6,7 @@
  * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
  */
 
+use App\Http\Middleware\EnsureContactComplete;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SecurityHeaders;
@@ -69,6 +70,12 @@ return Application::configure(basePath: dirname(__DIR__))
              */
             CaptureReferral::class,
             ThrottleAccountEmails::class,
+            /*
+             * Sesudah ThrottleAccountEmails dan sebelum SetLocale: yang
+             * dialihkannya hanyalah peserta yang sudah masuk, sehingga
+             * tidak ada gunanya berjalan untuk tamu.
+             */
+            EnsureContactComplete::class,
             SetLocale::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,

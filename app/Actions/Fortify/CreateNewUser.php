@@ -12,6 +12,7 @@ namespace App\Actions\Fortify;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Modules\Shared\Models\User;
+use App\Support\NomorWhatsApp;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
@@ -28,13 +29,33 @@ class CreateNewUser implements CreatesNewUsers
     {
         Validator::make($input, [
             ...$this->profileRules(),
+            ...$this->kontakRules(),
             'password' => $this->passwordRules(),
         ])->validate();
 
-        return User::create([
+        /*
+         * Nomor disimpan dalam bentuk baku 628…, bukan apa adanya dari
+         * formulir. Satu orang yang mengetik `0812…` hari ini dan
+         * `+62 812-…` bulan depan tidak boleh menjadi dua nomor berbeda
+         * di mata pencarian staf.
+         */
+        $user = User::create([
             'name' => $input['name'],
             'email' => $input['email'],
             'password' => $input['password'],
+            'phone' => NomorWhatsApp::baku($input['phone']),
         ]);
+
+        /*
+         * Kota dan alamat tinggal di profil peserta, bukan di akun:
+         * keduanya dipakai menerbitkan sertifikat dan mengirim berkas,
+         * dan hanya peserta yang memilikinya.
+         */
+        $user->participantProfile()->create([
+            'city' => $input['city'],
+            'address' => $input['address'],
+        ]);
+
+        return $user;
     }
 }

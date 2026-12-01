@@ -7,7 +7,7 @@
  * @license   Proprietary — dilisensikan kepada PT Kompetensi Indonesia Training Academy
  */
 
-namespace App\Modules\Platform\Services\WaSend;
+namespace App\Support;
 
 /**
  * Pembakuan nomor WhatsApp Indonesia.
@@ -19,6 +19,11 @@ namespace App\Modules\Platform\Services\WaSend;
  * staf meleset, dan satu peserta dapat terdaftar dua kali.
  *
  * Bentuk bakunya `628…`: tanpa tanda tambah, tanpa pemisah.
+ *
+ * Tinggal di App\Support, bukan di dalam modul: ia tidak punya
+ * ketergantungan apa pun dan dipakai modul Shared maupun Platform.
+ * Menaruhnya di Platform\Services memaksa Shared memanggil service
+ * modul lain secara langsung — persis yang dilarang batas antarmodul.
  */
 final class NomorWhatsApp
 {

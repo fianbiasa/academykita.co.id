@@ -11,7 +11,6 @@ namespace App\Modules\Event\Tests\Feature;
 
 use App\Modules\Event\Models\Event;
 use App\Modules\Platform\Database\Seeders\SettingSeeder;
-use App\Modules\Shared\Models\ParticipantProfile;
 use App\Modules\Shared\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -61,7 +60,7 @@ class IsianAwalPendaftaranTest extends TestCase
             'phone' => '081234567890',
         ]);
 
-        ParticipantProfile::factory()->for($user)->create([
+        $user->participantProfile()->updateOrCreate([], [
             'company_name' => 'PT Maju Bersama',
             'job_title' => 'Supervisor K3',
         ]);
@@ -111,7 +110,7 @@ class IsianAwalPendaftaranTest extends TestCase
     {
         $user = User::factory()->participant()->create(['job_title' => 'Operator']);
 
-        ParticipantProfile::factory()->for($user)->create(['job_title' => 'Ahli K3 Muda']);
+        $user->participantProfile()->updateOrCreate([], ['job_title' => 'Ahli K3 Muda']);
 
         $this->actingAs($user)
             ->get(route('events.show', $this->event()))
@@ -124,7 +123,7 @@ class IsianAwalPendaftaranTest extends TestCase
     {
         $user = User::factory()->participant()->create(['job_title' => 'Operator']);
 
-        ParticipantProfile::factory()->for($user)->create(['job_title' => null]);
+        $user->participantProfile()->updateOrCreate([], ['job_title' => null]);
 
         $this->actingAs($user)
             ->get(route('events.show', $this->event()))

@@ -11,7 +11,6 @@ namespace Tests\Feature;
 
 use App\Modules\Catalog\Models\TrainingScheme;
 use App\Modules\Enrollment\Models\Enrollment;
-use App\Modules\Shared\Models\ParticipantProfile;
 use App\Modules\Shared\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -145,8 +144,7 @@ class PencarianGlobalTest extends TestCase
     {
         $participant = User::factory()->participant()->create(['name' => 'Budi Santoso']);
 
-        ParticipantProfile::create([
-            'user_id' => $participant->id,
+        $participant->participantProfile()->updateOrCreate([], [
             'nik' => '3401234567890001',
         ]);
 

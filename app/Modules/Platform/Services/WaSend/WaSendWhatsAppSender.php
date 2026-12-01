@@ -11,6 +11,7 @@ namespace App\Modules\Platform\Services\WaSend;
 
 use App\Modules\Platform\Contracts\WhatsAppSender;
 use App\Modules\Platform\Exceptions\WaSendRequestFailed;
+use App\Support\NomorWhatsApp;
 
 class WaSendWhatsAppSender implements WhatsAppSender
 {

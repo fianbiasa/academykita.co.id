@@ -13,7 +13,7 @@ use App\Modules\Platform\Contracts\WhatsAppSender;
 use App\Modules\Platform\Enums\WhatsAppStatus;
 use App\Modules\Platform\Exceptions\WaSendRequestFailed;
 use App\Modules\Platform\Models\WhatsAppMessage;
-use App\Modules\Platform\Services\WaSend\NomorWhatsApp;
+use App\Support\NomorWhatsApp;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Queue\Queueable;

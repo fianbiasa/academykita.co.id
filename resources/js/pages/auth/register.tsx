@@ -64,6 +64,51 @@ export default function Register({ passwordRules }: Props) {
                                 <InputError message={errors.email} />
                             </div>
 
+                            {/*
+                                Nomor WhatsApp, kota, dan alamat diminta di
+                                sini — bukan nanti. Pengingat pelatihan
+                                dikirim ke nomor ini, dan alamatnya dipakai
+                                mengirim sertifikat.
+                            */}
+                            <div className="grid gap-2">
+                                <Label htmlFor="phone">Nomor WhatsApp</Label>
+                                <Input
+                                    id="phone"
+                                    type="tel"
+                                    required
+                                    autoComplete="tel"
+                                    name="phone"
+                                    placeholder="081234567890"
+                                />
+                                <InputError message={errors.phone} />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="city">Kota</Label>
+                                <Input
+                                    id="city"
+                                    type="text"
+                                    required
+                                    autoComplete="address-level2"
+                                    name="city"
+                                    placeholder="Yogyakarta"
+                                />
+                                <InputError message={errors.city} />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="address">Alamat lengkap</Label>
+                                <Input
+                                    id="address"
+                                    type="text"
+                                    required
+                                    autoComplete="street-address"
+                                    name="address"
+                                    placeholder="Jl. Contoh No. 1, RT 01/RW 02, Kec. Banguntapan"
+                                />
+                                <InputError message={errors.address} />
+                            </div>
+
                             <div className="grid gap-2">
                                 <Label htmlFor="password">
                                     {t('auth.password')}

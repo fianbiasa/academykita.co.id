@@ -10,6 +10,7 @@
 namespace App\Concerns;
 
 use App\Modules\Shared\Models\User;
+use App\Rules\NomorWhatsAppSah;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Unique;
@@ -26,6 +27,24 @@ trait ProfileValidationRules
         return [
             'name' => $this->nameRules(),
             'email' => $this->emailRules($userId),
+        ];
+    }
+
+    /**
+     * Data yang dibutuhkan untuk menghubungi dan menerbitkan sertifikat.
+     *
+     * Dulu ketiganya baru ditanyakan entah kapan, dan akibatnya terlihat
+     * di layar staf: pendaftar tanpa nomor yang bisa dihubungi, dan
+     * alamat kosong pada berkas yang harus dikirim.
+     *
+     * @return array<string, array<int, ValidationRule|string>>
+     */
+    protected function kontakRules(): array
+    {
+        return [
+            'phone' => ['required', 'string', 'max:25', new NomorWhatsAppSah],
+            'city' => ['required', 'string', 'max:100'],
+            'address' => ['required', 'string', 'max:250'],
         ];
     }
 

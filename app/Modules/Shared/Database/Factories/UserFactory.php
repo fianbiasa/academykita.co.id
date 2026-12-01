@@ -62,9 +62,28 @@ class UserFactory extends Factory
         return $this->role(UserRole::Mentor);
     }
 
+    /**
+     * Peserta yang lengkap, seperti peserta sungguhan.
+     *
+     * Nomor WhatsApp, kota, dan alamat kini wajib diisi saat mendaftar,
+     * dan peserta yang kehilangan ketiganya akan dialihkan ke halaman
+     * pengisian sebelum dapat membuka apa pun. Factory yang menghasilkan
+     * peserta setengah jadi membuat puluhan tes memeriksa pengalihan itu
+     * alih-alih memeriksa hal yang sedang diujinya.
+     *
+     * Untuk menguji akun LAMA yang datanya kosong, pakai
+     * `->role(UserRole::Participant)` yang tidak membawa kelengkapan ini.
+     */
     public function participant(): static
     {
-        return $this->role(UserRole::Participant);
+        return $this->role(UserRole::Participant)
+            ->state(fn (array $attributes): array => ['phone' => '6281234567890'])
+            ->afterCreating(function (User $user): void {
+                $user->participantProfile()->create([
+                    'city' => 'Yogyakarta',
+                    'address' => 'Jl. Contoh No. 1',
+                ]);
+            });
     }
 
     public function role(UserRole $role): static

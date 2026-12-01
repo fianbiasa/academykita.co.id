@@ -317,7 +317,7 @@ class StaffReviewTest extends TestCase
     public function nik_tidak_pernah_dikirim_ke_halaman_detail_staf(): void
     {
         $enrollment = Enrollment::factory()->create();
-        $enrollment->participant->participantProfile()->create(['nik' => '3404011234567890']);
+        $enrollment->participant->participantProfile()->updateOrCreate([], ['nik' => '3404011234567890']);
 
         $this->actingAs($this->staff())
             ->get("/admin/pendaftaran/{$enrollment->registration_number}")

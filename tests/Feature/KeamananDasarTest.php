@@ -84,6 +84,9 @@ class KeamananDasarTest extends TestCase
             $status = $this->post('/register', [
                 'name' => "Orang {$i}",
                 'email' => "orang{$i}@contoh.test",
+                'phone' => '081234567890',
+                'city' => 'Yogyakarta',
+                'address' => 'Jl. Contoh No. 1',
                 'password' => 'KataSandi#2026',
                 'password_confirmation' => 'KataSandi#2026',
             ])->getStatusCode();
