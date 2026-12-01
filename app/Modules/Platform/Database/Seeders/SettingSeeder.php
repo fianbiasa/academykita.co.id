@@ -111,6 +111,16 @@ class SettingSeeder extends Seeder
 
             // Media sosial
             ['social', 'social.instagram', 'kitasafetyacademy', 'string', 'Instagram'],
+            /*
+             * Dikosongkan, bukan ditebak. Ikon Facebook dan LinkedIn di
+             * topbar selama ini berupa <span> mati — tidak mengarah ke
+             * mana pun. Menebak nama akunnya berarti mengganti tautan
+             * mati dengan tautan ke halaman yang tidak ada, dan itu
+             * lebih buruk: yang pertama tidak menjanjikan apa pun.
+             * Ikonnya hanya tampil bila kolom ini diisi.
+             */
+            ['social', 'social.facebook', '', 'string', 'Facebook (nama pengguna)'],
+            ['social', 'social.linkedin', '', 'string', 'LinkedIn (nama pengguna)'],
 
             // Pembayaran
             // Program afiliasi

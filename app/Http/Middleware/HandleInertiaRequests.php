@@ -166,6 +166,8 @@ class HandleInertiaRequests extends Middleware
             'whatsapp' => $settings->get('contact.whatsapp'),
             'phones' => $settings->get('contact.phones', []),
             'instagram' => $settings->get('social.instagram'),
+            'facebook' => $settings->get('social.facebook'),
+            'linkedin' => $settings->get('social.linkedin'),
             'bankName' => $settings->get('payment.bank_name'),
             'bankAccountNumber' => $settings->get('payment.bank_account_number'),
             'bankAccountName' => $settings->get('payment.bank_account_name'),

@@ -131,12 +131,36 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                         >
                             <MessageCircle className="size-4" />
                         </a>
-                        <span aria-hidden className="text-kita-navy-400">
-                            <Facebook className="size-4" />
-                        </span>
-                        <span aria-hidden className="text-kita-navy-400">
-                            <Linkedin className="size-4" />
-                        </span>
+                        {/*
+                            Ikon hanya tampil bila akunnya diisi di
+                            Pengaturan. Sebelumnya keduanya <span> mati
+                            berwarna abu — pengunjung mengkliknya dan
+                            tidak terjadi apa pun, yang terbaca sebagai
+                            situs rusak, bukan sebagai akun yang memang
+                            belum ada.
+                        */}
+                        {company?.facebook && (
+                            <a
+                                href={`https://facebook.com/${company.facebook}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Facebook KITA"
+                                className="hover:text-kita-green-500"
+                            >
+                                <Facebook className="size-4" />
+                            </a>
+                        )}
+                        {company?.linkedin && (
+                            <a
+                                href={`https://linkedin.com/company/${company.linkedin}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="LinkedIn KITA"
+                                className="hover:text-kita-green-500"
+                            >
+                                <Linkedin className="size-4" />
+                            </a>
+                        )}
 
                         <LanguageSwitcher className="ml-2 border-l border-white/15 pl-3" />
                     </div>

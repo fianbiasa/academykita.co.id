@@ -1,4 +1,5 @@
 import { Deferred, Link } from '@inertiajs/react';
+import { mediaUrl } from '@/lib/media';
 import {
     PlayCircle,
     Award,
@@ -59,7 +60,39 @@ interface Testimonial {
     has_video: boolean;
 }
 
+/**
+ * Teks beranda yang dapat diubah dari Pengaturan → Konten Halaman.
+ *
+ * Tidak ada yang boleh null kecuali fotonya: kolom yang belum diisi
+ * sudah jatuh kembali ke kamus di sisi server, sehingga komponen ini
+ * tidak perlu menyediakan cadangan apa pun lagi.
+ */
+interface KontenBeranda {
+    hero_badge: string;
+    hero_headline: string;
+    hero_headline_accent: string;
+    hero_lead: string;
+    hero_cta_programs: string;
+    hero_cta_schedule: string;
+    hero_photo: string | null;
+    card_schemes_value: string;
+    card_schemes_label: string;
+    card_audience_value: string;
+    card_audience_label: string;
+    card_recognised_value: string;
+    card_recognised_label: string;
+    fields_title: string;
+    fields_accent: string;
+    fields_subtitle: string;
+    why_title: string;
+    why_accent: string;
+    why_cards: { nilai: string; label: string }[];
+    advantages: string[];
+    cta_corporate: string;
+}
+
 interface HomeProps {
+    konten: KontenBeranda;
     fields: Field[];
     featuredSchemes?: SchemeCardData[];
     upcomingBatches?: BatchCardData[];
@@ -92,15 +125,23 @@ const FALLBACK_TINTS: CategoryTint[] = [
  * Nomornya ikut menjadi `key` React, sehingga urutannya tidak bergantung
  * pada isi teks yang berganti saat bahasanya berganti.
  */
-const ADVANTAGE_KEYS = [
-    'home.advantage_1',
-    'home.advantage_2',
-    'home.advantage_3',
-    'home.advantage_4',
-    'home.advantage_5',
+/*
+ * Ikon dan warna kartu nilai diputar berurutan.
+ *
+ * Jumlah kartunya kini ditentukan admin, jadi ikonnya tidak dapat
+ * dipasangkan satu-satu lagi. Diputar dengan modulo: empat kartu
+ * mendapat empat rupa berbeda, dan kartu kelima mengulang dari awal
+ * alih-alih tampil tanpa ikon.
+ */
+const RUPA_KARTU = [
+    { icon: HardHat, tint: 'green' as const },
+    { icon: Users, tint: 'sky' as const },
+    { icon: BadgeCheck, tint: 'navy' as const },
+    { icon: Handshake, tint: 'rose' as const },
 ];
 
 export default function Home({
+    konten,
     fields,
     featuredSchemes,
     upcomingBatches,
@@ -132,18 +173,18 @@ export default function Home({
                                     aria-hidden
                                 />
                             </span>
-                            {t('home.badge')}
+                            {konten.hero_badge}
                         </span>
 
                         <h1 className="mt-5 text-3xl leading-[1.15] font-extrabold tracking-tight text-white md:text-5xl">
-                            {t('home.headline')}{' '}
+                            {konten.hero_headline}{' '}
                             <span className="text-kita-green-500">
-                                {t('home.headline_accent')}
+                                {konten.hero_headline_accent}
                             </span>
                         </h1>
 
                         <p className="mt-5 max-w-xl text-sm leading-relaxed text-kita-navy-100 md:text-base">
-                            {t('home.lead')}
+                            {konten.hero_lead}
                         </p>
 
                         <div className="mt-8 flex flex-wrap gap-3">
@@ -151,7 +192,7 @@ export default function Home({
                                 href={schemeIndex()}
                                 className="rounded-full bg-kita-green-500 px-6 py-3 text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-hover"
                             >
-                                {t('home.cta_programs')}
+                                {konten.hero_cta_programs}
                             </Link>
                             <Link
                                 href={batchIndex()}
@@ -163,7 +204,7 @@ export default function Home({
                                         aria-hidden
                                     />
                                 </span>
-                                {t('home.cta_schedule')}
+                                {konten.hero_cta_schedule}
                             </Link>
                         </div>
 
@@ -195,43 +236,64 @@ export default function Home({
                             aria-hidden
                             className="absolute top-10 right-12 size-72 rounded-full border-[14px] border-kita-green-500/80"
                         />
-                        <span
-                            aria-hidden
-                            className="absolute top-10 right-12 size-72 rounded-full bg-kita-green-500/10"
-                        />
-                        <span
-                            aria-hidden
-                            className="absolute top-24 right-26 size-44 rounded-full border-2 border-dashed border-white/20"
-                        />
-                        <img
-                            src="/images/kita-check.png"
-                            alt=""
-                            aria-hidden
-                            width={256}
-                            height={256}
-                            className="absolute top-[11.5rem] right-[11.5rem] size-20"
-                        />
+                        {konten.hero_photo === null ? (
+                            <>
+                                <span
+                                    aria-hidden
+                                    className="absolute top-10 right-12 size-72 rounded-full bg-kita-green-500/10"
+                                />
+                                <span
+                                    aria-hidden
+                                    className="absolute top-24 right-26 size-44 rounded-full border-2 border-dashed border-white/20"
+                                />
+                                <img
+                                    src="/images/kita-check.png"
+                                    alt=""
+                                    aria-hidden
+                                    width={256}
+                                    height={256}
+                                    className="absolute top-[11.5rem] right-[11.5rem] size-20"
+                                />
+                            </>
+                        ) : (
+                            /*
+                                Foto mengisi lingkarannya, bukan menimpanya:
+                                cincin hijau tetap menjadi bingkai, dan tiga
+                                kartu mengambang tetap di tempatnya. Inilah
+                                rancangan aslinya — cincin kosong selama ini
+                                hanyalah penahan sampai fotonya ada.
+                            */
+                            <img
+                                src={mediaUrl(konten.hero_photo) ?? ''}
+                                alt=""
+                                aria-hidden
+                                width={288}
+                                height={288}
+                                className="absolute top-10 right-12 size-72 rounded-full object-cover"
+                            />
+                        )}
 
                         <StatCard
                             icon={Award}
-                            value={t('home.card_schemes_value', {
-                                count: stats.schemes,
-                            })}
-                            label={t('home.card_schemes_label')}
+                            value={konten.card_schemes_value.replace(
+                                ':count',
+                                String(stats.schemes),
+                            )}
+                            label={konten.card_schemes_label}
                             tint="green"
                             className="absolute top-4 right-0"
                         />
                         <StatCard
                             icon={Users}
-                            value="Public & In-House"
-                            label={t('home.card_audience_label')}
+                            value={konten.card_audience_value}
+                            label={konten.card_audience_label}
                             tint="sky"
                             className="absolute top-1/2 left-0"
                         />
                         <StatCard
                             icon={BadgeCheck}
-                            value="BNSP & Kemnaker"
-                            label={t('home.card_recognised_label')}
+                            value={konten.card_recognised_value}
+                            label={konten.card_recognised_label}
                             tint="navy"
                             className="absolute right-8 bottom-6"
                         />
@@ -243,9 +305,9 @@ export default function Home({
             <section className="bg-white py-16">
                 <div className="mx-auto max-w-6xl px-4">
                     <SectionHeading
-                        title={t('home.fields_title')}
-                        accent={t('home.fields_accent')}
-                        subtitle={t('home.fields_subtitle')}
+                        title={konten.fields_title}
+                        accent={konten.fields_accent}
+                        subtitle={konten.fields_subtitle}
                     />
 
                     <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -287,43 +349,32 @@ export default function Home({
                             className="absolute -top-6 -left-6 size-40 rounded-full bg-kita-green-100"
                         />
                         <div className="relative grid gap-4 sm:grid-cols-2">
-                            <StatCard
-                                icon={HardHat}
-                                value={t('home.why_card_practice_value')}
-                                label={t('home.why_card_practice_label')}
-                                tint="green"
-                            />
-                            <StatCard
-                                icon={Users}
-                                value={t('home.why_card_mentor_value')}
-                                label={t('home.why_card_mentor_label')}
-                                tint="sky"
-                            />
-                            <StatCard
-                                icon={BadgeCheck}
-                                value={t('home.why_card_tuk_value')}
-                                label={t('home.why_card_tuk_label')}
-                                tint="navy"
-                            />
-                            <StatCard
-                                icon={Handshake}
-                                value={t('home.why_card_partner_value')}
-                                label={t('home.why_card_partner_label')}
-                                tint="rose"
-                            />
+                            {konten.why_cards.map((kartu, i) => {
+                                const rupa = RUPA_KARTU[i % RUPA_KARTU.length];
+
+                                return (
+                                    <StatCard
+                                        key={`${kartu.nilai}-${i}`}
+                                        icon={rupa.icon}
+                                        value={kartu.nilai}
+                                        label={kartu.label}
+                                        tint={rupa.tint}
+                                    />
+                                );
+                            })}
                         </div>
                     </div>
 
                     <div className="order-1 lg:order-2">
                         <SectionHeading
-                            title={t('home.why_title')}
-                            accent={t('home.why_accent')}
+                            title={konten.why_title}
+                            accent={konten.why_accent}
                             align="left"
                         />
 
                         <ul className="mt-6 space-y-3.5">
-                            {ADVANTAGE_KEYS.map((key) => (
-                                <li key={key} className="flex gap-3">
+                            {konten.advantages.map((poin, i) => (
+                                <li key={`${poin}-${i}`} className="flex gap-3">
                                     <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-kita-green-500">
                                         <Check
                                             className="size-3 text-white"
@@ -331,7 +382,7 @@ export default function Home({
                                         />
                                     </span>
                                     <span className="text-sm text-kita-navy-700">
-                                        {t(key)}
+                                        {poin}
                                     </span>
                                 </li>
                             ))}
@@ -341,7 +392,7 @@ export default function Home({
                             href={corporateIndex()}
                             className="mt-7 inline-block rounded-full bg-kita-navy-900 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-kita-navy-800"
                         >
-                            {t('home.cta_corporate')}
+                            {konten.cta_corporate}
                         </Link>
                     </div>
                 </div>

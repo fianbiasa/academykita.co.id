@@ -12,6 +12,8 @@ export interface CompanyInfo {
     whatsapp: string;
     phones: { name: string; phone: string }[];
     instagram: string;
+    facebook: string | null;
+    linkedin: string | null;
     bankName: string;
     bankAccountNumber: string;
     bankAccountName: string;

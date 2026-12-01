@@ -10,6 +10,7 @@
 use App\Http\Controllers\Admin\BatchSessionController;
 use App\Http\Controllers\Admin\EditorImageController;
 use App\Http\Controllers\Admin\KanalDuitkuController;
+use App\Http\Controllers\Admin\KontenHalamanController;
 use App\Http\Controllers\Admin\KopSertifikatController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SearchController as AdminSearchController;
@@ -286,6 +287,23 @@ Route::middleware(['auth', 'verified', 'role:owner'])
     ->group(function (): void {
         Route::post('/', [KopSertifikatController::class, 'store'])->name('store');
         Route::post('hapus', [KopSertifikatController::class, 'destroy'])->name('destroy');
+    });
+
+/*
+ * Konten halaman publik.
+ *
+ * Di composition root bersama registry kolomnya: teksnya milik halaman
+ * publik yang juga tinggal di sini, sementara penyimpanannya milik
+ * Platform. Khusus Owner — ini mengubah apa yang dibaca pengunjung di
+ * halaman depan.
+ */
+Route::middleware(['auth', 'verified', 'role:owner'])
+    ->prefix('admin/pengaturan/konten')
+    ->name('admin.konten.')
+    ->group(function (): void {
+        Route::get('/', [KontenHalamanController::class, 'index'])->name('index');
+        Route::get('{halaman}', [KontenHalamanController::class, 'edit'])->name('edit');
+        Route::put('{halaman}', [KontenHalamanController::class, 'update'])->name('update');
     });
 
 /*

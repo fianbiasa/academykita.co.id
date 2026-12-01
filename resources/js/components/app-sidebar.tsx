@@ -78,6 +78,7 @@ import { index as affiliatesIndex } from '@/routes/admin/affiliates';
 import { index as coursesIndex } from '@/routes/admin/courses';
 import { index as usersIndex } from '@/routes/admin/users';
 import { index as adminMentorsIndex } from '@/routes/admin/mentors';
+import { index as kontenIndex } from '@/routes/admin/konten';
 import { dashboard as mentorDashboard } from '@/routes/mentor';
 import { index as mentorAssessmentsIndex } from '@/routes/mentor/assessments';
 import { index as mentorBatchesIndex } from '@/routes/mentor/batches';
@@ -221,6 +222,7 @@ const ownerNavGroup: NavGroup = {
             icon: UserCog,
         },
         { title: 'Jejak Audit', href: auditIndex(), icon: ScrollText },
+        { title: 'Konten Halaman', href: kontenIndex(), icon: FileText },
         { title: 'Integrasi', href: integrationsIndex(), icon: Plug },
         { title: 'Pengaturan Sistem', href: settingsIndex(), icon: Settings2 },
     ],

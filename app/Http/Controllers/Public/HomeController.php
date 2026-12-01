@@ -18,6 +18,7 @@ use App\Modules\Content\Models\Testimonial;
 use App\Modules\Platform\Support\PageMeta;
 use App\Modules\Scheduling\Models\Batch;
 use App\Support\HargaMulaiSkema;
+use App\Support\KontenHalaman;
 use App\Support\TautanVideo;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
@@ -35,7 +36,10 @@ class HomeController
 {
     use CountsBatchSeats;
 
-    public function __construct(private readonly HargaMulaiSkema $hargaMulai) {}
+    public function __construct(
+        private readonly HargaMulaiSkema $hargaMulai,
+        private readonly KontenHalaman $konten,
+    ) {}
 
     public function __invoke(): Response
     {
@@ -61,6 +65,13 @@ class HomeController
              * orang selama satu jam — termasuk kepada pembaca yang
              * memilih bahasa satunya.
              */
+            /*
+             * Teks beranda datang dari pengaturan, bukan dari kamus.
+             * Kolom yang belum diisi jatuh kembali ke kamus, jadi
+             * halaman ini tidak pernah dapat kosong — lihat
+             * App\Support\KontenHalaman.
+             */
+            'konten' => fn (): array => $this->konten->nilai('beranda'),
             'fields' => fn () => Cache::remember(
                 'home.fields.'.app()->getLocale(),
                 now()->addHour(),
