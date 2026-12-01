@@ -4,11 +4,11 @@ import { useEffect, useState } from 'react';
 import { Flash } from '@/components/admin/flash';
 import { EmptyState } from '@/components/public/empty-state';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { layout, surface, text } from '@/lib/theme';
 import { index, issue } from '@/routes/admin/certificates';
 import { store } from '@/routes/admin/certificates/issue';
+import { Input } from '@/components/ui/input';
 
 interface Candidate {
     enrollmentId: number;
@@ -222,7 +222,7 @@ export default function CertificateIssue({
                                 </div>
 
                                 {errors.enrollment_ids && (
-                                    <p className="text-sm text-rose-600">
+                                    <p className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-rose-ink transition-colors hover:bg-ds-rose">
                                         {errors.enrollment_ids}
                                     </p>
                                 )}

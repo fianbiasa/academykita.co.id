@@ -3,12 +3,12 @@ import { CalendarPlus, Users } from 'lucide-react';
 import { DataTable, StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
 import { Pagination } from '@/components/public/pagination';
-import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { formatRupiah } from '@/lib/format';
 import { layout, text, type Tone } from '@/lib/theme';
 import { create, edit, index, registrants } from '@/routes/admin/events';
 import type { Paginated } from '@/types/public';
+import { Input } from '@/components/ui/input';
 
 const EVENT_TONE: Record<string, Tone> = {
     draft: 'neutral',

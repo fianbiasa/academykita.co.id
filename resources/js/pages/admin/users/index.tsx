@@ -5,13 +5,14 @@ import { Flash } from '@/components/admin/flash';
 import InputError from '@/components/input-error';
 import { Pagination } from '@/components/public/pagination';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { CheckboxField } from '@/components/admin/resource-field';
 import AppLayout from '@/layouts/app-layout';
 import { index, store, update } from '@/routes/admin/users';
 import type { Paginated } from '@/types/public';
 import { layout, surface, text } from '@/lib/theme';
+import { SearchField } from '@/components/admin/search-field';
+import { Input } from '@/components/ui/input';
 
 interface Row {
     id: number;
@@ -98,7 +99,7 @@ export default function UserIndex({
                             );
                         }}
                     >
-                        <Input
+                        <SearchField
                             name="cari"
                             defaultValue={filters.cari}
                             placeholder="Cari nama atau email"
@@ -155,7 +156,7 @@ export default function UserIndex({
                                         setEditing(row);
                                         setCreating(false);
                                     }}
-                                    className="text-sm hover:underline"
+                                    className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-blue-600 transition-colors hover:bg-ds-blue-50"
                                 >
                                     Ubah
                                 </button>

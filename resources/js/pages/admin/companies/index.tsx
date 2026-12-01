@@ -9,10 +9,10 @@ import {
     TextField,
 } from '@/components/admin/resource-field';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { layout, surface, text } from '@/lib/theme';
 import { destroy, index, store, update } from '@/routes/admin/companies';
+import { Input } from '@/components/ui/input';
 
 interface Company {
     id: number;
@@ -201,7 +201,7 @@ export default function CompanyIndex({ companies, filters }: Props) {
                                             setEditing(row);
                                             setCreating(false);
                                         }}
-                                        className="text-sm hover:underline"
+                                        className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-blue-600 transition-colors hover:bg-ds-blue-50"
                                     >
                                         Ubah
                                     </button>
@@ -218,7 +218,7 @@ export default function CompanyIndex({ companies, filters }: Props) {
                                                 );
                                             }
                                         }}
-                                        className="text-sm text-rose-600 hover:underline"
+                                        className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-rose-ink transition-colors hover:bg-ds-rose"
                                     >
                                         Hapus
                                     </button>

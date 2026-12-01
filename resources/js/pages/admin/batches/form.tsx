@@ -2,11 +2,11 @@ import { Form, Head, Link } from '@inertiajs/react';
 import { Flash } from '@/components/admin/flash';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { index, store, update } from '@/routes/admin/batches';
 import { layout, surface, text } from '@/lib/theme';
+import { Input } from '@/components/ui/input';
 
 interface Option {
     value: string;

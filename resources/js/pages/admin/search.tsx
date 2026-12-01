@@ -2,10 +2,10 @@ import { Head, router } from '@inertiajs/react';
 import { Search } from 'lucide-react';
 import { EmptyState } from '@/components/public/empty-state';
 import { SearchGroup, type SearchHit } from '@/components/search-results';
-import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { layout, text } from '@/lib/theme';
 import { search } from '@/routes/admin';
+import { Input } from '@/components/ui/input';
 
 interface Props {
     keyword: string;

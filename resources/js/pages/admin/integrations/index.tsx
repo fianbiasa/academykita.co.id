@@ -16,12 +16,12 @@ import { StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
 import { SelectField, TextField } from '@/components/admin/resource-field';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { layout, surface, text } from '@/lib/theme';
 import { test, testWhatsapp, update } from '@/routes/admin/integrations';
 import { register, unregister } from '@/routes/admin/integrations/webhook';
+import { Input } from '@/components/ui/input';
 
 const DOMAIN_FIELD = 'integration[kirim][sending_domain_id]';
 const DOMAIN_KEY = 'integration.kirim.sending_domain_id';

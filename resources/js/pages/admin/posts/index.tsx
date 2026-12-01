@@ -118,7 +118,7 @@ export default function PostAdminIndex({
                                 <div className="flex justify-end gap-2">
                                     <Link
                                         href={edit(row.id)}
-                                        className="text-sm hover:underline"
+                                        className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-blue-600 transition-colors hover:bg-ds-blue-50"
                                     >
                                         Ubah
                                     </Link>
@@ -135,7 +135,7 @@ export default function PostAdminIndex({
                                                 );
                                             }
                                         }}
-                                        className="text-sm text-rose-600 hover:underline"
+                                        className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-rose-ink transition-colors hover:bg-ds-rose"
                                     >
                                         Arsipkan
                                     </button>

@@ -11,11 +11,11 @@ import {
 import InputError from '@/components/input-error';
 import { MediaImage } from '@/components/public/media-image';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { builder, index, store, update } from '@/routes/admin/courses';
 import { layout, surface, text } from '@/lib/theme';
+import { Input } from '@/components/ui/input';
 
 interface Option {
     value: string;
@@ -70,7 +70,7 @@ export default function CourseForm({
                         {editing && (
                             <Link
                                 href={builder(course.id)}
-                                className="text-sm hover:underline"
+                                className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-blue-600 transition-colors hover:bg-ds-blue-50"
                             >
                                 Susun modul &amp; pelajaran
                             </Link>

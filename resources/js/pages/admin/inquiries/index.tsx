@@ -4,13 +4,13 @@ import { DataTable, StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
 import { Pagination } from '@/components/public/pagination';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { formatDate, formatRupiah } from '@/lib/format';
 import { index, update } from '@/routes/admin/inquiries';
 import type { Paginated } from '@/types/public';
 import { layout, surface, text } from '@/lib/theme';
+import { Input } from '@/components/ui/input';
 
 interface Row {
     id: number;
@@ -136,7 +136,7 @@ export default function InquiryIndex({
                                 <button
                                     type="button"
                                     onClick={() => setEditing(row)}
-                                    className="text-sm hover:underline"
+                                    className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-blue-600 transition-colors hover:bg-ds-blue-50"
                                 >
                                     Tindak lanjut
                                 </button>

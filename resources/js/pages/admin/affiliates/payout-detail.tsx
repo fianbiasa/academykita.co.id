@@ -4,7 +4,6 @@ import { DataTable, StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { formatRupiah } from '@/lib/format';
@@ -13,6 +12,7 @@ import {
     update,
 } from '@/routes/admin/affiliates/payouts';
 import { layout, surface, text } from '@/lib/theme';
+import { Input } from '@/components/ui/input';
 
 interface Commission {
     id: number;

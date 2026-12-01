@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import type { Tone } from '@/lib/theme';
+import { surface, type Tone } from '@/lib/theme';
 
 export interface Column<T> {
     header: string;
@@ -20,43 +20,50 @@ export function DataTable<T>({
 }) {
     if (rows.length === 0) {
         return (
-            <div className="rounded-xl border border-dashed px-6 py-12 text-center text-sm text-muted-foreground">
+            <div
+                className={`${surface.card} border-dashed px-6 py-12 text-center text-[13px] text-ds-ink-faint`}
+            >
                 {empty}
             </div>
         );
     }
 
     return (
-        <div className="overflow-x-auto rounded-xl border">
-            <table className="w-full text-sm">
-                <thead className="bg-muted/50">
-                    <tr>
-                        {columns.map((column) => (
-                            <th
-                                key={column.header}
-                                scope="col"
-                                className={`px-4 py-3 text-left font-medium text-muted-foreground ${column.className ?? ''}`}
-                            >
-                                {column.header}
-                            </th>
-                        ))}
-                    </tr>
-                </thead>
-                <tbody className="divide-y">
-                    {rows.map((row) => (
-                        <tr key={rowKey(row)} className="hover:bg-muted/30">
+        <div className={`${surface.card} overflow-hidden`}>
+            <div className="overflow-x-auto">
+                <table className="w-full text-[13px]">
+                    <thead className="bg-ds-canvas">
+                        <tr>
                             {columns.map((column) => (
-                                <td
+                                <th
                                     key={column.header}
-                                    className={`px-4 py-3 ${column.className ?? ''}`}
+                                    scope="col"
+                                    className={`px-5 py-3.5 text-left text-[11px] font-semibold tracking-wide text-ds-ink-faint uppercase ${column.className ?? ''}`}
                                 >
-                                    {column.cell(row)}
-                                </td>
+                                    {column.header}
+                                </th>
                             ))}
                         </tr>
-                    ))}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody className="divide-y divide-ds-line">
+                        {rows.map((row) => (
+                            <tr
+                                key={rowKey(row)}
+                                className="transition-colors hover:bg-ds-blue-50/60"
+                            >
+                                {columns.map((column) => (
+                                    <td
+                                        key={column.header}
+                                        className={`px-5 py-4 text-ds-ink ${column.className ?? ''}`}
+                                    >
+                                        {column.cell(row)}
+                                    </td>
+                                ))}
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
         </div>
     );
 }
@@ -69,18 +76,64 @@ export function StatusBadge({
     tone?: Tone;
 }) {
     const tones: Record<Tone, string> = {
-        neutral: 'bg-muted text-muted-foreground',
-        info: 'bg-sky-100 text-sky-800 ',
-        success: 'bg-emerald-100 text-emerald-800 ',
-        warning: 'bg-amber-100 text-amber-800 ',
-        danger: 'bg-rose-100 text-rose-800 ',
+        neutral: 'bg-ds-canvas text-ds-ink-soft',
+        info: 'bg-ds-blue-50 text-ds-blue-600',
+        success: 'bg-ds-mint text-ds-mint-ink',
+        warning: 'bg-ds-amber text-ds-amber-ink',
+        danger: 'bg-ds-rose text-ds-rose-ink',
     };
 
     return (
         <span
-            className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${tones[tone]}`}
+            className={`inline-block rounded-md px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${tones[tone]}`}
         >
             {label}
         </span>
+    );
+}
+
+/**
+ * Tautan tindakan di dalam baris tabel.
+ *
+ * Teks telanjang bergaris bawah terbaca sebagai tautan artikel, bukan
+ * sebagai tombol — dan di kolom paling kanan sebuah tabel, yang
+ * dibutuhkan adalah sasaran yang jelas batasnya. Dibungkus di sini
+ * supaya tiga puluh satu halaman daftar tidak masing-masing menebak
+ * bentuknya sendiri.
+ */
+export function RowAction({
+    children,
+    tone = 'default',
+    ...props
+}: React.ComponentProps<'button'> & { tone?: 'default' | 'danger' }) {
+    return (
+        <button
+            {...props}
+            className={`rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
+                tone === 'danger'
+                    ? 'text-ds-rose-ink hover:bg-ds-rose'
+                    : 'text-ds-blue-600 hover:bg-ds-blue-50'
+            } ${props.className ?? ''}`}
+        >
+            {children}
+        </button>
+    );
+}
+
+/** Kembaran RowAction untuk tautan, bukan tombol. */
+export function RowActionLink({
+    tone = 'default',
+    className = '',
+    ...props
+}: React.ComponentProps<'a'> & { tone?: 'default' | 'danger' }) {
+    return (
+        <a
+            {...props}
+            className={`rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
+                tone === 'danger'
+                    ? 'text-ds-rose-ink hover:bg-ds-rose'
+                    : 'text-ds-blue-600 hover:bg-ds-blue-50'
+            } ${className}`}
+        />
     );
 }

@@ -2,11 +2,11 @@ import { Head, router } from '@inertiajs/react';
 import { Download } from 'lucide-react';
 import { DataTable } from '@/components/admin/data-table';
 import { ReportNav } from '@/components/admin/report-nav';
-import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { formatRupiah } from '@/lib/format';
 import { layout, surface, text } from '@/lib/theme';
 import { exportMethod, finance } from '@/routes/admin/reports';
+import { Input } from '@/components/ui/input';
 
 interface Row {
     invoiceNumber: string;

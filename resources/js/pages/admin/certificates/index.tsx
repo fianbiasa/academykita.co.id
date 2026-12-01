@@ -3,12 +3,12 @@ import { Award, BadgeCheck, BadgeX, CalendarClock } from 'lucide-react';
 import { DataTable, StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
 import { Pagination } from '@/components/public/pagination';
-import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { formatDate } from '@/lib/format';
 import { CERTIFICATE_TONE, layout, surface, text } from '@/lib/theme';
 import { index, issue, show } from '@/routes/admin/certificates';
 import type { Paginated } from '@/types/public';
+import { Input } from '@/components/ui/input';
 
 interface Row {
     id: number;

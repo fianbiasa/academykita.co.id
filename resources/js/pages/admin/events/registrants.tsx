@@ -12,7 +12,6 @@ import { DataTable, StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
 import { Pagination } from '@/components/public/pagination';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { layout, surface, text, type Tone } from '@/lib/theme';
 import { announcement, edit, index, registrants } from '@/routes/admin/events';
@@ -22,6 +21,7 @@ import {
     resend,
 } from '@/routes/admin/events/registrants';
 import type { Paginated } from '@/types/public';
+import { Input } from '@/components/ui/input';
 
 const REGISTRATION_TONE: Record<string, Tone> = {
     registered: 'info',

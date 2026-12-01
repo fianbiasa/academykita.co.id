@@ -6,11 +6,11 @@ import { Flash } from '@/components/admin/flash';
 import { CheckboxField } from '@/components/admin/resource-field';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { index, store, update } from '@/routes/admin/posts';
 import { layout, surface, text } from '@/lib/theme';
+import { Input } from '@/components/ui/input';
 
 interface Post {
     id: number;

@@ -3,10 +3,10 @@ import { Flash } from '@/components/admin/flash';
 import AppLayout from '@/layouts/app-layout';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { update } from '@/routes/admin/settings';
 import { text } from '@/lib/theme';
+import { Input } from '@/components/ui/input';
 
 interface SettingItem {
     key: string;

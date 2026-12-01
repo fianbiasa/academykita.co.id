@@ -4,7 +4,6 @@ import { DataTable, StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
 import { Pagination } from '@/components/public/pagination';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { formatRupiah } from '@/lib/format';
 import { create, edit, index } from '@/routes/admin/affiliates';
@@ -12,6 +11,7 @@ import { index as ratesIndex } from '@/routes/admin/affiliates/rates';
 import { index as payoutsIndex } from '@/routes/admin/affiliates/payouts';
 import type { Paginated } from '@/types/public';
 import { layout, text } from '@/lib/theme';
+import { Input } from '@/components/ui/input';
 
 interface Row {
     id: number;
@@ -159,7 +159,7 @@ export default function AffiliateIndex({
                             cell: (row) => (
                                 <Link
                                     href={edit(row.id)}
-                                    className="text-sm hover:underline"
+                                    className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-blue-600 transition-colors hover:bg-ds-blue-50"
                                 >
                                     Ubah
                                 </Link>

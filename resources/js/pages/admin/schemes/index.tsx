@@ -3,12 +3,12 @@ import { DataTable, StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
 import { Pagination } from '@/components/public/pagination';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { formatRupiah } from '@/lib/format';
 import { create, destroy, edit, index } from '@/routes/admin/schemes';
 import type { Paginated } from '@/types/public';
 import { layout, text } from '@/lib/theme';
+import { SearchField } from '@/components/admin/search-field';
 
 interface Row {
     id: number;
@@ -62,7 +62,7 @@ export default function SchemeAdminIndex({
                     }}
                     className="max-w-sm"
                 >
-                    <Input
+                    <SearchField
                         name="cari"
                         defaultValue={filters.cari}
                         placeholder="Cari nama atau kode"
@@ -135,7 +135,7 @@ export default function SchemeAdminIndex({
                                 <div className="flex justify-end gap-2">
                                     <Link
                                         href={edit(row.id)}
-                                        className="text-sm hover:underline"
+                                        className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-blue-600 transition-colors hover:bg-ds-blue-50"
                                     >
                                         Ubah
                                     </Link>
@@ -152,7 +152,7 @@ export default function SchemeAdminIndex({
                                                 );
                                             }
                                         }}
-                                        className="text-sm text-rose-600 hover:underline"
+                                        className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-rose-ink transition-colors hover:bg-ds-rose"
                                     >
                                         Arsipkan
                                     </button>

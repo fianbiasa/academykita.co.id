@@ -1,11 +1,11 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { Flash } from '@/components/admin/flash';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { index } from '@/routes/admin/affiliates';
 import { store } from '@/routes/admin/affiliates/rates';
 import { layout, surface, text } from '@/lib/theme';
+import { Input } from '@/components/ui/input';
 
 interface SchemeRate {
     id: number;

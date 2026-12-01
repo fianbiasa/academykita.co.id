@@ -103,7 +103,7 @@ export default function CertificationBodyIndex({ bodies }: { bodies: Body[] }) {
                                             setEditing(row);
                                             setCreating(false);
                                         }}
-                                        className="text-sm hover:underline"
+                                        className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-blue-600 transition-colors hover:bg-ds-blue-50"
                                     >
                                         Ubah
                                     </button>
@@ -120,7 +120,7 @@ export default function CertificationBodyIndex({ bodies }: { bodies: Body[] }) {
                                                 );
                                             }
                                         }}
-                                        className="text-sm text-rose-600 hover:underline"
+                                        className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-rose-ink transition-colors hover:bg-ds-rose"
                                     >
                                         Hapus
                                     </button>

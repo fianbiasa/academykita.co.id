@@ -3,7 +3,6 @@ import { ClipboardCheck, CreditCard, FileCheck2, UserPlus } from 'lucide-react';
 import { DataTable, StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
 import { Pagination } from '@/components/public/pagination';
-import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { formatDate, formatRupiah } from '@/lib/format';
 import { ENROLLMENT_TONE, layout, surface, text } from '@/lib/theme';
@@ -11,6 +10,7 @@ import { index, show } from '@/routes/admin/enrollments';
 import { index as documentsIndex } from '@/routes/admin/documents';
 import { create as manualCreate } from '@/routes/admin/enrollments/manual';
 import type { Paginated } from '@/types/public';
+import { Input } from '@/components/ui/input';
 
 interface Row {
     registrationNumber: string;
