@@ -129,6 +129,53 @@ class KurikulumSkemaTest extends TestCase
         $this->assertSame(['First Unit', ''], $scheme->learning_outcomes_en);
     }
 
+    /**
+     * Persyaratan punya masalah yang sama dengan kurikulum: divalidasi
+     * sejak lama, tetapi tidak pernah punya kolom isian — sehingga
+     * nilainya kosong di seluruh skema, dan halaman publik menampilkan
+     * bagian persyaratan yang tak pernah berisi apa pun.
+     */
+    #[Test]
+    public function persyaratan_peserta_tersimpan(): void
+    {
+        $scheme = $this->simpan([
+            'requirements' => ['Minimal SMA sederajat', 'Usia minimal 18 tahun'],
+        ]);
+
+        $this->assertSame(
+            ['Minimal SMA sederajat', 'Usia minimal 18 tahun'],
+            $scheme->requirements,
+        );
+    }
+
+    #[Test]
+    public function baris_persyaratan_kosong_dibuang(): void
+    {
+        $scheme = $this->simpan([
+            'requirements' => ['Minimal SMA sederajat', '   ', 'Sehat jasmani'],
+        ]);
+
+        $this->assertSame(
+            ['Minimal SMA sederajat', 'Sehat jasmani'],
+            $scheme->requirements,
+        );
+    }
+
+    #[Test]
+    public function halaman_ubah_mengirim_persyaratannya(): void
+    {
+        $scheme = TrainingScheme::factory()->create([
+            'requirements' => ['Minimal SMA sederajat'],
+        ]);
+
+        $this->actingAs(User::factory()->owner()->create())
+            ->get(route('admin.schemes.edit', $scheme))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('scheme.requirements.0', 'Minimal SMA sederajat')
+                ->etc());
+    }
+
     #[Test]
     public function halaman_ubah_mengirim_kurikulumnya_ke_formulir(): void
     {

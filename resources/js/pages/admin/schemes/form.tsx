@@ -41,6 +41,7 @@ interface Scheme {
     meta_description: string | null;
     learning_outcomes: string[] | null;
     learning_outcomes_en: string[] | null;
+    requirements: string[] | null;
     thumbnail_path: string | null;
     brochure_path: string | null;
 }
@@ -63,6 +64,75 @@ interface Props {
  * dengan baris Inggris ke-3. Karena itu barisnya ditambah dan dihapus
  * berpasangan pula, tidak sendiri-sendiri.
  */
+/**
+ * Persyaratan yang harus dipenuhi calon peserta.
+ *
+ * Divalidasi server sejak lama tetapi tidak pernah punya kolom isian,
+ * sehingga nilainya kosong di seluruh skema — dan halaman publik
+ * menampilkan bagian persyaratan yang tak pernah berisi apa pun.
+ *
+ * Satu bahasa saja, tidak seperti kurikulum: persyaratan dibaca calon
+ * peserta sebelum mendaftar, bukan dicetak di sertifikat yang dibawa
+ * melamar ke perusahaan asing.
+ */
+function Persyaratan({ nilai, error }: { nilai: string[]; error?: string }) {
+    const [baris, setBaris] = useState<number[]>(
+        Array.from({ length: Math.max(nilai.length, 1) }, (_, i) => i),
+    );
+
+    return (
+        <div className="grid gap-2">
+            <Label>Persyaratan peserta</Label>
+            <p className="text-xs text-muted-foreground">
+                Tampil di halaman skema. Satu baris satu syarat.
+            </p>
+
+            <div className="mt-1 grid gap-2">
+                {baris.map((kunci, i) => (
+                    <div key={kunci} className="flex items-start gap-2">
+                        <span className="w-6 shrink-0 pt-2.5 text-xs text-muted-foreground">
+                            {i + 1}.
+                        </span>
+                        <Input
+                            name="requirements[]"
+                            defaultValue={nilai[i] ?? ''}
+                            placeholder="Minimal lulusan SMA/SMK sederajat"
+                        />
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={() =>
+                                setBaris((kini) =>
+                                    kini.length === 1
+                                        ? kini
+                                        : kini.filter((k) => k !== kunci),
+                                )
+                            }
+                            aria-label={`Hapus syarat ${i + 1}`}
+                        >
+                            ×
+                        </Button>
+                    </div>
+                ))}
+            </div>
+
+            <div>
+                <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() =>
+                        setBaris((kini) => [...kini, Math.max(...kini, -1) + 1])
+                    }
+                >
+                    Tambah syarat
+                </Button>
+            </div>
+
+            <InputError message={error} />
+        </div>
+    );
+}
+
 function Kurikulum({
     id,
     en,
@@ -278,6 +348,11 @@ export default function SchemeForm({
                                     label="Deskripsi lengkap"
                                     defaultValue={scheme?.description ?? ''}
                                     error={errors.description}
+                                />
+
+                                <Persyaratan
+                                    nilai={scheme?.requirements ?? []}
+                                    error={errors.requirements}
                                 />
 
                                 <Kurikulum

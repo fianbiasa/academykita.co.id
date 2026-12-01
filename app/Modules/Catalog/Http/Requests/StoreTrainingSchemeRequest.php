@@ -110,6 +110,8 @@ class StoreTrainingSchemeRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
+        $this->bersihkanPersyaratan();
+
         $id = $this->input('learning_outcomes');
         $en = $this->input('learning_outcomes_en');
 
@@ -142,6 +144,31 @@ class StoreTrainingSchemeRequest extends FormRequest
         $this->merge([
             'learning_outcomes' => $bersihId,
             'learning_outcomes_en' => $bersihEn,
+        ]);
+    }
+
+    /**
+     * Membuang baris persyaratan yang kosong.
+     *
+     * Tidak berpasangan seperti kurikulum — persyaratan hanya satu
+     * bahasa — sehingga cukup menyaring barisnya sendiri.
+     */
+    private function bersihkanPersyaratan(): void
+    {
+        $syarat = $this->input('requirements');
+
+        if (! is_array($syarat)) {
+            return;
+        }
+
+        $this->merge([
+            'requirements' => array_values(array_filter(
+                array_map(
+                    fn (mixed $baris): string => is_string($baris) ? trim($baris) : '',
+                    $syarat,
+                ),
+                fn (string $baris): bool => $baris !== '',
+            )),
         ]);
     }
 }
