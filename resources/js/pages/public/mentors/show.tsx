@@ -3,6 +3,7 @@ import { BadgeCheck, Linkedin } from 'lucide-react';
 import { EmptyState } from '@/components/public/empty-state';
 import PublicLayout from '@/layouts/public-layout';
 import { formatDateRange } from '@/lib/format';
+import { mediaUrl } from '@/lib/media';
 import { useTranslation } from '@/lib/i18n';
 import { index as mentorsIndex } from '@/routes/mentors';
 import { show as batchShow } from '@/routes/batches';
@@ -12,6 +13,7 @@ interface Props {
     mentor: {
         id: number;
         name: string;
+        avatarPath: string | null;
         academicTitle: string | null;
         headline: string | null;
         bio: string | null;
@@ -61,43 +63,65 @@ export default function MentorShow({
                         </Link>
                     </nav>
 
-                    <div className="mt-3 flex flex-wrap items-start gap-4">
-                        <h1 className="text-3xl font-bold text-white">
-                            {fullName}
-                        </h1>
-                        {mentor.isAssessor && (
-                            <span className="mt-2 flex items-center gap-1.5 rounded-full bg-kita-green-500 px-3 py-1 text-xs font-semibold text-kita-navy-950">
-                                <BadgeCheck className="size-3.5" aria-hidden />
-                                {t('mentor.assessor_badge')}
-                            </span>
+                    <div className="mt-4 flex flex-col gap-6 sm:flex-row sm:items-start">
+                        {/*
+                            Foto di samping nama, bukan di atasnya:
+                            kepala halaman ini berlatar navy dan yang
+                            dicari pengunjung lebih dulu adalah namanya.
+                        */}
+                        {mentor.avatarPath !== null && (
+                            <img
+                                src={mediaUrl(mentor.avatarPath) ?? ''}
+                                alt={fullName}
+                                width={128}
+                                height={128}
+                                className="size-32 shrink-0 rounded-full object-cover ring-2 ring-kita-navy-800"
+                            />
                         )}
+
+                        <div className="min-w-0">
+                            <div className="flex flex-wrap items-start gap-4">
+                                <h1 className="text-3xl font-bold text-white">
+                                    {fullName}
+                                </h1>
+                                {mentor.isAssessor && (
+                                    <span className="mt-2 flex items-center gap-1.5 rounded-full bg-kita-green-500 px-3 py-1 text-xs font-semibold text-kita-navy-950">
+                                        <BadgeCheck
+                                            className="size-3.5"
+                                            aria-hidden
+                                        />
+                                        {t('mentor.assessor_badge')}
+                                    </span>
+                                )}
+                            </div>
+
+                            {mentor.headline && (
+                                <p className="mt-2 text-sm text-kita-navy-300">
+                                    {mentor.headline}
+                                </p>
+                            )}
+
+                            {mentor.assessorLicenseNumber && (
+                                <p className="mt-3 font-mono text-xs text-kita-navy-100">
+                                    {t('mentor.license_number', {
+                                        number: mentor.assessorLicenseNumber,
+                                    })}
+                                </p>
+                            )}
+
+                            {mentor.linkedinUrl && (
+                                <a
+                                    href={mentor.linkedinUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="mt-4 inline-flex items-center gap-1.5 text-sm text-kita-navy-300 hover:text-kita-green-500"
+                                >
+                                    <Linkedin className="size-4" aria-hidden />
+                                    LinkedIn
+                                </a>
+                            )}
+                        </div>
                     </div>
-
-                    {mentor.headline && (
-                        <p className="mt-2 text-sm text-kita-navy-300">
-                            {mentor.headline}
-                        </p>
-                    )}
-
-                    {mentor.assessorLicenseNumber && (
-                        <p className="mt-3 font-mono text-xs text-kita-navy-100">
-                            {t('mentor.license_number', {
-                                number: mentor.assessorLicenseNumber,
-                            })}
-                        </p>
-                    )}
-
-                    {mentor.linkedinUrl && (
-                        <a
-                            href={mentor.linkedinUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-4 inline-flex items-center gap-1.5 text-sm text-kita-navy-300 hover:text-kita-green-500"
-                        >
-                            <Linkedin className="size-4" aria-hidden />
-                            LinkedIn
-                        </a>
-                    )}
                 </div>
             </div>
 

@@ -3,11 +3,13 @@ import { BadgeCheck } from 'lucide-react';
 import { EmptyState } from '@/components/public/empty-state';
 import PublicLayout from '@/layouts/public-layout';
 import { useTranslation } from '@/lib/i18n';
+import { mediaUrl } from '@/lib/media';
 import { show } from '@/routes/mentors';
 
 interface Mentor {
     id: number;
     name: string;
+    avatarPath: string | null;
     academicTitle: string | null;
     headline: string | null;
     expertise: string[];
@@ -38,6 +40,25 @@ export default function MentorIndex({ mentors }: { mentors: Mentor[] }) {
                                 key={mentor.id}
                                 className="rounded-xl border border-kita-navy-100 bg-white p-6"
                             >
+                                {mentor.avatarPath !== null && (
+                                    <Link
+                                        href={show(mentor.id)}
+                                        className="mb-4 block"
+                                    >
+                                        <img
+                                            src={
+                                                mediaUrl(mentor.avatarPath) ??
+                                                ''
+                                            }
+                                            alt={mentor.name}
+                                            width={80}
+                                            height={80}
+                                            loading="lazy"
+                                            className="size-20 rounded-full object-cover"
+                                        />
+                                    </Link>
+                                )}
+
                                 <div className="flex items-start justify-between gap-3">
                                     <h2 className="text-base font-semibold text-kita-navy-900">
                                         <Link
