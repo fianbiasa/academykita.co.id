@@ -81,6 +81,8 @@ export default function PaymentShow({
     canChooseProvider,
 }: Props) {
     const [copied, setCopied] = useState<string | null>(null);
+    const transferManual = currentProvider === 'manual';
+    const [bukaFormulir, setBukaFormulir] = useState(payment.proofs.length > 0);
     const isPaid = payment.status === 'paid';
     const isManual = currentProvider === 'manual';
     /*
@@ -162,67 +164,72 @@ export default function PaymentShow({
                     </p>
                 )}
 
+                {/*
+                    Pil ringkas, bukan dua kartu sebesar panel instruksi.
+                    Memilih cara bayar itu keputusan sekali klik; memberinya
+                    ruang sebesar isi halaman membuat orang mengira ada
+                    sesuatu yang harus dibaca lebih dulu.
+                */}
                 {canChooseProvider && (
-                    <section className={`${surface.card} p-5`}>
-                        <h2 className={text.sectionTitle}>Cara Pembayaran</h2>
-                        <p className={`mt-1 ${text.muted}`}>
-                            Masih bisa diganti selama tagihan belum lunas. Nomor
-                            invoice dan nominalnya tetap.
-                        </p>
+                    <section className={`${surface.card} p-4`}>
+                        <div className="flex flex-wrap items-center gap-3">
+                            <span className={`${text.label} shrink-0`}>
+                                Cara bayar
+                            </span>
+                            <div className="flex flex-wrap gap-2">
+                                {providers.map((item) => {
+                                    const dipilih =
+                                        item.value === currentProvider;
 
-                        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                            {providers.map((item) => {
-                                const dipilih = item.value === currentProvider;
-
-                                return (
-                                    <Form
-                                        key={item.value}
-                                        {...providerRoute.form(
-                                            payment.invoiceNumber,
-                                        )}
-                                    >
-                                        {({ processing }) => (
-                                            <>
-                                                <input
-                                                    type="hidden"
-                                                    name="provider"
-                                                    value={item.value}
-                                                />
-                                                <button
-                                                    type="submit"
-                                                    disabled={
-                                                        processing || dipilih
-                                                    }
-                                                    aria-pressed={dipilih}
-                                                    className={`w-full rounded-xl border p-4 text-left transition-colors disabled:cursor-default ${
-                                                        dipilih
-                                                            ? 'border-ds-blue-500 bg-ds-blue-50'
-                                                            : 'border-ds-line hover:border-ds-blue-200'
-                                                    }`}
-                                                >
-                                                    <span className="flex items-center gap-2 text-sm font-bold text-ds-ink">
+                                    return (
+                                        <Form
+                                            key={item.value}
+                                            {...providerRoute.form(
+                                                payment.invoiceNumber,
+                                            )}
+                                        >
+                                            {({ processing }) => (
+                                                <>
+                                                    <input
+                                                        type="hidden"
+                                                        name="provider"
+                                                        value={item.value}
+                                                    />
+                                                    <button
+                                                        type="submit"
+                                                        disabled={
+                                                            processing ||
+                                                            dipilih
+                                                        }
+                                                        aria-pressed={dipilih}
+                                                        title={item.description}
+                                                        className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition-colors disabled:cursor-default ${
+                                                            dipilih
+                                                                ? 'border-ds-blue-500 bg-ds-blue-50 text-ds-blue-700'
+                                                                : 'border-ds-line text-ds-ink-soft hover:border-ds-blue-200'
+                                                        }`}
+                                                    >
                                                         {dipilih && (
                                                             <CheckCircle2
-                                                                className="size-4 text-ds-blue-600"
+                                                                className="size-3.5"
                                                                 aria-hidden
                                                             />
                                                         )}
                                                         {item.label}
-                                                    </span>
-                                                    <span className="mt-1 block text-xs text-ds-ink-soft">
-                                                        {item.description}
-                                                    </span>
-                                                </button>
-                                            </>
-                                        )}
-                                    </Form>
-                                );
-                            })}
+                                                    </button>
+                                                </>
+                                            )}
+                                        </Form>
+                                    );
+                                })}
+                            </div>
                         </div>
                     </section>
                 )}
 
-                <div className="grid gap-6 lg:grid-cols-2">
+                <div
+                    className={`grid gap-6 ${transferManual ? 'lg:grid-cols-2' : ''}`}
+                >
                     {!isPaid && (
                         <section className="rounded-2xl bg-kita-navy-900 p-6">
                             <h2 className="text-sm font-bold tracking-wide text-white uppercase">
@@ -304,166 +311,205 @@ export default function PaymentShow({
                         </section>
                     )}
 
-                    <section className={`${surface.card} p-5`}>
-                        <h2 className={text.sectionTitle}>Bukti Transfer</h2>
+                    {/*
+                        Bukti transfer hanya untuk transfer manual.
+                        Pembayaran online diakui seketika oleh gateway —
+                        keterangannya sendiri berbunyi "tanpa unggah
+                        bukti" — jadi menampilkan formulir ini di sana
+                        hanya membuat peserta mengira masih ada satu
+                        langkah lagi yang harus ia kerjakan.
+                    */}
+                    {transferManual && (
+                        <section className={`${surface.card} p-5`}>
+                            <h2 className={text.sectionTitle}>
+                                Bukti Transfer
+                            </h2>
 
-                        {payment.proofs.length > 0 ? (
-                            <ul className="mt-4 divide-y rounded-lg border">
-                                {payment.proofs.map((item) => (
-                                    <li
-                                        key={item.id}
-                                        className="flex flex-wrap items-center gap-3 px-4 py-3"
-                                    >
-                                        <div className="min-w-0 flex-1">
-                                            <p className="text-sm font-medium">
-                                                {item.senderName}
-                                            </p>
-                                            <p className="text-xs text-muted-foreground">
-                                                {[
-                                                    item.senderBank,
-                                                    item.transferredAt
-                                                        ? formatDate(
-                                                              item.transferredAt,
-                                                          )
-                                                        : null,
-                                                    item.amount
-                                                        ? formatRupiah(
-                                                              item.amount,
-                                                          )
-                                                        : null,
-                                                ]
-                                                    .filter(Boolean)
-                                                    .join(' · ')}
-                                            </p>
-                                            {item.rejectionReason && (
-                                                <p className="mt-1 text-xs text-rose-600">
-                                                    {item.rejectionReason}
-                                                </p>
-                                            )}
-                                        </div>
-                                        <StatusBadge
-                                            label={item.statusLabel}
-                                            tone={REVIEW_TONE[item.status]}
-                                        />
-                                        <a
-                                            href={item.url}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            aria-label="Buka bukti transfer"
-                                            className="text-muted-foreground hover:text-foreground"
+                            {payment.proofs.length > 0 ? (
+                                <ul className="mt-4 divide-y rounded-lg border">
+                                    {payment.proofs.map((item) => (
+                                        <li
+                                            key={item.id}
+                                            className="flex flex-wrap items-center gap-3 px-4 py-3"
                                         >
-                                            <ExternalLink className="size-4" />
-                                        </a>
-                                    </li>
-                                ))}
-                            </ul>
-                        ) : (
-                            <p className={`mt-3 ${text.muted}`}>
-                                Belum ada bukti transfer yang diunggah.
-                            </p>
-                        )}
+                                            <div className="min-w-0 flex-1">
+                                                <p className="text-sm font-medium">
+                                                    {item.senderName}
+                                                </p>
+                                                <p className="text-xs text-muted-foreground">
+                                                    {[
+                                                        item.senderBank,
+                                                        item.transferredAt
+                                                            ? formatDate(
+                                                                  item.transferredAt,
+                                                              )
+                                                            : null,
+                                                        item.amount
+                                                            ? formatRupiah(
+                                                                  item.amount,
+                                                              )
+                                                            : null,
+                                                    ]
+                                                        .filter(Boolean)
+                                                        .join(' · ')}
+                                                </p>
+                                                {item.rejectionReason && (
+                                                    <p className="mt-1 text-xs text-rose-600">
+                                                        {item.rejectionReason}
+                                                    </p>
+                                                )}
+                                            </div>
+                                            <StatusBadge
+                                                label={item.statusLabel}
+                                                tone={REVIEW_TONE[item.status]}
+                                            />
+                                            <a
+                                                href={item.url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                aria-label="Buka bukti transfer"
+                                                className="text-muted-foreground hover:text-foreground"
+                                            >
+                                                <ExternalLink className="size-4" />
+                                            </a>
+                                        </li>
+                                    ))}
+                                </ul>
+                            ) : (
+                                <p className={`mt-3 ${text.muted}`}>
+                                    Belum ada bukti transfer yang diunggah.
+                                </p>
+                            )}
 
-                        {canUpload && (
-                            <Form
-                                {...proof.store.form(payment.invoiceNumber)}
-                                resetOnSuccess
-                                className="mt-5 space-y-4 border-t pt-5"
-                            >
-                                {({ processing, errors }) => (
-                                    <>
-                                        <div className={layout.formGrid}>
+                            {/*
+                                Formulirnya disembunyikan sampai peserta
+                                menyatakan sudah transfer. Enam kolom
+                                yang terbuka lebar sebelum ia menyentuh
+                                m-banking membuat halaman ini terlihat
+                                seperti pekerjaan rumah, padahal langkah
+                                berikutnya cuma menyalin nomor rekening.
+                                Yang sudah pernah mengunggah tetap
+                                melihatnya terbuka — ia jelas sedang
+                                mengulang, bukan baru mulai.
+                            */}
+                            {canUpload && !bukaFormulir && (
+                                <button
+                                    type="button"
+                                    onClick={() => setBukaFormulir(true)}
+                                    className="mt-5 w-full rounded-xl border border-dashed border-ds-line py-3 text-sm font-semibold text-ds-blue-600 transition-colors hover:border-ds-blue-200 hover:bg-ds-blue-50"
+                                >
+                                    Saya sudah transfer — unggah bukti
+                                </button>
+                            )}
+
+                            {canUpload && bukaFormulir && (
+                                <Form
+                                    {...proof.store.form(payment.invoiceNumber)}
+                                    resetOnSuccess
+                                    className="mt-5 space-y-4 border-t pt-5"
+                                >
+                                    {({ processing, errors }) => (
+                                        <>
+                                            <div className={layout.formGrid}>
+                                                <div className="grid gap-1.5">
+                                                    <Label htmlFor="sender_name">
+                                                        Nama pengirim
+                                                    </Label>
+                                                    <Input
+                                                        id="sender_name"
+                                                        name="sender_name"
+                                                        required
+                                                    />
+                                                    <InputError
+                                                        message={
+                                                            errors.sender_name
+                                                        }
+                                                    />
+                                                </div>
+                                                <div className="grid gap-1.5">
+                                                    <Label htmlFor="sender_bank">
+                                                        Bank pengirim
+                                                    </Label>
+                                                    <Input
+                                                        id="sender_bank"
+                                                        name="sender_bank"
+                                                    />
+                                                    <InputError
+                                                        message={
+                                                            errors.sender_bank
+                                                        }
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            <div className={layout.formGrid}>
+                                                <div className="grid gap-1.5">
+                                                    <Label htmlFor="transferred_at">
+                                                        Waktu transfer
+                                                    </Label>
+                                                    <Input
+                                                        id="transferred_at"
+                                                        name="transferred_at"
+                                                        type="datetime-local"
+                                                    />
+                                                    <InputError
+                                                        message={
+                                                            errors.transferred_at
+                                                        }
+                                                    />
+                                                </div>
+                                                <div className="grid gap-1.5">
+                                                    <Label htmlFor="amount">
+                                                        Nominal ditransfer
+                                                    </Label>
+                                                    <Input
+                                                        id="amount"
+                                                        name="amount"
+                                                        type="number"
+                                                        min={0}
+                                                    />
+                                                    <InputError
+                                                        message={errors.amount}
+                                                    />
+                                                </div>
+                                            </div>
+
                                             <div className="grid gap-1.5">
-                                                <Label htmlFor="sender_name">
-                                                    Nama pengirim
+                                                <Label htmlFor="file">
+                                                    Berkas bukti
                                                 </Label>
                                                 <Input
-                                                    id="sender_name"
-                                                    name="sender_name"
+                                                    id="file"
+                                                    name="file"
+                                                    type="file"
+                                                    accept="image/jpeg,image/png,application/pdf"
                                                     required
                                                 />
+                                                <p className="text-xs text-muted-foreground">
+                                                    JPG, PNG, atau PDF. Maksimal
+                                                    3 MB.
+                                                </p>
                                                 <InputError
-                                                    message={errors.sender_name}
+                                                    message={errors.file}
                                                 />
                                             </div>
-                                            <div className="grid gap-1.5">
-                                                <Label htmlFor="sender_bank">
-                                                    Bank pengirim
-                                                </Label>
-                                                <Input
-                                                    id="sender_bank"
-                                                    name="sender_bank"
-                                                />
-                                                <InputError
-                                                    message={errors.sender_bank}
-                                                />
-                                            </div>
-                                        </div>
 
-                                        <div className={layout.formGrid}>
-                                            <div className="grid gap-1.5">
-                                                <Label htmlFor="transferred_at">
-                                                    Waktu transfer
-                                                </Label>
-                                                <Input
-                                                    id="transferred_at"
-                                                    name="transferred_at"
-                                                    type="datetime-local"
+                                            <Button
+                                                type="submit"
+                                                disabled={processing}
+                                            >
+                                                <Upload
+                                                    className="size-4"
+                                                    aria-hidden
                                                 />
-                                                <InputError
-                                                    message={
-                                                        errors.transferred_at
-                                                    }
-                                                />
-                                            </div>
-                                            <div className="grid gap-1.5">
-                                                <Label htmlFor="amount">
-                                                    Nominal ditransfer
-                                                </Label>
-                                                <Input
-                                                    id="amount"
-                                                    name="amount"
-                                                    type="number"
-                                                    min={0}
-                                                />
-                                                <InputError
-                                                    message={errors.amount}
-                                                />
-                                            </div>
-                                        </div>
-
-                                        <div className="grid gap-1.5">
-                                            <Label htmlFor="file">
-                                                Berkas bukti
-                                            </Label>
-                                            <Input
-                                                id="file"
-                                                name="file"
-                                                type="file"
-                                                accept="image/jpeg,image/png,application/pdf"
-                                                required
-                                            />
-                                            <p className="text-xs text-muted-foreground">
-                                                JPG, PNG, atau PDF. Maksimal 3
-                                                MB.
-                                            </p>
-                                            <InputError message={errors.file} />
-                                        </div>
-
-                                        <Button
-                                            type="submit"
-                                            disabled={processing}
-                                        >
-                                            <Upload
-                                                className="size-4"
-                                                aria-hidden
-                                            />
-                                            Kirim Bukti Transfer
-                                        </Button>
-                                    </>
-                                )}
-                            </Form>
-                        )}
-                    </section>
+                                                Kirim Bukti Transfer
+                                            </Button>
+                                        </>
+                                    )}
+                                </Form>
+                            )}
+                        </section>
+                    )}
                 </div>
             </div>
         </>
