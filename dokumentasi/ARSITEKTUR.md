@@ -224,7 +224,7 @@ Ketika pembayaran lunas, `Billing` tidak mengubah `Enrollment`. Ia memancarkan `
 Shared          ← (tidak bergantung pada apa pun)
   ↑
 Catalog         ← Shared
-Scheduling      ← Shared, Catalog
+Scheduling      ← Shared, Catalog, Corporate     (batch privat milik perusahaan)
 Enrollment      ← Shared, Catalog, Scheduling, Corporate, Billing
 Billing         ← Shared                        (tidak tahu apa pun soal pelatihan)
 Learning        ← Shared, Catalog, Enrollment   (akses kelas lahir dari pendaftaran)
@@ -236,6 +236,10 @@ Platform        ← Shared
 ```
 
 **Mengapa `Event` berdiri sendiri, bukan di dalam `Content`.** Rancangan awal menempatkan Event bersama Post dan Page, karena halaman daftar acaranya memang mirip halaman blog. Begitu isinya lengkap, kemiripan itu tinggal sedikit: pendaftaran, kuota, pembayaran, e-tiket QR, presensi di lokasi, ekspor daftar hadir, dan pengumuman massal — tidak satu pun pekerjaan redaksional. Menaruhnya di `Content` berarti menambahkan `Billing` ke daftar izin impor `Content`, dan penjagaan batas modul berlaku **per modul, bukan per kelas**: Post, Page, Faq, Testimonial, dan Partner ikut mendapat izin itu selamanya. Modul tersendiri menjaga `Content` tetap murni redaksional.
+
+**Mengapa `Scheduling` boleh menyentuh `Corporate`.** `batches.company_id` menandai batch privat: pelatihan in-house yang sengaja disembunyikan dari jadwal publik, didaftarkan staf, dan harganya hasil negosiasi sehingga tidak pernah menjadi "mulai dari" di katalog. Kolomnya ada sejak F0 dan sudah dibaca `publiclyVisible()`, tetapi perusahaannya tidak pernah dapat dipilih dari formulir batch — modulnya tidak boleh disentuh. Izinnya ditambahkan 2 Desember 2026, mengikuti preseden yang sudah diambil untuk `Enrollment`, yang memegang `enrollments.company_id` dengan alasan identik. Arahnya satu: `Corporate` tidak mengimpor `Scheduling`.
+
+Jalan keluar lain sempat ditimbang dan ditolak: memindahkan CRUD batch ke composition root akan melanggar aturan di bawah bahwa setiap modul memiliki CRUD adminnya sendiri, dan membaca tabel `companies` lewat query builder tanpa mengimpor modelnya hanya menyembunyikan ketergantungan dari penjagaan batas — bukan menghilangkannya.
 
 **Tidak boleh melingkar.** `Scheduling → Catalog` berarti `Catalog` tidak boleh menyentuh `Scheduling`. Konsekuensinya nyata: halaman katalog yang ingin menampilkan jumlah batch per skema **tidak** memakai `withCount('batches')` — relasi itu akan memaksa `Catalog` mengimpor `Scheduling`. Jumlahnya dihitung lewat kueri agregat terpisah di controller.
 

@@ -11,6 +11,7 @@ namespace App\Modules\Scheduling\Models;
 
 use App\Modules\Catalog\Enums\DeliveryMode;
 use App\Modules\Catalog\Models\TrainingScheme;
+use App\Modules\Corporate\Models\Company;
 use App\Modules\Scheduling\Database\Factories\BatchFactory;
 use App\Modules\Scheduling\Enums\BatchStatus;
 use App\Modules\Shared\Models\User;
@@ -96,6 +97,20 @@ class Batch extends Model
         return $this->belongsToMany(User::class, 'batch_mentors')
             ->withPivot(['role', 'fee'])
             ->withTimestamps();
+    }
+
+    /**
+     * Perusahaan pemilik batch privat.
+     *
+     * Terisi berarti batch in-house: `publiclyVisible()` menyaringnya
+     * keluar dari jadwal maupun katalog, dan harganya tidak pernah
+     * menjadi "mulai dari" di etalase karena hasil negosiasi.
+     *
+     * @return BelongsTo<Company, $this>
+     */
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class);
     }
 
     /**

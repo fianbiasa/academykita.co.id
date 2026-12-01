@@ -18,6 +18,7 @@ interface Option {
 interface Batch {
     id: number;
     training_scheme_id: number;
+    company_id: number | null;
     code: string;
     title: string | null;
     delivery_mode: string;
@@ -60,6 +61,7 @@ interface Props {
     }[];
     deliveryModes: Option[];
     statuses: Option[];
+    companies: { id: number; name: string }[];
     mentorOptions: MentorOption[];
     mentorRoles: Option[];
     mentors: Penugasan[];
@@ -214,6 +216,7 @@ export default function BatchForm({
     schemes,
     deliveryModes,
     statuses,
+    companies,
     mentorOptions,
     mentorRoles,
     mentors,
@@ -536,6 +539,65 @@ export default function BatchForm({
                                             message={errors.online_meeting_url}
                                         />
                                     </div>
+                                </div>
+                            </section>
+
+                            <section
+                                className={`space-y-4 ${surface.card} p-5`}
+                            >
+                                <h2 className={text.sectionTitle}>
+                                    Kepemilikan
+                                </h2>
+
+                                <div className="grid gap-1.5 sm:max-w-md">
+                                    <Label htmlFor="company_id">
+                                        Perusahaan pemilik
+                                    </Label>
+                                    <select
+                                        id="company_id"
+                                        name="company_id"
+                                        defaultValue={batch?.company_id ?? ''}
+                                        className={SELECT}
+                                    >
+                                        <option value="">
+                                            Batch publik — terbuka untuk umum
+                                        </option>
+                                        {companies.map((perusahaan) => (
+                                            <option
+                                                key={perusahaan.id}
+                                                value={perusahaan.id}
+                                            >
+                                                {perusahaan.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <InputError message={errors.company_id} />
+                                </div>
+
+                                {/*
+                                    Akibatnya besar dan tidak terbaca dari
+                                    nama kolomnya: batch privat lenyap dari
+                                    seluruh permukaan publik. Staf yang
+                                    memilihnya tanpa tahu ini akan mengira
+                                    jadwalnya hilang.
+                                */}
+                                <div className="rounded-xl border border-ds-amber bg-ds-amber/40 px-4 py-3 text-[13px] text-ds-ink-soft">
+                                    Batch milik perusahaan{' '}
+                                    <strong className="font-semibold text-ds-ink">
+                                        tidak tampil di /jadwal
+                                    </strong>
+                                    , tidak muncul di katalog, dan harganya
+                                    tidak pernah menjadi &ldquo;mulai
+                                    dari&rdquo; di halaman skema. Peserta
+                                    didaftarkan oleh staf, bukan mendaftar
+                                    sendiri.
+                                    {companies.length === 0 && (
+                                        <>
+                                            {' '}
+                                            Belum ada perusahaan terdaftar —
+                                            tambahkan lewat menu Perusahaan.
+                                        </>
+                                    )}
                                 </div>
                             </section>
 

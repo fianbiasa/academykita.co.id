@@ -10,6 +10,7 @@
 namespace App\Modules\Scheduling\Tests\Feature;
 
 use App\Modules\Catalog\Models\TrainingScheme;
+use App\Modules\Corporate\Models\Company;
 use App\Modules\Scheduling\Enums\BatchMentorRole;
 use App\Modules\Scheduling\Models\Batch;
 use App\Modules\Shared\Models\User;
@@ -211,6 +212,67 @@ class PenugasanPengajarBatchTest extends TestCase
                 'online_meeting_url' => 'bukan-alamat',
             ]))
             ->assertSessionHasErrors('online_meeting_url');
+
+        $this->assertDatabaseCount('batches', 0);
+    }
+
+    /**
+     * `batches.company_id` ada sejak F0 dan sudah disaring
+     * `publiclyVisible()`, tetapi perusahaannya tidak pernah dapat
+     * dipilih — modulnya tidak boleh disentuh Scheduling sampai peta
+     * ketergantungannya diperbarui.
+     */
+    #[Test]
+    public function batch_dapat_ditandai_milik_sebuah_perusahaan(): void
+    {
+        $perusahaan = Company::factory()->create();
+
+        $this->actingAs(User::factory()->owner()->create())
+            ->post(route('admin.batches.store'), $this->isian([
+                'company_id' => $perusahaan->id,
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('batches', [
+            'code' => 'UJI-2026-01',
+            'company_id' => $perusahaan->id,
+        ]);
+    }
+
+    /**
+     * Inilah seluruh gunanya kolom itu: batch in-house tidak boleh
+     * terbaca sebagai jadwal publik yang dapat didaftari siapa pun.
+     */
+    #[Test]
+    public function batch_milik_perusahaan_hilang_dari_jadwal_publik(): void
+    {
+        $perusahaan = Company::factory()->create();
+
+        $publik = Batch::factory()->create([
+            'code' => 'PUBLIK-2026',
+            'status' => 'open',
+            'company_id' => null,
+        ]);
+        $privat = Batch::factory()->create([
+            'code' => 'PRIVAT-2026',
+            'status' => 'open',
+            'company_id' => $perusahaan->id,
+        ]);
+
+        $terlihat = Batch::publiclyVisible()->pluck('code')->all();
+
+        $this->assertContains($publik->code, $terlihat);
+        $this->assertNotContains($privat->code, $terlihat);
+    }
+
+    #[Test]
+    public function perusahaan_yang_tidak_ada_ditolak(): void
+    {
+        $this->actingAs(User::factory()->owner()->create())
+            ->post(route('admin.batches.store'), $this->isian([
+                'company_id' => 999999,
+            ]))
+            ->assertSessionHasErrors('company_id');
 
         $this->assertDatabaseCount('batches', 0);
     }

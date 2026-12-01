@@ -11,6 +11,7 @@ namespace App\Modules\Scheduling\Http\Controllers\Admin;
 
 use App\Modules\Catalog\Enums\DeliveryMode;
 use App\Modules\Catalog\Models\TrainingScheme;
+use App\Modules\Corporate\Models\Company;
 use App\Modules\Platform\Contracts\ActivityRecorder;
 use App\Modules\Scheduling\Enums\BatchMentorRole;
 use App\Modules\Scheduling\Enums\BatchStatus;
@@ -241,6 +242,22 @@ class BatchController
     }
 
     /**
+     * Perusahaan yang dapat memiliki batch privat.
+     *
+     * @return list<array{id: int, name: string}>
+     */
+    private function daftarPerusahaan(): array
+    {
+        $daftar = [];
+
+        foreach (Company::orderBy('name')->get(['id', 'name']) as $perusahaan) {
+            $daftar[] = ['id' => (int) $perusahaan->id, 'name' => $perusahaan->name];
+        }
+
+        return $daftar;
+    }
+
+    /**
      * @return list<array{id: int, name: string, headline: ?string, isAssessor: bool}>
      */
     private function daftarPengajar(): array
@@ -273,6 +290,7 @@ class BatchController
     {
         return [
             'schemes' => TrainingScheme::orderBy('name')->get(['id', 'name', 'code', 'base_price'])->all(),
+            'companies' => $this->daftarPerusahaan(),
             'mentorOptions' => $this->daftarPengajar(),
             'mentorRoles' => collect(BatchMentorRole::cases())
                 ->map(fn (BatchMentorRole $peran): array => [

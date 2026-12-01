@@ -41,7 +41,20 @@ class ModuleBoundaryTest extends TestCase
     private const ALLOWED_DEPENDENCIES = [
         'Shared' => [],
         'Catalog' => [],
-        'Scheduling' => ['Catalog'],
+        /*
+         * Scheduling menyentuh Corporate karena `batches.company_id`
+         * menandai batch privat milik satu perusahaan: batch in-house
+         * yang sengaja disembunyikan dari jadwal publik. Kolomnya sudah
+         * ada sejak F0 dan sudah disaring `publiclyVisible()`, hanya
+         * saja perusahaannya tidak pernah dapat dipilih karena modulnya
+         * tidak boleh disentuh.
+         *
+         * Preseden yang sama sudah diambil untuk Enrollment, yang
+         * memegang `enrollments.company_id` dengan alasan identik.
+         * Arahnya tetap satu — Corporate tidak mengimpor Scheduling —
+         * sehingga grafiknya tidak melingkar.
+         */
+        'Scheduling' => ['Catalog', 'Corporate'],
         'Enrollment' => ['Catalog', 'Scheduling', 'Corporate', 'Billing'],
         'Billing' => [],
         /*
