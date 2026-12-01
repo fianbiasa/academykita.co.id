@@ -52,7 +52,12 @@ interface Penugasan {
 
 interface Props {
     batch: Batch | null;
-    schemes: { id: number; name: string; code: string }[];
+    schemes: {
+        id: number;
+        name: string;
+        code: string;
+        base_price: string | null;
+    }[];
     deliveryModes: Option[];
     statuses: Option[];
     mentorOptions: MentorOption[];
@@ -215,6 +220,37 @@ export default function BatchForm({
 }: Props) {
     const editing = batch !== null;
 
+    /*
+     * Harga acuan skema mengisi kolom harga batch baru.
+     *
+     * `base_price` sudah lama dikirim ke formulir ini tetapi tidak
+     * pernah dipakai — angka yang diketik di halaman skema tidak
+     * berakibat apa pun di mana pun. Sejak katalog menampilkan harga
+     * batch, satu-satunya gunanya memang tinggal ini: titik awal yang
+     * mengurangi salah ketik, dan tetap dapat diubah.
+     *
+     * Hanya untuk batch baru, dan hanya mengisi kolom yang masih
+     * kosong — menimpa harga yang sudah diketik staf adalah hal
+     * terakhir yang boleh dilakukan sebuah kolom pilihan.
+     */
+    const [harga, setHarga] = useState<string>(
+        batch?.price === null || batch?.price === undefined
+            ? ''
+            : String(batch.price),
+    );
+
+    const pilihSkema = (id: string) => {
+        if (editing || harga !== '') {
+            return;
+        }
+
+        const acuan = schemes.find((s) => String(s.id) === id)?.base_price;
+
+        if (acuan !== null && acuan !== undefined && acuan !== '') {
+            setHarga(String(Math.round(Number.parseFloat(acuan))));
+        }
+    };
+
     return (
         <>
             <Head title={editing ? `Ubah ${batch.code}` : 'Tambah Batch'} />
@@ -249,6 +285,9 @@ export default function BatchForm({
                                             name="training_scheme_id"
                                             defaultValue={
                                                 batch?.training_scheme_id ?? ''
+                                            }
+                                            onChange={(event) =>
+                                                pilihSkema(event.target.value)
                                             }
                                             required
                                             className={SELECT}
@@ -504,7 +543,8 @@ export default function BatchForm({
                                         <Rupiah
                                             id="price"
                                             name="price"
-                                            defaultValue={batch?.price ?? ''}
+                                            value={harga}
+                                            onChange={setHarga}
                                             required
                                         />
                                         <InputError message={errors.price} />
@@ -587,11 +627,15 @@ function Rupiah({
     id,
     name,
     defaultValue,
+    value,
+    onChange,
     required,
 }: {
     id: string;
     name: string;
-    defaultValue: string | number;
+    defaultValue?: string | number;
+    value?: string;
+    onChange?: (nilai: string) => void;
     required?: boolean;
 }) {
     return (
@@ -606,7 +650,14 @@ function Rupiah({
                 inputMode="numeric"
                 min={0}
                 step={1000}
-                defaultValue={defaultValue}
+                {...(onChange === undefined
+                    ? { defaultValue }
+                    : {
+                          value: value ?? '',
+                          onChange: (
+                              event: React.ChangeEvent<HTMLInputElement>,
+                          ) => onChange(event.target.value),
+                      })}
                 required={required}
                 className="pl-9"
             />
