@@ -265,9 +265,18 @@ class CertificatePdfRenderer
         }
     }
 
+    /**
+     * Folder TERSENDIRI, bukan tempat PDF sertifikat disimpan.
+     *
+     * Keduanya sempat berbagi app/private/sertifikat, dan itu jebakan:
+     * folder itu diisi satu berkas PDF per sertifikat terbit, sehingga
+     * pembersihan berkas lama suatu hari akan ikut menghapus tanda
+     * tangan direktur — dan sertifikat berikutnya tercetak tanpa tanda
+     * tangan tanpa satu pun gejala.
+     */
     private function berkasTandaTangan(string $nama): ?string
     {
-        $jalur = storage_path('app/private/sertifikat/'.$nama);
+        $jalur = storage_path('app/private/kop-sertifikat/'.$nama);
 
         return is_file($jalur) ? $jalur : null;
     }
