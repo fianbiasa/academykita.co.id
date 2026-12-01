@@ -8,6 +8,7 @@
 
 use App\Http\Middleware\EnsureContactComplete;
 use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\PastikanAkunTerverifikasi;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
@@ -81,8 +82,17 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
         ]);
 
+        /*
+         * `verified` diganti, bukan ditambah. Bawaan Laravel hanya
+         * mengenal tautan email, sedangkan peserta membuktikan kontaknya
+         * lewat kode WhatsApp. Diganti di sini agar seluruh rute yang
+         * sudah memakai `verified` ikut mengenalinya — menempelkan
+         * middleware baru satu per satu berarti satu rute yang terlewat
+         * menjadi lubang yang tidak terlihat.
+         */
         $middleware->alias([
             'role' => EnsureUserHasRole::class,
+            'verified' => PastikanAkunTerverifikasi::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

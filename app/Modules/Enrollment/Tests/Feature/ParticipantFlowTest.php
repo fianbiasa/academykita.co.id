@@ -65,13 +65,14 @@ class ParticipantFlowTest extends TestCase
         $batch = $this->openBatch();
 
         $this->actingAs($user)
-            ->post("/jadwal/{$batch->code}/daftar")
+            ->post("/jadwal/{$batch->code}/daftar/bayar", ['metode' => 'manual'])
             ->assertSessionHasNoErrors();
 
         $enrollment = Enrollment::sole();
 
         $this->assertSame($user->id, $enrollment->user_id);
-        $this->assertSame(EnrollmentStatus::PendingDocuments, $enrollment->status);
+        // Langsung menunggu pembayaran, bukan menunggu berkas.
+        $this->assertSame(EnrollmentStatus::PendingPayment, $enrollment->status);
     }
 
     #[Test]
@@ -79,7 +80,7 @@ class ParticipantFlowTest extends TestCase
     {
         $batch = $this->openBatch();
 
-        $this->post("/jadwal/{$batch->code}/daftar")->assertRedirect('/login');
+        $this->post("/jadwal/{$batch->code}/daftar/bayar", ['metode' => 'manual'])->assertRedirect('/login');
         $this->assertSame(0, Enrollment::count());
     }
 
@@ -89,7 +90,7 @@ class ParticipantFlowTest extends TestCase
         $batch = $this->openBatch();
 
         $this->actingAs(User::factory()->staff()->create())
-            ->post("/jadwal/{$batch->code}/daftar")
+            ->post("/jadwal/{$batch->code}/daftar/bayar", ['metode' => 'manual'])
             ->assertForbidden();
     }
 
@@ -98,10 +99,10 @@ class ParticipantFlowTest extends TestCase
     {
         $batch = Batch::factory()->create(['status' => BatchStatus::Open, 'quota' => 1]);
 
-        $this->actingAs($this->participant())->post("/jadwal/{$batch->code}/daftar");
+        $this->actingAs($this->participant())->post("/jadwal/{$batch->code}/daftar/bayar", ['metode' => 'manual']);
 
         $this->actingAs($this->participant())
-            ->post("/jadwal/{$batch->code}/daftar")
+            ->post("/jadwal/{$batch->code}/daftar/bayar", ['metode' => 'manual'])
             ->assertSessionHasErrors('batch');
     }
 
@@ -120,7 +121,7 @@ class ParticipantFlowTest extends TestCase
     {
         $user = $this->participant();
         $batch = $this->openBatch();
-        $this->actingAs($user)->post("/jadwal/{$batch->code}/daftar");
+        $this->actingAs($user)->post("/jadwal/{$batch->code}/daftar/bayar", ['metode' => 'manual']);
         $enrollment = Enrollment::sole();
 
         $this->actingAs($user)
@@ -132,20 +133,50 @@ class ParticipantFlowTest extends TestCase
                 ->has('enrollment.missingDocuments', 3));
     }
 
+    /**
+     * Kebalikan dari aturan lama, dan itu disengaja.
+     *
+     * Dulu pembayaran ditolak sampai KTP, ijazah, dan pas foto terunggah
+     * — titik peserta paling banyak berhenti. Pagarnya tidak hilang,
+     * hanya pindah: lihat berkas_tetap_wajib_sebelum_diverifikasi.
+     */
     #[Test]
-    public function tidak_dapat_lanjut_ke_pembayaran_sebelum_berkas_lengkap(): void
+    public function berkas_tidak_lagi_menghalangi_pembayaran(): void
     {
         $user = $this->participant();
         $batch = $this->openBatch();
-        $this->actingAs($user)->post("/jadwal/{$batch->code}/daftar");
-        $enrollment = Enrollment::sole();
 
         $this->actingAs($user)
-            ->post("/peserta/pendaftaran/{$enrollment->registration_number}/lanjut-bayar")
-            ->assertSessionHasErrors('documents');
+            ->post("/jadwal/{$batch->code}/daftar/bayar", ['metode' => 'manual'])
+            ->assertSessionHasNoErrors();
 
-        $this->assertSame(0, Payment::count());
-        $this->assertSame(EnrollmentStatus::PendingDocuments, $enrollment->fresh()->status);
+        $enrollment = Enrollment::sole();
+
+        $this->assertSame(0, $enrollment->load('documents')->documents->count());
+        $this->assertSame(1, Payment::count());
+        $this->assertSame(EnrollmentStatus::PendingPayment, $enrollment->status);
+    }
+
+    /**
+     * Pagar yang menggantikannya. Peserta boleh membayar tanpa berkas,
+     * tetapi tidak boleh ikut pelatihan tanpa berkas: staf tidak dapat
+     * memverifikasi pendaftaran yang berkasnya belum lengkap.
+     */
+    #[Test]
+    public function berkas_tetap_wajib_sebelum_diverifikasi(): void
+    {
+        $user = $this->participant();
+        $batch = $this->openBatch();
+        $this->actingAs($user)->post("/jadwal/{$batch->code}/daftar/bayar", ['metode' => 'manual']);
+
+        $enrollment = Enrollment::sole();
+        $enrollment->transitionTo(EnrollmentStatus::Paid);
+
+        $this->actingAs(User::factory()->staff()->create())
+            ->post("/admin/pendaftaran/{$enrollment->registration_number}/verifikasi")
+            ->assertSessionHasErrors('verify');
+
+        $this->assertSame(EnrollmentStatus::Paid, $enrollment->fresh()->status);
     }
 
     #[Test]
@@ -154,17 +185,13 @@ class ParticipantFlowTest extends TestCase
         $user = $this->participant();
         $batch = $this->openBatch();
 
-        $this->actingAs($user)->post("/jadwal/{$batch->code}/daftar");
-        $enrollment = Enrollment::sole();
-
-        $this->uploadAllRequired($user, $enrollment);
-
-        $this->assertTrue($enrollment->fresh()->load('documents')->hasCompleteDocuments());
-
+        // Satu penekanan tombol: pendaftaran dan tagihannya terbit
+        // bersamaan, tanpa halaman perantara.
         $this->actingAs($user)
-            ->post("/peserta/pendaftaran/{$enrollment->registration_number}/lanjut-bayar")
+            ->post("/jadwal/{$batch->code}/daftar/bayar", ['metode' => 'manual'])
             ->assertSessionHasNoErrors();
 
+        $enrollment = Enrollment::sole();
         $payment = Payment::sole();
 
         $this->assertSame(EnrollmentStatus::PendingPayment, $enrollment->fresh()->status);
@@ -177,7 +204,7 @@ class ParticipantFlowTest extends TestCase
     {
         $user = $this->participant();
         $batch = $this->openBatch();
-        $this->actingAs($user)->post("/jadwal/{$batch->code}/daftar");
+        $this->actingAs($user)->post("/jadwal/{$batch->code}/daftar/bayar", ['metode' => 'manual']);
         $enrollment = Enrollment::sole();
         $this->uploadAllRequired($user, $enrollment);
         $this->actingAs($user)->post("/peserta/pendaftaran/{$enrollment->registration_number}/lanjut-bayar");
@@ -207,7 +234,7 @@ class ParticipantFlowTest extends TestCase
     {
         $user = $this->participant();
         $batch = Batch::factory()->create(['status' => BatchStatus::Open, 'quota' => 1]);
-        $this->actingAs($user)->post("/jadwal/{$batch->code}/daftar");
+        $this->actingAs($user)->post("/jadwal/{$batch->code}/daftar/bayar", ['metode' => 'manual']);
         $enrollment = Enrollment::sole();
 
         $this->actingAs($user)
@@ -218,7 +245,7 @@ class ParticipantFlowTest extends TestCase
 
         // Kursi kembali tersedia untuk pendaftar lain.
         $this->actingAs($this->participant())
-            ->post("/jadwal/{$batch->code}/daftar")
+            ->post("/jadwal/{$batch->code}/daftar/bayar", ['metode' => 'manual'])
             ->assertSessionHasNoErrors();
     }
 
@@ -227,7 +254,7 @@ class ParticipantFlowTest extends TestCase
     {
         $user = $this->participant();
         $batch = $this->openBatch();
-        $this->actingAs($user)->post("/jadwal/{$batch->code}/daftar");
+        $this->actingAs($user)->post("/jadwal/{$batch->code}/daftar/bayar", ['metode' => 'manual']);
 
         $this->actingAs($user)
             ->get('/peserta')
@@ -250,9 +277,8 @@ class ParticipantFlowTest extends TestCase
         $user = $this->participant();
         $batch = $this->openBatch();
 
-        $this->actingAs($user)->post("/jadwal/{$batch->code}/daftar");
+        $this->actingAs($user)->post("/jadwal/{$batch->code}/daftar/bayar", ['metode' => 'manual']);
         $enrollment = Enrollment::sole();
-        $this->uploadAllRequired($user, $enrollment);
 
         $this->actingAs($user)
             ->followingRedirects()

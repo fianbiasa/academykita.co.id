@@ -92,4 +92,26 @@ final class NomorWhatsApp
 
         return '+62 '.implode('-', array_filter($potong, fn (string $p): bool => $p !== ''));
     }
+
+    /**
+     * Cukup untuk dikenali pemiliknya, tidak cukup untuk dicatat orang lain.
+     *
+     * Dipakai di layar yang menunggu kode WhatsApp: peserta perlu yakin
+     * kodenya dikirim ke nomor yang benar, tanpa nomor itu terpampang
+     * utuh di layar yang mungkin sedang dilihat orang di sebelahnya.
+     */
+    public static function samar(?string $nomor): ?string
+    {
+        $baku = self::baku($nomor);
+
+        if ($baku === null) {
+            return null;
+        }
+
+        $sisa = substr($baku, 2);
+        $ekor = substr($sisa, -3);
+        $kepala = substr($sisa, 0, 3);
+
+        return '+62 '.$kepala.'-****-'.$ekor;
+    }
 }

@@ -30,6 +30,7 @@ use App\Http\Controllers\Public\FeedController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\MentorController;
 use App\Http\Controllers\Public\PartnerController;
+use App\Http\Controllers\Public\PendaftaranBatchController;
 use App\Http\Controllers\Public\SearchController as PublicSearchController;
 use App\Http\Controllers\Public\SitemapController;
 use App\Http\Controllers\Public\TestimonialController;
@@ -60,6 +61,37 @@ Route::get('kelas/{course}/pratinjau/{lesson}', [CourseController::class, 'previ
 
 Route::get('jadwal', [BatchController::class, 'index'])->name('batches.index');
 Route::get('jadwal/{batch}', [BatchController::class, 'show'])->name('batches.show');
+
+/*
+ * Pendaftaran pelatihan dalam satu halaman.
+ *
+ * Halaman formulirnya sengaja TERBUKA tanpa auth: menuntut login sebelum
+ * orang sempat melihat apa yang diminta adalah tembok pertama dari tiga
+ * yang dulu membuat pendaftar menyerah. Akunnya lahir dari formulir ini.
+ *
+ * Yang dijaga ketat justru dua langkah berikutnya. Pembuatan akun dan
+ * pengiriman kode dibatasi lajunya karena keduanya mengirim pesan
+ * WhatsApp sungguhan atas permintaan siapa pun dari internet; tanpa
+ * batas itu, formulir ini menjadi mesin pengirim pesan gratis.
+ */
+Route::get('jadwal/{batch}/daftar', [PendaftaranBatchController::class, 'form'])
+    ->name('batches.register.form');
+
+Route::post('jadwal/{batch}/daftar/akun', [PendaftaranBatchController::class, 'akun'])
+    ->middleware('throttle:5,1')
+    ->name('batches.register.account');
+
+Route::post('jadwal/{batch}/daftar/kode-ulang', [PendaftaranBatchController::class, 'kirimUlang'])
+    ->middleware('throttle:3,1')
+    ->name('batches.register.resend');
+
+Route::post('jadwal/{batch}/daftar/kode', [PendaftaranBatchController::class, 'kode'])
+    ->middleware('throttle:10,1')
+    ->name('batches.register.code');
+
+Route::post('jadwal/{batch}/daftar/bayar', [PendaftaranBatchController::class, 'bayar'])
+    ->middleware(['auth', 'verified', 'role:participant'])
+    ->name('batches.register.pay');
 
 /*
  * Satu testimoni, dengan alamat yang dapat dibagikan. Di beranda ia

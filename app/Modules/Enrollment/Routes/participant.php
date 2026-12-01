@@ -42,12 +42,3 @@ Route::middleware(['web', 'auth', 'verified', 'role:participant'])
         Route::post('pendaftaran/{enrollment}/berkas', [DocumentController::class, 'store'])->name('documents.store');
         Route::delete('berkas/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
     });
-
-/*
- * Pendaftaran dimulai dari halaman jadwal publik, sehingga route-nya berada
- * di luar prefiks /peserta. Peserta yang belum masuk diarahkan ke login dan
- * kembali ke sini setelahnya.
- */
-Route::middleware(['web', 'auth', 'verified', 'role:participant'])
-    ->post('jadwal/{batch}/daftar', [EnrollmentController::class, 'store'])
-    ->name('batches.enroll');

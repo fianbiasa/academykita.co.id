@@ -36,6 +36,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $email
  * @property UserRole $role
  * @property string|null $phone
+ * @property Carbon|null $phone_verified_at
  * @property string|null $job_title
  * @property string|null $avatar_path
  * @property bool $is_active
@@ -142,12 +143,35 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         return [
             'email_verified_at' => 'datetime',
+            'phone_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
             'last_login_at' => 'datetime',
             'role' => UserRole::class,
             'is_active' => 'boolean',
         ];
+    }
+
+    /**
+     * Apakah kontak akun ini sudah terbukti milik pemiliknya.
+     *
+     * Dua jalan dianggap sama sahnya. Peserta membuktikannya lewat kode
+     * WhatsApp saat mendaftar; staf dan pemilik lewat tautan email.
+     * Menuntut keduanya hanya menambah tembok tanpa menambah bukti.
+     *
+     * Dipakai middleware `verified`, menggantikan pemeriksaan email
+     * bawaan Laravel. Email tetap dicatat terpisah: menandainya
+     * terverifikasi karena nomornya terbukti adalah kebohongan yang baru
+     * ketahuan ketika sertifikat tidak pernah sampai.
+     */
+    public function sudahTerverifikasi(): bool
+    {
+        return $this->email_verified_at !== null || $this->phone_verified_at !== null;
+    }
+
+    public function tandaiNomorTerverifikasi(): void
+    {
+        $this->forceFill(['phone_verified_at' => now()])->save();
     }
 
     public function isOwner(): bool

@@ -11,25 +11,21 @@ namespace App\Modules\Enrollment\Http\Controllers\Participant;
 
 use App\Modules\Billing\Contracts\PaymentCreator;
 use App\Modules\Billing\Models\Payment;
-use App\Modules\Enrollment\Contracts\EnrollmentCreator;
 use App\Modules\Enrollment\Enums\DocumentType;
 use App\Modules\Enrollment\Enums\EnrollmentStatus;
 use App\Modules\Enrollment\Models\Enrollment;
 use App\Modules\Enrollment\Models\EnrollmentDocument;
 use App\Modules\Enrollment\Services\AttendanceSummary;
-use App\Modules\Scheduling\Models\Batch;
 use App\Modules\Scheduling\Models\BatchSession;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Inertia\Response;
-use Throwable;
 
 class EnrollmentController
 {
     public function __construct(
-        private readonly EnrollmentCreator $creator,
         private readonly PaymentCreator $payments,
         private readonly AttendanceSummary $attendance,
     ) {}
@@ -55,24 +51,6 @@ class EnrollmentController
                 ])
                 ->all(),
         ]);
-    }
-
-    /**
-     * Mendaftarkan peserta ke sebuah batch.
-     *
-     * Kegagalan kuota atau pendaftaran ganda dikembalikan sebagai pesan
-     * yang dapat dibaca peserta, bukan halaman error 500.
-     */
-    public function store(Request $request, Batch $batch): RedirectResponse
-    {
-        try {
-            $enrollment = $this->creator->create($batch, $request->user());
-        } catch (Throwable $exception) {
-            return back()->withErrors(['batch' => $exception->getMessage()]);
-        }
-
-        return to_route('peserta.enrollments.show', $enrollment)
-            ->with('success', 'Pendaftaran dibuat. Lengkapi berkas persyaratan untuk melanjutkan.');
     }
 
     public function show(Request $request, Enrollment $enrollment): Response
@@ -182,14 +160,16 @@ class EnrollmentController
     {
         Gate::authorize('view', $enrollment);
 
-        $enrollment->load('documents');
-
-        if (! $enrollment->hasCompleteDocuments()) {
-            return back()->withErrors([
-                'documents' => 'Lengkapi seluruh berkas wajib sebelum melanjutkan ke pembayaran.',
-            ]);
-        }
-
+        /*
+         * Berkas TIDAK lagi menghalangi pembayaran.
+         *
+         * Dulu tombol ini menolak siapa pun yang belum mengunggah KTP,
+         * ijazah, dan pas foto — titik peserta paling banyak berhenti,
+         * apalagi dari ponsel. Pagarnya tidak hilang, hanya pindah ke
+         * tempat yang memang menuntutnya: transisi Paid → Verified tetap
+         * menolak pendaftaran yang berkasnya belum disetujui, sehingga
+         * tidak ada peserta yang lolos ke pelatihan tanpa berkas.
+         */
         if ($enrollment->status === EnrollmentStatus::PendingDocuments) {
             $enrollment->transitionTo(EnrollmentStatus::PendingPayment);
         }

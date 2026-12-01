@@ -1,4 +1,4 @@
-import { Link, router, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { CalendarDays, MapPin, Users } from 'lucide-react';
 import PublicLayout from '@/layouts/public-layout';
 import {
@@ -8,11 +8,9 @@ import {
     seatLabel,
 } from '@/lib/format';
 import { useTranslation } from '@/lib/i18n';
-import { login } from '@/routes';
-import { index as batchIndex, show as batchShow } from '@/routes/batches';
+import { index as batchIndex } from '@/routes/batches';
 import { show as schemeShow } from '@/routes/schemes';
-import { enroll } from '@/routes/batches';
-import type { Auth } from '@/types/auth';
+import { form as registerForm } from '@/routes/batches/register';
 
 interface Session {
     title: string;
@@ -56,11 +54,9 @@ interface Props {
 export default function BatchShow({ batch }: Props) {
     const { t } = useTranslation();
     const hasDiscount = batch.price !== batch.basePrice;
-    const { auth, errors } = usePage<{
-        auth: Auth;
+    const { errors } = usePage<{
         errors: Record<string, string>;
     }>().props;
-    const isParticipant = auth?.user?.role === 'participant';
 
     return (
         <>
@@ -262,32 +258,21 @@ export default function BatchShow({ batch }: Props) {
                             </p>
                         )}
 
+                        {/*
+                            Satu tombol untuk semua orang, menuju halaman
+                            pendaftaran. Dulu pengunjung yang belum punya
+                            akun disodori "Masuk untuk Mendaftar" — tembok
+                            pertama dari tiga, dan satu-satunya yang ia
+                            lihat sebelum menyerah. Akunnya sekarang lahir
+                            di dalam formulir pendaftaran itu sendiri.
+                        */}
                         {batch.acceptsRegistration ? (
-                            isParticipant ? (
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        router.post(enroll(batch.code).url)
-                                    }
-                                    className="mt-5 w-full rounded-full bg-kita-green-500 px-5 py-3 text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-hover"
-                                >
-                                    {t('batch.enroll')}
-                                </button>
-                            ) : (
-                                <Link
-                                    href={
-                                        login({
-                                            query: {
-                                                redirect: batchShow(batch.code)
-                                                    .url,
-                                            },
-                                        }).url
-                                    }
-                                    className="mt-5 block w-full rounded-full bg-kita-green-500 px-5 py-3 text-center text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-hover"
-                                >
-                                    {t('batch.login_to_enroll')}
-                                </Link>
-                            )
+                            <Link
+                                href={registerForm(batch.code).url}
+                                className="mt-5 block w-full rounded-full bg-kita-green-500 px-5 py-3 text-center text-sm font-bold text-kita-navy-950 transition-colors hover:bg-kita-green-hover"
+                            >
+                                {t('batch.enroll')}
+                            </Link>
                         ) : (
                             <p className="mt-5 rounded-md bg-kita-navy-50 px-4 py-3 text-center text-sm text-kita-navy-500">
                                 {batch.seatsLeft === 0

@@ -50,7 +50,15 @@ class CreateEnrollment implements EnrollmentCreator
                 'user_id' => $participant->getKey(),
                 'company_id' => $attributes['company_id'] ?? $locked->company_id,
                 'source' => $attributes['source'] ?? EnrollmentSource::Public,
-                'status' => EnrollmentStatus::PendingDocuments,
+                /*
+                 * Pendaftaran publik langsung menunggu pembayaran: berkas
+                 * dikumpulkan setelah peserta membayar. Menuntut KTP,
+                 * ijazah, dan pas foto sebelum ia sempat membayar adalah
+                 * titik peserta paling banyak berhenti — apalagi dari
+                 * ponsel. Pagarnya tidak hilang, hanya pindah: transisi
+                 * Paid → Verified tetap menuntut seluruh berkas disetujui.
+                 */
+                'status' => $attributes['status'] ?? EnrollmentStatus::PendingDocuments,
                 'price' => $price,
                 'discount_amount' => $discount,
                 'total_amount' => max(0, $price - $discount),
