@@ -175,7 +175,7 @@ class PaymentController
 
         $payment->update([
             'method' => $validated['kanal'],
-            'method_label' => $ditawarkan[$validated['kanal']],
+            'method_label' => $ditawarkan[$validated['kanal']]['label'],
             'payment_url' => null,
             'gateway_reference' => null,
         ]);
@@ -201,7 +201,7 @@ class PaymentController
      * kembali seperti sebelum fitur ini ada: peserta diarahkan ke
      * halaman Duitku dan memilih di sana.
      *
-     * @return list<array{value: string, label: string}>
+     * @return list<array{value: string, label: string, logo: ?string, fee: int}>
      */
     private function kanalOptions(Payment $payment): array
     {
@@ -211,11 +211,18 @@ class PaymentController
 
         $ditawarkan = $this->channels->ditawarkan((int) round((float) $payment->total_amount));
 
-        return array_map(
-            fn (string $kode, string $nama): array => ['value' => $kode, 'label' => $nama],
-            array_keys($ditawarkan),
-            array_values($ditawarkan),
-        );
+        $daftar = [];
+
+        foreach ($ditawarkan as $kode => $kanal) {
+            $daftar[] = [
+                'value' => $kode,
+                'label' => $kanal['label'],
+                'logo' => $kanal['logo'],
+                'fee' => $kanal['fee'],
+            ];
+        }
+
+        return $daftar;
     }
 
     /**

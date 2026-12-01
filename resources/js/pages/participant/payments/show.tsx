@@ -59,7 +59,7 @@ interface Props {
     providers: { value: string; label: string; description: string }[];
     currentProvider: string;
     canChooseProvider: boolean;
-    kanal: { value: string; label: string }[];
+    kanal: { value: string; label: string; logo: string | null; fee: number }[];
     kanalTerpilih: string | null;
 }
 
@@ -233,7 +233,14 @@ export default function PaymentShow({
                             Anda langsung diarahkan ke metode yang dipilih.
                         </p>
 
-                        <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                        {/*
+                            Baris berlogo, bukan tombol berisi kode bank.
+                            "BC" dan "M2" tidak berarti apa-apa bagi
+                            peserta; logo BCA dan Mandiri dikenali tanpa
+                            dibaca. Logonya dihosting Duitku, jadi daftar
+                            kanal dan gambarnya tidak pernah berbeda versi.
+                        */}
+                        <div className="mt-4 grid gap-2">
                             {kanal.map((item) => {
                                 const dipilih = item.value === kanalTerpilih;
 
@@ -257,13 +264,42 @@ export default function PaymentShow({
                                                         processing || dipilih
                                                     }
                                                     aria-pressed={dipilih}
-                                                    className={`w-full rounded-xl border px-3 py-2.5 text-left text-[13px] font-semibold transition-colors disabled:cursor-default ${
+                                                    className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors disabled:cursor-default ${
                                                         dipilih
-                                                            ? 'border-ds-blue-500 bg-ds-blue-50 text-ds-blue-700'
-                                                            : 'border-ds-line text-ds-ink-soft hover:border-ds-blue-200'
+                                                            ? 'border-ds-blue-500 bg-ds-blue-50'
+                                                            : 'border-ds-line hover:border-ds-blue-200'
                                                     }`}
                                                 >
-                                                    {item.label}
+                                                    {item.logo ? (
+                                                        <img
+                                                            src={item.logo}
+                                                            alt=""
+                                                            className="h-6 w-12 shrink-0 object-contain"
+                                                        />
+                                                    ) : (
+                                                        <span className="h-6 w-12 shrink-0" />
+                                                    )}
+
+                                                    <span className="min-w-0 flex-1">
+                                                        <span className="block truncate text-[13px] font-semibold text-ds-ink">
+                                                            {item.label}
+                                                        </span>
+                                                        {item.fee > 0 && (
+                                                            <span className="block text-[11px] text-ds-ink-faint">
+                                                                Biaya layanan{' '}
+                                                                {formatRupiah(
+                                                                    item.fee,
+                                                                )}
+                                                            </span>
+                                                        )}
+                                                    </span>
+
+                                                    {dipilih && (
+                                                        <CheckCircle2
+                                                            className="size-4 shrink-0 text-ds-blue-600"
+                                                            aria-hidden
+                                                        />
+                                                    )}
                                                 </button>
                                             </>
                                         )}

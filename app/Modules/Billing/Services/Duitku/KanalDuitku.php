@@ -61,7 +61,7 @@ class KanalDuitku
     /**
      * Seluruh kanal yang aktif di akun merchant untuk nominal tertentu.
      *
-     * @return array<string, string> kode => nama
+     * @return array<string, array{label: string, logo: ?string, fee: int}>
      */
     public function tersedia(int $nominal): array
     {
@@ -95,9 +95,25 @@ class KanalDuitku
             $kode = $baris['paymentMethod'] ?? null;
             $nama = $baris['paymentName'] ?? null;
 
-            if (is_string($kode) && $kode !== '' && is_string($nama)) {
-                $kanal[$kode] = $nama;
+            if (! is_string($kode) || $kode === '' || ! is_string($nama)) {
+                continue;
             }
+
+            $logo = $baris['paymentImage'] ?? null;
+
+            $kanal[$kode] = [
+                'label' => $nama,
+                /*
+                 * Logonya dihosting Duitku. Tidak diunduh ke sini:
+                 * kanalnya berubah sendiri dari waktu ke waktu, dan
+                 * salinan yang usang justru menampilkan bank yang sudah
+                 * tidak dilayani.
+                 */
+                'logo' => is_string($logo) && $logo !== '' ? $logo : null,
+                // Biaya layanan per kanal — peserta berhak tahu sebelum
+                // memilih, bukan setelah mendarat di halaman Duitku.
+                'fee' => (int) ($baris['totalFee'] ?? 0),
+            ];
         }
 
         return $kanal;
@@ -112,7 +128,7 @@ class KanalDuitku
      * akan gagal saat dipakai, dan peserta baru mengetahuinya setelah
      * terlanjur memilih.
      *
-     * @return array<string, string> kode => nama
+     * @return array<string, array{label: string, logo: ?string, fee: int}>
      */
     public function ditawarkan(int $nominal): array
     {

@@ -41,7 +41,10 @@ class KanalDuitkuController
 
         return response()->json([
             'channels' => array_map(
-                fn (string $kode, string $nama): array => ['value' => $kode, 'label' => $nama],
+                fn (string $kode, array $kanal): array => [
+                    'value' => $kode,
+                    'label' => $kanal['label'],
+                ],
                 array_keys($tersedia),
                 array_values($tersedia),
             ),

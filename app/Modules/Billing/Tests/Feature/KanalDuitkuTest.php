@@ -51,7 +51,12 @@ class KanalDuitkuTest extends TestCase
         Http::fake([
             'sandbox.duitku.com/webapi/api/merchant/paymentmethod/getpaymentmethod' => Http::response([
                 'paymentFee' => [
-                    ['paymentMethod' => 'BC', 'paymentName' => 'BCA VA'],
+                    [
+                        'paymentMethod' => 'BC',
+                        'paymentName' => 'BCA VA',
+                        'paymentImage' => 'https://images.duitku.com/BC.PNG',
+                        'totalFee' => '4000',
+                    ],
                     ['paymentMethod' => 'OV', 'paymentName' => 'OVO'],
                     ['paymentMethod' => 'VC', 'paymentName' => 'CREDIT CARD'],
                 ],
@@ -91,10 +96,10 @@ class KanalDuitkuTest extends TestCase
         app(SettingStore::class)->set(KanalDuitku::SETTING, ['BC', 'SUDAH_MATI']);
         $this->jawabDaftar();
 
-        $this->assertSame(
-            ['BC' => 'BCA VA'],
-            app(KanalDuitku::class)->ditawarkan(5_000_000),
-        );
+        $ditawarkan = app(KanalDuitku::class)->ditawarkan(5_000_000);
+
+        $this->assertSame(['BC'], array_keys($ditawarkan));
+        $this->assertSame('BCA VA', $ditawarkan['BC']['label']);
     }
 
     /**
@@ -187,6 +192,28 @@ class KanalDuitkuTest extends TestCase
      * ini peserta tetap mendarat di halaman pilihan Duitku, dan seluruh
      * pengaturan admin tidak berarti apa-apa.
      */
+    /**
+     * Logo dan biayanya ikut dikirim. "BC" tidak berarti apa-apa bagi
+     * peserta; logo BCA dikenali tanpa dibaca, dan biaya layanan berhak
+     * diketahui sebelum memilih, bukan setelah mendarat di Duitku.
+     */
+    #[Test]
+    public function logo_dan_biaya_kanal_ikut_dikirim(): void
+    {
+        app(SettingStore::class)->set(KanalDuitku::SETTING, ['BC']);
+        $this->jawabDaftar();
+
+        $payment = $this->tagihanDuitku();
+
+        $this->actingAs($payment->payer)
+            ->get(route('peserta.payments.show', $payment))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('kanal.0.logo', 'https://images.duitku.com/BC.PNG')
+                ->where('kanal.0.fee', 4000)
+                ->etc());
+    }
+
     #[Test]
     public function kanal_terpilih_dikirim_ke_duitku(): void
     {
