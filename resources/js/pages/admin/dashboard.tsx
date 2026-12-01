@@ -16,6 +16,7 @@ import {
     Ticket,
     Users,
 } from 'lucide-react';
+import { CalendarCard } from '@/components/admin/calendar-card';
 import { BarChart, DonutChart, Sparkline } from '@/components/admin/charts';
 import { DataTable, StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
@@ -47,6 +48,7 @@ interface Props {
         inquiries: number[];
         messages: number[];
     };
+    tanggalSibuk: string[];
     agenda: {
         title: string;
         subtitle: string | null;
@@ -97,6 +99,22 @@ interface Props {
  * layar ini adalah orangnya, dan sore baginya tetap sore walau servernya
  * berpikir lain.
  */
+/**
+ * Nama sapaan, bukan nama lengkap.
+ *
+ * "Muhammad Rizki Rahmat Hidayat, S.T" membungkus menjadi tiga baris dan
+ * membengkakkan kartu sapaan sampai dua kali tingginya. Gelar dibuang,
+ * lalu diambil paling banyak dua kata pertama — cukup untuk terasa
+ * disapa, tidak cukup untuk merusak tata letaknya.
+ */
+function panggilan(nama: string | null): string {
+    if (!nama) {
+        return 'Tim KITA';
+    }
+
+    return nama.split(',')[0].trim().split(/\s+/).slice(0, 2).join(' ');
+}
+
 function sapaan(): string {
     const jam = new Date().getHours();
 
@@ -160,6 +178,7 @@ export default function AdminDashboard({
     salam,
     antrean,
     antreanTren,
+    tanggalSibuk,
     agenda,
     startingSoon,
     underMinimum,
@@ -242,7 +261,7 @@ export default function AdminDashboard({
                                     {salam.peran}
                                 </p>
                                 <h1 className="relative mt-1 text-2xl font-bold tracking-tight text-ds-ink sm:text-[28px]">
-                                    {sapaan()}, {salam.nama ?? 'Tim KITA'}!
+                                    {sapaan()}, {panggilan(salam.nama)}!
                                 </h1>
                                 <p className="relative mt-2 max-w-md text-[13px] text-ds-ink-soft">
                                     {antrean.total > 0 ? (
@@ -534,6 +553,8 @@ export default function AdminDashboard({
 
                     {/* Lajur kanan: agenda, peringatan, jejak. */}
                     <aside className="space-y-5">
+                        <CalendarCard tanggalSibuk={tanggalSibuk} />
+
                         <section className={`${surface.card} p-5`}>
                             <div className="flex items-center justify-between gap-3">
                                 <h2 className={text.sectionTitle}>

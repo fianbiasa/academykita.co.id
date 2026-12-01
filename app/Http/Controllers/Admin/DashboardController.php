@@ -59,6 +59,7 @@ class DashboardController
             'antrean' => $this->antrean(),
             'antreanTren' => $this->antreanTren(),
             'agenda' => $this->agenda(),
+            'tanggalSibuk' => $this->tanggalSibuk(),
             'startingSoon' => $this->startingSoon(),
             'underMinimum' => $this->underMinimum(),
             'recentInquiries' => $this->recentInquiries(),
@@ -187,6 +188,34 @@ class DashboardController
             ->all();
 
         return array_values($gabungan);
+    }
+
+    /**
+     * Tanggal bulan ini yang punya acara atau batch dimulai.
+     *
+     * Dipakai kalender di lajur kanan untuk menandai hari yang berisi.
+     * Sebulan penuh, bukan sepekan seperti agenda: kalender yang hanya
+     * menandai tujuh hari ke depan membuat sisa bulannya tampak kosong
+     * padahal belum tentu.
+     *
+     * @return list<string>
+     */
+    private function tanggalSibuk(): array
+    {
+        $awal = today()->startOfMonth();
+        $akhir = today()->endOfMonth();
+
+        $acara = Event::query()
+            ->whereBetween('starts_at', [$awal, $akhir->copy()->endOfDay()])
+            ->get(['starts_at'])
+            ->map(fn (Event $e): string => $e->starts_at->toDateString());
+
+        $batch = Batch::query()
+            ->whereBetween('start_date', [$awal, $akhir])
+            ->get(['start_date'])
+            ->map(fn (Batch $b): string => $b->start_date->toDateString());
+
+        return array_values(array_unique($acara->concat($batch)->all()));
     }
 
     /**

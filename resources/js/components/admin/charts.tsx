@@ -187,7 +187,14 @@ export function Sparkline({
     label: string;
     className?: string;
 }) {
-    if (data.length < 2) {
+    /*
+     * Deret yang seluruhnya nol tidak digambar.
+     *
+     * Garis lurus mendatar di kaki kartu terbaca sebagai grafik yang
+     * gagal dirender, bukan sebagai "belum ada apa-apa" — dan angka nol
+     * besar tepat di atasnya sudah mengatakan hal itu dengan jelas.
+     */
+    if (data.length < 2 || data.every((n) => n === 0)) {
         return null;
     }
 
