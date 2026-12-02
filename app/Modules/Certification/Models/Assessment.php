@@ -72,7 +72,7 @@ class Assessment extends Model
      */
     public function assessor(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'assessor_id');
+        return $this->belongsTo(User::class, 'assessor_id')->withTrashed();
     }
 
     /**

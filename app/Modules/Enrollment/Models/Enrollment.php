@@ -77,7 +77,7 @@ class Enrollment extends Model implements Invoiceable
      */
     public function participant(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class, 'user_id')->withTrashed();
     }
 
     /**
@@ -93,7 +93,7 @@ class Enrollment extends Model implements Invoiceable
      */
     public function verifier(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'verified_by');
+        return $this->belongsTo(User::class, 'verified_by')->withTrashed();
     }
 
     /**

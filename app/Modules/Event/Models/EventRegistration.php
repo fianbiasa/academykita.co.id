@@ -77,7 +77,7 @@ class EventRegistration extends Model implements Invoiceable
      */
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withTrashed();
     }
 
     /**
@@ -93,7 +93,7 @@ class EventRegistration extends Model implements Invoiceable
      */
     public function checkedInBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'checked_in_by');
+        return $this->belongsTo(User::class, 'checked_in_by')->withTrashed();
     }
 
     /**

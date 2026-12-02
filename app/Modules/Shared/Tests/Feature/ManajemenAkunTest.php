@@ -9,6 +9,7 @@
 
 namespace App\Modules\Shared\Tests\Feature;
 
+use App\Modules\Enrollment\Models\Enrollment;
 use App\Modules\Shared\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -221,5 +222,48 @@ class ManajemenAkunTest extends TestCase
             ->assertForbidden();
 
         $this->assertTrue(Hash::check('KataSandiLama#2026', $target->fresh()->password));
+    }
+
+    /**
+     * Gejala yang benar-benar terjadi di produksi.
+     *
+     * Penghapusan lunak membuat baris pendaftarannya tetap ada, tetapi
+     * Eloquent menerapkan global scope SoftDeletes pada relasinya juga —
+     * sehingga `$e->participant` mengembalikan null dan baris yang
+     * membaca `->name` melempar galat. Yang mati bukan satu baris,
+     * melainkan SELURUH halaman Pendaftaran.
+     */
+    #[Test]
+    public function halaman_pendaftaran_tetap_terbuka_setelah_pesertanya_dihapus(): void
+    {
+        $owner = $this->owner();
+        $pendaftaran = Enrollment::factory()->create();
+
+        $this->actingAs($owner)
+            ->delete(route('admin.users.destroy', $pendaftaran->user_id))
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($owner)
+            ->get(route('admin.enrollments.index'))
+            ->assertOk();
+    }
+
+    /**
+     * Namanya harus tetap terbaca, bukan sekadar tidak galat.
+     *
+     * Pendaftaran adalah catatan tentang orang itu; mengganti namanya
+     * dengan "akun dihapus" akan membuat staf kehilangan jejak siapa
+     * yang sebenarnya mendaftar.
+     */
+    #[Test]
+    public function nama_peserta_yang_dihapus_masih_terbaca_pada_pendaftarannya(): void
+    {
+        $owner = $this->owner();
+        $pendaftaran = Enrollment::factory()->create();
+        $nama = $pendaftaran->participant->name;
+
+        $this->actingAs($owner)->delete(route('admin.users.destroy', $pendaftaran->user_id));
+
+        $this->assertSame($nama, $pendaftaran->fresh()->participant?->name);
     }
 }
