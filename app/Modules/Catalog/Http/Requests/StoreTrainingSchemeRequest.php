@@ -19,7 +19,15 @@ use Illuminate\Validation\Rules\Enum;
 
 class StoreTrainingSchemeRequest extends FormRequest
 {
-    use SanitisesHtml;
+    /*
+     * Kait pembersih HTML milik trait diberi nama lain karena kelas ini
+     * punya prepareForValidation sendiri. Tanpa alias ini, metode kelas
+     * membayangi metode trait tanpa galat apa pun — dan deskripsi skema
+     * masuk ke basis data tanpa pernah dibersihkan.
+     */
+    use SanitisesHtml {
+        prepareForValidation as private bersihkanKolomHtml;
+    }
 
     /**
      * @return list<string>
@@ -110,6 +118,7 @@ class StoreTrainingSchemeRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
+        $this->bersihkanKolomHtml();
         $this->bersihkanPersyaratan();
 
         $id = $this->input('learning_outcomes');

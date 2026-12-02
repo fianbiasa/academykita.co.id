@@ -9,6 +9,9 @@
 
 namespace Tests\Feature;
 
+use App\Modules\Catalog\Models\CertificationBody;
+use App\Modules\Catalog\Models\TrainingField;
+use App\Modules\Catalog\Models\TrainingScheme;
 use App\Modules\Content\Models\Post;
 use App\Modules\Platform\Contracts\HtmlSanitizer;
 use App\Modules\Shared\Models\User;
@@ -195,5 +198,34 @@ class PembersihHtmlTest extends TestCase
 
         $this->assertStringNotContainsString('<script', $post->content);
         $this->assertStringContainsString('Isi sah.', $post->content);
+    }
+
+    /**
+     * Skema pelatihan punya prepareForValidation sendiri.
+     *
+     * Metode kelas membayangi metode trait tanpa galat apa pun, sehingga
+     * kait pembersih milik SanitisesHtml berhenti berjalan diam-diam
+     * begitu sebuah request menambahkan prepareForValidation-nya
+     * sendiri. Deskripsi skema dirender dengan dangerouslySetInnerHTML
+     * di halaman publik — jalur inilah yang dijaga di sini.
+     */
+    #[Test]
+    public function deskripsi_skema_tersimpan_tanpa_skrip(): void
+    {
+        $this->actingAs(User::factory()->owner()->create())
+            ->post(route('admin.schemes.store'), [
+                'training_field_id' => TrainingField::factory()->create()->id,
+                'code' => 'UJI-301',
+                'name' => 'Skema Uji',
+                'slug' => 'skema-uji-301',
+                'delivery_modes' => ['offline'],
+                'certification_body_id' => CertificationBody::factory()->create()->id,
+                'description' => '<p>Isi sah.</p><script>fetch("/admin/pengguna")</script>',
+            ])->assertSessionHasNoErrors();
+
+        $scheme = TrainingScheme::sole();
+
+        $this->assertStringNotContainsString('<script', (string) $scheme->description);
+        $this->assertStringContainsString('Isi sah.', (string) $scheme->description);
     }
 }

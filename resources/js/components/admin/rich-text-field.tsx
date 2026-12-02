@@ -17,7 +17,7 @@ import {
     Strikethrough,
     Undo2,
 } from 'lucide-react';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import InputError from '@/components/input-error';
 import { Label } from '@/components/ui/label';
 import { image as unggahGambar } from '@/routes/admin/editor';
@@ -55,6 +55,24 @@ export function RichTextField({
     className?: string;
 }) {
     const pemilihBerkas = useRef<HTMLInputElement>(null);
+
+    /*
+        Isi yang dikirim dipegang di sini, BUKAN dibaca dari cuplikan
+        useEditorState.
+
+        Cuplikan pertama diambil sebelum tampilan ProseMirror terbentuk
+        (`immediatelyRender: false`), sehingga getHTML() masih kosong —
+        dan karena memasang isi awal tidak menimbulkan transaksi apa pun,
+        cuplikan kosong itu tidak pernah diperbarui. Akibatnya kolom
+        tersembunyi terkirim kosong selama penyuntingnya tidak disentuh:
+        membuka formulir ubah, mengisi kolom lain, lalu menyimpan akan
+        MENGHAPUS tulisan yang sudah ada tanpa pesan apa pun.
+
+        Disemai dari `defaultValue` supaya benar sejak render pertama,
+        lalu disusulkan lewat onUpdate yang berjalan pada setiap
+        perubahan dokumen — termasuk gambar yang disisipkan.
+    */
+    const [isi, setIsi] = useState(defaultValue ?? '');
 
     /*
         Unggahan berjalan sebagai permintaan HTTP biasa, bukan kunjungan
@@ -120,6 +138,7 @@ export function RichTextField({
                     unggahRef,
                 ),
         },
+        onUpdate: ({ editor: ed }) => setIsi(ed.getHTML()),
         // Dirender di klien saja; SSR tidak aktif di aplikasi ini.
         immediatelyRender: false,
     });
@@ -137,7 +156,6 @@ export function RichTextField({
     const cuplikan = useEditorState({
         editor,
         selector: ({ editor: ed }) => ({
-            html: ed?.getHTML() ?? '',
             tebal: ed?.isActive('bold') ?? false,
             miring: ed?.isActive('italic') ?? false,
             coret: ed?.isActive('strike') ?? false,
@@ -443,7 +461,7 @@ export function RichTextField({
             <input
                 type="hidden"
                 name={name}
-                value={cuplikan.html === '<p></p>' ? '' : cuplikan.html}
+                value={isi === '<p></p>' ? '' : isi}
             />
 
             <InputError message={error} />
