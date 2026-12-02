@@ -10,6 +10,7 @@
 namespace App\Actions;
 
 use App\Concerns\ProfileValidationRules;
+use App\Modules\Platform\Rules\TurnstileValid;
 use App\Modules\Shared\Models\User;
 use App\Support\NomorWhatsApp;
 use Illuminate\Support\Facades\Validator;
@@ -41,6 +42,12 @@ class BuatAkunPeserta
         $data = Validator::make($input, [
             ...$this->profileRules(),
             ...$this->kontakRules(),
+            /*
+             * Pendaftaran akun mengirim kode WhatsApp berbayar pada
+             * setiap percobaan, jadi inilah titik yang paling mahal bila
+             * dijalankan robot.
+             */
+            TurnstileValid::FIELD => [new TurnstileValid(request()->ip())],
         ], [], [
             'name' => 'nama',
             'email' => 'email',

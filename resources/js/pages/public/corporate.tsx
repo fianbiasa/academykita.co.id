@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import PublicLayout from '@/layouts/public-layout';
 import { useTranslation } from '@/lib/i18n';
 import { store } from '@/routes/corporate';
+import { Turnstile } from '@/components/public/turnstile';
 
 interface Props {
     schemes: { id: number; name: string; code: string }[];
@@ -270,6 +271,10 @@ export default function Corporate({ schemes, benefits }: Props) {
                                     />
                                     <InputError message={errors.message} />
                                 </div>
+
+                                <Turnstile
+                                    error={errors['cf-turnstile-response']}
+                                />
 
                                 <Button type="submit" disabled={processing}>
                                     {t('corporate.submit')}

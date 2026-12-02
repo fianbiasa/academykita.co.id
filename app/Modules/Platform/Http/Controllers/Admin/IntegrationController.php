@@ -40,6 +40,7 @@ class IntegrationController
         'integration.kirim.notif_webhook_secret',
         'integration.duitku.api_key',
         'integration.wasend.api_key',
+        'integration.turnstile.secret_key',
     ];
 
     /*
@@ -62,6 +63,8 @@ class IntegrationController
         'integration.duitku.sandbox',
         'integration.wasend.session',
         'integration.wasend.enabled',
+        'integration.turnstile.site_key',
+        'integration.turnstile.enabled',
     ];
 
     /**
@@ -164,6 +167,20 @@ class IntegrationController
              * kesalahannya sebelum pesan pertama gagal terkirim.
              */
             'integration.wasend.api_key' => ['nullable', 'string', 'regex:/^ws_[A-Za-z0-9]{8,96}$/'],
+            /*
+             * Kunci Turnstile berawalan angka lalu huruf x. Kunci asli
+             * memakai 0x; kunci uji resmi Cloudflare memakai 1x, 2x, dan
+             * 3x — pola di bawah sengaja menerima keduanya, karena
+             * memaksa 0x berarti staging tidak dapat diuji sama sekali
+             * dan penyaringnya justru dimatikan agar tidak mengganggu.
+             *
+             * Pemeriksaan ini menangkap salah tempel: nilai acak atau
+             * kunci yang tertukar posisinya kalau lolos hanya tampak
+             * sebagai "verifikasi gagal" pada setiap pengunjung, tanpa
+             * satu pun petunjuk sebabnya.
+             */
+            'integration.turnstile.site_key' => ['nullable', 'string', 'max:120', 'regex:/^[0-9]x[A-Za-z0-9_-]{10,}$/'],
+            'integration.turnstile.secret_key' => ['nullable', 'string', 'max:120', 'regex:/^[0-9]x[A-Za-z0-9_-]{10,}$/'],
             'integration.wasend.session' => ['nullable', 'string', 'regex:/^[A-Za-z0-9_-]{1,40}$/'],
             'integration.wasend.enabled' => ['nullable', 'in:0,1'],
         ], [

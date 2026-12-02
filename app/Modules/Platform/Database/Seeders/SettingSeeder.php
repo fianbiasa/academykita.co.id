@@ -32,6 +32,7 @@ class SettingSeeder extends Seeder
         'integration.kirim.email_webhook_secret',
         'integration.duitku.api_key',
         'integration.wasend.api_key',
+        'integration.turnstile.secret_key',
     ];
 
     public function run(): void
@@ -152,6 +153,9 @@ class SettingSeeder extends Seeder
             ['integration', 'integration.duitku.merchant_code', '', 'string', 'Kode merchant Duitku'],
             ['integration', 'integration.duitku.api_key', '', 'string', 'Kunci API Duitku'],
             ['integration', 'integration.wasend.api_key', '', 'string', 'Kunci API WaSend'],
+            ['integration', 'integration.turnstile.enabled', '0', 'boolean', 'Aktifkan Cloudflare Turnstile'],
+            ['integration', 'integration.turnstile.site_key', '', 'string', 'Site key Turnstile'],
+            ['integration', 'integration.turnstile.secret_key', '', 'string', 'Secret key Turnstile'],
             ['integration', 'integration.wasend.session', '', 'string', 'Nama session WaSend'],
             ['integration', 'integration.wasend.enabled', '0', 'string', 'Notifikasi WhatsApp aktif'],
             ['integration', 'integration.duitku.sandbox', '1', 'boolean', 'Duitku mode sandbox'],

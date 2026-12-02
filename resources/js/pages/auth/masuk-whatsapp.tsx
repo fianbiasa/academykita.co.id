@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { login } from '@/routes';
 import { send, verify } from '@/routes/masuk/whatsapp';
+import { Turnstile } from '@/components/public/turnstile';
 
 interface Props {
     langkah: 'nomor' | 'kode';
@@ -46,6 +47,10 @@ export default function MasukWhatsApp({ langkah, phoneMasked }: Props) {
                                 />
                                 <InputError message={errors.phone} />
                             </div>
+
+                            <Turnstile
+                                error={errors['cf-turnstile-response']}
+                            />
 
                             <Button type="submit" disabled={processing}>
                                 Kirim Kode

@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { useTranslation } from '@/lib/i18n';
 import { login } from '@/routes';
 import { code, resend, store } from '@/routes/register';
+import { Turnstile } from '@/components/public/turnstile';
 
 interface Props {
     langkah: 'data' | 'kode';
@@ -95,6 +96,8 @@ function IsiData() {
                         <Input id="address" name="address" required />
                         <InputError message={errors.address} />
                     </div>
+
+                    <Turnstile error={errors['cf-turnstile-response']} />
 
                     <Button type="submit" disabled={processing}>
                         Kirim Kode Verifikasi

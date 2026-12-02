@@ -9,6 +9,7 @@
 
 namespace App\Http\Requests\Public;
 
+use App\Modules\Platform\Rules\TurnstileValid;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreContactMessageRequest extends FormRequest
@@ -24,6 +25,7 @@ class StoreContactMessageRequest extends FormRequest
     public function rules(): array
     {
         return [
+            TurnstileValid::FIELD => [new TurnstileValid($this->ip())],
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email:rfc', 'max:180'],
             'phone' => ['nullable', 'string', 'max:25'],

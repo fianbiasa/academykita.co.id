@@ -342,6 +342,7 @@ export default function Integrations({
     const secretSet = secrets['integration.kirim.notif_webhook_secret'];
     const duitkuKeySet = secrets['integration.duitku.api_key'];
     const wasendKeySet = secrets['integration.wasend.api_key'];
+    const turnstileSecretSet = secrets['integration.turnstile.secret_key'];
 
     const copyWebhook = async () => {
         try {
@@ -1082,6 +1083,116 @@ export default function Integrations({
                                         Selama saklar di atas mati, seluruh
                                         notifikasi WhatsApp dilewati dan dicatat
                                         sebagai "dilewati" — bukan gagal.
+                                    </p>
+                                </div>
+                            </section>
+
+                            <section
+                                className={`${surface.card} space-y-4 p-5`}
+                            >
+                                <div className="flex items-center gap-2">
+                                    <ShieldCheck
+                                        className="size-4 text-muted-foreground"
+                                        aria-hidden
+                                    />
+                                    <h2 className={text.sectionTitle}>
+                                        Penyaring Bot (Cloudflare Turnstile)
+                                    </h2>
+                                </div>
+
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                    <TextField
+                                        name="integration[turnstile][site_key]"
+                                        label="Site key"
+                                        defaultValue={
+                                            settings[
+                                                'integration.turnstile.site_key'
+                                            ]
+                                        }
+                                        error={
+                                            formErrors[
+                                                'integration.turnstile.site_key'
+                                            ]
+                                        }
+                                        hint="Diawali 0x. Nilai ini memang tampil di halaman publik."
+                                    />
+
+                                    <div className="grid gap-1.5">
+                                        <Label htmlFor="turnstile_secret_key">
+                                            Secret key
+                                            {turnstileSecretSet && (
+                                                <span className="ml-2 inline-flex items-center gap-1 text-xs text-emerald-700">
+                                                    <CheckCircle2
+                                                        className="size-3"
+                                                        aria-hidden
+                                                    />
+                                                    tersimpan
+                                                </span>
+                                            )}
+                                        </Label>
+                                        <Input
+                                            id="turnstile_secret_key"
+                                            name="integration[turnstile][secret_key]"
+                                            type="password"
+                                            autoComplete="off"
+                                            placeholder={
+                                                turnstileSecretSet
+                                                    ? 'Biarkan kosong untuk mempertahankan'
+                                                    : '0x… dari dash.cloudflare.com → Turnstile'
+                                            }
+                                        />
+                                        {formErrors[
+                                            'integration.turnstile.secret_key'
+                                        ] && (
+                                            <p className="text-xs text-rose-600">
+                                                {
+                                                    formErrors[
+                                                        'integration.turnstile.secret_key'
+                                                    ]
+                                                }
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    <SelectField
+                                        name="integration[turnstile][enabled]"
+                                        label="Penyaring bot"
+                                        defaultValue={
+                                            settings[
+                                                'integration.turnstile.enabled'
+                                            ]
+                                        }
+                                        options={[
+                                            { value: '1', label: 'Aktif' },
+                                            {
+                                                value: '0',
+                                                label: 'Mati (kredensial tetap tersimpan)',
+                                            },
+                                        ]}
+                                        error={
+                                            formErrors[
+                                                'integration.turnstile.enabled'
+                                            ]
+                                        }
+                                    />
+                                </div>
+
+                                <div className={`${surface.inset} p-4`}>
+                                    <p className="text-xs text-muted-foreground">
+                                        Dipasang di formulir Kontak, Pelatihan
+                                        Perusahaan, Daftar Akun, dan Masuk
+                                        dengan Kode WhatsApp — yang
+                                        penyalahgunaannya berbiaya nyata, karena
+                                        setiap pengiriman berarti satu pesan
+                                        WhatsApp atau email terkirim.
+                                    </p>
+                                    <p className="mt-2 text-xs text-muted-foreground">
+                                        Penyaringnya baru berjalan bila saklar
+                                        di atas aktif <strong>dan</strong> kedua
+                                        kunci terisi. Selama salah satunya
+                                        kosong, keempat formulir itu berjalan
+                                        persis seperti sebelumnya — bukan
+                                        menolak semua pengunjung.
                                     </p>
                                 </div>
                             </section>

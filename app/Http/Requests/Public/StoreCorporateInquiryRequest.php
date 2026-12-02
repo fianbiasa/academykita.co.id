@@ -9,6 +9,7 @@
 
 namespace App\Http\Requests\Public;
 
+use App\Modules\Platform\Rules\TurnstileValid;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -25,6 +26,7 @@ class StoreCorporateInquiryRequest extends FormRequest
     public function rules(): array
     {
         return [
+            TurnstileValid::FIELD => [new TurnstileValid($this->ip())],
             'company_name' => ['required', 'string', 'max:200'],
             'contact_name' => ['required', 'string', 'max:150'],
             'contact_email' => ['required', 'email:rfc', 'max:180'],

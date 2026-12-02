@@ -12,6 +12,7 @@ namespace App\Http\Middleware;
 use App\Modules\Affiliate\Models\Affiliate;
 use App\Modules\Platform\Contracts\SettingStore;
 use App\Modules\Platform\Enums\SupportedLocale;
+use App\Modules\Platform\Services\Turnstile;
 use App\Modules\Platform\Services\UiTranslations;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -79,6 +80,17 @@ class HandleInertiaRequests extends Middleware
             'mediaBase' => (string) config('filesystems.disks.public.url'),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'company' => fn (): array => $this->company(),
+            /*
+             * Hanya site key yang dikirim — nilainya memang dimaksudkan
+             * tampil di HTML. Secret key tidak pernah meninggalkan
+             * server. Dikirim mati (false) ketika Turnstile belum
+             * dinyalakan atau kuncinya belum dipasang, sehingga
+             * komponennya tidak memuat skrip Cloudflare sama sekali.
+             */
+            'turnstile' => fn (): array => [
+                'enabled' => app(Turnstile::class)->enabled(),
+                'siteKey' => app(Turnstile::class)->siteKey(),
+            ],
             'locale' => $this->localeProp(),
             /*
              * Kamus antarmuka dikirim sebagai once prop: ratusan baris

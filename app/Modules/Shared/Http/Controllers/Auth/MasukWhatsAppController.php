@@ -10,6 +10,7 @@
 namespace App\Modules\Shared\Http\Controllers\Auth;
 
 use App\Modules\Platform\Jobs\SendWhatsApp;
+use App\Modules\Platform\Rules\TurnstileValid;
 use App\Modules\Shared\Enums\UserRole;
 use App\Modules\Shared\Models\User;
 use App\Modules\Shared\Services\KodeMasukWhatsApp;
@@ -72,6 +73,7 @@ class MasukWhatsAppController
     {
         $data = $request->validate([
             'phone' => ['required', 'string', 'max:25', new NomorWhatsAppSah],
+            TurnstileValid::FIELD => [new TurnstileValid($request->ip())],
         ], [], ['phone' => 'nomor WhatsApp']);
 
         $peserta = User::query()

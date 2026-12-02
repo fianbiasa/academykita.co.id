@@ -8,6 +8,7 @@ import PublicLayout from '@/layouts/public-layout';
 import { useTranslation } from '@/lib/i18n';
 import { store } from '@/routes/contact';
 import type { CompanyInfo } from '@/types/public';
+import { Turnstile } from '@/components/public/turnstile';
 
 export default function Contact() {
     const { company, flash } = usePage<{
@@ -187,6 +188,10 @@ export default function Contact() {
                                         />
                                         <InputError message={errors.message} />
                                     </div>
+
+                                    <Turnstile
+                                        error={errors['cf-turnstile-response']}
+                                    />
 
                                     <Button type="submit" disabled={processing}>
                                         {t('contact.submit')}
