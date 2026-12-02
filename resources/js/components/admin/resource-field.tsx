@@ -9,6 +9,11 @@ interface BaseProps {
     error?: string;
     required?: boolean;
     className?: string;
+    /**
+     * Satu kalimat di bawah kolom, untuk hal yang tidak terbaca dari
+     * namanya — apa akibatnya, atau apa artinya bila dikosongkan.
+     */
+    hint?: string;
 }
 
 export function TextField({
@@ -21,6 +26,7 @@ export function TextField({
     min,
     max,
     className,
+    hint,
     value,
     onChange,
 }: BaseProps & {
@@ -51,6 +57,7 @@ export function TextField({
                 min={min}
                 max={max}
             />
+            {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
             <InputError message={error} />
         </div>
     );
@@ -107,10 +114,13 @@ export function SelectField({
     options,
     placeholder,
     className,
+    onChange,
 }: BaseProps & {
     defaultValue?: string | number | null;
     options: { value: string | number; label: string }[];
     placeholder?: string;
+    /** Dipanggil saat pilihannya berganti, untuk kolom yang saling bergantung. */
+    onChange?: (nilai: string) => void;
 }) {
     return (
         <div className={`grid gap-1.5 ${className ?? ''}`}>
@@ -120,6 +130,7 @@ export function SelectField({
                 name={name}
                 defaultValue={defaultValue ?? ''}
                 required={required}
+                onChange={(event) => onChange?.(event.target.value)}
                 className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
             >
                 {placeholder && <option value="">{placeholder}</option>}

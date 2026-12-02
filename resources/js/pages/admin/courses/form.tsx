@@ -1,4 +1,5 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import { useState } from 'react';
 import { ImageHint } from '@/components/admin/image-hint';
 import { RichTextField } from '@/components/admin/rich-text-field';
 import { Flash } from '@/components/admin/flash';
@@ -47,12 +48,38 @@ interface Props {
     accessTypes: Option[];
 }
 
+/**
+ * Apa arti tiap tipe akses, dalam kalimat yang menyebut akibatnya.
+ *
+ * Nama pilihannya sendiri tidak cukup. "Gratis" terbaca sebagai gratis
+ * bagi peserta, padahal artinya terbuka bagi SIAPA PUN yang punya akun
+ * — termasuk orang yang baru mendaftar lima detik lalu dan belum
+ * pernah mengikuti pelatihan apa pun.
+ */
+const ARTI_AKSES: Record<string, string> = {
+    enrolled_only:
+        'Terbuka otomatis bagi peserta yang pendaftarannya diverifikasi pada ' +
+        'batch mana pun dengan skema yang sama. Bukan batch tertentu — semua ' +
+        'batch berskema itu, sekarang dan seterusnya. Tanpa skema di atas, ' +
+        'tidak ada peserta yang pernah mendapatkannya.',
+    purchasable:
+        'Dijual terpisah. Siapa pun dapat membelinya tanpa mendaftar pelatihan, ' +
+        'dan aksesnya terbuka begitu pembayarannya lunas.',
+    free:
+        'Terbuka bagi SIAPA PUN yang punya akun — cukup masuk, tanpa perlu ' +
+        'mendaftar pelatihan dan tanpa membayar.',
+};
+
 export default function CourseForm({
     course,
     schemes,
     levels,
     accessTypes,
 }: Props) {
+    const [tipeAkses, setTipeAkses] = useState(
+        course?.access_type ?? 'enrolled_only',
+    );
+
     const editing = course !== null;
 
     return (
@@ -134,11 +161,54 @@ export default function CourseForm({
                                     />
                                 </div>
 
-                                <p className="text-xs text-muted-foreground">
-                                    Kelas yang tertaut skema akan terbuka
-                                    otomatis bagi peserta batch skema itu begitu
-                                    pendaftarannya diverifikasi.
-                                </p>
+                                {/*
+                                    Satu kolom pilihan, tiga akibat besar, dan
+                                    tidak satu pun terbaca dari namanya. Yang
+                                    paling mudah luput adalah akibat ketiga:
+                                    memasang skema di sini menambah syarat
+                                    kelulusan bagi SELURUH peserta skema itu.
+                                */}
+                                <div className="rounded-xl border border-ds-amber bg-ds-amber/40 px-4 py-3 text-[13px] text-ds-ink-soft">
+                                    <p className="font-semibold text-ds-ink">
+                                        Skema pelatihan menentukan tiga hal
+                                        sekaligus:
+                                    </p>
+                                    <ol className="mt-1.5 list-decimal space-y-1 pl-4">
+                                        <li>
+                                            <strong>
+                                                Siapa yang dapat akses otomatis
+                                            </strong>{' '}
+                                            — peserta terverifikasi di batch
+                                            mana pun berskema sama, bukan batch
+                                            tertentu.
+                                        </li>
+                                        <li>
+                                            <strong>Siapa pengajarnya</strong> —
+                                            pengajar yang ditugaskan ke batch
+                                            skema ini yang boleh menyusun kuis
+                                            dan menilai esainya.
+                                        </li>
+                                        <li>
+                                            <strong>
+                                                Syarat terbit sertifikat
+                                            </strong>{' '}
+                                            — begitu skema punya kelas online,
+                                            seluruh peserta skema itu wajib
+                                            menyelesaikannya sebelum
+                                            sertifikatnya boleh terbit.
+                                        </li>
+                                    </ol>
+                                    <p className="mt-2">
+                                        Dikosongkan berarti kelas berdiri
+                                        sendiri: tidak ada peserta batch yang
+                                        mendapatkannya otomatis, dan{' '}
+                                        <strong>
+                                            tidak ada pengajar yang dapat
+                                            mengelolanya
+                                        </strong>
+                                        .
+                                    </p>
+                                </div>
 
                                 <TextAreaField
                                     name="summary"
@@ -169,16 +239,26 @@ export default function CourseForm({
                                             'enrolled_only'
                                         }
                                         options={accessTypes}
+                                        onChange={setTipeAkses}
                                         error={errors.access_type}
+                                        className="sm:col-span-2"
                                     />
-                                    <TextField
-                                        name="price"
-                                        label="Harga (hanya untuk kelas yang dapat dibeli)"
-                                        type="number"
-                                        min={0}
-                                        defaultValue={course?.price}
-                                        error={errors.price}
-                                    />
+
+                                    <p className="text-[13px] text-ds-ink-soft sm:col-span-2">
+                                        {ARTI_AKSES[tipeAkses]}
+                                    </p>
+
+                                    {tipeAkses === 'purchasable' && (
+                                        <TextField
+                                            name="price"
+                                            label="Harga"
+                                            type="number"
+                                            min={0}
+                                            defaultValue={course?.price}
+                                            error={errors.price}
+                                            required
+                                        />
+                                    )}
                                     <TextField
                                         name="access_duration_days"
                                         label="Masa akses (hari)"
@@ -188,6 +268,7 @@ export default function CourseForm({
                                             course?.access_duration_days
                                         }
                                         error={errors.access_duration_days}
+                                        hint="Dihitung sejak aksesnya dibuka. Kosongkan untuk akses tanpa batas waktu."
                                     />
                                     <TextField
                                         name="estimated_minutes"
