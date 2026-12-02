@@ -14,7 +14,7 @@ use App\Modules\Scheduling\Models\Batch;
 use App\Modules\Shared\Models\User;
 
 /**
- * Menjawab: apakah mentor ini mengampu kelas tersebut?
+ * Menjawab: bolehkah orang ini mengelola kelas tersebut?
  *
  * Mentor tidak ditautkan langsung ke kelas online, melainkan ke batch.
  * Kewenangannya karena itu ditelusuri: kelas → skema → batch yang
@@ -32,6 +32,21 @@ trait AuthorizesTeaching
 
     protected function teaches(User $mentor, Course $course): bool
     {
+        /*
+         * Owner dan Staf menjangkau seluruh kelas.
+         *
+         * Penelusuran di bawah hanya menemukan mentor lewat batch,
+         * sehingga kelas yang skemanya belum punya batch berpengajar —
+         * atau kelas mandiri tanpa skema sama sekali — tidak dapat
+         * disentuh siapa pun. Kuisnya mustahil disusun, esainya
+         * mustahil dinilai, dan peserta yang mengerjakannya menunggu
+         * penilaian selamanya. Tidak ada pesan apa pun yang
+         * menjelaskan itu; menu kuis sekadar tampak kosong.
+         */
+        if ($mentor->isOwner() || $mentor->isStaff()) {
+            return true;
+        }
+
         $schemeId = $course->training_scheme_id;
 
         /*
@@ -56,6 +71,10 @@ trait AuthorizesTeaching
      */
     protected function taughtCourseIds(User $mentor): array
     {
+        if ($mentor->isOwner() || $mentor->isStaff()) {
+            return array_values(array_map(intval(...), Course::pluck('id')->all()));
+        }
+
         $schemeIds = Batch::query()
             ->whereHas('mentors', fn ($q) => $q->whereKey($mentor->getKey()))
             ->pluck('training_scheme_id')

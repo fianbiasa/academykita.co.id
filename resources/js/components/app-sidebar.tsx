@@ -22,9 +22,11 @@ import {
     HelpCircle,
     Inbox,
     Layers,
+    ListChecks,
     LayoutGrid,
     MonitorPlay,
     Newspaper,
+    PenLine,
     Plug,
     Quote,
     Receipt,
@@ -79,6 +81,8 @@ import { index as coursesIndex } from '@/routes/admin/courses';
 import { index as usersIndex } from '@/routes/admin/users';
 import { index as adminMentorsIndex } from '@/routes/admin/mentors';
 import { index as kontenIndex } from '@/routes/admin/konten';
+import { index as quizzesIndex } from '@/routes/mentor/quizzes';
+import { index as gradingIndex } from '@/routes/mentor/grading';
 import { dashboard as mentorDashboard } from '@/routes/mentor';
 import { index as mentorAssessmentsIndex } from '@/routes/mentor/assessments';
 import { index as mentorBatchesIndex } from '@/routes/mentor/batches';
@@ -137,6 +141,18 @@ const staffNavGroups: NavGroup[] = [
                 icon: CalendarDays,
             },
             { title: 'Kelas Online', href: coursesIndex(), icon: MonitorPlay },
+            /*
+             * Kuis dan penilaian esai memakai halaman yang sama dengan
+             * mentor. Tanpa pintu masuk di sini, Owner dan Staf tidak
+             * akan pernah menemukannya — dan kelas yang skemanya belum
+             * punya batch berpengajar tidak akan pernah punya kuis.
+             */
+            { title: 'Kuis & Soal', href: quizzesIndex(), icon: ListChecks },
+            {
+                title: 'Penilaian Esai',
+                href: gradingIndex(),
+                icon: PenLine,
+            },
             {
                 title: 'Seminar & Event',
                 href: adminEventsIndex(),

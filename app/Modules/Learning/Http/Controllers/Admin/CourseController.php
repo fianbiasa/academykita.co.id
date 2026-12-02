@@ -77,7 +77,6 @@ class CourseController
                 'access_type' => $course->access_type->value,
                 'price' => $course->price,
                 'access_duration_days' => $course->access_duration_days,
-                'passing_score' => $course->passing_score,
                 'requires_sequential' => $course->requires_sequential,
                 'is_published' => $course->is_published,
                 'thumbnail_path' => $course->thumbnail_path,

@@ -35,7 +35,6 @@ interface Course {
     access_type: string;
     price: string | null;
     access_duration_days: number | null;
-    passing_score: number | null;
     requires_sequential: boolean;
     is_published: boolean;
     thumbnail_path: string | null;
@@ -277,15 +276,6 @@ export default function CourseForm({
                                         min={1}
                                         defaultValue={course?.estimated_minutes}
                                         error={errors.estimated_minutes}
-                                    />
-                                    <TextField
-                                        name="passing_score"
-                                        label="Nilai kelulusan"
-                                        type="number"
-                                        min={0}
-                                        max={100}
-                                        defaultValue={course?.passing_score}
-                                        error={errors.passing_score}
                                     />
                                 </div>
 

@@ -36,7 +36,10 @@ export default function MentorQuizIndex({
                 <div>
                     <h1 className={text.pageTitle}>Kuis</h1>
                     <p className={`mt-1 ${text.muted}`}>
-                        Kuis pada kelas yang Anda ampu.
+                        Kuis latihan pada kelas online. Hasilnya ditampilkan
+                        kepada peserta sebagai umpan balik, dan tidak
+                        memengaruhi penyelesaian kelas maupun penerbitan
+                        sertifikat.
                     </p>
                 </div>
 

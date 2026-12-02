@@ -93,6 +93,11 @@ export default function QuizResult({
                         Percobaan ke-{attempt.number} · batas lulus{' '}
                         {quiz.passingScore}%
                     </p>
+
+                    <p className="mt-3 text-[13px] text-ds-ink-soft">
+                        Latihan mandiri — hasil ini tidak memengaruhi
+                        penyelesaian kelas maupun penerbitan sertifikat Anda.
+                    </p>
                 </section>
 
                 {!quiz.showCorrectAnswers && (

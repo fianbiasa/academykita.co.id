@@ -59,6 +59,21 @@ export default function QuizShow({
                     </p>
                 </div>
 
+                {/*
+                    Kuis tidak menentukan apa pun: progres kelas dihitung
+                    dari pelajaran yang diselesaikan, dan hasil kuis hanya
+                    ditampilkan di sini. Tanpa keterangan ini, peserta yang
+                    melihat "Belum Lulus" mengira sertifikatnya terancam.
+                */}
+                <p className="rounded-xl border border-ds-blue-200 bg-ds-blue-50 px-4 py-3 text-[13px] text-ds-ink-soft">
+                    Kuis ini{' '}
+                    <strong className="font-semibold text-ds-ink">
+                        latihan mandiri
+                    </strong>
+                    . Hasilnya untuk mengukur pemahaman Anda sendiri, dan tidak
+                    memengaruhi penyelesaian kelas maupun penerbitan sertifikat.
+                </p>
+
                 {errors.quiz && (
                     <p className="rounded-md bg-rose-100 px-4 py-3 text-sm text-rose-800">
                         {errors.quiz}

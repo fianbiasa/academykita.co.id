@@ -167,6 +167,32 @@ Route::middleware(['auth', 'verified', 'role:mentor'])
         Route::get('sesi/{session:id}/materi', [MentorSessionController::class, 'material'])
             ->name('sessions.material');
 
+        Route::get('asesmen', [MentorAssessmentController::class, 'index'])->name('assessments.index');
+        Route::post('asesmen/{enrollment:id}', [MentorAssessmentController::class, 'store'])
+            ->name('assessments.store');
+        Route::put('asesmen/catatan/{assessment:id}', [MentorAssessmentController::class, 'update'])
+            ->name('assessments.update');
+    });
+
+/*
+ * Penyusun kuis dan penilaian esai — Owner, Staf, maupun Mentor.
+ *
+ * Dipisahkan dari grup mentor karena kewenangannya lebih luas. Dengan
+ * mentor saja, kelas yang skemanya belum punya batch berpengajar —
+ * atau kelas mandiri tanpa skema — tidak dapat disentuh siapa pun:
+ * kuisnya mustahil disusun, dan esai yang terlanjur dikerjakan peserta
+ * menunggu penilaian selamanya.
+ *
+ * Asesmen kompetensi TIDAK ikut diperluas. Menetapkan hasil Kompeten
+ * menuntut lisensi asesor, dan itu urusan orangnya, bukan jabatannya.
+ *
+ * Prefiks URL-nya tetap /mentor karena halaman dan nama route-nya
+ * dipakai bersama; yang berubah hanya siapa yang boleh masuk.
+ */
+Route::middleware(['auth', 'verified', 'role:owner,staff,mentor'])
+    ->prefix('mentor')
+    ->name('mentor.')
+    ->group(function (): void {
         Route::get('kuis', [MentorQuizController::class, 'index'])->name('quizzes.index');
         Route::post('kuis', [MentorQuizController::class, 'store'])->name('quizzes.store');
         Route::get('kuis/{quiz:id}', [MentorQuizController::class, 'show'])->name('quizzes.show');
@@ -181,12 +207,6 @@ Route::middleware(['auth', 'verified', 'role:mentor'])
         Route::get('penilaian/{attempt:id}', [MentorGradingController::class, 'show'])->name('grading.show');
         Route::post('penilaian/jawaban/{answer:id}', [MentorGradingController::class, 'store'])
             ->name('grading.store');
-
-        Route::get('asesmen', [MentorAssessmentController::class, 'index'])->name('assessments.index');
-        Route::post('asesmen/{enrollment:id}', [MentorAssessmentController::class, 'store'])
-            ->name('assessments.store');
-        Route::put('asesmen/catatan/{assessment:id}', [MentorAssessmentController::class, 'update'])
-            ->name('assessments.update');
     });
 
 /*

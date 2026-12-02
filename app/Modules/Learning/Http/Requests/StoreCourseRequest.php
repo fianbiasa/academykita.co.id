@@ -66,7 +66,6 @@ class StoreCourseRequest extends FormRequest
             ],
 
             'access_duration_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
-            'passing_score' => ['nullable', 'integer', 'min:0', 'max:100'],
             'requires_sequential' => ['boolean'],
             'is_published' => ['boolean'],
             'thumbnail' => ['nullable', File::image()->max(2 * 1024)],
@@ -86,7 +85,6 @@ class StoreCourseRequest extends FormRequest
             'access_type' => 'tipe akses',
             'price' => 'harga',
             'access_duration_days' => 'masa akses',
-            'passing_score' => 'nilai kelulusan',
             'thumbnail' => 'gambar sampul',
         ];
     }

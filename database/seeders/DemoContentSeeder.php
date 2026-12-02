@@ -149,7 +149,6 @@ class DemoContentSeeder extends Seeder
             'level' => CourseLevel::Dasar,
             'estimated_minutes' => 120,
             'access_type' => CourseAccessType::EnrolledOnly,
-            'passing_score' => 70,
             'requires_sequential' => true,
             'is_published' => true,
         ]);
