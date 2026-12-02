@@ -10,6 +10,8 @@
 namespace Database\Seeders;
 
 use App\Modules\Catalog\Database\Seeders\TrainingCatalogSeeder;
+use App\Modules\Content\Database\Seeders\FaqSeeder;
+use App\Modules\Content\Database\Seeders\HalamanHukumSeeder;
 use App\Modules\Platform\Database\Seeders\SettingSeeder;
 use App\Modules\Shared\Database\Seeders\KitaPersonnelSeeder;
 use Illuminate\Database\Seeder;
@@ -24,9 +26,23 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        /*
+         * Aman dijalankan di produksi, dan karena itu dijalankan setiap
+         * deploy. Keempatnya tidak pernah menimpa nilai yang sudah ada,
+         * sehingga menjalankannya ulang tidak mengembalikan suntingan
+         * KITA ke naskah bawaan.
+         *
+         * HalamanHukumSeeder dan FaqSeeder didaftarkan di sini karena
+         * sebelumnya hanya ada sebagai berkas: isinya ikut terdeploy
+         * tetapi tidak pernah berjalan, dan halaman hukum maupun FAQ
+         * tetap kosong di produksi berbulan-bulan tanpa ada yang
+         * menyadarinya sampai pengunjung menemukan tautan yang 404.
+         */
         $this->call([
             SettingSeeder::class,
             TrainingCatalogSeeder::class,
+            HalamanHukumSeeder::class,
+            FaqSeeder::class,
         ]);
 
         if (app()->isProduction()) {

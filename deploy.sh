@@ -110,6 +110,21 @@ judul 'Menjalankan migrasi'
 LANGKAH='php artisan migrate --force'
 php artisan migrate --force
 
+# Isi bawaan yang hidup di git, bukan diketik di halaman admin: halaman
+# hukum, FAQ, pengaturan, dan katalog pelatihan. Tanpa langkah ini
+# seedernya ikut terdeploy tetapi tidak pernah berjalan — halaman
+# Kebijakan Privasi dan Syarat & Ketentuan berakhir 404 di produksi
+# berbulan-bulan, dan /faq tayang kosong.
+#
+# DatabaseSeeder berhenti sebelum seeder demo ketika APP_ENV=production,
+# sehingga tidak ada akun atau batch palsu yang lahir di sini. Seeder
+# yang dijalankannya tidak pernah menimpa nilai yang sudah ada, jadi
+# mengulanginya setiap deploy tidak mengembalikan suntingan KITA ke
+# naskah bawaan.
+judul 'Menanam isi bawaan'
+LANGKAH='php artisan db:seed --force'
+php artisan db:seed --force
+
 # Tabel pengaturan di-cache sebagai satu entri. Migrasi yang menambah
 # baris pengaturan menulis lewat query builder, sehingga entri lamanya
 # tetap bertahan dan baris barunya tidak pernah terbaca — pernah terjadi
