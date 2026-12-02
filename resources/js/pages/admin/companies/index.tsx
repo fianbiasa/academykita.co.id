@@ -3,6 +3,7 @@ import { Building2, Search } from 'lucide-react';
 import { useState } from 'react';
 import { DataTable, StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
+import { PanelFormulir } from '@/components/admin/panel-formulir';
 import {
     CheckboxField,
     TextAreaField,
@@ -10,7 +11,7 @@ import {
 } from '@/components/admin/resource-field';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
-import { layout, surface, text } from '@/lib/theme';
+import { layout, text } from '@/lib/theme';
 import { destroy, index, store, update } from '@/routes/admin/companies';
 import { Input } from '@/components/ui/input';
 import { hapus } from '@/lib/kirim';
@@ -92,148 +93,15 @@ export default function CompanyIndex({ companies, filters }: Props) {
                     </Button>
                 </div>
 
-                <form
-                    onSubmit={submitSearch}
-                    className="flex flex-wrap items-center gap-2"
-                >
-                    <div className="relative min-w-0 flex-1 sm:max-w-xs">
-                        <Search
-                            className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-                            aria-hidden
-                        />
-                        <Input
-                            value={search}
-                            onChange={(event) => setSearch(event.target.value)}
-                            placeholder="Cari nama, kota, atau PIC"
-                            className="pl-9"
-                            aria-label="Cari perusahaan"
-                        />
-                    </div>
-                    <Button type="submit" variant="outline">
-                        Cari
-                    </Button>
-                    {filters.cari && (
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            onClick={() => {
-                                setSearch('');
-                                router.get(index().url);
-                            }}
-                        >
-                            Bersihkan
-                        </Button>
-                    )}
-                </form>
-
-                <DataTable
-                    rows={companies}
-                    rowKey={(row) => row.id}
-                    empty="Belum ada perusahaan terdata."
-                    columns={[
-                        {
-                            header: 'Perusahaan',
-                            cell: (row) => (
-                                <div className="flex items-start gap-2">
-                                    <Building2
-                                        className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-                                        aria-hidden
-                                    />
-                                    <div>
-                                        <p className="font-medium">
-                                            {row.name}
-                                        </p>
-                                        {row.legal_name && (
-                                            <p className="text-xs text-muted-foreground">
-                                                {row.legal_name}
-                                            </p>
-                                        )}
-                                    </div>
-                                </div>
-                            ),
-                        },
-                        {
-                            header: 'Kota',
-                            cell: (row) => row.city ?? '—',
-                        },
-                        {
-                            header: 'PIC',
-                            cell: (row) =>
-                                row.pic_name ? (
-                                    <div>
-                                        <p>{row.pic_name}</p>
-                                        {row.pic_phone && (
-                                            <p className="text-xs text-muted-foreground">
-                                                {row.pic_phone}
-                                            </p>
-                                        )}
-                                    </div>
-                                ) : (
-                                    '—'
-                                ),
-                        },
-                        {
-                            header: 'Peserta',
-                            cell: (row) => `${row.enrollmentsCount} peserta`,
-                        },
-                        {
-                            header: 'Permintaan',
-                            cell: (row) => `${row.inquiriesCount}`,
-                        },
-                        {
-                            header: 'Mitra',
-                            cell: (row) => (
-                                <StatusBadge
-                                    label={row.is_partner ? 'Mitra' : 'Klien'}
-                                    tone={
-                                        row.is_partner ? 'success' : 'neutral'
-                                    }
-                                />
-                            ),
-                        },
-                        {
-                            header: 'Aksi',
-                            className: 'text-right',
-                            cell: (row) => (
-                                <div className="flex justify-end gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setEditing(row);
-                                            setCreating(false);
-                                        }}
-                                        className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-blue-600 transition-colors hover:bg-ds-blue-50"
-                                    >
-                                        Ubah
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            if (
-                                                confirm(
-                                                    `Hapus perusahaan"${row.name}"?`,
-                                                )
-                                            ) {
-                                                hapus(destroy(row.id).url);
-                                            }
-                                        }}
-                                        className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-rose-ink transition-colors hover:bg-ds-rose"
-                                    >
-                                        Hapus
-                                    </button>
-                                </div>
-                            ),
-                        },
-                    ]}
-                />
-
                 {(creating || editing) && (
-                    <section className={`${surface.card} p-5`}>
-                        <h2 className={text.sectionTitle}>
-                            {editing
+                    <PanelFormulir
+                        judul={
+                            editing
                                 ? `Ubah: ${editing.name}`
-                                : 'Tambah Perusahaan'}
-                        </h2>
+                                : 'Tambah Perusahaan'
+                        }
+                        anakKunci={editing?.id ?? 'baru'}
+                    >
                         {/*
  key memaksa panel ini dipasang ulang saat baris
  yang diedit berganti. Seluruh field di sini tak
@@ -385,8 +253,143 @@ export default function CompanyIndex({ companies, filters }: Props) {
                                 </>
                             )}
                         </Form>
-                    </section>
+                    </PanelFormulir>
                 )}
+
+                <form
+                    onSubmit={submitSearch}
+                    className="flex flex-wrap items-center gap-2"
+                >
+                    <div className="relative min-w-0 flex-1 sm:max-w-xs">
+                        <Search
+                            className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                            aria-hidden
+                        />
+                        <Input
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                            placeholder="Cari nama, kota, atau PIC"
+                            className="pl-9"
+                            aria-label="Cari perusahaan"
+                        />
+                    </div>
+                    <Button type="submit" variant="outline">
+                        Cari
+                    </Button>
+                    {filters.cari && (
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={() => {
+                                setSearch('');
+                                router.get(index().url);
+                            }}
+                        >
+                            Bersihkan
+                        </Button>
+                    )}
+                </form>
+
+                <DataTable
+                    rows={companies}
+                    rowKey={(row) => row.id}
+                    empty="Belum ada perusahaan terdata."
+                    columns={[
+                        {
+                            header: 'Perusahaan',
+                            cell: (row) => (
+                                <div className="flex items-start gap-2">
+                                    <Building2
+                                        className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                                        aria-hidden
+                                    />
+                                    <div>
+                                        <p className="font-medium">
+                                            {row.name}
+                                        </p>
+                                        {row.legal_name && (
+                                            <p className="text-xs text-muted-foreground">
+                                                {row.legal_name}
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                            ),
+                        },
+                        {
+                            header: 'Kota',
+                            cell: (row) => row.city ?? '—',
+                        },
+                        {
+                            header: 'PIC',
+                            cell: (row) =>
+                                row.pic_name ? (
+                                    <div>
+                                        <p>{row.pic_name}</p>
+                                        {row.pic_phone && (
+                                            <p className="text-xs text-muted-foreground">
+                                                {row.pic_phone}
+                                            </p>
+                                        )}
+                                    </div>
+                                ) : (
+                                    '—'
+                                ),
+                        },
+                        {
+                            header: 'Peserta',
+                            cell: (row) => `${row.enrollmentsCount} peserta`,
+                        },
+                        {
+                            header: 'Permintaan',
+                            cell: (row) => `${row.inquiriesCount}`,
+                        },
+                        {
+                            header: 'Mitra',
+                            cell: (row) => (
+                                <StatusBadge
+                                    label={row.is_partner ? 'Mitra' : 'Klien'}
+                                    tone={
+                                        row.is_partner ? 'success' : 'neutral'
+                                    }
+                                />
+                            ),
+                        },
+                        {
+                            header: 'Aksi',
+                            className: 'text-right',
+                            cell: (row) => (
+                                <div className="flex justify-end gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setEditing(row);
+                                            setCreating(false);
+                                        }}
+                                        className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-blue-600 transition-colors hover:bg-ds-blue-50"
+                                    >
+                                        Ubah
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            if (
+                                                confirm(
+                                                    `Hapus perusahaan"${row.name}"?`,
+                                                )
+                                            ) {
+                                                hapus(destroy(row.id).url);
+                                            }
+                                        }}
+                                        className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-rose-ink transition-colors hover:bg-ds-rose"
+                                    >
+                                        Hapus
+                                    </button>
+                                </div>
+                            ),
+                        },
+                    ]}
+                />
             </div>
         </>
     );

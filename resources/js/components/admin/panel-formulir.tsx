@@ -20,27 +20,27 @@ import { surface, text } from '@/lib/theme';
  * Penggulirannya mengikuti `prefers-reduced-motion`: gerak yang
  * meluncur sendiri dapat memicu pusing dan mual bagi sebagian orang.
  */
-export function PanelFormulir({
-    judul,
-    anakKunci,
-    children,
-}: {
-    judul: string;
-    /**
-     * Berganti nilai berarti panelnya berpindah sasaran — misalnya
-     * menekan "Ubah" pada baris lain selagi panelnya sudah terbuka.
-     * Tanpa ini perpindahan itu tidak menggulirkan apa pun, karena
-     * panelnya memang tidak baru dipasang.
-     */
-    anakKunci?: string | number;
-    children: React.ReactNode;
-}) {
-    const panel = useRef<HTMLElement>(null);
+/**
+ * Menggulirkan elemennya ke tengah layar dan memindahkan fokus papan
+ * ketik ke kolom pertama yang dapat diisi.
+ *
+ * Dipisahkan dari PanelFormulir karena sebagian formulir sudah punya
+ * pembungkus dan judulnya sendiri — membungkusnya sekali lagi akan
+ * menggandakan judul dan menumpuk kartu di dalam kartu.
+ */
+export function useGulirKeFormulir<T extends HTMLElement>(
+    anakKunci?: string | number,
+    gulirSaatMuncul = true,
+) {
+    const elemenRef = useRef<T>(null);
+    const sudahPernahPasang = useRef(false);
 
     useEffect(() => {
-        const elemen = panel.current;
+        const elemen = elemenRef.current;
+        const pertamaKali = !sudahPernahPasang.current;
+        sudahPernahPasang.current = true;
 
-        if (!elemen) {
+        if (!elemen || (pertamaKali && !gulirSaatMuncul)) {
             return;
         }
 
@@ -64,7 +64,40 @@ export function PanelFormulir({
         );
 
         pertama?.focus({ preventScroll: true });
-    }, [anakKunci]);
+    }, [anakKunci, gulirSaatMuncul]);
+
+    return elemenRef;
+}
+
+export function PanelFormulir({
+    judul,
+    anakKunci,
+    gulirSaatMuncul = true,
+    tingkatJudul = 2,
+    children,
+}: {
+    judul: string;
+    /**
+     * Berganti nilai berarti panelnya berpindah sasaran — misalnya
+     * menekan "Ubah" pada baris lain selagi panelnya sudah terbuka.
+     * Tanpa ini perpindahan itu tidak menggulirkan apa pun, karena
+     * panelnya memang tidak baru dipasang.
+     */
+    anakKunci?: string | number;
+    /**
+     * Panel yang SELALU terpasang — bukan yang muncul saat tombol
+     * ditekan — harus mematikan ini. Tanpa itu halaman menggulir
+     * sendiri dan merebut fokus papan ketik begitu dimuat, padahal
+     * pengguna belum meminta apa pun.
+     */
+    gulirSaatMuncul?: boolean;
+    /** Ikut hierarki judul halaman; 3 bila panelnya bersarang di bawah h2. */
+    tingkatJudul?: 2 | 3;
+    children: React.ReactNode;
+}) {
+    const panel = useGulirKeFormulir<HTMLElement>(anakKunci, gulirSaatMuncul);
+
+    const Judul = tingkatJudul === 3 ? 'h3' : 'h2';
 
     return (
         <section
@@ -72,7 +105,15 @@ export function PanelFormulir({
             aria-label={judul}
             className={`${surface.card} p-5`}
         >
-            <h2 className={`${text.sectionTitle}`}>{judul}</h2>
+            <Judul
+                className={
+                    tingkatJudul === 3
+                        ? 'text-sm font-semibold'
+                        : text.sectionTitle
+                }
+            >
+                {judul}
+            </Judul>
             {children}
         </section>
     );

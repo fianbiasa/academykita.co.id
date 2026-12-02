@@ -2,6 +2,7 @@ import { Form, Head, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { DataTable } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
+import { PanelFormulir } from '@/components/admin/panel-formulir';
 import { TextAreaField, TextField } from '@/components/admin/resource-field';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
@@ -63,78 +64,16 @@ export default function TaxonomyIndex({
                 <section className="space-y-4">
                     <h2 className={`${text.sectionTitle}`}>Kategori</h2>
 
-                    <DataTable
-                        rows={categories}
-                        rowKey={(row) => row.id}
-                        empty="Belum ada kategori."
-                        columns={[
-                            { header: 'Urutan', cell: (row) => row.sort_order },
-                            {
-                                header: 'Nama',
-                                cell: (row) => (
-                                    <span className="font-medium">
-                                        {row.name}
-                                    </span>
-                                ),
-                            },
-                            {
-                                header: 'Slug',
-                                cell: (row) => (
-                                    <span className="font-mono text-xs">
-                                        {row.slug}
-                                    </span>
-                                ),
-                            },
-                            {
-                                header: 'Artikel',
-                                cell: (row) => row.postsCount,
-                            },
-                            {
-                                header: 'Aksi',
-                                className: 'text-right',
-                                cell: (row) => (
-                                    <div className="flex justify-end gap-2">
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                setEditingCategory(row)
-                                            }
-                                            className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-blue-600 transition-colors hover:bg-ds-blue-50"
-                                        >
-                                            Ubah
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                if (
-                                                    confirm(
-                                                        `Hapus kategori"${row.name}"?`,
-                                                    )
-                                                ) {
-                                                    hapus(
-                                                        categoryRoutes.destroy(
-                                                            row.id,
-                                                        ).url,
-                                                    );
-                                                }
-                                            }}
-                                            className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-rose-ink transition-colors hover:bg-ds-rose"
-                                        >
-                                            Hapus
-                                        </button>
-                                    </div>
-                                ),
-                            },
-                        ]}
-                    />
-
-                    <div className={`${surface.card} p-5`}>
-                        <h3 className="text-sm font-semibold">
-                            {editingCategory
+                    <PanelFormulir
+                        judul={
+                            editingCategory
                                 ? `Ubah kategori: ${editingCategory.name}`
-                                : 'Tambah kategori'}
-                        </h3>
-
+                                : 'Tambah kategori'
+                        }
+                        anakKunci={editingCategory?.id ?? 'baru'}
+                        gulirSaatMuncul={false}
+                        tingkatJudul={3}
+                    >
                         {/*
  key memaksa form ini dipasang ulang setiap kali
  kategori yang diedit berganti.
@@ -227,7 +166,72 @@ export default function TaxonomyIndex({
                                 </>
                             )}
                         </Form>
-                    </div>
+                    </PanelFormulir>
+
+                    <DataTable
+                        rows={categories}
+                        rowKey={(row) => row.id}
+                        empty="Belum ada kategori."
+                        columns={[
+                            { header: 'Urutan', cell: (row) => row.sort_order },
+                            {
+                                header: 'Nama',
+                                cell: (row) => (
+                                    <span className="font-medium">
+                                        {row.name}
+                                    </span>
+                                ),
+                            },
+                            {
+                                header: 'Slug',
+                                cell: (row) => (
+                                    <span className="font-mono text-xs">
+                                        {row.slug}
+                                    </span>
+                                ),
+                            },
+                            {
+                                header: 'Artikel',
+                                cell: (row) => row.postsCount,
+                            },
+                            {
+                                header: 'Aksi',
+                                className: 'text-right',
+                                cell: (row) => (
+                                    <div className="flex justify-end gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setEditingCategory(row)
+                                            }
+                                            className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-blue-600 transition-colors hover:bg-ds-blue-50"
+                                        >
+                                            Ubah
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                if (
+                                                    confirm(
+                                                        `Hapus kategori"${row.name}"?`,
+                                                    )
+                                                ) {
+                                                    hapus(
+                                                        categoryRoutes.destroy(
+                                                            row.id,
+                                                        ).url,
+                                                    );
+                                                }
+                                            }}
+                                            className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-rose-ink transition-colors hover:bg-ds-rose"
+                                        >
+                                            Hapus
+                                        </button>
+                                    </div>
+                                ),
+                            },
+                        ]}
+                    />
                 </section>
 
                 <section className="space-y-4">

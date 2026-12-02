@@ -2,6 +2,7 @@ import { Form, Head } from '@inertiajs/react';
 import { useState } from 'react';
 import { DataTable, StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
+import { PanelFormulir } from '@/components/admin/panel-formulir';
 import {
     CheckboxField,
     SelectField,
@@ -12,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { formatDate } from '@/lib/format';
 import { destroy, store, update } from '@/routes/admin/partners';
-import { layout, surface, text } from '@/lib/theme';
+import { layout, text } from '@/lib/theme';
 import { hapus } from '@/lib/kirim';
 
 interface Partner {
@@ -73,100 +74,13 @@ export default function PartnerIndex({
                     </Button>
                 </div>
 
-                <DataTable
-                    rows={partners}
-                    rowKey={(row) => row.id}
-                    empty="Belum ada mitra terdaftar."
-                    columns={[
-                        {
-                            header: 'Nama',
-                            cell: (row) => (
-                                <div>
-                                    <p className="font-medium">{row.name}</p>
-                                    <p className="text-xs text-muted-foreground">
-                                        {typeLabel(row.type)}
-                                    </p>
-                                </div>
-                            ),
-                        },
-                        {
-                            header: 'Nomor MoU',
-                            cell: (row) => row.mou_number ?? '-',
-                        },
-                        {
-                            header: 'Masa berlaku MoU',
-                            cell: (row) =>
-                                row.mou_expires_at ? (
-                                    <span
-                                        className={
-                                            row.mouIsExpired
-                                                ? 'text-rose-600'
-                                                : undefined
-                                        }
-                                    >
-                                        {formatDate(row.mou_expires_at)}
-                                        {row.mouIsExpired && ' (kedaluwarsa)'}
-                                    </span>
-                                ) : (
-                                    '-'
-                                ),
-                        },
-                        {
-                            header: 'Status',
-                            cell: (row) => (
-                                <StatusBadge
-                                    label={
-                                        row.is_published
-                                            ? 'Terbit'
-                                            : 'Tersembunyi'
-                                    }
-                                    tone={
-                                        row.is_published ? 'success' : 'neutral'
-                                    }
-                                />
-                            ),
-                        },
-                        {
-                            header: 'Aksi',
-                            className: 'text-right',
-                            cell: (row) => (
-                                <div className="flex justify-end gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setEditing(row);
-                                            setCreating(false);
-                                        }}
-                                        className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-blue-600 transition-colors hover:bg-ds-blue-50"
-                                    >
-                                        Ubah
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            if (
-                                                confirm(
-                                                    `Hapus mitra "${row.name}"?`,
-                                                )
-                                            ) {
-                                                hapus(destroy(row.id).url);
-                                            }
-                                        }}
-                                        className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-rose-ink transition-colors hover:bg-ds-rose"
-                                    >
-                                        Hapus
-                                    </button>
-                                </div>
-                            ),
-                        },
-                    ]}
-                />
-
                 {(creating || editing) && (
-                    <section className={`${surface.card} p-5`}>
-                        <h2 className={`${text.sectionTitle}`}>
-                            {editing ? `Ubah: ${editing.name}` : 'Tambah Mitra'}
-                        </h2>
+                    <PanelFormulir
+                        judul={
+                            editing ? `Ubah: ${editing.name}` : 'Tambah Mitra'
+                        }
+                        anakKunci={editing?.id ?? 'baru'}
+                    >
                         {/*
                             key memaksa panel ini dipasang ulang saat baris
                             yang diedit berganti. Seluruh field di sini tak
@@ -292,8 +206,97 @@ export default function PartnerIndex({
                                 </>
                             )}
                         </Form>
-                    </section>
+                    </PanelFormulir>
                 )}
+
+                <DataTable
+                    rows={partners}
+                    rowKey={(row) => row.id}
+                    empty="Belum ada mitra terdaftar."
+                    columns={[
+                        {
+                            header: 'Nama',
+                            cell: (row) => (
+                                <div>
+                                    <p className="font-medium">{row.name}</p>
+                                    <p className="text-xs text-muted-foreground">
+                                        {typeLabel(row.type)}
+                                    </p>
+                                </div>
+                            ),
+                        },
+                        {
+                            header: 'Nomor MoU',
+                            cell: (row) => row.mou_number ?? '-',
+                        },
+                        {
+                            header: 'Masa berlaku MoU',
+                            cell: (row) =>
+                                row.mou_expires_at ? (
+                                    <span
+                                        className={
+                                            row.mouIsExpired
+                                                ? 'text-rose-600'
+                                                : undefined
+                                        }
+                                    >
+                                        {formatDate(row.mou_expires_at)}
+                                        {row.mouIsExpired && ' (kedaluwarsa)'}
+                                    </span>
+                                ) : (
+                                    '-'
+                                ),
+                        },
+                        {
+                            header: 'Status',
+                            cell: (row) => (
+                                <StatusBadge
+                                    label={
+                                        row.is_published
+                                            ? 'Terbit'
+                                            : 'Tersembunyi'
+                                    }
+                                    tone={
+                                        row.is_published ? 'success' : 'neutral'
+                                    }
+                                />
+                            ),
+                        },
+                        {
+                            header: 'Aksi',
+                            className: 'text-right',
+                            cell: (row) => (
+                                <div className="flex justify-end gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setEditing(row);
+                                            setCreating(false);
+                                        }}
+                                        className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-blue-600 transition-colors hover:bg-ds-blue-50"
+                                    >
+                                        Ubah
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            if (
+                                                confirm(
+                                                    `Hapus mitra "${row.name}"?`,
+                                                )
+                                            ) {
+                                                hapus(destroy(row.id).url);
+                                            }
+                                        }}
+                                        className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-rose-ink transition-colors hover:bg-ds-rose"
+                                    >
+                                        Hapus
+                                    </button>
+                                </div>
+                            ),
+                        },
+                    ]}
+                />
             </div>
         </>
     );

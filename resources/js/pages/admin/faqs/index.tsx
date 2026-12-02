@@ -2,6 +2,7 @@ import { Form, Head } from '@inertiajs/react';
 import { useState } from 'react';
 import { DataTable, StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
+import { PanelFormulir } from '@/components/admin/panel-formulir';
 import {
     CheckboxField,
     SelectField,
@@ -11,7 +12,7 @@ import {
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { destroy, store, update } from '@/routes/admin/faqs';
-import { layout, surface, text } from '@/lib/theme';
+import { layout, text } from '@/lib/theme';
 import { hapus } from '@/lib/kirim';
 
 interface Faq {
@@ -64,83 +65,11 @@ export default function FaqIndex({
                     </Button>
                 </div>
 
-                <DataTable
-                    rows={faqs}
-                    rowKey={(row) => row.id}
-                    empty="Belum ada FAQ."
-                    columns={[
-                        {
-                            header: 'Kelompok',
-                            cell: (row) => (
-                                <StatusBadge label={groupLabel(row.group)} />
-                            ),
-                        },
-                        {
-                            header: 'Pertanyaan',
-                            cell: (row) => (
-                                <div className="max-w-xl">
-                                    <p className="font-medium">
-                                        {row.question}
-                                    </p>
-                                    <p className="line-clamp-2 text-xs text-muted-foreground">
-                                        {row.answer}
-                                    </p>
-                                </div>
-                            ),
-                        },
-                        { header: 'Urutan', cell: (row) => row.sort_order },
-                        {
-                            header: 'Status',
-                            cell: (row) => (
-                                <StatusBadge
-                                    label={
-                                        row.is_published
-                                            ? 'Terbit'
-                                            : 'Tersembunyi'
-                                    }
-                                    tone={
-                                        row.is_published ? 'success' : 'neutral'
-                                    }
-                                />
-                            ),
-                        },
-                        {
-                            header: 'Aksi',
-                            className: 'text-right',
-                            cell: (row) => (
-                                <div className="flex justify-end gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setEditing(row);
-                                            setCreating(false);
-                                        }}
-                                        className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-blue-600 transition-colors hover:bg-ds-blue-50"
-                                    >
-                                        Ubah
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            if (confirm('Hapus FAQ ini?')) {
-                                                hapus(destroy(row.id).url);
-                                            }
-                                        }}
-                                        className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-rose-ink transition-colors hover:bg-ds-rose"
-                                    >
-                                        Hapus
-                                    </button>
-                                </div>
-                            ),
-                        },
-                    ]}
-                />
-
                 {(creating || editing) && (
-                    <section className={`${surface.card} p-5`}>
-                        <h2 className={`${text.sectionTitle}`}>
-                            {editing ? 'Ubah FAQ' : 'Tambah FAQ'}
-                        </h2>
+                    <PanelFormulir
+                        judul={editing ? 'Ubah FAQ' : 'Tambah FAQ'}
+                        anakKunci={editing?.id ?? 'baru'}
+                    >
                         {/*
                             key memaksa panel ini dipasang ulang saat baris
                             yang diedit berganti. Seluruh field di sini tak
@@ -224,8 +153,80 @@ export default function FaqIndex({
                                 </>
                             )}
                         </Form>
-                    </section>
+                    </PanelFormulir>
                 )}
+
+                <DataTable
+                    rows={faqs}
+                    rowKey={(row) => row.id}
+                    empty="Belum ada FAQ."
+                    columns={[
+                        {
+                            header: 'Kelompok',
+                            cell: (row) => (
+                                <StatusBadge label={groupLabel(row.group)} />
+                            ),
+                        },
+                        {
+                            header: 'Pertanyaan',
+                            cell: (row) => (
+                                <div className="max-w-xl">
+                                    <p className="font-medium">
+                                        {row.question}
+                                    </p>
+                                    <p className="line-clamp-2 text-xs text-muted-foreground">
+                                        {row.answer}
+                                    </p>
+                                </div>
+                            ),
+                        },
+                        { header: 'Urutan', cell: (row) => row.sort_order },
+                        {
+                            header: 'Status',
+                            cell: (row) => (
+                                <StatusBadge
+                                    label={
+                                        row.is_published
+                                            ? 'Terbit'
+                                            : 'Tersembunyi'
+                                    }
+                                    tone={
+                                        row.is_published ? 'success' : 'neutral'
+                                    }
+                                />
+                            ),
+                        },
+                        {
+                            header: 'Aksi',
+                            className: 'text-right',
+                            cell: (row) => (
+                                <div className="flex justify-end gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setEditing(row);
+                                            setCreating(false);
+                                        }}
+                                        className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-blue-600 transition-colors hover:bg-ds-blue-50"
+                                    >
+                                        Ubah
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            if (confirm('Hapus FAQ ini?')) {
+                                                hapus(destroy(row.id).url);
+                                            }
+                                        }}
+                                        className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-rose-ink transition-colors hover:bg-ds-rose"
+                                    >
+                                        Hapus
+                                    </button>
+                                </div>
+                            ),
+                        },
+                    ]}
+                />
             </div>
         </>
     );

@@ -3,12 +3,13 @@ import { useState } from 'react';
 import { RichTextField } from '@/components/admin/rich-text-field';
 import { DataTable, StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
+import { PanelFormulir } from '@/components/admin/panel-formulir';
 import { SelectField, TextField } from '@/components/admin/resource-field';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { formatDate } from '@/lib/format';
 import { destroy, store, update } from '@/routes/admin/pages';
-import { layout, surface, text } from '@/lib/theme';
+import { layout, text } from '@/lib/theme';
 import { hapus } from '@/lib/kirim';
 
 interface Page {
@@ -57,85 +58,15 @@ export default function PageIndex({ pages }: { pages: Page[] }) {
                     </Button>
                 </div>
 
-                <DataTable
-                    rows={pages}
-                    rowKey={(row) => row.id}
-                    empty="Belum ada halaman statis."
-                    columns={[
-                        {
-                            header: 'Judul',
-                            cell: (row) => (
-                                <span className="font-medium">{row.title}</span>
-                            ),
-                        },
-                        {
-                            header: 'URL',
-                            cell: (row) => (
-                                <span className="font-mono text-xs">
-                                    /{row.slug}
-                                </span>
-                            ),
-                        },
-                        {
-                            header: 'Status',
-                            cell: (row) => (
-                                <StatusBadge
-                                    label={row.statusLabel}
-                                    tone={
-                                        row.status === 'published'
-                                            ? 'success'
-                                            : 'neutral'
-                                    }
-                                />
-                            ),
-                        },
-                        {
-                            header: 'Diperbarui',
-                            cell: (row) => formatDate(row.updatedAt),
-                        },
-                        {
-                            header: 'Aksi',
-                            className: 'text-right',
-                            cell: (row) => (
-                                <div className="flex justify-end gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setEditing(row);
-                                            setCreating(false);
-                                        }}
-                                        className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-blue-600 transition-colors hover:bg-ds-blue-50"
-                                    >
-                                        Ubah
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            if (
-                                                confirm(
-                                                    `Hapus halaman "${row.title}"?`,
-                                                )
-                                            ) {
-                                                hapus(destroy(row.id).url);
-                                            }
-                                        }}
-                                        className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-rose-ink transition-colors hover:bg-ds-rose"
-                                    >
-                                        Hapus
-                                    </button>
-                                </div>
-                            ),
-                        },
-                    ]}
-                />
-
                 {(creating || editing) && (
-                    <section className={`${surface.card} p-5`}>
-                        <h2 className={`${text.sectionTitle}`}>
-                            {editing
+                    <PanelFormulir
+                        judul={
+                            editing
                                 ? `Ubah: ${editing.title}`
-                                : 'Tambah Halaman'}
-                        </h2>
+                                : 'Tambah Halaman'
+                        }
+                        anakKunci={editing?.id ?? 'baru'}
+                    >
                         {/*
                             key memaksa panel ini dipasang ulang saat baris
                             yang diedit berganti. Seluruh field di sini tak
@@ -233,8 +164,80 @@ export default function PageIndex({ pages }: { pages: Page[] }) {
                                 </>
                             )}
                         </Form>
-                    </section>
+                    </PanelFormulir>
                 )}
+
+                <DataTable
+                    rows={pages}
+                    rowKey={(row) => row.id}
+                    empty="Belum ada halaman statis."
+                    columns={[
+                        {
+                            header: 'Judul',
+                            cell: (row) => (
+                                <span className="font-medium">{row.title}</span>
+                            ),
+                        },
+                        {
+                            header: 'URL',
+                            cell: (row) => (
+                                <span className="font-mono text-xs">
+                                    /{row.slug}
+                                </span>
+                            ),
+                        },
+                        {
+                            header: 'Status',
+                            cell: (row) => (
+                                <StatusBadge
+                                    label={row.statusLabel}
+                                    tone={
+                                        row.status === 'published'
+                                            ? 'success'
+                                            : 'neutral'
+                                    }
+                                />
+                            ),
+                        },
+                        {
+                            header: 'Diperbarui',
+                            cell: (row) => formatDate(row.updatedAt),
+                        },
+                        {
+                            header: 'Aksi',
+                            className: 'text-right',
+                            cell: (row) => (
+                                <div className="flex justify-end gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setEditing(row);
+                                            setCreating(false);
+                                        }}
+                                        className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-blue-600 transition-colors hover:bg-ds-blue-50"
+                                    >
+                                        Ubah
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            if (
+                                                confirm(
+                                                    `Hapus halaman "${row.title}"?`,
+                                                )
+                                            ) {
+                                                hapus(destroy(row.id).url);
+                                            }
+                                        }}
+                                        className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-rose-ink transition-colors hover:bg-ds-rose"
+                                    >
+                                        Hapus
+                                    </button>
+                                </div>
+                            ),
+                        },
+                    ]}
+                />
             </div>
         </>
     );

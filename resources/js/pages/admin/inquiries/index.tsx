@@ -2,6 +2,7 @@ import { Form, Head, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { DataTable, StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
+import { PanelFormulir } from '@/components/admin/panel-formulir';
 import { Pagination } from '@/components/public/pagination';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -9,7 +10,7 @@ import AppLayout from '@/layouts/app-layout';
 import { formatDate, formatRupiah } from '@/lib/format';
 import { index, update } from '@/routes/admin/inquiries';
 import type { Paginated } from '@/types/public';
-import { layout, surface, text } from '@/lib/theme';
+import { layout, text } from '@/lib/theme';
 import { Input } from '@/components/ui/input';
 
 interface Row {
@@ -83,75 +84,11 @@ export default function InquiryIndex({
                     ))}
                 </select>
 
-                <DataTable
-                    rows={inquiries.data}
-                    rowKey={(row) => row.id}
-                    empty="Belum ada permintaan korporat."
-                    columns={[
-                        {
-                            header: 'Perusahaan',
-                            cell: (row) => (
-                                <div>
-                                    <p className="font-medium">
-                                        {row.companyName}
-                                    </p>
-                                    <p className="text-xs text-muted-foreground">
-                                        {row.contactName} · {row.contactEmail}
-                                    </p>
-                                </div>
-                            ),
-                        },
-                        {
-                            header: 'Skema',
-                            cell: (row) => row.schemeName ?? 'Belum ditentukan',
-                        },
-                        {
-                            header: 'Peserta',
-                            cell: (row) => row.participantCount ?? '-',
-                        },
-                        {
-                            header: 'Tanggal diinginkan',
-                            cell: (row) => formatDate(row.preferredStartDate),
-                        },
-                        {
-                            header: 'Penawaran',
-                            cell: (row) =>
-                                row.quotedAmount
-                                    ? formatRupiah(row.quotedAmount)
-                                    : '-',
-                        },
-                        {
-                            header: 'Status',
-                            cell: (row) => (
-                                <StatusBadge
-                                    label={row.statusLabel}
-                                    tone={TONE[row.status]}
-                                />
-                            ),
-                        },
-                        {
-                            header: 'Aksi',
-                            className: 'text-right',
-                            cell: (row) => (
-                                <button
-                                    type="button"
-                                    onClick={() => setEditing(row)}
-                                    className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-blue-600 transition-colors hover:bg-ds-blue-50"
-                                >
-                                    Tindak lanjut
-                                </button>
-                            ),
-                        },
-                    ]}
-                />
-
-                <Pagination meta={inquiries} />
-
                 {editing && (
-                    <div className={`${surface.card} p-5`}>
-                        <h2 className={`${text.sectionTitle}`}>
-                            Tindak lanjut: {editing.companyName}
-                        </h2>
+                    <PanelFormulir
+                        judul={`Tindak lanjut: ${editing.companyName}`}
+                        anakKunci={editing.id}
+                    >
                         {editing.message && (
                             <p
                                 className={`mt-2 rounded-md bg-muted/50 p-3 ${text.muted}`}
@@ -251,8 +188,72 @@ export default function InquiryIndex({
                                 </>
                             )}
                         </Form>
-                    </div>
+                    </PanelFormulir>
                 )}
+
+                <DataTable
+                    rows={inquiries.data}
+                    rowKey={(row) => row.id}
+                    empty="Belum ada permintaan korporat."
+                    columns={[
+                        {
+                            header: 'Perusahaan',
+                            cell: (row) => (
+                                <div>
+                                    <p className="font-medium">
+                                        {row.companyName}
+                                    </p>
+                                    <p className="text-xs text-muted-foreground">
+                                        {row.contactName} · {row.contactEmail}
+                                    </p>
+                                </div>
+                            ),
+                        },
+                        {
+                            header: 'Skema',
+                            cell: (row) => row.schemeName ?? 'Belum ditentukan',
+                        },
+                        {
+                            header: 'Peserta',
+                            cell: (row) => row.participantCount ?? '-',
+                        },
+                        {
+                            header: 'Tanggal diinginkan',
+                            cell: (row) => formatDate(row.preferredStartDate),
+                        },
+                        {
+                            header: 'Penawaran',
+                            cell: (row) =>
+                                row.quotedAmount
+                                    ? formatRupiah(row.quotedAmount)
+                                    : '-',
+                        },
+                        {
+                            header: 'Status',
+                            cell: (row) => (
+                                <StatusBadge
+                                    label={row.statusLabel}
+                                    tone={TONE[row.status]}
+                                />
+                            ),
+                        },
+                        {
+                            header: 'Aksi',
+                            className: 'text-right',
+                            cell: (row) => (
+                                <button
+                                    type="button"
+                                    onClick={() => setEditing(row)}
+                                    className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-blue-600 transition-colors hover:bg-ds-blue-50"
+                                >
+                                    Tindak lanjut
+                                </button>
+                            ),
+                        },
+                    ]}
+                />
+
+                <Pagination meta={inquiries} />
             </div>
         </>
     );
