@@ -2,6 +2,7 @@ import { Form, Head, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { DataTable, StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
+import { PanelFormulir } from '@/components/admin/panel-formulir';
 import InputError from '@/components/input-error';
 import { Pagination } from '@/components/public/pagination';
 import { Button } from '@/components/ui/button';
@@ -10,7 +11,7 @@ import { CheckboxField } from '@/components/admin/resource-field';
 import AppLayout from '@/layouts/app-layout';
 import { index, store, update } from '@/routes/admin/users';
 import type { Paginated } from '@/types/public';
-import { layout, surface, text } from '@/lib/theme';
+import { layout, text } from '@/lib/theme';
 import { SearchField } from '@/components/admin/search-field';
 import { Input } from '@/components/ui/input';
 
@@ -61,6 +62,193 @@ export default function UserIndex({
                         Tambah Akun
                     </Button>
                 </div>
+
+                {creating && (
+                    <PanelFormulir judul="Tambah Akun">
+                        <Form
+                            {...store.form()}
+                            resetOnSuccess
+                            className="mt-4 space-y-4"
+                        >
+                            {({ processing, errors }) => (
+                                <>
+                                    <div className="grid gap-4 sm:grid-cols-2">
+                                        <Field
+                                            label="Nama"
+                                            name="name"
+                                            error={errors.name}
+                                            required
+                                        />
+                                        <Field
+                                            label="Email"
+                                            name="email"
+                                            type="email"
+                                            error={errors.email}
+                                            required
+                                        />
+                                    </div>
+                                    <div className="grid gap-4 sm:grid-cols-3">
+                                        <Field
+                                            label="Nomor telepon"
+                                            name="phone"
+                                            error={errors.phone}
+                                        />
+                                        <Field
+                                            label="Jabatan"
+                                            name="job_title"
+                                            error={errors.job_title}
+                                        />
+                                        <div className="grid gap-1.5">
+                                            <Label htmlFor="role-new">
+                                                Peran
+                                            </Label>
+                                            <select
+                                                id="role-new"
+                                                name="role"
+                                                className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+                                            >
+                                                {roles.map((role) => (
+                                                    <option
+                                                        key={role.value}
+                                                        value={role.value}
+                                                    >
+                                                        {role.label}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                            <InputError message={errors.role} />
+                                        </div>
+                                    </div>
+                                    <Field
+                                        label="Kata sandi awal"
+                                        name="password"
+                                        type="password"
+                                        error={errors.password}
+                                        required
+                                    />
+                                    <div className="flex gap-3">
+                                        <Button
+                                            type="submit"
+                                            disabled={processing}
+                                        >
+                                            Buat Akun
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            onClick={() => setCreating(false)}
+                                        >
+                                            Batal
+                                        </Button>
+                                    </div>
+                                </>
+                            )}
+                        </Form>
+                    </PanelFormulir>
+                )}
+
+                {editing && (
+                    <PanelFormulir
+                        judul={`Ubah Akun: ${editing.name}`}
+                        anakKunci={editing.id}
+                    >
+                        {/*
+                            key memaksa panel ini dipasang ulang saat baris
+                            yang diedit berganti. Seluruh field di sini tak
+                            terkendali (defaultValue / defaultChecked), dan
+                            nilai itu hanya berlaku saat elemen pertama
+                            dipasang. Tanpa key, menekan "Ubah" pada baris
+                            lain hanya mengganti judulnya: isiannya tetap
+                            milik baris sebelumnya, dan Simpan menuliskannya
+                            ke record yang salah — termasuk peran akun.
+                        */}
+                        <Form
+                            key={editing.id}
+                            {...update.form(editing.id)}
+                            onSuccess={() => setEditing(null)}
+                            className="mt-4 space-y-4"
+                        >
+                            {({ processing, errors }) => (
+                                <>
+                                    <div className="grid gap-4 sm:grid-cols-2">
+                                        <Field
+                                            label="Nama"
+                                            name="name"
+                                            defaultValue={editing.name}
+                                            error={errors.name}
+                                            required
+                                        />
+                                        <Field
+                                            label="Email"
+                                            name="email"
+                                            type="email"
+                                            defaultValue={editing.email}
+                                            error={errors.email}
+                                            required
+                                        />
+                                    </div>
+                                    <div className="grid gap-4 sm:grid-cols-3">
+                                        <Field
+                                            label="Nomor telepon"
+                                            name="phone"
+                                            defaultValue={editing.phone ?? ''}
+                                            error={errors.phone}
+                                        />
+                                        <Field
+                                            label="Jabatan"
+                                            name="job_title"
+                                            defaultValue={
+                                                editing.jobTitle ?? ''
+                                            }
+                                            error={errors.job_title}
+                                        />
+                                        <div className="grid gap-1.5">
+                                            <Label htmlFor="role-edit">
+                                                Peran
+                                            </Label>
+                                            <select
+                                                id="role-edit"
+                                                name="role"
+                                                defaultValue={editing.role}
+                                                className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+                                            >
+                                                {roles.map((role) => (
+                                                    <option
+                                                        key={role.value}
+                                                        value={role.value}
+                                                    >
+                                                        {role.label}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                            <InputError message={errors.role} />
+                                        </div>
+                                    </div>
+                                    <CheckboxField
+                                        name="is_active"
+                                        label="Akun aktif"
+                                        defaultChecked={editing.isActive}
+                                    />
+                                    <div className="flex gap-3">
+                                        <Button
+                                            type="submit"
+                                            disabled={processing}
+                                        >
+                                            Simpan
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            onClick={() => setEditing(null)}
+                                        >
+                                            Tutup
+                                        </Button>
+                                    </div>
+                                </>
+                            )}
+                        </Form>
+                    </PanelFormulir>
+                )}
 
                 <div className="flex flex-wrap gap-3">
                     <select
@@ -166,194 +354,6 @@ export default function UserIndex({
                 />
 
                 <Pagination meta={users} />
-
-                {creating && (
-                    <section className={`${surface.card} p-5`}>
-                        <h2 className={`${text.sectionTitle}`}>Tambah Akun</h2>
-                        <Form
-                            {...store.form()}
-                            resetOnSuccess
-                            className="mt-4 space-y-4"
-                        >
-                            {({ processing, errors }) => (
-                                <>
-                                    <div className="grid gap-4 sm:grid-cols-2">
-                                        <Field
-                                            label="Nama"
-                                            name="name"
-                                            error={errors.name}
-                                            required
-                                        />
-                                        <Field
-                                            label="Email"
-                                            name="email"
-                                            type="email"
-                                            error={errors.email}
-                                            required
-                                        />
-                                    </div>
-                                    <div className="grid gap-4 sm:grid-cols-3">
-                                        <Field
-                                            label="Nomor telepon"
-                                            name="phone"
-                                            error={errors.phone}
-                                        />
-                                        <Field
-                                            label="Jabatan"
-                                            name="job_title"
-                                            error={errors.job_title}
-                                        />
-                                        <div className="grid gap-1.5">
-                                            <Label htmlFor="role-new">
-                                                Peran
-                                            </Label>
-                                            <select
-                                                id="role-new"
-                                                name="role"
-                                                className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
-                                            >
-                                                {roles.map((role) => (
-                                                    <option
-                                                        key={role.value}
-                                                        value={role.value}
-                                                    >
-                                                        {role.label}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                            <InputError message={errors.role} />
-                                        </div>
-                                    </div>
-                                    <Field
-                                        label="Kata sandi awal"
-                                        name="password"
-                                        type="password"
-                                        error={errors.password}
-                                        required
-                                    />
-                                    <div className="flex gap-3">
-                                        <Button
-                                            type="submit"
-                                            disabled={processing}
-                                        >
-                                            Buat Akun
-                                        </Button>
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            onClick={() => setCreating(false)}
-                                        >
-                                            Batal
-                                        </Button>
-                                    </div>
-                                </>
-                            )}
-                        </Form>
-                    </section>
-                )}
-
-                {editing && (
-                    <section className={`${surface.card} p-5`}>
-                        <h2 className={`${text.sectionTitle}`}>
-                            Ubah Akun: {editing.name}
-                        </h2>
-                        {/*
-                            key memaksa panel ini dipasang ulang saat baris
-                            yang diedit berganti. Seluruh field di sini tak
-                            terkendali (defaultValue / defaultChecked), dan
-                            nilai itu hanya berlaku saat elemen pertama
-                            dipasang. Tanpa key, menekan "Ubah" pada baris
-                            lain hanya mengganti judulnya: isiannya tetap
-                            milik baris sebelumnya, dan Simpan menuliskannya
-                            ke record yang salah — termasuk peran akun.
-                        */}
-                        <Form
-                            key={editing.id}
-                            {...update.form(editing.id)}
-                            onSuccess={() => setEditing(null)}
-                            className="mt-4 space-y-4"
-                        >
-                            {({ processing, errors }) => (
-                                <>
-                                    <div className="grid gap-4 sm:grid-cols-2">
-                                        <Field
-                                            label="Nama"
-                                            name="name"
-                                            defaultValue={editing.name}
-                                            error={errors.name}
-                                            required
-                                        />
-                                        <Field
-                                            label="Email"
-                                            name="email"
-                                            type="email"
-                                            defaultValue={editing.email}
-                                            error={errors.email}
-                                            required
-                                        />
-                                    </div>
-                                    <div className="grid gap-4 sm:grid-cols-3">
-                                        <Field
-                                            label="Nomor telepon"
-                                            name="phone"
-                                            defaultValue={editing.phone ?? ''}
-                                            error={errors.phone}
-                                        />
-                                        <Field
-                                            label="Jabatan"
-                                            name="job_title"
-                                            defaultValue={
-                                                editing.jobTitle ?? ''
-                                            }
-                                            error={errors.job_title}
-                                        />
-                                        <div className="grid gap-1.5">
-                                            <Label htmlFor="role-edit">
-                                                Peran
-                                            </Label>
-                                            <select
-                                                id="role-edit"
-                                                name="role"
-                                                defaultValue={editing.role}
-                                                className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
-                                            >
-                                                {roles.map((role) => (
-                                                    <option
-                                                        key={role.value}
-                                                        value={role.value}
-                                                    >
-                                                        {role.label}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                            <InputError message={errors.role} />
-                                        </div>
-                                    </div>
-                                    <CheckboxField
-                                        name="is_active"
-                                        label="Akun aktif"
-                                        defaultChecked={editing.isActive}
-                                    />
-                                    <div className="flex gap-3">
-                                        <Button
-                                            type="submit"
-                                            disabled={processing}
-                                        >
-                                            Simpan
-                                        </Button>
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            onClick={() => setEditing(null)}
-                                        >
-                                            Tutup
-                                        </Button>
-                                    </div>
-                                </>
-                            )}
-                        </Form>
-                    </section>
-                )}
             </div>
         </>
     );
