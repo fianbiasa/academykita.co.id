@@ -24,6 +24,23 @@ use Illuminate\Support\Str;
  *
  * Deskripsi panjang, silabus, dan harga belum tersedia dari KITA — kolomnya
  * sengaja dibiarkan kosong, bukan diisi karangan.
+ *
+ * ## JANGAN dijalankan ulang di produksi
+ *
+ * `updateOrCreate` di bawah MENIMPA nama, nama Inggris, slug, lembaga
+ * sertifikasi, metode pelaksanaan, masa berlaku sertifikat, tanda
+ * unggulan, urutan, dan status terbit — seluruhnya kolom yang diubah
+ * Owner lewat halaman admin. Kolom yang tidak disebut di sana (ringkasan,
+ * deskripsi, prasyarat, kurikulum, harga, sampul, brosur) tidak tersentuh.
+ *
+ * Hal itu terjadi pada 2 Desember 2026: deploy memanggil `db:seed` tanpa
+ * kelas, ketujuh belas skema tertimpa pukul 14:01:47, dan penyuntingan
+ * terakhir di halaman admin tercatat 46 menit sebelumnya. Tidak ada galat,
+ * tidak ada jejak audit untuk skema, dan tidak ada cadangan — apa yang
+ * hilang tidak akan pernah bisa dipastikan.
+ *
+ * Sejak itu deploy.sh memanggil Database\Seeders\IsiBawaanSeeder, yang
+ * sengaja tidak memuat seeder ini.
  */
 class TrainingCatalogSeeder extends Seeder
 {
