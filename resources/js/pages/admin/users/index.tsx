@@ -1,4 +1,4 @@
-import { Form, Head, router } from '@inertiajs/react';
+import { Form, Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { DataTable, StatusBadge } from '@/components/admin/data-table';
 import { Flash } from '@/components/admin/flash';
@@ -9,7 +9,9 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { CheckboxField } from '@/components/admin/resource-field';
 import AppLayout from '@/layouts/app-layout';
-import { index, store, update } from '@/routes/admin/users';
+import { destroy, index, password, store, update } from '@/routes/admin/users';
+import { hapus } from '@/lib/kirim';
+import type { Auth } from '@/types/auth';
 import type { Paginated } from '@/types/public';
 import { layout, text } from '@/lib/theme';
 import { SearchField } from '@/components/admin/search-field';
@@ -38,6 +40,13 @@ export default function UserIndex({
 }) {
     const [editing, setEditing] = useState<Row | null>(null);
     const [creating, setCreating] = useState(false);
+
+    /*
+     * Tombol hapus disembunyikan pada baris akun sendiri. Pagarnya tetap
+     * ada di sisi server — ini hanya agar tombol yang pasti ditolak
+     * tidak ditawarkan.
+     */
+    const idSendiri = usePage<{ auth: Auth }>().props.auth.user.id;
 
     return (
         <>
@@ -247,6 +256,60 @@ export default function UserIndex({
                                 </>
                             )}
                         </Form>
+
+                        {/*
+                            Formulir terpisah, bukan kolom tambahan di
+                            formulir atas. Menggabungkannya berarti setiap
+                            penyuntingan nama atau jabatan ikut membawa
+                            kolom kata sandi — kosong, dan karena itu
+                            mudah tertimpa tanpa sengaja. Dipisah juga
+                            menjaga agar hanya tindakan ini yang tercatat
+                            sebagai penyetelan ulang di jejak audit.
+                        */}
+                        <div className="mt-6 border-t border-ds-line pt-5">
+                            <h3 className="text-sm font-semibold">
+                                Setel Ulang Kata Sandi
+                            </h3>
+                            <p className={`mt-1 ${text.muted}`}>
+                                Untuk akun yang tidak dapat memakai pemulihan
+                                lewat email. Sesi &ldquo;Ingat saya&rdquo; di
+                                perangkat lain ikut diputus.
+                            </p>
+
+                            <Form
+                                key={`sandi-${editing.id}`}
+                                {...password.form(editing.id)}
+                                resetOnSuccess
+                                className="mt-4 space-y-4"
+                            >
+                                {({ processing, errors }) => (
+                                    <>
+                                        <div className="grid gap-4 sm:grid-cols-2">
+                                            <Field
+                                                label="Kata sandi baru"
+                                                name="password"
+                                                type="password"
+                                                error={errors.password}
+                                                required
+                                            />
+                                            <Field
+                                                label="Ulangi kata sandi baru"
+                                                name="password_confirmation"
+                                                type="password"
+                                                required
+                                            />
+                                        </div>
+                                        <Button
+                                            type="submit"
+                                            variant="outline"
+                                            disabled={processing}
+                                        >
+                                            Setel Ulang Kata Sandi
+                                        </Button>
+                                    </>
+                                )}
+                            </Form>
+                        </div>
                     </PanelFormulir>
                 )}
 
@@ -338,16 +401,38 @@ export default function UserIndex({
                             header: 'Aksi',
                             className: 'text-right',
                             cell: (row) => (
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setEditing(row);
-                                        setCreating(false);
-                                    }}
-                                    className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-blue-600 transition-colors hover:bg-ds-blue-50"
-                                >
-                                    Ubah
-                                </button>
+                                <div className="flex justify-end gap-1">
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setEditing(row);
+                                            setCreating(false);
+                                        }}
+                                        className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-blue-600 transition-colors hover:bg-ds-blue-50"
+                                    >
+                                        Ubah
+                                    </button>
+                                    {row.id !== idSendiri && (
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                if (
+                                                    confirm(
+                                                        `Hapus akun "${row.name}" (${row.email})?\n\nRiwayat pendaftaran dan sertifikatnya tetap tersimpan, tetapi akun ini langsung tidak dapat masuk lagi.`,
+                                                    )
+                                                ) {
+                                                    hapus(destroy(row.id).url, {
+                                                        onSuccess: () =>
+                                                            setEditing(null),
+                                                    });
+                                                }
+                                            }}
+                                            className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-ds-rose-ink transition-colors hover:bg-ds-rose"
+                                        >
+                                            Hapus
+                                        </button>
+                                    )}
+                                </div>
                             ),
                         },
                     ]}

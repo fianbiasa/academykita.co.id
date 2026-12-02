@@ -22,6 +22,8 @@ Route::middleware(['web', 'auth', 'verified', 'role:owner'])
         Route::get('pengguna', [UserController::class, 'index'])->name('users.index');
         Route::post('pengguna', [UserController::class, 'store'])->name('users.store');
         Route::put('pengguna/{user}', [UserController::class, 'update'])->name('users.update');
+        Route::put('pengguna/{user}/kata-sandi', [UserController::class, 'resetPassword'])->name('users.password');
+        Route::delete('pengguna/{user}', [UserController::class, 'destroy'])->name('users.destroy');
 
         /*
          * Profil pengajar. Ikut Owner, bukan Staf: tanda `is_assessor`
