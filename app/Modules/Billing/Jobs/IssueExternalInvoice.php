@@ -76,14 +76,30 @@ class IssueExternalInvoice implements ShouldQueue
         }
 
         $payable = $payment->payable;
+        $payer = $payment->payer;
 
-        if (! $payable instanceof Invoiceable) {
+        /*
+         * Dicatat, bukan dilewati diam-diam.
+         *
+         * Pembelian kelas online pernah berhenti persis di sini selama
+         * berhari-hari: Course belum mengimplementasikan Invoiceable,
+         * sehingga tidak ada invoice yang terbit dan tidak ada satu pun
+         * jejak yang menerangkannya. Staf hanya melihat tagihan tanpa
+         * tautan invoice, padahal pendaftaran dan tiket acara punya.
+         */
+        if (! $payable instanceof Invoiceable || $payer === null) {
+            Log::warning('Invoice tidak diterbitkan: tagihan ini tidak dapat menjelaskan dirinya.', [
+                'payment' => $payment->invoice_number,
+                'payable' => $payment->payable_type,
+                'alasan' => $payable instanceof Invoiceable ? 'pembayar tidak ditemukan' : 'payable bukan Invoiceable',
+            ]);
+
             return;
         }
 
         try {
             $invoice = $issuer->create(
-                customer: $payable->invoiceCustomer(),
+                customer: $payable->invoiceCustomer($payer),
                 items: $payable->invoiceLineItems(),
                 issueDate: ($payment->created_at ?? now())->toDateString(),
                 dueDate: $payment->expires_at?->toDateString(),

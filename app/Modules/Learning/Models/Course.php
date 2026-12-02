@@ -9,6 +9,8 @@
 
 namespace App\Modules\Learning\Models;
 
+use App\Modules\Billing\Contracts\Invoiceable;
+use App\Modules\Billing\Contracts\PaymentFollowUp;
 use App\Modules\Catalog\Models\TrainingScheme;
 use App\Modules\Learning\Database\Factories\CourseFactory;
 use App\Modules\Learning\Enums\CourseAccessType;
@@ -40,7 +42,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'level', 'estimated_minutes', 'access_type', 'price', 'access_duration_days',
     'requires_sequential', 'is_published', 'created_by',
 ])]
-class Course extends Model
+class Course extends Model implements Invoiceable, PaymentFollowUp
 {
     /** @use HasFactory<CourseFactory> */
     use HasFactory, SoftDeletes;
@@ -121,5 +123,53 @@ class Course extends Model
     public function getRouteKeyName(): string
     {
         return 'slug';
+    }
+
+    /**
+     * Identitas pembeli untuk invoice.
+     *
+     * Diambil dari pembayar, bukan dari kelasnya: satu baris kelas
+     * dibeli banyak orang, dan kelas itu sendiri tidak mengenali
+     * siapa pun.
+     *
+     * @return array{name: string, email?: ?string, phone?: ?string, company?: ?string, address?: ?string}
+     */
+    public function invoiceCustomer(User $payer): array
+    {
+        return [
+            'name' => $payer->name,
+            'email' => $payer->email,
+            'phone' => $payer->phone,
+        ];
+    }
+
+    /**
+     * @return list<array{name: string, qty: float|int, price: int, unit?: ?string, description?: ?string}>
+     */
+    public function invoiceLineItems(): array
+    {
+        return [[
+            'name' => 'Kelas Online — '.$this->title,
+            'qty' => 1,
+            'price' => (int) round((float) $this->price),
+            'unit' => 'kelas',
+            'description' => $this->summary,
+        ]];
+    }
+
+    public function invoiceNotes(): ?string
+    {
+        return 'Akses kelas terbuka otomatis setelah pembayaran ini lunas.';
+    }
+
+    /**
+     * @return array{instruction: string, url: string}
+     */
+    public function paidFollowUp(): array
+    {
+        return [
+            'instruction' => 'Kelas Anda sudah terbuka dan dapat diikuti sekarang.',
+            'url' => route('courses.show', $this),
+        ];
     }
 }

@@ -10,6 +10,7 @@
 namespace App\Modules\Enrollment\Models;
 
 use App\Modules\Billing\Contracts\Invoiceable;
+use App\Modules\Billing\Contracts\PaymentFollowUp;
 use App\Modules\Corporate\Models\Company;
 use App\Modules\Enrollment\Database\Factories\EnrollmentFactory;
 use App\Modules\Enrollment\Enums\DocumentType;
@@ -41,7 +42,7 @@ use LogicException;
     'price', 'discount_amount', 'total_amount', 'discount_note', 'notes',
     'verified_by', 'verified_at', 'cancelled_at', 'cancellation_reason', 'completed_at',
 ])]
-class Enrollment extends Model implements Invoiceable
+class Enrollment extends Model implements Invoiceable, PaymentFollowUp
 {
     /** @use HasFactory<EnrollmentFactory> */
     use HasFactory;
@@ -174,8 +175,13 @@ class Enrollment extends Model implements Invoiceable
     /**
      * @return array{name: string, email?: ?string, phone?: ?string, company?: ?string, address?: ?string}
      */
-    public function invoiceCustomer(): array
+    public function invoiceCustomer(User $payer): array
     {
+        /*
+         * Identitas peserta diambil dari pendaftarannya sendiri, bukan
+         * dari pembayar: tagihan korporat dibayar perusahaan, sedangkan
+         * invoice tetap atas nama peserta yang dilatih.
+         */
         $participant = $this->participant;
 
         return [
@@ -237,5 +243,17 @@ class Enrollment extends Model implements Invoiceable
     public function invoiceNotes(): ?string
     {
         return "Nomor pendaftaran: {$this->registration_number}";
+    }
+
+    /**
+     * @return array{instruction: string, url: string}
+     */
+    public function paidFollowUp(): array
+    {
+        return [
+            'instruction' => 'Langkah berikutnya: lengkapi berkas persyaratan di dashboard '
+                .'peserta agar pendaftaran Anda dapat diverifikasi.',
+            'url' => route('peserta.enrollments.show', $this),
+        ];
     }
 }

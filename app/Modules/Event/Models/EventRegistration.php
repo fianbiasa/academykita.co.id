@@ -10,6 +10,7 @@
 namespace App\Modules\Event\Models;
 
 use App\Modules\Billing\Contracts\Invoiceable;
+use App\Modules\Billing\Contracts\PaymentFollowUp;
 use App\Modules\Billing\Models\Payment;
 use App\Modules\Event\Database\Factories\EventRegistrationFactory;
 use App\Modules\Event\Enums\EventRegistrationStatus;
@@ -48,7 +49,7 @@ use Illuminate\Support\Carbon;
     'company_name', 'job_title', 'status', 'payment_id',
     'checked_in_at', 'checked_in_by',
 ])]
-class EventRegistration extends Model implements Invoiceable
+class EventRegistration extends Model implements Invoiceable, PaymentFollowUp
 {
     /** @use HasFactory<EventRegistrationFactory> */
     use HasFactory;
@@ -170,8 +171,12 @@ class EventRegistration extends Model implements Invoiceable
     /**
      * @return array{name: string, email?: ?string, phone?: ?string, company?: ?string, address?: ?string}
      */
-    public function invoiceCustomer(): array
+    public function invoiceCustomer(User $payer): array
     {
+        /*
+         * Identitas pendaftar acara diisi di formulirnya sendiri dan
+         * boleh berbeda dari akun yang membayar.
+         */
         return [
             'name' => $this->name,
             'email' => $this->email,
@@ -204,5 +209,17 @@ class EventRegistration extends Model implements Invoiceable
     public function getRouteKeyName(): string
     {
         return 'ticket_code';
+    }
+
+    /**
+     * @return array{instruction: string, url: string}
+     */
+    public function paidFollowUp(): array
+    {
+        return [
+            'instruction' => 'E-tiket beserta kode QR Anda sudah terbit. Tunjukkan kode itu '
+                .'di meja registrasi pada hari pelaksanaan.',
+            'url' => route('events.ticket', $this->ticket_code),
+        ];
     }
 }

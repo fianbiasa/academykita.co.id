@@ -9,15 +9,20 @@
 
 namespace App\Modules\Learning\Tests\Feature;
 
+use App\Modules\Billing\Contracts\Invoiceable;
 use App\Modules\Billing\Enums\PaymentStatus;
 use App\Modules\Billing\Events\PaymentSucceeded;
+use App\Modules\Billing\Jobs\IssueExternalInvoice;
 use App\Modules\Billing\Models\Payment;
 use App\Modules\Learning\Enums\CourseAccessType;
 use App\Modules\Learning\Models\Course;
 use App\Modules\Learning\Models\CourseEnrollment;
 use App\Modules\Platform\Database\Seeders\SettingSeeder;
+use App\Modules\Platform\Jobs\SendKirimEmail;
+use App\Modules\Platform\Jobs\SendWhatsApp;
 use App\Modules\Shared\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -275,5 +280,96 @@ class CoursePurchaseTest extends TestCase
         ]);
 
         $this->assertDatabaseCount('course_enrollments', 0);
+    }
+
+    /**
+     * Pembeli kelas tidak pernah dikabari sama sekali.
+     *
+     * Pendaftaran batch dan tiket acara masing-masing punya suratnya
+     * sendiri; pembelian kelas tidak. Pembelinya membayar, kelasnya
+     * terbuka, dan satu-satunya petunjuk bahwa uangnya sampai adalah
+     * halaman yang kadung ditutup setelah membayar.
+     */
+    #[Test]
+    public function pembeli_menerima_email_konfirmasi(): void
+    {
+        Queue::fake();
+
+        $course = $this->purchasableCourse();
+        $user = User::factory()->participant()->create();
+        $payment = Payment::factory()->forPayable($course)->paid()->create(['user_id' => $user->id]);
+
+        PaymentSucceeded::dispatch($payment);
+
+        Queue::assertPushed(
+            SendKirimEmail::class,
+            fn (SendKirimEmail $job): bool => $job->purpose === 'course.purchased',
+        );
+    }
+
+    /**
+     * Kabar WhatsApp-nya harus berbunyi tentang kelas, bukan pendaftaran.
+     *
+     * Teks lanjutannya dulu ditulis keras di dalam listener Billing
+     * dengan nada pendaftaran batch, sehingga pembeli kelas online
+     * disuruh melengkapi berkas persyaratan yang tidak pernah diminta
+     * darinya lalu ditautkan ke halaman pendaftaran yang kosong.
+     */
+    #[Test]
+    public function kabar_whatsapp_menyebut_kelas_bukan_berkas_pendaftaran(): void
+    {
+        Queue::fake();
+
+        $course = $this->purchasableCourse();
+        $user = User::factory()->participant()->create(['phone' => '628123456789']);
+        $payment = Payment::factory()->forPayable($course)->paid()->create(['user_id' => $user->id]);
+
+        PaymentSucceeded::dispatch($payment);
+
+        Queue::assertPushed(SendWhatsApp::class, function (SendWhatsApp $job) use ($course): bool {
+            return $job->purpose === 'payment.paid'
+                && ! str_contains($job->text, 'berkas persyaratan')
+                && str_contains($job->text, route('courses.show', $course));
+        });
+    }
+
+    /**
+     * Kelas harus sanggup menjelaskan dirinya di invoice.
+     *
+     * Tanpa itu IssueExternalInvoice berhenti diam-diam, dan pembelian
+     * kelas menjadi satu-satunya jenis tagihan yang tidak pernah punya
+     * invoice — persis yang terjadi di produksi.
+     */
+    #[Test]
+    public function kelas_dapat_menjelaskan_dirinya_pada_invoice(): void
+    {
+        $course = $this->purchasableCourse(475_000);
+        $user = User::factory()->participant()->create(['name' => 'Okta Yuliani']);
+
+        $this->assertInstanceOf(
+            Invoiceable::class,
+            $course,
+            'Kelas tidak Invoiceable — invoicenya tidak akan pernah terbit.',
+        );
+
+        $pelanggan = $course->invoiceCustomer($user);
+        $baris = $course->invoiceLineItems();
+
+        $this->assertSame('Okta Yuliani', $pelanggan['name']);
+        $this->assertSame(475_000, $baris[0]['price']);
+        $this->assertStringContainsString($course->title, $baris[0]['name']);
+    }
+
+    #[Test]
+    public function penerbitan_invoice_dijadwalkan_saat_tagihan_terbit(): void
+    {
+        Queue::fake();
+
+        $course = $this->purchasableCourse();
+        $user = User::factory()->participant()->create();
+
+        $this->actingAs($user)->post(route('courses.purchase', $course));
+
+        Queue::assertPushed(IssueExternalInvoice::class);
     }
 }

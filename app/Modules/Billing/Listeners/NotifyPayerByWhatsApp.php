@@ -9,6 +9,7 @@
 
 namespace App\Modules\Billing\Listeners;
 
+use App\Modules\Billing\Contracts\PaymentFollowUp;
 use App\Modules\Billing\Events\PaymentSucceeded;
 use App\Modules\Platform\Jobs\SendWhatsApp;
 use App\Support\NomorWhatsApp;
@@ -41,14 +42,29 @@ class NotifyPayerByWhatsApp
 
         $nominal = 'Rp '.number_format((float) $payment->total_amount, 0, ',', '.');
 
+        /*
+         * Kalimat lanjutannya ditanyakan kepada barang yang dibeli.
+         *
+         * Sebelumnya bunyinya ditulis keras di sini dengan nada
+         * pendaftaran, sehingga pembeli kelas online disuruh melengkapi
+         * berkas persyaratan yang tidak pernah diminta darinya lalu
+         * ditautkan ke halaman pendaftaran yang kosong baginya.
+         */
+        $payable = $payment->payable;
+        $lanjutan = $payable instanceof PaymentFollowUp
+            ? $payable->paidFollowUp()
+            : [
+                'instruction' => 'Rinciannya dapat Anda lihat di halaman tagihan.',
+                'url' => route('peserta.payments.show', $payment),
+            ];
+
         SendWhatsApp::dispatch(
             to: $nomor,
             text: "Pembayaran Anda sudah kami terima. ✅\n\n"
                 ."Invoice: *{$payment->invoice_number}*\n"
                 ."Nominal: *{$nominal}*\n\n"
-                .'Langkah berikutnya: lengkapi berkas persyaratan di dashboard '
-                ."peserta agar pendaftaran Anda dapat diverifikasi.\n\n"
-                .route('peserta.enrollments.index'),
+                .$lanjutan['instruction']."\n\n"
+                .$lanjutan['url'],
             purpose: 'payment.paid',
             /*
              * Kunci idempotensinya terikat pada tagihannya, bukan pada

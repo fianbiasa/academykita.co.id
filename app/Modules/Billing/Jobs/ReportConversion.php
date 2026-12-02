@@ -57,12 +57,13 @@ class ReportConversion implements ShouldQueue
         }
 
         $payable = $payment->payable;
+        $payer = $payment->payer;
 
-        if (! $payable instanceof Invoiceable) {
+        if (! $payable instanceof Invoiceable || $payer === null) {
             return;
         }
 
-        $email = $payable->invoiceCustomer()['email'] ?? null;
+        $email = $payable->invoiceCustomer($payer)['email'] ?? null;
 
         if (! is_string($email) || $email === '') {
             return;
