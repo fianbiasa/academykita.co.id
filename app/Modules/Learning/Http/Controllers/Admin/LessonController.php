@@ -9,6 +9,7 @@
 
 namespace App\Modules\Learning\Http\Controllers\Admin;
 
+use App\Modules\Learning\Concerns\MembatasiKelasMentor;
 use App\Modules\Learning\Enums\LessonType;
 use App\Modules\Learning\Http\Requests\StoreLessonRequest;
 use App\Modules\Learning\Models\CourseModule;
@@ -18,10 +19,14 @@ use Illuminate\Http\RedirectResponse;
 
 class LessonController
 {
+    use MembatasiKelasMentor;
+
     public function __construct(private readonly PrivateFileStorage $files) {}
 
     public function store(StoreLessonRequest $request, CourseModule $module): RedirectResponse
     {
+        $this->pastikanBolehMengelola($module->course);
+
         $module->lessons()->create($this->payload($request, null) + [
             'sort_order' => (int) $module->lessons()->max('sort_order') + 1,
         ]);
@@ -31,6 +36,8 @@ class LessonController
 
     public function update(StoreLessonRequest $request, Lesson $lesson): RedirectResponse
     {
+        $this->pastikanBolehMengelola($lesson->module?->course);
+
         $lesson->update($this->payload($request, $lesson));
 
         return back()->with('success', 'Pelajaran diperbarui.');
@@ -38,6 +45,8 @@ class LessonController
 
     public function destroy(Lesson $lesson): RedirectResponse
     {
+        $this->pastikanBolehMengelola($lesson->module?->course);
+
         $lesson->delete();
 
         return back()->with('success', 'Pelajaran dihapus.');

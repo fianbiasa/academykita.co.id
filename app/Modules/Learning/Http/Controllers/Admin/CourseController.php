@@ -10,23 +10,28 @@
 namespace App\Modules\Learning\Http\Controllers\Admin;
 
 use App\Modules\Catalog\Models\TrainingScheme;
+use App\Modules\Learning\Concerns\MembatasiKelasMentor;
 use App\Modules\Learning\Enums\CourseAccessType;
 use App\Modules\Learning\Enums\CourseLevel;
 use App\Modules\Learning\Http\Requests\StoreCourseRequest;
 use App\Modules\Learning\Models\Course;
 use App\Modules\Platform\Contracts\MediaStorage;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Response;
 
 class CourseController
 {
+    use MembatasiKelasMentor;
+
     public function __construct(private readonly MediaStorage $uploader) {}
 
     public function index(Request $request): Response
     {
         return inertia('admin/courses/index', [
             'courses' => Course::query()
+                ->tap(fn ($q) => $this->batasiMilikMentor($q, $request))
                 ->with('scheme:id,name')
                 ->withCount(['modules', 'enrollments'])
                 ->when($request->string('cari')->toString(), fn ($q, $term) => $q->where('title', 'like', cari_like($term)))
@@ -56,7 +61,9 @@ class CourseController
 
     public function store(StoreCourseRequest $request): RedirectResponse
     {
-        $course = Course::create($this->withUpload($request, null));
+        $course = Course::create(
+            $this->withUpload($request, null) + ['created_by' => $request->user()->id],
+        );
 
         return to_route('admin.courses.edit', $course)
             ->with('success', 'Kelas dibuat. Lanjutkan dengan menyusun modul dan pelajarannya.');
@@ -64,6 +71,8 @@ class CourseController
 
     public function edit(Course $course): Response
     {
+        $this->pastikanBolehMengelola($course);
+
         return inertia('admin/courses/form', $this->formOptions() + [
             'course' => [
                 'id' => $course->id,
@@ -86,6 +95,8 @@ class CourseController
 
     public function update(StoreCourseRequest $request, Course $course): RedirectResponse
     {
+        $this->pastikanBolehMengelola($course);
+
         $course->update($this->withUpload($request, $course));
 
         return back()->with('success', 'Kelas diperbarui.');
@@ -93,12 +104,34 @@ class CourseController
 
     public function destroy(Course $course): RedirectResponse
     {
+        $this->pastikanBolehMengelola($course);
+
         $course->delete();
 
         return to_route('admin.courses.index')->with('success', 'Kelas diarsipkan.');
     }
 
     /**
+     * Mentor hanya melihat kelas yang ia buat sendiri.
+     *
+     * Bukan kelas pada skema yang ia ampu — penyaringan itu menuntut
+     * penelusuran lewat batch, dan Learning tidak boleh mengimpor
+     * Scheduling. Pembatasannya juga masuk akal dengan sendirinya:
+     * menyunting judul, harga, dan penerbitan kelas milik lembaga
+     * adalah tindakan pengelolaan, bukan pengajaran.
+     *
+     * @param  Builder<Course>  $query
+     */
+    private function batasiMilikMentor(Builder $query, Request $request): void
+    {
+        if ($request->user()->isMentor()) {
+            $query->where('created_by', $request->user()->id);
+        }
+    }
+
+    /**
+     * Menukar berkas unggahan menjadi path tersimpan.
+     *
      * @return array<string, mixed>
      */
     private function withUpload(StoreCourseRequest $request, ?Course $course): array
@@ -112,6 +145,28 @@ class CourseController
                 $request->file('thumbnail'),
                 'kelas/sampul',
             );
+        }
+
+        /*
+         * Mentor tidak dapat menerbitkan kelas, menentukan harganya,
+         * maupun mengubah tipe aksesnya.
+         *
+         * Ketiganya keputusan lembaga, bukan pengajaran: yang terbit
+         * tampil di etalase KITA, dan yang berharga menagih uang atas
+         * nama KITA. Mentor menyusun materinya; Owner atau Staf yang
+         * memutuskan kapan ia tayang dan berapa harganya.
+         *
+         * Ditegakkan di sini, bukan sekadar dengan menyembunyikan
+         * kolomnya di formulir — kolom yang disembunyikan tetap dapat
+         * dikirim siapa pun yang menyusun permintaannya sendiri.
+         */
+        if ($request->user()->isMentor()) {
+            unset($data['is_published'], $data['price'], $data['access_type']);
+
+            if ($course === null) {
+                $data['is_published'] = false;
+                $data['access_type'] = CourseAccessType::EnrolledOnly->value;
+            }
         }
 
         // Harga hanya bermakna pada kelas yang dapat dibeli. Membiarkannya

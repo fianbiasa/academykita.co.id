@@ -13,6 +13,7 @@ use App\Modules\Catalog\Models\TrainingScheme;
 use App\Modules\Learning\Database\Factories\CourseFactory;
 use App\Modules\Learning\Enums\CourseAccessType;
 use App\Modules\Learning\Enums\CourseLevel;
+use App\Modules\Shared\Models\User;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -37,7 +38,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable([
     'training_scheme_id', 'title', 'slug', 'summary', 'description', 'thumbnail_path',
     'level', 'estimated_minutes', 'access_type', 'price', 'access_duration_days',
-    'requires_sequential', 'is_published',
+    'requires_sequential', 'is_published', 'created_by',
 ])]
 class Course extends Model
 {
@@ -56,6 +57,20 @@ class Course extends Model
             'requires_sequential' => 'boolean',
             'is_published' => 'boolean',
         ];
+    }
+
+    /**
+     * Pembuat kelas ini.
+     *
+     * Dipakai menyaring kelas milik mentor: kewenangannya atas kuis
+     * ditelusuri lewat batch, dan penelusuran itu tidak akan pernah
+     * menemukan kelas yang baru saja ia buat sendiri.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     /**

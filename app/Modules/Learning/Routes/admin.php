@@ -19,7 +19,14 @@ use Illuminate\Support\Facades\Route;
  * setelah disimpan.
  */
 
-Route::middleware(['web', 'auth', 'verified', 'role:owner,staff'])
+/*
+ * Mentor ikut masuk, tetapi hanya untuk kelas yang ia buat sendiri —
+ * penyaringannya ada di controller, lewat MembatasiKelasMentor. Mentor
+ * juga tidak dapat menerbitkan kelas, menentukan harganya, maupun
+ * mengubah tipe aksesnya: ketiganya keputusan lembaga, bukan
+ * pengajaran.
+ */
+Route::middleware(['web', 'auth', 'verified', 'role:owner,staff,mentor'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function (): void {

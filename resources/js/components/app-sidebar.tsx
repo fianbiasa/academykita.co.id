@@ -283,6 +283,15 @@ const mentorNavGroups: NavGroup[] = [
                 href: mentorBatchesIndex(),
                 icon: CalendarDays,
             },
+            {
+                /*
+                 * Halaman yang sama dengan admin; daftarnya disaring
+                 * ke kelas yang dibuat mentor itu sendiri.
+                 */
+                title: 'Kelas Saya',
+                href: coursesIndex(),
+                icon: MonitorPlay,
+            },
             { title: 'Kuis', href: mentorQuizzesIndex(), icon: ClipboardList },
             {
                 title: 'Penilaian',

@@ -1,4 +1,4 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { ImageHint } from '@/components/admin/image-hint';
 import { RichTextField } from '@/components/admin/rich-text-field';
@@ -78,6 +78,17 @@ export default function CourseForm({
     const [tipeAkses, setTipeAkses] = useState(
         course?.access_type ?? 'enrolled_only',
     );
+
+    /*
+     * Mentor tidak melihat kolom penerbitan, harga, dan tipe akses.
+     * Ketiganya keputusan lembaga, bukan pengajaran — dan ditegakkan
+     * juga di sisi server, karena kolom yang sekadar disembunyikan
+     * tetap dapat dikirim siapa pun yang menyusun permintaannya
+     * sendiri.
+     */
+    const peran = usePage<{ auth: { user?: { role?: string } } }>().props.auth
+        ?.user?.role;
+    const mentorSaja = peran === 'mentor';
 
     const editing = course !== null;
 
@@ -230,34 +241,39 @@ export default function CourseForm({
                                 <h2 className="text-sm font-semibold">Akses</h2>
 
                                 <div className="grid gap-4 sm:grid-cols-2">
-                                    <SelectField
-                                        name="access_type"
-                                        label="Tipe akses"
-                                        defaultValue={
-                                            course?.access_type ??
-                                            'enrolled_only'
-                                        }
-                                        options={accessTypes}
-                                        onChange={setTipeAkses}
-                                        error={errors.access_type}
-                                        className="sm:col-span-2"
-                                    />
-
-                                    <p className="text-[13px] text-ds-ink-soft sm:col-span-2">
-                                        {ARTI_AKSES[tipeAkses]}
-                                    </p>
-
-                                    {tipeAkses === 'purchasable' && (
-                                        <TextField
-                                            name="price"
-                                            label="Harga"
-                                            type="number"
-                                            min={0}
-                                            defaultValue={course?.price}
-                                            error={errors.price}
-                                            required
+                                    {!mentorSaja && (
+                                        <SelectField
+                                            name="access_type"
+                                            label="Tipe akses"
+                                            defaultValue={
+                                                course?.access_type ??
+                                                'enrolled_only'
+                                            }
+                                            options={accessTypes}
+                                            onChange={setTipeAkses}
+                                            error={errors.access_type}
+                                            className="sm:col-span-2"
                                         />
                                     )}
+
+                                    <p className="text-[13px] text-ds-ink-soft sm:col-span-2">
+                                        {mentorSaja
+                                            ? 'Tipe akses, harga, dan penerbitan ditentukan Owner atau Staf. Kelas yang Anda buat tersimpan sebagai draf.'
+                                            : ARTI_AKSES[tipeAkses]}
+                                    </p>
+
+                                    {!mentorSaja &&
+                                        tipeAkses === 'purchasable' && (
+                                            <TextField
+                                                name="price"
+                                                label="Harga"
+                                                type="number"
+                                                min={0}
+                                                defaultValue={course?.price}
+                                                error={errors.price}
+                                                required
+                                            />
+                                        )}
                                     <TextField
                                         name="access_duration_days"
                                         label="Masa akses (hari)"
@@ -279,12 +295,13 @@ export default function CourseForm({
                                     />
                                 </div>
 
-                                <p className="text-xs text-muted-foreground">
-                                    Masa akses dikosongkan berarti selamanya.
-                                    Harga hanya disimpan untuk kelas bertipe
-                                    dapat dibeli — pada tipe lain nilainya
-                                    dikosongkan sendiri saat disimpan.
-                                </p>
+                                {!mentorSaja && (
+                                    <p className="text-xs text-muted-foreground">
+                                        Harga hanya disimpan untuk kelas bertipe
+                                        dapat dibeli — pada tipe lain nilainya
+                                        dikosongkan sendiri saat disimpan.
+                                    </p>
+                                )}
                             </section>
 
                             <section
@@ -330,11 +347,15 @@ export default function CourseForm({
                                             course?.requires_sequential
                                         }
                                     />
-                                    <CheckboxField
-                                        name="is_published"
-                                        label="Terbitkan"
-                                        defaultChecked={course?.is_published}
-                                    />
+                                    {!mentorSaja && (
+                                        <CheckboxField
+                                            name="is_published"
+                                            label="Terbitkan"
+                                            defaultChecked={
+                                                course?.is_published
+                                            }
+                                        />
+                                    )}
                                 </div>
                             </section>
 

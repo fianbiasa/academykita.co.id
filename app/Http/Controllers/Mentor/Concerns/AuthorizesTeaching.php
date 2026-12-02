@@ -47,12 +47,24 @@ trait AuthorizesTeaching
             return true;
         }
 
+        /*
+         * Kelas yang dibuat mentor itu sendiri selalu miliknya.
+         *
+         * Tanpa baris ini, mentor membuat kelas lalu seketika
+         * kehilangan hak menyusun kuisnya: penelusuran di bawah hanya
+         * menemukan kelas lewat batch, dan kelas yang baru saja lahir
+         * belum tentu bertaut skema — apalagi punya batch.
+         */
+        if ((int) $course->created_by === (int) $mentor->getKey()) {
+            return true;
+        }
+
         $schemeId = $course->training_scheme_id;
 
         /*
          * Kelas yang berdiri sendiri tanpa skema tidak punya batch, jadi
-         * tidak ada mentor yang dapat diklaim mengampunya. Kelas seperti
-         * itu disusun staf lewat area admin.
+         * tidak ada mentor yang dapat diklaim mengampunya — kecuali
+         * pembuatnya sendiri, yang sudah ditangani di atas.
          */
         if ($schemeId === null) {
             return false;
@@ -82,13 +94,16 @@ trait AuthorizesTeaching
             ->unique()
             ->all();
 
-        if ($schemeIds === []) {
-            return [];
-        }
-
         return array_values(array_map(
             intval(...),
-            Course::whereIn('training_scheme_id', $schemeIds)->pluck('id')->all(),
+            Course::query()
+                ->where('created_by', $mentor->getKey())
+                ->when(
+                    $schemeIds !== [],
+                    fn ($q) => $q->orWhereIn('training_scheme_id', $schemeIds),
+                )
+                ->pluck('id')
+                ->all(),
         ));
     }
 }

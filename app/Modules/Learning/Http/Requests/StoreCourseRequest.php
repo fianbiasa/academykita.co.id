@@ -33,7 +33,20 @@ class StoreCourseRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return (bool) $this->user()?->hasRole(UserRole::Owner, UserRole::Staff);
+        /*
+         * Mentor ikut, sejak ia boleh menyusun kelasnya sendiri.
+         *
+         * Yang membatasinya bukan di sini melainkan di controller:
+         * daftarnya disaring ke kelas buatannya, dan kolom penerbitan,
+         * harga, serta tipe akses dibuang dari permintaannya. Memeriksa
+         * kepemilikan di sini tidak mungkin — kelasnya belum ada saat
+         * permintaan pembuatan tiba.
+         */
+        return (bool) $this->user()?->hasRole(
+            UserRole::Owner,
+            UserRole::Staff,
+            UserRole::Mentor,
+        );
     }
 
     /**

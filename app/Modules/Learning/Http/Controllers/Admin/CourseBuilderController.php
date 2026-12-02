@@ -9,6 +9,7 @@
 
 namespace App\Modules\Learning\Http\Controllers\Admin;
 
+use App\Modules\Learning\Concerns\MembatasiKelasMentor;
 use App\Modules\Learning\Enums\LessonType;
 use App\Modules\Learning\Enums\VideoProvider;
 use App\Modules\Learning\Models\Course;
@@ -25,8 +26,12 @@ use Inertia\Response;
  */
 class CourseBuilderController
 {
+    use MembatasiKelasMentor;
+
     public function show(Course $course): Response
     {
+        $this->pastikanBolehMengelola($course);
+
         $course->load(['modules.lessons']);
 
         return inertia('admin/courses/builder', [
@@ -69,6 +74,8 @@ class CourseBuilderController
      */
     public function reorder(Request $request, Course $course): RedirectResponse
     {
+        $this->pastikanBolehMengelola($course);
+
         $validated = $request->validate([
             'modules' => ['present', 'array'],
             'modules.*.id' => ['required', 'integer'],
