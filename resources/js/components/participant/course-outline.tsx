@@ -1,7 +1,8 @@
 import { Link } from '@inertiajs/react';
-import { CheckCircle2, Circle, Lock } from 'lucide-react';
+import { CheckCircle2, Circle, ClipboardList, Lock } from 'lucide-react';
 import { text } from '@/lib/theme';
 import { lesson as lessonRoute } from '@/routes/peserta/courses';
+import { show as quizRoute } from '@/routes/peserta/quizzes';
 
 export interface OutlineLesson {
     title: string;
@@ -13,6 +14,19 @@ export interface OutlineLesson {
     isLocked: boolean;
 }
 
+export interface OutlineQuiz {
+    id: number;
+    title: string;
+    typeLabel: string;
+    questionCount: number;
+    durationMinutes: number | null;
+    passingScore: number | null;
+    maxAttempts: number | null;
+    attemptCount: number;
+    isPassed: boolean;
+    awaitsGrading: boolean;
+}
+
 export interface Outline {
     title: string;
     slug: string;
@@ -22,7 +36,61 @@ export interface Outline {
         title: string;
         summary: string | null;
         lessons: OutlineLesson[];
+        quizzes: OutlineQuiz[];
     }[];
+    quizzes: OutlineQuiz[];
+}
+
+/**
+ * Satu baris kuis di dalam daftar isi.
+ *
+ * Sampai 3 Desember 2026 kuis tidak muncul di mana pun pada layar
+ * peserta: daftar isi hanya memuat pelajaran, dan halaman pengerjaannya
+ * hanya terbuka bila alamatnya diketik sendiri. Soal yang sudah disusun
+ * mentor karena itu tidak pernah terlihat.
+ */
+function BarisKuis({ kuis }: { kuis: OutlineQuiz }) {
+    const keterangan = [
+        `${kuis.questionCount} soal`,
+        kuis.durationMinutes ? `${kuis.durationMinutes} menit` : null,
+        kuis.attemptCount > 0 ? `${kuis.attemptCount}× dikerjakan` : null,
+    ].filter(Boolean);
+
+    return (
+        <li>
+            <Link
+                href={quizRoute(kuis.id)}
+                className="block rounded-md hover:bg-muted/60"
+            >
+                <span className="flex items-center gap-2.5 px-2.5 py-2 text-sm">
+                    {kuis.isPassed ? (
+                        <CheckCircle2
+                            className="size-3.5 shrink-0 text-emerald-600"
+                            aria-hidden
+                        />
+                    ) : (
+                        <ClipboardList
+                            className="size-3.5 shrink-0 text-muted-foreground"
+                            aria-hidden
+                        />
+                    )}
+                    <span className="min-w-0 flex-1">
+                        <span className="block truncate">{kuis.title}</span>
+                        <span className="block text-xs text-muted-foreground">
+                            {keterangan.join(' · ')}
+                        </span>
+                    </span>
+                    <span className="shrink-0 text-xs text-muted-foreground">
+                        {kuis.awaitsGrading
+                            ? 'Menunggu penilaian'
+                            : kuis.isPassed
+                              ? 'Lulus'
+                              : kuis.typeLabel}
+                    </span>
+                </span>
+            </Link>
+        </li>
+    );
 }
 
 /**
@@ -107,9 +175,24 @@ export function CourseOutline({
                                 </li>
                             );
                         })}
+
+                        {module.quizzes?.map((kuis) => (
+                            <BarisKuis key={`kuis-${kuis.id}`} kuis={kuis} />
+                        ))}
                     </ul>
                 </section>
             ))}
+
+            {outline.quizzes?.length > 0 && (
+                <section>
+                    <h3 className={text.sectionTitle}>Kuis & Ujian</h3>
+                    <ul className="mt-2 space-y-1">
+                        {outline.quizzes.map((kuis) => (
+                            <BarisKuis key={`kuis-${kuis.id}`} kuis={kuis} />
+                        ))}
+                    </ul>
+                </section>
+            )}
         </div>
     );
 }

@@ -16,8 +16,12 @@ use App\Modules\Learning\Models\CourseModule;
 use App\Modules\Learning\Models\Lesson;
 use App\Modules\Learning\Models\LessonNote;
 use App\Modules\Learning\Models\LessonProgress;
+use App\Modules\Learning\Models\Quiz;
+use App\Modules\Learning\Models\QuizAttempt;
 use App\Modules\Learning\Services\CourseAccess;
+use App\Modules\Shared\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Inertia\Response;
 
 /**
@@ -143,6 +147,7 @@ class CourseController
 
         $locked = $this->access->lockedLessonIds($user, $course);
         $access = $this->access->enrollmentFor($user, $course);
+        $kuis = $this->kuisKelas($user, $course);
 
         return [
             'title' => $course->title,
@@ -161,7 +166,87 @@ class CourseController
                     'isCompleted' => in_array($lesson->id, $completed, true),
                     'isLocked' => in_array($lesson->id, $locked, true),
                 ])->all(),
+                'quizzes' => $kuis->get($module->id, collect())->values()->all(),
             ])->all(),
+            /*
+             * Kuis yang tidak menempel pada modul mana pun — pra-tes dan
+             * pasca-tes tingkat kelas. Ditempatkan terpisah agar tidak
+             * menggantung di bawah modul terakhir, yang membuatnya
+             * tampak seolah bagian dari modul itu.
+             */
+            'quizzes' => $kuis->get(null, collect())->values()->all(),
         ];
+    }
+
+    /**
+     * Kuis kelas ini, dikelompokkan menurut modulnya.
+     *
+     * Tanpa ini peserta tidak punya jalan apa pun menuju kuis: daftar
+     * isi hanya memuat pelajaran, dasbor tidak menyebut kuis sama
+     * sekali, dan satu-satunya cara membukanya adalah mengetik
+     * `/peserta/kuis/{id}` sendiri. Soal yang sudah disusun mentor
+     * karena itu tidak pernah terlihat oleh seorang pun — persis yang
+     * dilaporkan pada 3 Desember 2026.
+     *
+     * Kuis tanpa satu pun soal tidak ikut ditampilkan. Ia kerangka yang
+     * belum selesai disusun mentor, dan menawarkannya kepada peserta
+     * hanya menghasilkan percobaan bernilai nol atas lembar yang memang
+     * kosong.
+     *
+     * @return Collection<int|null, Collection<int, array<string, mixed>>>
+     */
+    private function kuisKelas(User $user, Course $course): Collection
+    {
+        $quizzes = Quiz::query()
+            ->published()
+            ->where('course_id', $course->getKey())
+            /*
+             * `has`, bukan `having` atas hasil `withCount`: HAVING tanpa
+             * agregat ditolak SQLite, yang dipakai seluruh rangkaian tes
+             * — lihat tests/Architecture/PortableSqlGuardTest.
+             */
+            ->has('questions')
+            ->withCount('questions')
+            ->orderBy('id')
+            ->get();
+
+        if ($quizzes->isEmpty()) {
+            return collect();
+        }
+
+        $percobaan = QuizAttempt::query()
+            ->where('user_id', $user->getKey())
+            ->whereIn('quiz_id', $quizzes->modelKeys())
+            ->whereNotNull('submitted_at')
+            ->get()
+            ->groupBy('quiz_id');
+
+        return $quizzes
+            ->map(function (Quiz $quiz) use ($percobaan): array {
+                /** @var Collection<int, QuizAttempt> $milikKuis */
+                $milikKuis = $percobaan->get($quiz->getKey(), collect());
+
+                return [
+                    'id' => $quiz->id,
+                    'moduleId' => $quiz->course_module_id,
+                    'title' => $quiz->title,
+                    'typeLabel' => $quiz->type->label(),
+                    'questionCount' => $quiz->questions_count,
+                    'durationMinutes' => $quiz->duration_minutes,
+                    'passingScore' => $quiz->passing_score,
+                    'maxAttempts' => $quiz->max_attempts,
+                    'attemptCount' => $milikKuis->count(),
+                    'isPassed' => $milikKuis->contains(fn (QuizAttempt $a): bool => (bool) $a->is_passed),
+                    /*
+                     * Menunggu penilaian, bukan "belum lulus": kuis
+                     * beresai belum punya nilai sampai mentor
+                     * memeriksanya, dan menandainya gagal membuat
+                     * peserta mengulang percobaan yang sebenarnya sudah
+                     * selesai ia kerjakan.
+                     */
+                    'awaitsGrading' => $milikKuis->contains(fn (QuizAttempt $a): bool => $a->awaitsGrading()),
+                ];
+            })
+            ->groupBy('moduleId');
     }
 }

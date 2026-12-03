@@ -14,6 +14,8 @@ use App\Modules\Learning\Models\CourseEnrollment;
 use App\Modules\Learning\Models\CourseModule;
 use App\Modules\Learning\Models\Lesson;
 use App\Modules\Learning\Models\LessonNote;
+use App\Modules\Learning\Models\Question;
+use App\Modules\Learning\Models\Quiz;
 use App\Modules\Shared\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -51,6 +53,94 @@ class ParticipantLearningTest extends TestCase
         ]);
 
         return [$course, $made, $user, $access];
+    }
+
+    // --- Kuis di daftar isi -------------------------------------------------
+
+    /**
+     * Kuis harus punya jalan masuk dari layar peserta.
+     *
+     * Sampai 3 Desember 2026 tidak ada satu pun: daftar isi hanya memuat
+     * pelajaran, dan halaman pengerjaan hanya terbuka bila alamatnya
+     * diketik sendiri. Soal yang sudah disusun mentor tidak pernah
+     * terlihat oleh seorang pun.
+     */
+    #[Test]
+    public function kuis_kelas_tampil_di_daftar_isi_peserta(): void
+    {
+        [$course, , $user] = $this->enrolled();
+
+        $kuis = Quiz::factory()->create([
+            'course_id' => $course->id,
+            'course_module_id' => null,
+            'title' => 'Pasca-Tes K3',
+            'is_published' => true,
+        ]);
+        Question::factory()->create(['quiz_id' => $kuis->id]);
+
+        $this->actingAs($user)
+            ->get(route('peserta.courses.show', $course))
+            ->assertInertia(fn ($page) => $page
+                ->where('course.quizzes.0.id', $kuis->id)
+                ->where('course.quizzes.0.title', 'Pasca-Tes K3')
+                ->where('course.quizzes.0.questionCount', 1));
+    }
+
+    #[Test]
+    public function kuis_milik_modul_tampil_di_bawah_modulnya(): void
+    {
+        [$course, $lessons, $user] = $this->enrolled();
+
+        $kuis = Quiz::factory()->create([
+            'course_id' => $course->id,
+            'course_module_id' => $lessons[0]->course_module_id,
+            'is_published' => true,
+        ]);
+        Question::factory()->create(['quiz_id' => $kuis->id]);
+
+        $this->actingAs($user)
+            ->get(route('peserta.courses.show', $course))
+            ->assertInertia(fn ($page) => $page
+                ->where('course.modules.0.quizzes.0.id', $kuis->id)
+                ->where('course.quizzes', []));
+    }
+
+    /**
+     * Kuis yang belum berisi soal adalah kerangka yang belum selesai
+     * disusun mentor. Menawarkannya hanya menghasilkan percobaan
+     * bernilai nol atas lembar yang memang kosong.
+     */
+    #[Test]
+    public function kuis_tanpa_soal_tidak_ditawarkan_kepada_peserta(): void
+    {
+        [$course, , $user] = $this->enrolled();
+
+        Quiz::factory()->create([
+            'course_id' => $course->id,
+            'course_module_id' => null,
+            'is_published' => true,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('peserta.courses.show', $course))
+            ->assertInertia(fn ($page) => $page->where('course.quizzes', []));
+    }
+
+    #[Test]
+    public function kuis_yang_belum_terbit_tidak_tampil(): void
+    {
+        [$course, , $user] = $this->enrolled();
+
+        $kuis = Quiz::factory()->create([
+            'course_id' => $course->id,
+            'course_module_id' => null,
+            'is_published' => false,
+        ]);
+        Question::factory()->create(['quiz_id' => $kuis->id]);
+
+        $this->actingAs($user)
+            ->get(route('peserta.courses.show', $course))
+            ->assertInertia(fn ($page) => $page->where('course.quizzes', []));
     }
 
     // --- Daftar kelas -------------------------------------------------------
