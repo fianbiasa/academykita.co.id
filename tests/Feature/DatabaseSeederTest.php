@@ -12,6 +12,7 @@ namespace Tests\Feature;
 use App\Modules\Catalog\Database\Seeders\TrainingCatalogSeeder;
 use App\Modules\Catalog\Models\TrainingScheme;
 use App\Modules\Content\Models\Faq;
+use App\Modules\Content\Models\MenuLink;
 use App\Modules\Content\Models\Page;
 use App\Modules\Platform\Models\Setting;
 use App\Modules\Shared\Models\User;
@@ -82,11 +83,16 @@ class DatabaseSeederTest extends TestCase
         $faq = Faq::firstOrFail();
         $faq->update(['answer' => 'Jawaban hasil suntingan KITA.']);
 
+        $menu = MenuLink::firstOrFail();
+        $menu->update(['sort_order' => 777, 'is_published' => false]);
+
         $this->seed(IsiBawaanSeeder::class);
 
         $this->assertSame('nilai-dari-owner', $pengaturan->fresh()->value);
         $this->assertSame('<p>Naskah hasil suntingan KITA.</p>', $halaman->fresh()->content);
         $this->assertSame('Jawaban hasil suntingan KITA.', $faq->fresh()->answer);
+        $this->assertSame(777, $menu->fresh()->sort_order, 'Susunan menu kembali ke bawaan setiap deploy.');
+        $this->assertFalse($menu->fresh()->is_published);
     }
 
     /**

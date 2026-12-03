@@ -12,18 +12,8 @@ import {
     X,
 } from 'lucide-react';
 import { type PropsWithChildren, useState } from 'react';
-import { about, dashboard, faq, home, search } from '@/routes';
-import { form as verifyForm } from '@/routes/certificates/verify';
-import { index as eventsIndex } from '@/routes/events';
-import { index as galleryIndex } from '@/routes/gallery';
-import { index as batchIndex } from '@/routes/batches';
-import { index as blogIndex } from '@/routes/blog';
-import { index as coursesIndex } from '@/routes/courses';
-import { index as contactIndex } from '@/routes/contact';
+import { dashboard, home, search } from '@/routes';
 import { index as corporateIndex } from '@/routes/corporate';
-import { index as mentorsIndex } from '@/routes/mentors';
-import { index as partnersIndex } from '@/routes/partners';
-import { index as schemesIndex } from '@/routes/schemes';
 import { login, register } from '@/routes';
 import type { Auth } from '@/types/auth';
 import { LanguageSwitcher } from '@/components/public/language-switcher';
@@ -37,48 +27,42 @@ import type { CompanyInfo } from '@/types/public';
  * kunci — berbeda dari teks Indonesia — tetap stabil saat bahasanya
  * berganti sehingga aman dipakai sebagai `key` React.
  */
-const NAV_ITEMS = [
-    { key: 'nav.home', href: () => home() },
-    { key: 'nav.schemes', href: () => schemesIndex() },
-    { key: 'nav.batches', href: () => batchIndex() },
-    { key: 'nav.courses', href: () => coursesIndex() },
-    { key: 'nav.mentors', href: () => mentorsIndex() },
-    { key: 'nav.partners', href: () => partnersIndex() },
-    { key: 'nav.blog', href: () => blogIndex() },
-    { key: 'nav.gallery', href: () => galleryIndex() },
-    { key: 'nav.about', href: () => about() },
-    { key: 'nav.contact', href: () => contactIndex() },
-];
+/**
+ * Satu tautan menu, sudah jadi: labelnya diterjemahkan server menurut
+ * bahasa yang aktif, dan alamatnya sudah diselesaikan dari nama route,
+ * halaman statis, atau alamat bebas yang diketik staf.
+ */
+interface MenuItem {
+    id: number;
+    label: string;
+    href: string;
+}
 
-const FOOTER_LINKS = [
-    {
-        key: 'footer.quick_links',
-        items: [
-            { key: 'nav.home', href: () => home() },
-            { key: 'nav.schemes', href: () => schemesIndex() },
-            { key: 'nav.batches', href: () => batchIndex() },
-            { key: 'footer.about_us', href: () => about() },
-            { key: 'nav.contact', href: () => contactIndex() },
-        ],
-    },
-    {
-        key: 'footer.information',
-        items: [
-            { key: 'footer.events', href: () => eventsIndex() },
-            { key: 'nav.corporate', href: () => corporateIndex() },
-            { key: 'footer.mentors', href: () => mentorsIndex() },
-            { key: 'footer.partners', href: () => partnersIndex() },
-            { key: 'footer.gallery', href: () => galleryIndex() },
-            { key: 'nav.blog', href: () => blogIndex() },
-            { key: 'footer.verify', href: () => verifyForm() },
-            { key: 'footer.faq', href: () => faq() },
-        ],
-    },
-];
+interface SiteMenu {
+    primary: MenuItem[];
+    footerQuick: MenuItem[];
+    footerInfo: MenuItem[];
+}
+
+/*
+ * Judul kolom footer tetap di kode, bukan di basis data. Keduanya
+ * heading, bukan tautan — tidak ada yang perlu diatur staf di sana, dan
+ * memindahkannya hanya menambah dua baris yang dapat dikosongkan tanpa
+ * sengaja sehingga kolomnya kehilangan kepala.
+ */
+const FOOTER_COLUMNS = [
+    { key: 'footer.quick_links', items: (menu: SiteMenu) => menu.footerQuick },
+    { key: 'footer.information', items: (menu: SiteMenu) => menu.footerInfo },
+] as const;
 
 export default function PublicLayout({ children }: PropsWithChildren) {
-    const { company, auth } = usePage<{ company: CompanyInfo; auth: Auth }>()
-        .props;
+    const { company, auth, menu } = usePage<{
+        company: CompanyInfo;
+        auth: Auth;
+        menu: SiteMenu;
+    }>().props;
+
+    const menuUtama = menu?.primary ?? [];
     const { t } = useTranslation();
     const [menuOpen, setMenuOpen] = useState(false);
 
@@ -189,14 +173,14 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                     </Link>
 
                     <nav className="hidden items-center gap-4 lg:flex xl:gap-5">
-                        {NAV_ITEMS.map((item) => (
+                        {menuUtama.map((item) => (
                             <Link
-                                key={item.key}
-                                href={item.href()}
+                                key={item.id}
+                                href={item.href}
                                 prefetch
                                 className="text-sm font-medium text-kita-navy-700 transition-colors hover:text-kita-green-600"
                             >
-                                {t(item.key)}
+                                {item.label}
                             </Link>
                         ))}
                     </nav>
@@ -257,14 +241,14 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                 {menuOpen && (
                     <nav className="border-t border-kita-navy-100 lg:hidden">
                         <div className="mx-auto flex max-w-6xl flex-col px-4 py-2">
-                            {NAV_ITEMS.map((item) => (
+                            {menuUtama.map((item) => (
                                 <Link
-                                    key={item.key}
-                                    href={item.href()}
+                                    key={item.id}
+                                    href={item.href}
                                     onClick={() => setMenuOpen(false)}
                                     className="py-2.5 text-sm font-medium text-kita-navy-700 hover:text-kita-green-600"
                                 >
-                                    {t(item.key)}
+                                    {item.label}
                                 </Link>
                             ))}
                             <Link
@@ -309,19 +293,19 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                         </p>
                     </div>
 
-                    {FOOTER_LINKS.map((group) => (
+                    {FOOTER_COLUMNS.map((group) => (
                         <div key={group.key}>
                             <p className="text-sm font-bold text-white">
                                 {t(group.key)}
                             </p>
                             <ul className="mt-4 space-y-2.5 text-sm">
-                                {group.items.map((item) => (
-                                    <li key={item.key}>
+                                {(menu ? group.items(menu) : []).map((item) => (
+                                    <li key={item.id}>
                                         <Link
-                                            href={item.href()}
+                                            href={item.href}
                                             className="hover:text-kita-green-500"
                                         >
-                                            {t(item.key)}
+                                            {item.label}
                                         </Link>
                                     </li>
                                 ))}

@@ -10,6 +10,7 @@
 namespace App\Http\Middleware;
 
 use App\Modules\Affiliate\Models\Affiliate;
+use App\Modules\Content\Services\MenuSitus;
 use App\Modules\Platform\Contracts\SettingStore;
 use App\Modules\Platform\Enums\SupportedLocale;
 use App\Modules\Platform\Services\Turnstile;
@@ -91,6 +92,16 @@ class HandleInertiaRequests extends Middleware
                 'enabled' => app(Turnstile::class)->enabled(),
                 'siteKey' => app(Turnstile::class)->siteKey(),
             ],
+            /*
+             * Susunan menu situs publik, datang dari basis data supaya
+             * staf dapat menempatkan halaman statisnya sendiri di sana.
+             *
+             * Closure, dan isinya dibaca dari cache: menu ini dirender
+             * di setiap halaman publik, dan mengueri tiga tempat menu
+             * pada setiap permintaan hanya menambah beban tanpa
+             * menambah apa pun yang berubah.
+             */
+            'menu' => fn (): array => app(MenuSitus::class)->untukLokal($this->locale()),
             'locale' => $this->localeProp(),
             /*
              * Kamus antarmuka dikirim sebagai once prop: ratusan baris

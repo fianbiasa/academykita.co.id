@@ -20,6 +20,7 @@ import {
     GraduationCap,
     Handshake,
     Images,
+    ListTree,
     HelpCircle,
     Inbox,
     Layers,
@@ -69,6 +70,7 @@ import { index as inquiriesIndex } from '@/routes/admin/inquiries';
 import { index as messagesIndex } from '@/routes/admin/messages';
 import { index as pagesIndex } from '@/routes/admin/pages';
 import { index as galleryAlbumsIndex } from '@/routes/admin/gallery/albums';
+import { index as menuIndex } from '@/routes/admin/menu';
 import { index as adminPartnersIndex } from '@/routes/admin/partners';
 import { index as adminPaymentsIndex } from '@/routes/admin/payments';
 import { index as myCertificatesIndex } from '@/routes/peserta/certificates';
@@ -213,6 +215,7 @@ const staffNavGroups: NavGroup[] = [
             { title: 'Galeri', href: galleryAlbumsIndex(), icon: Images },
             { title: 'FAQ', href: faqsIndex(), icon: HelpCircle },
             { title: 'Halaman Statis', href: pagesIndex(), icon: FileText },
+            { title: 'Susunan Menu', href: menuIndex(), icon: ListTree },
         ],
     },
 ];

@@ -11,6 +11,7 @@ namespace Database\Seeders;
 
 use App\Modules\Content\Database\Seeders\FaqSeeder;
 use App\Modules\Content\Database\Seeders\HalamanHukumSeeder;
+use App\Modules\Content\Database\Seeders\MenuBawaanSeeder;
 use App\Modules\Platform\Database\Seeders\SettingSeeder;
 use Illuminate\Database\Seeder;
 
@@ -25,6 +26,8 @@ use Illuminate\Database\Seeder;
  *   menyegarkan label serta tipenya, yang milik kode.
  * - HalamanHukumSeeder melewati halaman yang slug-nya sudah ada.
  * - FaqSeeder melewati pertanyaan yang teksnya sudah ada.
+ * - MenuBawaanSeeder melewati tautan menu yang sudah ada, sehingga
+ *   susunan yang diatur staf tidak pernah kembali ke bawaan.
  *
  * TrainingCatalogSeeder SENGAJA TIDAK ADA DI SINI. Ia memakai
  * updateOrCreate dan dengan itu menimpa nama, slug, lembaga sertifikasi,
@@ -50,6 +53,7 @@ class IsiBawaanSeeder extends Seeder
             SettingSeeder::class,
             HalamanHukumSeeder::class,
             FaqSeeder::class,
+            MenuBawaanSeeder::class,
         ]);
     }
 }

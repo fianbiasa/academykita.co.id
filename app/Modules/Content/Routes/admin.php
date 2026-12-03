@@ -11,6 +11,7 @@ use App\Modules\Content\Http\Controllers\Admin\ContactMessageController;
 use App\Modules\Content\Http\Controllers\Admin\FaqController;
 use App\Modules\Content\Http\Controllers\Admin\GalleryAlbumController;
 use App\Modules\Content\Http\Controllers\Admin\GalleryPhotoController;
+use App\Modules\Content\Http\Controllers\Admin\MenuLinkController;
 use App\Modules\Content\Http\Controllers\Admin\PageController;
 use App\Modules\Content\Http\Controllers\Admin\PartnerController;
 use App\Modules\Content\Http\Controllers\Admin\PostController;
@@ -72,6 +73,11 @@ Route::middleware(['web', 'auth', 'verified', 'role:owner,staff'])
         Route::post('faq', [FaqController::class, 'store'])->name('faqs.store');
         Route::put('faq/{faq:id}', [FaqController::class, 'update'])->name('faqs.update');
         Route::delete('faq/{faq:id}', [FaqController::class, 'destroy'])->name('faqs.destroy');
+
+        Route::get('menu', [MenuLinkController::class, 'index'])->name('menu.index');
+        Route::post('menu', [MenuLinkController::class, 'store'])->name('menu.store');
+        Route::put('menu/{link:id}', [MenuLinkController::class, 'update'])->name('menu.update');
+        Route::delete('menu/{link:id}', [MenuLinkController::class, 'destroy'])->name('menu.destroy');
 
         Route::get('halaman', [PageController::class, 'index'])->name('pages.index');
         Route::post('halaman', [PageController::class, 'store'])->name('pages.store');
