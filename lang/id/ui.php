@@ -188,6 +188,24 @@ return [
         ],
     ],
 
+    'gallery' => [
+        'heading' => 'Galeri Pelatihan',
+        'lead' => 'Dokumentasi kegiatan pelatihan dan uji kompetensi yang telah diselenggarakan KITA.',
+        'list_title' => 'Album Dokumentasi',
+        'cover_alt' => 'Sampul album :title',
+        'photo_alt' => 'Foto dokumentasi :title',
+        'photos_count' => ':count foto',
+        'held_on' => 'Dilaksanakan :date',
+        'view_album' => 'Lihat album',
+        'back' => 'Kembali ke galeri',
+        'empty_title' => 'Galeri sedang disiapkan',
+        'empty_description' => 'Dokumentasi kegiatan pelatihan akan segera ditampilkan di halaman ini.',
+        'photo_position' => 'Foto :position dari :total',
+        'close' => 'Tutup tampilan foto',
+        'previous' => 'Foto sebelumnya',
+        'next' => 'Foto berikutnya',
+    ],
+
     'partners' => [
         'heading' => 'Mitra & Kerja Sama',
         'lead' => 'KITA membangun sinergi dan kemitraan resmi melalui Nota Kesepahaman (MoU) bersama lembaga sertifikasi dan pelatihan terpercaya.',
@@ -628,6 +646,7 @@ return [
         'courses' => 'Kelas Online',
         'mentors' => 'Pengajar',
         'partners' => 'Mitra',
+        'gallery' => 'Galeri',
         'blog' => 'Blog',
         'about' => 'Tentang',
         'contact' => 'Kontak',
@@ -683,6 +702,10 @@ return [
             'title' => 'Mitra & Kerja Sama',
             'description' => 'Lembaga sertifikasi, perusahaan, dan institusi yang bekerja sama dengan :company.',
         ],
+        'gallery' => [
+            'title' => 'Galeri Pelatihan',
+            'description' => 'Dokumentasi kegiatan pelatihan dan uji kompetensi yang diselenggarakan :company.',
+        ],
         'mentors' => [
             'title' => 'Pengajar & Asesor',
             'description' => 'Praktisi dan asesor kompetensi yang mengampu pelatihan di :company.',
@@ -715,6 +738,7 @@ return [
         'events' => 'Seminar & Event',
         'mentors' => 'Pengajar & Asesor',
         'partners' => 'Mitra & Kerja Sama',
+        'gallery' => 'Galeri Pelatihan',
         'verify' => 'Verifikasi Sertifikat',
         'faq' => 'Pertanyaan Umum',
         'contact_us' => 'Hubungi Kami',

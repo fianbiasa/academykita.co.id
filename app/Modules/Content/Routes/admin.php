@@ -9,6 +9,8 @@
 
 use App\Modules\Content\Http\Controllers\Admin\ContactMessageController;
 use App\Modules\Content\Http\Controllers\Admin\FaqController;
+use App\Modules\Content\Http\Controllers\Admin\GalleryAlbumController;
+use App\Modules\Content\Http\Controllers\Admin\GalleryPhotoController;
 use App\Modules\Content\Http\Controllers\Admin\PageController;
 use App\Modules\Content\Http\Controllers\Admin\PartnerController;
 use App\Modules\Content\Http\Controllers\Admin\PostController;
@@ -49,6 +51,22 @@ Route::middleware(['web', 'auth', 'verified', 'role:owner,staff'])
         Route::post('mitra', [PartnerController::class, 'store'])->name('partners.store');
         Route::put('mitra/{partner:id}', [PartnerController::class, 'update'])->name('partners.update');
         Route::delete('mitra/{partner:id}', [PartnerController::class, 'destroy'])->name('partners.destroy');
+
+        /*
+         * Foto selalu dialamatkan lewat albumnya, bukan berdiri sendiri.
+         * Tanpa itu, id foto milik album mana pun dapat ditempelkan ke
+         * alamat album lain — dan controllernya tidak punya apa pun
+         * untuk membandingkan keduanya.
+         */
+        Route::get('galeri', [GalleryAlbumController::class, 'index'])->name('gallery.albums.index');
+        Route::post('galeri', [GalleryAlbumController::class, 'store'])->name('gallery.albums.store');
+        Route::put('galeri/{album:id}', [GalleryAlbumController::class, 'update'])->name('gallery.albums.update');
+        Route::delete('galeri/{album:id}', [GalleryAlbumController::class, 'destroy'])->name('gallery.albums.destroy');
+
+        Route::get('galeri/{album:id}/foto', [GalleryPhotoController::class, 'index'])->name('gallery.photos.index');
+        Route::post('galeri/{album:id}/foto', [GalleryPhotoController::class, 'store'])->name('gallery.photos.store');
+        Route::put('galeri/{album:id}/foto/{photo:id}', [GalleryPhotoController::class, 'update'])->name('gallery.photos.update');
+        Route::delete('galeri/{album:id}/foto/{photo:id}', [GalleryPhotoController::class, 'destroy'])->name('gallery.photos.destroy');
 
         Route::get('faq', [FaqController::class, 'index'])->name('faqs.index');
         Route::post('faq', [FaqController::class, 'store'])->name('faqs.store');

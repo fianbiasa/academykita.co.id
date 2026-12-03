@@ -44,6 +44,10 @@ class PropTerpakaiTest extends TestCase
         'resources/js/pages/public/mentors/show.tsx' => ['avatarPath'],
         'resources/js/pages/admin/mentors/index.tsx' => ['avatarPath'],
         'resources/js/pages/admin/mentors/form.tsx' => ['avatarPath'],
+        'resources/js/pages/public/gallery/index.tsx' => ['coverPath'],
+        'resources/js/pages/public/gallery/show.tsx' => ['path'],
+        'resources/js/pages/admin/gallery/index.tsx' => ['coverPath'],
+        'resources/js/pages/admin/gallery/photos.tsx' => ['path'],
     ];
 
     #[Test]

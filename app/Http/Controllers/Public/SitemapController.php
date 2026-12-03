@@ -11,6 +11,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Modules\Catalog\Models\TrainingField;
 use App\Modules\Catalog\Models\TrainingScheme;
+use App\Modules\Content\Models\GalleryAlbum;
 use App\Modules\Content\Models\Page;
 use App\Modules\Content\Models\Post;
 use App\Modules\Event\Models\Event;
@@ -46,6 +47,7 @@ class SitemapController
             ['blog.index', '0.8', 'daily'],
             ['mentors.index', '0.6', 'monthly'],
             ['partners.index', '0.6', 'monthly'],
+            ['gallery.index', '0.6', 'weekly'],
             ['corporate.index', '0.8', 'monthly'],
             ['contact.index', '0.6', 'monthly'],
             ['faq', '0.5', 'monthly'],
@@ -118,6 +120,22 @@ class SitemapController
                 'loc' => route('blog.show', $post->slug),
                 'lastmod' => $post->updated_at,
                 'priority' => '0.6',
+                'changefreq' => 'monthly',
+            ];
+        }
+
+        /*
+         * Scope `published()` yang sama dengan halaman publiknya —
+         * album draf maupun album yang belum berfoto karena itu tidak
+         * pernah masuk sitemap. Menyalin syaratnya ke sini akan membuat
+         * keduanya berbeda pendapat begitu salah satu diubah, dan mesin
+         * pencari diantar ke halaman yang menjawab 404.
+         */
+        foreach (GalleryAlbum::published()->get() as $album) {
+            $urls[] = [
+                'loc' => route('gallery.show', $album->slug),
+                'lastmod' => $album->updated_at,
+                'priority' => '0.5',
                 'changefreq' => 'monthly',
             ];
         }

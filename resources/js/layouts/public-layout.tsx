@@ -15,6 +15,7 @@ import { type PropsWithChildren, useState } from 'react';
 import { about, dashboard, faq, home, search } from '@/routes';
 import { form as verifyForm } from '@/routes/certificates/verify';
 import { index as eventsIndex } from '@/routes/events';
+import { index as galleryIndex } from '@/routes/gallery';
 import { index as batchIndex } from '@/routes/batches';
 import { index as blogIndex } from '@/routes/blog';
 import { index as coursesIndex } from '@/routes/courses';
@@ -44,6 +45,7 @@ const NAV_ITEMS = [
     { key: 'nav.mentors', href: () => mentorsIndex() },
     { key: 'nav.partners', href: () => partnersIndex() },
     { key: 'nav.blog', href: () => blogIndex() },
+    { key: 'nav.gallery', href: () => galleryIndex() },
     { key: 'nav.about', href: () => about() },
     { key: 'nav.contact', href: () => contactIndex() },
 ];
@@ -66,6 +68,7 @@ const FOOTER_LINKS = [
             { key: 'nav.corporate', href: () => corporateIndex() },
             { key: 'footer.mentors', href: () => mentorsIndex() },
             { key: 'footer.partners', href: () => partnersIndex() },
+            { key: 'footer.gallery', href: () => galleryIndex() },
             { key: 'nav.blog', href: () => blogIndex() },
             { key: 'footer.verify', href: () => verifyForm() },
             { key: 'footer.faq', href: () => faq() },
@@ -185,7 +188,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                         />
                     </Link>
 
-                    <nav className="hidden items-center gap-5 lg:flex">
+                    <nav className="hidden items-center gap-4 lg:flex xl:gap-5">
                         {NAV_ITEMS.map((item) => (
                             <Link
                                 key={item.key}

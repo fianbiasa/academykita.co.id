@@ -183,6 +183,24 @@ return [
         ],
     ],
 
+    'gallery' => [
+        'heading' => 'Training Gallery',
+        'lead' => 'Documentation of the training and competency assessment programmes we have delivered.',
+        'list_title' => 'Documentation Albums',
+        'cover_alt' => 'Cover of album :title',
+        'photo_alt' => 'Documentation photo of :title',
+        'photos_count' => ':count photos',
+        'held_on' => 'Held on :date',
+        'view_album' => 'View album',
+        'back' => 'Back to gallery',
+        'empty_title' => 'The gallery is being prepared',
+        'empty_description' => 'Documentation of our training activities will appear on this page soon.',
+        'photo_position' => 'Photo :position of :total',
+        'close' => 'Close photo view',
+        'previous' => 'Previous photo',
+        'next' => 'Next photo',
+    ],
+
     'partners' => [
         'heading' => 'Partners & Collaboration',
         'lead' => 'KITA builds formal partnerships through Memoranda of Understanding with trusted certification and training bodies.',
@@ -613,6 +631,7 @@ return [
         'courses' => 'Online Classes',
         'mentors' => 'Instructors',
         'partners' => 'Partners',
+        'gallery' => 'Gallery',
         'blog' => 'Blog',
         'about' => 'About',
         'contact' => 'Contact',
@@ -663,6 +682,10 @@ return [
             'title' => 'Partners & Collaboration',
             'description' => 'Certification bodies, companies, and institutions working with :company.',
         ],
+        'gallery' => [
+            'title' => 'Training Gallery',
+            'description' => 'Documentation of training and competency assessment programmes delivered by :company.',
+        ],
         'mentors' => [
             'title' => 'Instructors & Assessors',
             'description' => 'Practitioners and competency assessors who teach at :company.',
@@ -695,6 +718,7 @@ return [
         'events' => 'Seminars & Events',
         'mentors' => 'Instructors & Assessors',
         'partners' => 'Partners & Collaboration',
+        'gallery' => 'Training Gallery',
         'verify' => 'Verify Certificate',
         'faq' => 'Frequently Asked Questions',
         'contact_us' => 'Contact Us',
