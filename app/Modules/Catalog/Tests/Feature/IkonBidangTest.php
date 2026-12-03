@@ -11,6 +11,8 @@ namespace App\Modules\Catalog\Tests\Feature;
 
 use App\Modules\Catalog\Models\TrainingField;
 use App\Modules\Platform\Database\Seeders\SettingSeeder;
+use App\Modules\Shared\Enums\UserRole;
+use App\Modules\Shared\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -105,5 +107,71 @@ class IkonBidangTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertInertia(fn ($page) => $page->where('stats.fields', 1)->etc());
+    }
+
+    #[Test]
+    public function nama_ikon_yang_tidak_dikenali_lucide_ditolak_saat_disimpan(): void
+    {
+        $this->actingAs($this->staf());
+
+        $this->from(route('admin.fields.index'))
+            ->post(route('admin.fields.store'), [
+                'name' => 'Bidang Konstruksi',
+                'slug' => 'bidang-konstruksi',
+                'icon' => 'helmet-safety',
+                'is_published' => true,
+            ])
+            ->assertSessionHasErrors('icon');
+
+        $this->assertDatabaseCount('training_fields', 0);
+    }
+
+    #[Test]
+    public function nama_ikon_lucide_yang_benar_tersimpan(): void
+    {
+        $this->actingAs($this->staf());
+
+        $this->post(route('admin.fields.store'), [
+            'name' => 'Bidang Konstruksi',
+            'slug' => 'bidang-konstruksi',
+            'icon' => 'hard-hat',
+            'is_published' => true,
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame('hard-hat', TrainingField::firstOrFail()->icon);
+    }
+
+    #[Test]
+    public function ikon_yang_salah_tidak_bisa_diselipkan_lewat_penyuntingan(): void
+    {
+        $bidang = TrainingField::factory()->create(['icon' => 'hard-hat']);
+
+        $this->actingAs($this->staf())
+            ->put(route('admin.fields.update', $bidang), [
+                'name' => $bidang->name,
+                'slug' => $bidang->slug,
+                'icon' => 'circle-person-arms-spread',
+            ])
+            ->assertSessionHasErrors('icon');
+
+        $this->assertSame('hard-hat', $bidang->fresh()->icon);
+    }
+
+    #[Test]
+    public function bidang_boleh_disimpan_tanpa_ikon(): void
+    {
+        $this->actingAs($this->staf());
+
+        $this->post(route('admin.fields.store'), [
+            'name' => 'Bidang Tanpa Ikon',
+            'slug' => 'bidang-tanpa-ikon',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertNull(TrainingField::firstOrFail()->icon);
+    }
+
+    private function staf(): User
+    {
+        return User::factory()->create(['role' => UserRole::Staff]);
     }
 }

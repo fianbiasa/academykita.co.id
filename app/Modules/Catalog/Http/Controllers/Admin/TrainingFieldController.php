@@ -11,6 +11,7 @@ namespace App\Modules\Catalog\Http\Controllers\Admin;
 
 use App\Modules\Catalog\Models\TrainingField;
 use App\Modules\Shared\Enums\UserRole;
+use App\Rules\NamaIkonLucideSah;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -84,13 +85,14 @@ class TrainingFieldController
             'name_en' => ['nullable', 'string', 'max:150'],
             'slug' => ['required', 'string', 'max:160', Rule::unique('training_fields', 'slug')->ignore($ignoreId)],
             'description' => ['nullable', 'string', 'max:2000'],
-            'icon' => ['nullable', 'string', 'max:60'],
+            'icon' => ['nullable', 'string', 'max:60', new NamaIkonLucideSah],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
             'is_published' => ['boolean'],
         ], [], [
             'name' => 'nama bidang',
             'slug' => 'slug',
             'description' => 'deskripsi',
+            'icon' => 'ikon',
             'sort_order' => 'urutan',
         ]);
     }
