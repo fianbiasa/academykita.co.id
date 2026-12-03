@@ -23,6 +23,14 @@ interface Participant {
     attendance: { present: number; counted: number; percent: number };
 }
 
+interface RecordedAttendance {
+    status: string;
+    method: string;
+    methodLabel: string;
+    note: string | null;
+    checkedInAt: string | null;
+}
+
 interface SessionRow {
     id: number;
     title: string;
@@ -37,6 +45,7 @@ interface SessionRow {
     hasMaterial: boolean;
     recorded: number;
     qrExpired: boolean;
+    attendance: Record<number, RecordedAttendance>;
 }
 
 const STATUSES = [
@@ -232,45 +241,81 @@ export default function MentorBatchShow({
                                     {({ processing }) => (
                                         <>
                                             <ul className="space-y-2">
-                                                {participants.map((person) => (
-                                                    <li
-                                                        key={
+                                                {participants.map((person) => {
+                                                    /*
+                                                     * Yang sudah tercatat
+                                                     * dipakai sebagai nilai
+                                                     * awal. Sebelumnya semua
+                                                     * baris selalu kembali ke
+                                                     * "Hadir", sehingga mentor
+                                                     * tidak dapat melihat
+                                                     * siapa yang sudah
+                                                     * memindai QR — dan
+                                                     * menyimpan formulirnya
+                                                     * menimpa pemindaian itu.
+                                                     */
+                                                    const tercatat =
+                                                        session.attendance[
                                                             person.enrollmentId
-                                                        }
-                                                        className="flex flex-wrap items-center gap-3"
-                                                    >
-                                                        <span className="min-w-0 flex-1 text-sm">
-                                                            {person.name}
-                                                        </span>
-                                                        <select
-                                                            name={`attendance[${person.enrollmentId}][status]`}
-                                                            defaultValue="present"
-                                                            className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+                                                        ];
+
+                                                    return (
+                                                        <li
+                                                            key={
+                                                                person.enrollmentId
+                                                            }
+                                                            className="flex flex-wrap items-center gap-3"
                                                         >
-                                                            {STATUSES.map(
-                                                                (option) => (
-                                                                    <option
-                                                                        key={
-                                                                            option.value
-                                                                        }
-                                                                        value={
-                                                                            option.value
-                                                                        }
-                                                                    >
-                                                                        {
-                                                                            option.label
-                                                                        }
-                                                                    </option>
-                                                                ),
-                                                            )}
-                                                        </select>
-                                                        <Input
-                                                            name={`attendance[${person.enrollmentId}][note]`}
-                                                            placeholder="Catatan"
-                                                            className="w-40"
-                                                        />
-                                                    </li>
-                                                ))}
+                                                            <span className="min-w-0 flex-1 text-sm">
+                                                                {person.name}
+                                                                {tercatat?.method ===
+                                                                    'qr' && (
+                                                                    <span className="ml-2 rounded bg-emerald-50 px-1.5 py-0.5 text-[11px] font-medium text-emerald-700">
+                                                                        Scan QR
+                                                                        {tercatat.checkedInAt &&
+                                                                            ` ${tercatat.checkedInAt}`}
+                                                                    </span>
+                                                                )}
+                                                            </span>
+                                                            <select
+                                                                name={`attendance[${person.enrollmentId}][status]`}
+                                                                defaultValue={
+                                                                    tercatat?.status ??
+                                                                    'present'
+                                                                }
+                                                                className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+                                                            >
+                                                                {STATUSES.map(
+                                                                    (
+                                                                        option,
+                                                                    ) => (
+                                                                        <option
+                                                                            key={
+                                                                                option.value
+                                                                            }
+                                                                            value={
+                                                                                option.value
+                                                                            }
+                                                                        >
+                                                                            {
+                                                                                option.label
+                                                                            }
+                                                                        </option>
+                                                                    ),
+                                                                )}
+                                                            </select>
+                                                            <Input
+                                                                name={`attendance[${person.enrollmentId}][note]`}
+                                                                placeholder="Catatan"
+                                                                defaultValue={
+                                                                    tercatat?.note ??
+                                                                    ''
+                                                                }
+                                                                className="w-40"
+                                                            />
+                                                        </li>
+                                                    );
+                                                })}
                                             </ul>
                                             <Button
                                                 type="submit"

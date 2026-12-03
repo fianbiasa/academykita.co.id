@@ -49,8 +49,37 @@ class RecordAttendance
         }
 
         return DB::transaction(function () use ($session, $rows, $recorder): int {
+            $tercatat = Attendance::where('batch_session_id', $session->getKey())
+                ->whereIn('enrollment_id', array_map(intval(...), array_keys($rows)))
+                ->get()
+                ->keyBy('enrollment_id');
+
             foreach ($rows as $enrollmentId => $row) {
                 $status = AttendanceStatus::from($row['status']);
+                $sebelumnya = $tercatat->get((int) $enrollmentId);
+
+                /*
+                 * Status yang tidak diubah mentor bukan pencatatan baru.
+                 *
+                 * Formulir presensi mengirimkan SELURUH peserta pada
+                 * setiap penyimpanan, termasuk yang tidak disentuh
+                 * sama sekali. Menulis ulang semuanya sebagai `manual`
+                 * menghapus jejak peserta yang sudah memindai QR-nya
+                 * sendiri — dan menggeser jam hadir mereka ke jam
+                 * mentor menekan Simpan. Yang tersisa di layar adalah
+                 * kehadiran yang seolah tidak pernah dipindai siapa
+                 * pun, persis keluhan "peserta yang sudah scan tidak
+                 * terdeteksi" pada 3 Desember 2026.
+                 *
+                 * Mentor yang benar-benar MENGUBAH status tetap
+                 * menimpanya: pengamatan langsung mengalahkan
+                 * pemindaian, dan di situlah `manual` memang benar.
+                 */
+                $catatanSama = ($row['note'] ?? null) === $sebelumnya?->note;
+
+                if ($sebelumnya !== null && $sebelumnya->status === $status && $catatanSama) {
+                    continue;
+                }
 
                 Attendance::updateOrCreate(
                     [

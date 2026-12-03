@@ -123,6 +123,26 @@ class BatchController
                  * tangan tautannya.
                  */
                 'qrExpired' => $s->session_date->endOfDay()->isPast(),
+                /*
+                 * Kehadiran yang SUDAH tercatat, dikunci id pendaftaran.
+                 *
+                 * Tanpa ini layar mentor hanya tahu jumlahnya, sehingga
+                 * peserta yang sudah memindai QR tidak terlihat sebagai
+                 * sudah hadir — dan formulir presensinya terbuka dengan
+                 * seluruh pilihan kembali ke "Hadir", menimpa pemindaian
+                 * mereka begitu disimpan.
+                 */
+                'attendance' => ($attendance[$s->id] ?? collect())
+                    ->mapWithKeys(fn (Attendance $a): array => [
+                        $a->enrollment_id => [
+                            'status' => $a->status->value,
+                            'method' => $a->method->value,
+                            'methodLabel' => $a->method->label(),
+                            'note' => $a->note,
+                            'checkedInAt' => $a->checked_in_at?->format('H:i'),
+                        ],
+                    ])
+                    ->all(),
             ])->all(),
         ]);
     }

@@ -270,6 +270,60 @@ class MentorAreaTest extends TestCase
     }
 
     /**
+     * Presensi massal mengirimkan SELURUH peserta pada tiap
+     * penyimpanan, termasuk yang tidak disentuh mentor. Menulis ulang
+     * semuanya sebagai `manual` menghapus jejak peserta yang sudah
+     * memindai QR-nya sendiri — keluhan "peserta yang sudah scan tidak
+     * terdeteksi untuk absen".
+     */
+    #[Test]
+    public function menyimpan_presensi_tidak_menghapus_jejak_pemindaian_qr(): void
+    {
+        [$mentor, , $session, $enrollment] = $this->assignedBatch();
+
+        Attendance::create([
+            'batch_session_id' => $session->id,
+            'enrollment_id' => $enrollment->id,
+            'status' => AttendanceStatus::Present,
+            'method' => AttendanceMethod::Qr,
+            'checked_in_at' => now()->subHour(),
+        ]);
+
+        $this->actingAs($mentor)->post(route('mentor.sessions.attendance', $session), [
+            'attendance' => [$enrollment->id => ['status' => AttendanceStatus::Present->value]],
+        ]);
+
+        $this->assertSame(AttendanceMethod::Qr, Attendance::firstOrFail()->method);
+    }
+
+    /**
+     * Mentor yang benar-benar MENGUBAH status tetap menimpanya:
+     * pengamatan langsung mengalahkan pemindaian.
+     */
+    #[Test]
+    public function mengubah_status_peserta_yang_memindai_tetap_menjadi_catatan_mentor(): void
+    {
+        [$mentor, , $session, $enrollment] = $this->assignedBatch();
+
+        Attendance::create([
+            'batch_session_id' => $session->id,
+            'enrollment_id' => $enrollment->id,
+            'status' => AttendanceStatus::Present,
+            'method' => AttendanceMethod::Qr,
+            'checked_in_at' => now()->subHour(),
+        ]);
+
+        $this->actingAs($mentor)->post(route('mentor.sessions.attendance', $session), [
+            'attendance' => [$enrollment->id => ['status' => AttendanceStatus::Late->value]],
+        ]);
+
+        $record = Attendance::firstOrFail();
+
+        $this->assertSame(AttendanceStatus::Late, $record->status);
+        $this->assertSame(AttendanceMethod::Manual, $record->method);
+    }
+
+    /**
      * Catatan manual adalah hasil pengamatan langsung mentor. Pemindaian
      * yang menyusul tidak boleh mengubah "terlambat" menjadi "hadir".
      */
