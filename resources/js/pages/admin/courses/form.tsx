@@ -9,6 +9,7 @@ import {
     TextAreaField,
     TextField,
 } from '@/components/admin/resource-field';
+import AlertError from '@/components/alert-error';
 import InputError from '@/components/input-error';
 import { MediaImage } from '@/components/public/media-image';
 import { Button } from '@/components/ui/button';
@@ -21,6 +22,64 @@ import { Input } from '@/components/ui/input';
 interface Option {
     value: string;
     label: string;
+}
+
+/**
+ * Kolom yang benar-benar dirender formulir ini, per peran.
+ *
+ * Tipe akses, harga, dan penerbitan disembunyikan dari mentor — tiganya
+ * keputusan lembaga. Lihat CourseController::withUpload().
+ */
+function kolomTerlihat(mentorSaja: boolean): Set<string> {
+    const kolom = [
+        'title',
+        'slug',
+        'summary',
+        'description',
+        'training_scheme_id',
+        'level',
+        'estimated_minutes',
+        'access_duration_days',
+        'requires_sequential',
+        'thumbnail',
+    ];
+
+    return new Set(
+        mentorSaja
+            ? kolom
+            : [...kolom, 'access_type', 'price', 'is_published'],
+    );
+}
+
+/**
+ * Jaring pengaman untuk galat yang tidak punya kolom di layar ini.
+ *
+ * `InputError` menempel pada kolomnya masing-masing, sehingga galat
+ * untuk kolom yang tidak dirender tidak muncul di mana pun: tombol
+ * simpan sekadar diam, dan tidak ada satu pun petunjuk mengapa. Persis
+ * itu yang dialami mentor sampai 3 Desember 2026 — `access_type` wajib
+ * diisi, kolomnya disembunyikan darinya, dan galatnya tak terlihat.
+ *
+ * Aturan validasinya sudah diperbaiki; ini yang memastikan kelas bug
+ * yang sama tidak bisa diam-diam lagi.
+ */
+function GalatTanpaKolom({
+    errors,
+    mentorSaja,
+}: {
+    errors: Record<string, string>;
+    mentorSaja: boolean;
+}) {
+    const terlihat = kolomTerlihat(mentorSaja);
+    const pesan = Object.entries(errors)
+        .filter(([kolom]) => !terlihat.has(kolom))
+        .map(([, teks]) => teks);
+
+    if (pesan.length === 0) {
+        return null;
+    }
+
+    return <AlertError errors={pesan} title="Kelas belum bisa disimpan" />;
 }
 
 interface Course {
@@ -127,6 +186,10 @@ export default function CourseForm({
                 >
                     {({ processing, errors }) => (
                         <>
+                            <GalatTanpaKolom
+                                errors={errors}
+                                mentorSaja={mentorSaja}
+                            />
                             <section
                                 className={`space-y-4 ${surface.card} p-5`}
                             >

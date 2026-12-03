@@ -65,6 +65,46 @@ class StoreCourseRequest extends FormRequest
             'description' => ['nullable', 'string'],
             'level' => ['required', new Enum(CourseLevel::class)],
             'estimated_minutes' => ['nullable', 'integer', 'min:1', 'max:60000'],
+            'access_duration_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
+            'requires_sequential' => ['boolean'],
+            'thumbnail' => ['nullable', File::image()->max(2 * 1024)],
+            ...$this->aturanKeputusanLembaga(),
+        ];
+    }
+
+    /**
+     * Tipe akses, harga, dan penerbitan: tiga keputusan lembaga.
+     *
+     * Mentor tidak mengirim ketiganya — formulirnya memang tidak
+     * menampilkannya, dan controller membuangnya dari permintaan mentor
+     * sebelum menyimpan. Mewajibkannya di sini berarti menolak setiap
+     * kelas yang dibuat mentor karena kolom yang tidak pernah ia lihat,
+     * dengan galat yang juga tidak punya tempat tampil di layarnya —
+     * tombol "Buat Kelas" sekadar diam. Itu yang terjadi sampai 3
+     * Desember 2026.
+     *
+     * Dilonggarkan, BUKAN diisikan nilai bawaan di sini: mengarang
+     * `access_type` untuk mentor membuat aturan `price` ikut menyala
+     * pada kelas berbayar yang sedang ia sunting, dan kolom harganya pun
+     * tidak ada di layarnya — bug yang sama persis, berpindah kolom.
+     *
+     * Melonggarkan aturannya tidak membuka apa pun: yang menegakkan
+     * batas mentor adalah CourseController::withUpload(), yang membuang
+     * ketiga kolom ini dari permintaan mentor entah terkirim atau tidak.
+     *
+     * @return array<string, mixed>
+     */
+    private function aturanKeputusanLembaga(): array
+    {
+        if ($this->user()?->isMentor()) {
+            return [
+                'access_type' => ['nullable', new Enum(CourseAccessType::class)],
+                'price' => ['nullable', 'numeric', 'min:0', 'max:999999999'],
+                'is_published' => ['nullable', 'boolean'],
+            ];
+        }
+
+        return [
             'access_type' => ['required', new Enum(CourseAccessType::class)],
 
             // Kelas berbayar langsung tanpa harga akan tampil "gratis" di
@@ -78,10 +118,7 @@ class StoreCourseRequest extends FormRequest
                 Rule::requiredIf(fn (): bool => $this->input('access_type') === CourseAccessType::Purchasable->value),
             ],
 
-            'access_duration_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
-            'requires_sequential' => ['boolean'],
             'is_published' => ['boolean'],
-            'thumbnail' => ['nullable', File::image()->max(2 * 1024)],
         ];
     }
 

@@ -169,10 +169,23 @@ class CourseController
             }
         }
 
-        // Harga hanya bermakna pada kelas yang dapat dibeli. Membiarkannya
-        // terisi setelah tipe akses diubah membuat katalog menampilkan
-        // harga untuk kelas yang sebenarnya gratis.
-        if (($data['access_type'] ?? null) !== CourseAccessType::Purchasable->value) {
+        /*
+         * Harga hanya bermakna pada kelas yang dapat dibeli. Membiarkannya
+         * terisi setelah tipe akses diubah membuat katalog menampilkan
+         * harga untuk kelas yang sebenarnya gratis.
+         *
+         * Yang dibaca adalah tipe akses SETELAH penyuntingan ini — dan
+         * ketika permintaannya tidak membawanya sama sekali, tipe akses
+         * kelas yang sudah tersimpan. Membaca `$data` saja menihilkan
+         * harga setiap kali mentor menyunting kelas berbayar: kolom itu
+         * baru saja dibuang dari permintaannya tepat di atas, sehingga
+         * kelasnya tampak "bukan berbayar" dan harganya ikut hilang —
+         * padahal mentor tidak pernah diminta, apalagi berwenang,
+         * menyentuh keduanya.
+         */
+        $tipeAkses = $data['access_type'] ?? $course?->access_type->value;
+
+        if ($tipeAkses !== CourseAccessType::Purchasable->value) {
             $data['price'] = null;
         }
 

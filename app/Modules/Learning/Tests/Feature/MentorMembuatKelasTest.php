@@ -51,6 +51,108 @@ class MentorMembuatKelasTest extends TestCase
         ];
     }
 
+    /**
+     * Isian PERSIS seperti yang dikirim formulir mentor.
+     *
+     * Tipe akses, harga, dan penerbitan tidak ikut — formulirnya memang
+     * tidak menampilkan ketiganya kepada mentor. Tes lain di berkas ini
+     * mengirimkan `access_type` sendiri, dan justru karena itu tidak
+     * satu pun menangkap bahwa mentor sama sekali tidak dapat membuat
+     * kelas: validasi mewajibkan kolom yang tidak pernah ia lihat.
+     *
+     * @param  array<string, mixed>  $ganti
+     * @return array<string, mixed>
+     */
+    private function isianFormulirMentor(array $ganti = []): array
+    {
+        $isian = $this->isian($ganti);
+
+        unset($isian['access_type'], $isian['price'], $isian['is_published']);
+
+        return $isian;
+    }
+
+    #[Test]
+    public function mentor_dapat_membuat_kelas_lewat_isian_formulirnya_sendiri(): void
+    {
+        $mentor = User::factory()->mentor()->create();
+
+        $this->actingAs($mentor)
+            ->post(route('admin.courses.store'), $this->isianFormulirMentor())
+            ->assertSessionHasNoErrors();
+
+        $kelas = Course::where('slug', 'kelas-buatan-mentor')->firstOrFail();
+
+        $this->assertSame($mentor->id, $kelas->created_by);
+        $this->assertFalse($kelas->is_published);
+        $this->assertSame(CourseAccessType::EnrolledOnly, $kelas->access_type);
+    }
+
+    #[Test]
+    public function mentor_dapat_menyunting_kelasnya_lewat_isian_formulirnya_sendiri(): void
+    {
+        $mentor = User::factory()->mentor()->create();
+        $kelas = Course::factory()->create([
+            'created_by' => $mentor->id,
+            'access_type' => CourseAccessType::EnrolledOnly,
+        ]);
+
+        $this->actingAs($mentor)
+            ->put(route('admin.courses.update', $kelas), $this->isianFormulirMentor([
+                'slug' => $kelas->slug,
+                'title' => 'Judul Baru',
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('Judul Baru', $kelas->refresh()->title);
+    }
+
+    /**
+     * Harga kelas berbayar tidak boleh hilang hanya karena mentor
+     * menyunting judulnya.
+     *
+     * `access_type` dibuang dari permintaan mentor sebelum disimpan,
+     * sehingga kelasnya tampak "bukan berbayar" bagi kode yang hanya
+     * membaca permintaan itu — dan harganya ikut dinihilkan. Yang
+     * terbaca sekarang adalah tipe akses kelas yang sudah tersimpan.
+     */
+    #[Test]
+    public function harga_kelas_berbayar_bertahan_ketika_mentor_menyuntingnya(): void
+    {
+        $mentor = User::factory()->mentor()->create();
+        $kelas = Course::factory()->create([
+            'created_by' => $mentor->id,
+            'access_type' => CourseAccessType::Purchasable,
+            'price' => 2_000_000,
+        ]);
+
+        $this->actingAs($mentor)
+            ->put(route('admin.courses.update', $kelas), $this->isianFormulirMentor([
+                'slug' => $kelas->slug,
+                'title' => 'Judul Baru',
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $kelas->refresh();
+
+        $this->assertSame('Judul Baru', $kelas->title);
+        $this->assertSame(2_000_000, (int) $kelas->price);
+        $this->assertSame(CourseAccessType::Purchasable, $kelas->access_type);
+    }
+
+    /**
+     * Kelonggaran untuk mentor tidak boleh menular ke Owner dan Staf:
+     * merekalah yang benar-benar memilih tipe akses, dan kelas tanpa
+     * pilihan itu tidak boleh lahir dari layar mereka.
+     */
+    #[Test]
+    public function owner_tetap_wajib_memilih_tipe_akses(): void
+    {
+        $this->actingAs(User::factory()->owner()->create())
+            ->post(route('admin.courses.store'), $this->isianFormulirMentor())
+            ->assertSessionHasErrors('access_type');
+    }
+
     #[Test]
     public function mentor_dapat_membuat_kelas_dan_tercatat_sebagai_pembuatnya(): void
     {
