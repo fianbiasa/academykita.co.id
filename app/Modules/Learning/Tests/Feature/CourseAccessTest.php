@@ -10,14 +10,17 @@
 namespace App\Modules\Learning\Tests\Feature;
 
 use App\Modules\Catalog\Models\TrainingScheme;
+use App\Modules\Enrollment\Enums\EnrollmentStatus;
 use App\Modules\Enrollment\Events\EnrollmentVerified;
 use App\Modules\Enrollment\Models\Enrollment;
 use App\Modules\Learning\Actions\GrantCourseAccess;
 use App\Modules\Learning\Enums\CourseAccessType;
+use App\Modules\Learning\Jobs\GrantCourseAccessForCourse;
 use App\Modules\Learning\Jobs\GrantCourseAccessForEnrollment;
 use App\Modules\Learning\Models\Course;
 use App\Modules\Learning\Models\CourseEnrollment;
 use App\Modules\Scheduling\Models\Batch;
+use App\Modules\Shared\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
@@ -58,6 +61,106 @@ class CourseAccessTest extends TestCase
             GrantCourseAccessForEnrollment::class,
             fn (GrantCourseAccessForEnrollment $job): bool => (int) (new ReflectionProperty($job, 'enrollmentId'))
                 ->getValue($job) === $enrollment->id,
+        );
+    }
+
+    // --- Arah sebaliknya: kelas yang baru terbit ----------------------------
+
+    /**
+     * Peserta yang sudah terverifikasi LEBIH DULU tetap mendapat kelas
+     * yang terbit kemudian.
+     *
+     * Tanpa ini, akses hanya pernah dibuka pada detik verifikasi, dan
+     * kelas yang terbit sesudahnya tidak pernah sampai ke seorang pun.
+     */
+    #[Test]
+    public function kelas_yang_baru_terbit_dibuka_bagi_peserta_skemanya_yang_sudah_ada(): void
+    {
+        $scheme = TrainingScheme::factory()->create();
+
+        $lama = $this->enrollmentOn($scheme);
+        $lama->update(['status' => EnrollmentStatus::Active]);
+
+        $course = Course::factory()->create(['training_scheme_id' => $scheme->id]);
+
+        $this->assertSame(1, app(GrantCourseAccess::class)->forCourse($course));
+
+        $this->assertDatabaseHas('course_enrollments', [
+            'course_id' => $course->id,
+            'user_id' => $lama->user_id,
+            'enrollment_id' => $lama->id,
+        ]);
+    }
+
+    #[Test]
+    public function kelas_draf_tidak_dibuka_bagi_siapa_pun(): void
+    {
+        $scheme = TrainingScheme::factory()->create();
+
+        $this->enrollmentOn($scheme)->update(['status' => EnrollmentStatus::Verified]);
+
+        $draf = Course::factory()->unpublished()->create(['training_scheme_id' => $scheme->id]);
+
+        $this->assertSame(0, app(GrantCourseAccess::class)->forCourse($draf));
+        $this->assertDatabaseCount('course_enrollments', 0);
+    }
+
+    /**
+     * Yang belum menjadi peserta belum berhak atas kelasnya: ia akan
+     * mendapat aksesnya sendiri lewat forEnrollment() begitu
+     * pendaftarannya diverifikasi.
+     */
+    #[Test]
+    public function pendaftaran_yang_belum_terverifikasi_tidak_ikut_dibuka(): void
+    {
+        $scheme = TrainingScheme::factory()->create();
+
+        $this->enrollmentOn($scheme)->update(['status' => EnrollmentStatus::PendingPayment]);
+
+        $course = Course::factory()->create(['training_scheme_id' => $scheme->id]);
+
+        $this->assertSame(0, app(GrantCourseAccess::class)->forCourse($course));
+    }
+
+    #[Test]
+    public function membuka_kelas_dua_kali_tidak_menggandakan_aksesnya(): void
+    {
+        $scheme = TrainingScheme::factory()->create();
+
+        $this->enrollmentOn($scheme)->update(['status' => EnrollmentStatus::Active]);
+
+        $course = Course::factory()->create(['training_scheme_id' => $scheme->id]);
+        $grant = app(GrantCourseAccess::class);
+
+        $this->assertSame(1, $grant->forCourse($course));
+        $this->assertSame(0, $grant->forCourse($course));
+        $this->assertDatabaseCount('course_enrollments', 1);
+    }
+
+    #[Test]
+    public function menyimpan_kelas_terbit_mengantre_pembukaan_aksesnya(): void
+    {
+        Queue::fake();
+
+        $scheme = TrainingScheme::factory()->create();
+
+        $this->actingAs(User::factory()->owner()->create())
+            ->post(route('admin.courses.store'), [
+                'title' => 'Kelas Terbit',
+                'slug' => 'kelas-terbit',
+                'level' => 'dasar',
+                'access_type' => CourseAccessType::EnrolledOnly->value,
+                'training_scheme_id' => $scheme->id,
+                'is_published' => '1',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $course = Course::where('slug', 'kelas-terbit')->firstOrFail();
+
+        Queue::assertPushed(
+            GrantCourseAccessForCourse::class,
+            fn (GrantCourseAccessForCourse $job): bool => (int) (new ReflectionProperty($job, 'courseId'))
+                ->getValue($job) === $course->id,
         );
     }
 

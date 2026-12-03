@@ -9,10 +9,13 @@
 
 namespace App\Modules\Learning\Actions;
 
+use App\Modules\Enrollment\Enums\EnrollmentStatus;
 use App\Modules\Enrollment\Models\Enrollment;
 use App\Modules\Learning\Enums\CourseAccessType;
 use App\Modules\Learning\Models\Course;
 use App\Modules\Learning\Models\CourseEnrollment;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Membuka akses kelas online bagi peserta.
@@ -48,6 +51,58 @@ class GrantCourseAccess
                 $granted++;
             }
         }
+
+        return $granted;
+    }
+
+    /**
+     * Membuka satu kelas bagi SELURUH peserta skemanya.
+     *
+     * Arah sebaliknya dari forEnrollment(), dan tanpanya separuh
+     * pasangan itu hilang. Akses hanya pernah dibuka pada detik
+     * pendaftaran diverifikasi, sehingga kelas yang dibuat atau
+     * diterbitkan setelah batch berjalan tidak pernah sampai ke seorang
+     * pun: pesertanya sudah melewati titik itu, dan tidak ada apa pun
+     * yang menengok ke belakang. Itu yang terjadi pada satu-satunya
+     * kelas online di produksi sampai 3 Desember 2026.
+     *
+     * Pendaftaran yang dihitung adalah yang sudah benar-benar menjadi
+     * peserta: terverifikasi, berjalan, atau selesai. Yang masih
+     * menunggu berkas atau pembayaran belum berhak, dan akan mendapat
+     * aksesnya sendiri lewat forEnrollment() begitu diverifikasi.
+     *
+     * Batch-nya dicapai lewat relasi, bukan dengan mengimpor Scheduling:
+     * Learning tidak boleh menyentuh modul itu.
+     *
+     * @return int Jumlah akses yang baru dibuka pada pemanggilan ini.
+     */
+    public function forCourse(Course $course): int
+    {
+        if (! $course->is_published
+            || $course->training_scheme_id === null
+            || $course->access_type !== CourseAccessType::EnrolledOnly) {
+            return 0;
+        }
+
+        $granted = 0;
+
+        Enrollment::query()
+            ->whereIn('status', [
+                EnrollmentStatus::Verified->value,
+                EnrollmentStatus::Active->value,
+                EnrollmentStatus::Completed->value,
+            ])
+            ->whereHas(
+                'batch',
+                fn (Builder $batch) => $batch->where('training_scheme_id', $course->training_scheme_id),
+            )
+            ->chunkById(200, function (Collection $enrollments) use ($course, &$granted): void {
+                foreach ($enrollments as $enrollment) {
+                    if ($this->grant($course, (int) $enrollment->user_id, (int) $enrollment->getKey())) {
+                        $granted++;
+                    }
+                }
+            });
 
         return $granted;
     }

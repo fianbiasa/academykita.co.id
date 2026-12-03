@@ -11,6 +11,7 @@ namespace App\Modules\Learning;
 
 use App\Modules\Billing\Events\PaymentSucceeded;
 use App\Modules\Enrollment\Events\EnrollmentVerified;
+use App\Modules\Learning\Console\BackfillCourseAccess;
 use App\Modules\Learning\Listeners\GrantCourseAccessOnPurchase;
 use App\Modules\Learning\Listeners\GrantCourseAccessOnVerification;
 use App\Modules\Learning\Listeners\NotifyCoursePurchase;
@@ -43,6 +44,10 @@ class LearningServiceProvider extends ServiceProvider
 
         Gate::policy(Course::class, CoursePolicy::class);
         Gate::policy(Lesson::class, LessonPolicy::class);
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([BackfillCourseAccess::class]);
+        }
 
         $this->loadRoutes();
     }

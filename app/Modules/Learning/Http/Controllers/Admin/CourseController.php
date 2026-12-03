@@ -14,6 +14,7 @@ use App\Modules\Learning\Concerns\MembatasiKelasMentor;
 use App\Modules\Learning\Enums\CourseAccessType;
 use App\Modules\Learning\Enums\CourseLevel;
 use App\Modules\Learning\Http\Requests\StoreCourseRequest;
+use App\Modules\Learning\Jobs\GrantCourseAccessForCourse;
 use App\Modules\Learning\Models\Course;
 use App\Modules\Platform\Contracts\MediaStorage;
 use Illuminate\Database\Eloquent\Builder;
@@ -65,6 +66,8 @@ class CourseController
             $this->withUpload($request, null) + ['created_by' => $request->user()->id],
         );
 
+        $this->bukaAksesBilaTerbit($course);
+
         return to_route('admin.courses.edit', $course)
             ->with('success', 'Kelas dibuat. Lanjutkan dengan menyusun modul dan pelajarannya.');
     }
@@ -99,7 +102,28 @@ class CourseController
 
         $course->update($this->withUpload($request, $course));
 
+        $this->bukaAksesBilaTerbit($course);
+
         return back()->with('success', 'Kelas diperbarui.');
+    }
+
+    /**
+     * Membuka kelas terbit bagi peserta skemanya yang sudah terdaftar.
+     *
+     * Dipanggil pada setiap penyimpanan, bukan hanya pada peralihan draf
+     * menjadi terbit. Pekerjaannya tidak pernah menyentuh akses yang
+     * sudah ada, sehingga memanggilnya berulang tidak merugikan — dan
+     * memeriksa "apakah baru saja terbit" justru melewatkan keadaan yang
+     * paling sering terjadi: kelas sudah lama terbit, lalu skemanya baru
+     * ditautkan hari ini.
+     *
+     * Kelas draf berhenti sendiri di dalam GrantCourseAccess::forCourse().
+     */
+    private function bukaAksesBilaTerbit(Course $course): void
+    {
+        if ($course->is_published) {
+            GrantCourseAccessForCourse::dispatch($course->getKey());
+        }
     }
 
     public function destroy(Course $course): RedirectResponse
