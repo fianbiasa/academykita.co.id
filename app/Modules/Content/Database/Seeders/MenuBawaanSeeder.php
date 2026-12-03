@@ -11,6 +11,7 @@ namespace App\Modules\Content\Database\Seeders;
 
 use App\Modules\Content\Enums\MenuLocation;
 use App\Modules\Content\Models\MenuLink;
+use App\Modules\Content\Services\MenuSitus;
 use Illuminate\Database\Seeder;
 
 /**
@@ -90,5 +91,32 @@ class MenuBawaanSeeder extends Seeder
                 );
             }
         }
+
+        /*
+         * Cache menu dikosongkan, selalu, meski tidak satu baris pun
+         * ditulis barusan.
+         *
+         * Dua alasan terpisah. Yang pertama aturan biasa: siapa pun
+         * yang menulis baris menu wajib mengosongkan cache-nya, dan
+         * seeder inilah satu-satunya penulis yang dulu tidak
+         * melakukannya — tautan bawaan yang baru ditambahkan ke
+         * BAWAAN tersimpan rapi di basis data namun tidak pernah
+         * muncul di situs.
+         *
+         * Yang kedua lebih tajam. Isinya disimpan dengan
+         * rememberForever, dan BENTUKNYA ditentukan kode yang ikut
+         * berganti pada setiap deploy. Entri yang ditulis kode lama
+         * lalu dibaca kode baru menyajikan bentuk yang tidak lagi
+         * dikenali layout — ketika submenu ditambahkan, entri lama
+         * tidak punya kunci `children` sama sekali dan menu di SETIAP
+         * halaman publik berhenti tergambar. Seeder ini berjalan tanpa
+         * syarat pada setiap deploy, sehingga di sinilah jendela itu
+         * ditutup. Jangan lepaskan ia dari IsiBawaanSeeder.
+         *
+         * Polanya sudah pernah menggigit proyek ini lewat tabel
+         * pengaturan; dari sanalah perintah platform:flush-settings
+         * lahir.
+         */
+        app(MenuSitus::class)->kosongkanCache();
     }
 }

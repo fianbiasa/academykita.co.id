@@ -16,6 +16,7 @@ use App\Modules\Content\Models\Page;
 use App\Modules\Platform\Database\Seeders\SettingSeeder;
 use App\Modules\Shared\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -661,6 +662,35 @@ class SusunanMenuTest extends TestCase
 
         $this->assertSame(10, $utama->fresh()->sort_order);
         $this->assertSame(10, $kaki->fresh()->sort_order);
+    }
+
+    #[Test]
+    public function penyemaian_ulang_mengosongkan_cache_menu(): void
+    {
+        /*
+         * Isi menu disimpan dengan rememberForever, dan BENTUKNYA
+         * ditentukan kode yang ikut berganti pada setiap deploy. Entri
+         * yang ditulis kode lama lalu dibaca kode baru menyajikan
+         * bentuk yang tidak lagi dikenali layout — di bawah ini entri
+         * lama itu ditiru persis: tanpa kunci `children`, seperti
+         * seluruh isi cache produksi sesaat sebelum submenu ada.
+         *
+         * MenuBawaanSeeder berjalan tanpa syarat pada setiap deploy,
+         * jadi di sinilah jendela itu ditutup.
+         */
+        Cache::forever('menu.situs.id', [
+            'primary' => [['id' => 1, 'label' => 'Bentuk Lama', 'href' => '/lama']],
+            'footerQuick' => [],
+            'footerInfo' => [],
+        ]);
+
+        $this->seed(MenuBawaanSeeder::class);
+
+        $utama = $this->menuUtama();
+
+        $this->assertCount(10, $utama);
+        $this->assertSame('Beranda', $utama[0]['label']);
+        $this->assertArrayHasKey('children', $utama[0]);
     }
 
     /**
