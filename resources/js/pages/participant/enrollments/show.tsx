@@ -87,6 +87,8 @@ interface Props {
         documents: Document[];
         missingDocuments: { type: string; label: string }[];
         documentsComplete: boolean;
+        canCancel: boolean;
+        cancelNeedsStaff: boolean;
         payment: {
             invoiceNumber: string;
             status: string;
@@ -578,7 +580,7 @@ export default function EnrollmentShow({ enrollment, documentTypes }: Props) {
                             )}
                         </div>
 
-                        {!isCancelled && enrollment.status !== 'verified' && (
+                        {enrollment.canCancel && (
                             <button
                                 type="button"
                                 onClick={() => {
@@ -598,6 +600,14 @@ export default function EnrollmentShow({ enrollment, documentTypes }: Props) {
                             >
                                 Batalkan pendaftaran
                             </button>
+                        )}
+
+                        {enrollment.cancelNeedsStaff && (
+                            <p className="text-center text-xs text-muted-foreground">
+                                Pendaftaran yang sudah dibayar hanya dapat
+                                dibatalkan oleh staf. Hubungi kami lebih dahulu
+                                untuk membicarakan biayanya.
+                            </p>
                         )}
                     </aside>
                 </div>

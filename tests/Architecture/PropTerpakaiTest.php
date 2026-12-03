@@ -57,6 +57,14 @@ class PropTerpakaiTest extends TestCase
          */
         'resources/js/pages/public/home.tsx' => ['icon'],
         'resources/js/pages/admin/fields/index.tsx' => ['icon'],
+
+        /*
+         * Hak membatalkan dikirim server, bukan disimpulkan ulang di
+         * peramban. Syarat yang ditulis dua kali sempat berbeda arah —
+         * tombolnya muncul saat pelatihan berjalan dan hilang saat
+         * belum mulai — jadi penggunaannya dijaga di sini.
+         */
+        'resources/js/pages/participant/enrollments/show.tsx' => ['canCancel', 'cancelNeedsStaff'],
     ];
 
     #[Test]

@@ -71,6 +71,19 @@ enum EnrollmentStatus: string
         return in_array($this, [self::Verified, self::Active, self::Completed], true);
     }
 
+    /**
+     * Belum ada satu rupiah pun yang masuk atas pendaftaran ini.
+     *
+     * Yang didaftar adalah sisi BELUM dibayar, bukan sisi sudah —
+     * sengaja. Status baru yang kelak ditambahkan akan jatuh ke sisi
+     * "sudah ada uangnya", sehingga bawaannya adalah yang aman:
+     * pembatalannya harus lewat staf, bukan diserahkan kepada peserta.
+     */
+    public function isUnpaid(): bool
+    {
+        return in_array($this, [self::Draft, self::PendingDocuments, self::PendingPayment], true);
+    }
+
     public function isFinal(): bool
     {
         return in_array($this, [self::Completed, self::Cancelled, self::Refunded], true);

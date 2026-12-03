@@ -16,6 +16,7 @@ use App\Modules\Enrollment\Enums\EnrollmentStatus;
 use App\Modules\Enrollment\Models\Enrollment;
 use App\Modules\Enrollment\Models\EnrollmentDocument;
 use App\Modules\Enrollment\Services\AttendanceSummary;
+use App\Modules\Platform\Contracts\ActivityRecorder;
 use App\Modules\Scheduling\Models\BatchSession;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,6 +29,7 @@ class EnrollmentController
     public function __construct(
         private readonly PaymentCreator $payments,
         private readonly AttendanceSummary $attendance,
+        private readonly ActivityRecorder $audit,
     ) {}
 
     public function index(Request $request): Response
@@ -134,6 +136,23 @@ class EnrollmentController
                     $enrollment->missingRequiredDocuments(),
                 ),
                 'documentsComplete' => $enrollment->hasCompleteDocuments(),
+                /*
+                 * Keputusannya diambil policy, bukan ditulis ulang di
+                 * peramban. Syarat yang disalin ke React akan berbeda
+                 * pelan-pelan dari yang dijaga server — dan itulah yang
+                 * sudah terjadi: tombolnya disembunyikan tepat pada
+                 * status `verified` dan ditampilkan saat pelatihan
+                 * sedang berjalan, persis terbalik dari maksudnya.
+                 */
+                'canCancel' => $request->user()->can('cancel', $enrollment),
+                /*
+                 * Dipakai untuk memberi tahu peserta lunas ke mana ia
+                 * harus meminta. Menyembunyikan tombolnya saja membuat
+                 * layarnya diam, dan peserta menyimpulkan tidak ada
+                 * jalan membatalkan sama sekali.
+                 */
+                'cancelNeedsStaff' => ! $enrollment->status->isUnpaid()
+                    && ! $enrollment->status->isFinal(),
                 'payment' => $payment === null ? null : [
                     'invoiceNumber' => $payment->invoice_number,
                     'status' => $payment->status->value,
@@ -195,10 +214,35 @@ class EnrollmentController
         Gate::authorize('cancel', $enrollment);
 
         $enrollment->update([
-            'status' => EnrollmentStatus::Cancelled,
             'cancelled_at' => now(),
             'cancellation_reason' => $request->string('reason')->toString() ?: 'Dibatalkan peserta.',
         ]);
+
+        /*
+         * Lewat mesin status, bukan update() langsung.
+         *
+         * Jalur staf sudah lama melakukannya, dengan alasan yang
+         * tertulis di sana; jalur ini justru mengerjakan persis yang
+         * dilarang alasan itu, dan menulis `cancelled` ke kolom status
+         * tanpa pernah menanyakan apakah langkahnya sah.
+         */
+        $enrollment->transitionTo(EnrollmentStatus::Cancelled);
+
+        /*
+         * Dicatat. Pembatalan tidak dapat ditarik kembali oleh siapa
+         * pun, dan sebelumnya tidak meninggalkan satu baris pun —
+         * sehingga peserta yang menyangkal pernah menekannya tidak
+         * dapat dibantah, dan staf tidak punya apa pun untuk dibaca.
+         */
+        $this->audit->record(
+            action: 'enrollment.cancelled',
+            subject: $enrollment,
+            description: "Pendaftaran {$enrollment->registration_number} dibatalkan peserta.",
+            properties: [
+                'registration_number' => $enrollment->registration_number,
+                'reason' => $enrollment->cancellation_reason,
+            ],
+        );
 
         return to_route('peserta.enrollments.index')
             ->with('success', 'Pendaftaran dibatalkan. Kursi Anda dilepaskan kembali.');

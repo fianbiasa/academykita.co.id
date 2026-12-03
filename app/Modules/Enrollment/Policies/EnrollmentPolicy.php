@@ -39,13 +39,33 @@ class EnrollmentPolicy
         return $this->isStaff($user);
     }
 
+    /**
+     * Peserta hanya boleh membatalkan SELAMA BELUM MEMBAYAR.
+     *
+     * Pembatalan tidak mengembalikan uang. Tidak ada jalur refund di
+     * seluruh aplikasi ini — status Refunded tidak pernah ditetapkan di
+     * mana pun — dan `cancelled` adalah ujung mati: tabel transisinya
+     * tidak punya satu pun langkah keluar, sehingga staf tidak dapat
+     * memulihkannya.
+     *
+     * Jadi peserta lunas yang menekan tombolnya akan kehilangan
+     * seluruh biayanya dalam satu klik, tanpa dapat ditarik kembali
+     * oleh siapa pun. Setelah uangnya masuk, pembatalan menjadi urusan
+     * staf — yang dapat berunding, mencatat alasannya, dan menanganinya
+     * di luar sistem.
+     */
     public function cancel(User $user, Enrollment $enrollment): bool
     {
         if ($enrollment->status->isFinal()) {
             return false;
         }
 
-        return $this->isStaff($user) || $enrollment->user_id === $user->getKey();
+        if ($this->isStaff($user)) {
+            return true;
+        }
+
+        return $enrollment->user_id === $user->getKey()
+            && $enrollment->status->isUnpaid();
     }
 
     private function isStaff(User $user): bool
