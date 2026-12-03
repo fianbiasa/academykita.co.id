@@ -1,5 +1,8 @@
 import { Link } from '@inertiajs/react';
 import { Check } from 'lucide-react';
+// Diimpor agar nama berkasnya ikut berubah ketika isinya berubah;
+// alasan lengkapnya ada di layouts/public-layout.tsx.
+import logoTerang from '../../../images/logo-kita-light.png';
 import { LanguageSwitcher } from '@/components/public/language-switcher';
 import { useTranslation } from '@/lib/i18n';
 import { home } from '@/routes';
@@ -42,7 +45,7 @@ export default function AuthSimpleLayout({
 
                 <Link href={home()} className="relative inline-block">
                     <img
-                        src="/images/logo-kita-light.png"
+                        src={logoTerang}
                         alt="KITA"
                         width={640}
                         height={144}

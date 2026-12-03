@@ -1,4 +1,17 @@
 import { Link, usePage } from '@inertiajs/react';
+/*
+ * Logo diimpor, bukan ditulis sebagai alamat "/images/…".
+ *
+ * Alamat tetap membuat berkas baru memakai nama lama, dan nama lama itu
+ * sudah tersimpan di tembolok Cloudflare selama empat jam serta di
+ * peramban setiap pengunjung. Logo yang diganti lalu tidak berubah di
+ * layar siapa pun, tanpa ada yang keliru di sisi penyebaran. Vite
+ * menyisipkan ringkasan isi ke dalam nama berkasnya, sehingga isi yang
+ * berbeda selalu beralamat berbeda dan tembolok tidak pernah menyimpan
+ * jawaban yang usang.
+ */
+import logoGelap from '../../images/logo-kita.png';
+import logoTerang from '../../images/logo-kita-light.png';
 import {
     Facebook,
     Instagram,
@@ -161,7 +174,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                         {/* Logo resmi sudah memuat nama lembaga, jadi tidak
                             diulang sebagai teks terpisah di sebelahnya. */}
                         <img
-                            src="/images/logo-kita.png"
+                            src={logoGelap}
                             alt={
                                 company?.legalName ??
                                 'Kompetensi Indonesia Training Academy'
@@ -275,7 +288,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                 <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-4">
                     <div>
                         <img
-                            src="/images/logo-kita-light.png"
+                            src={logoTerang}
                             alt={
                                 company?.legalName ??
                                 'Kompetensi Indonesia Training Academy'
