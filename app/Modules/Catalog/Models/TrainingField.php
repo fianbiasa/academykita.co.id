@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Bidang unggulan pelatihan. Tiga baris sesuai Company Profile KITA.
@@ -31,6 +32,34 @@ class TrainingField extends Model
 {
     /** @use HasFactory<TrainingFieldFactory> */
     use HasFactory, HasLocalizedText;
+
+    /**
+     * Beranda menyimpan daftar bidang di cache selama satu jam.
+     *
+     * Tanpa pengosongan di sini, ikon atau nama bidang yang baru diubah
+     * staf tidak muncul sampai cache itu kedaluwarsa dengan sendirinya
+     * — halaman admin berkata tersimpan, beranda tetap sama, dan tidak
+     * ada apa pun yang menghubungkan keduanya. Gejala itulah yang
+     * dilaporkan pada 3 Desember 2026, berbarengan dengan ikon yang
+     * memang tidak pernah dibaca.
+     *
+     * `home.stats` ikut dikosongkan karena ia menghitung jumlah bidang,
+     * sehingga bidang yang ditambah atau ditarik dari peredaran membuat
+     * angkanya ikut salah.
+     */
+    protected static function booted(): void
+    {
+        $kosongkanBeranda = static function (): void {
+            foreach (['id', 'en'] as $bahasa) {
+                Cache::forget("home.fields.{$bahasa}");
+            }
+
+            Cache::forget('home.stats');
+        };
+
+        static::saved($kosongkanBeranda);
+        static::deleted($kosongkanBeranda);
+    }
 
     /**
      * @return array<string, string>
