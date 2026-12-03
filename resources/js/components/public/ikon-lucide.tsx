@@ -2,7 +2,9 @@ import { HardHat, type LucideIcon } from 'lucide-react';
 import { DynamicIcon, iconNames, type IconName } from 'lucide-react/dynamic';
 
 /** Apakah teks ini benar-benar nama ikon Lucide yang ada. */
-export function adalahNamaIkon(nama: string | null | undefined): nama is IconName {
+export function adalahNamaIkon(
+    nama: string | null | undefined,
+): nama is IconName {
     return (
         typeof nama === 'string' &&
         (iconNames as readonly string[]).includes(nama)

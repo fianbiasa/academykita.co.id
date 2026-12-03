@@ -203,7 +203,9 @@ export default function MentorBatchShow({
                                      * mendapat 403.
                                      */}
                                     {session.qrExpired ? (
-                                        <p className={`text-center ${text.muted}`}>
+                                        <p
+                                            className={`text-center ${text.muted}`}
+                                        >
                                             QR presensi sesi ini sudah
                                             kedaluwarsa — ia hanya berlaku
                                             sampai penghujung hari sesinya (

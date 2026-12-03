@@ -23,7 +23,7 @@ class GalleryAlbumFactory extends Factory
      */
     public function definition(): array
     {
-        $title = 'Pelatihan '.fake()->unique()->words(3, true);
+        $title = 'Pelatihan '.fake()->unique()->word();
 
         return [
             'title' => $title,

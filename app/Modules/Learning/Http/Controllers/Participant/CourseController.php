@@ -26,6 +26,20 @@ use Inertia\Response;
 
 /**
  * Kelas online dari sisi peserta.
+ *
+ * @phpstan-type RingkasanKuis array{
+ *     id: int,
+ *     moduleId: int|null,
+ *     title: string,
+ *     typeLabel: string,
+ *     questionCount: int,
+ *     durationMinutes: int|null,
+ *     passingScore: int,
+ *     maxAttempts: int|null,
+ *     attemptCount: int,
+ *     isPassed: bool,
+ *     awaitsGrading: bool,
+ * }
  */
 class CourseController
 {
@@ -193,7 +207,7 @@ class CourseController
      * hanya menghasilkan percobaan bernilai nol atas lembar yang memang
      * kosong.
      *
-     * @return Collection<int|null, Collection<int, array<string, mixed>>>
+     * @return Collection<int|string, Collection<int, RingkasanKuis>>
      */
     private function kuisKelas(User $user, Course $course): Collection
     {

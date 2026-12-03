@@ -173,6 +173,9 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      * pesan pertama gagal terkirim; formulir yang memakai
      * NomorWhatsAppSah menolaknya lebih dulu, dengan pesan.
      */
+    /**
+     * @return Attribute<string|null, string|null>
+     */
     protected function phone(): Attribute
     {
         return Attribute::set(

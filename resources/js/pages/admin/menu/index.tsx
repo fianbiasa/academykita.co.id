@@ -130,10 +130,10 @@ export default function MenuIndex({
                                                 Ini tautan bawaan. Labelnya
                                                 mengikuti bahasa situs dan
                                                 tujuannya ditentukan sistem,
-                                                jadi keduanya tidak dapat
-                                                diubah di sini. Yang dapat Anda
-                                                atur: tempatnya, urutannya, dan
-                                                apakah ia ditampilkan.
+                                                jadi keduanya tidak dapat diubah
+                                                di sini. Yang dapat Anda atur:
+                                                tempatnya, urutannya, dan apakah
+                                                ia ditampilkan.
                                             </p>
                                         </div>
                                     ) : (
@@ -160,9 +160,8 @@ export default function MenuIndex({
                                             </div>
 
                                             <p className={text.muted}>
-                                                Pilih SALAH SATU tujuan:
-                                                halaman statis, atau alamat
-                                                bebas.
+                                                Pilih SALAH SATU tujuan: halaman
+                                                statis, atau alamat bebas.
                                             </p>
 
                                             <div className="grid gap-4 sm:grid-cols-2">
@@ -170,7 +169,8 @@ export default function MenuIndex({
                                                     name="page_id"
                                                     label="Halaman statis"
                                                     defaultValue={
-                                                        editing?.pageId === null ||
+                                                        editing?.pageId ===
+                                                            null ||
                                                         editing?.pageId ===
                                                             undefined
                                                             ? ''

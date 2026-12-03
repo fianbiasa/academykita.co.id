@@ -53,7 +53,7 @@ class MenuSitus
         $hasil = [];
 
         foreach (MenuLocation::cases() as $tempat) {
-            $hasil[$this->kunciKlien($tempat)] = $tautan
+            $hasil[$this->kunciKlien($tempat)] = array_values($tautan
                 ->where('location', $tempat)
                 ->map(function (MenuLink $link) use ($locale): ?array {
                     $tujuan = $link->target();
@@ -80,8 +80,7 @@ class MenuSitus
                     ];
                 })
                 ->filter()
-                ->values()
-                ->all();
+                ->all());
         }
 
         return $hasil;

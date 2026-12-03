@@ -45,9 +45,7 @@ function kolomTerlihat(mentorSaja: boolean): Set<string> {
     ];
 
     return new Set(
-        mentorSaja
-            ? kolom
-            : [...kolom, 'access_type', 'price', 'is_published'],
+        mentorSaja ? kolom : [...kolom, 'access_type', 'price', 'is_published'],
     );
 }
 

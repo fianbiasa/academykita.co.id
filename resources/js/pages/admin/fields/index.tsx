@@ -8,10 +8,7 @@ import {
     TextAreaField,
     TextField,
 } from '@/components/admin/resource-field';
-import {
-    adalahNamaIkon,
-    IkonLucide,
-} from '@/components/public/ikon-lucide';
+import { adalahNamaIkon, IkonLucide } from '@/components/public/ikon-lucide';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { destroy, store, update } from '@/routes/admin/fields';

@@ -71,8 +71,8 @@ export default function GalleryPhotos({
                 {album.isPublished && photos.length === 0 && (
                     <div className={`${surface.highlight} p-4 ${text.muted}`}>
                         Album ini ditandai terbit tetapi belum berisi foto,
-                        sehingga belum tampil di halaman galeri. Unggah
-                        fotonya untuk menayangkannya.
+                        sehingga belum tampil di halaman galeri. Unggah fotonya
+                        untuk menayangkannya.
                     </div>
                 )}
 
@@ -105,8 +105,8 @@ export default function GalleryPhotos({
                                     />
                                     <p className={text.muted}>
                                         Maksimal {maxPerUpload} foto sekali
-                                        unggah. Album boleh berisi lebih
-                                        banyak — unggah bergelombang.
+                                        unggah. Album boleh berisi lebih banyak
+                                        — unggah bergelombang.
                                     </p>
                                     <InputError message={errors.photos} />
                                     {/*
@@ -140,9 +140,7 @@ export default function GalleryPhotos({
                                 )}
 
                                 <Button type="submit" disabled={processing}>
-                                    {processing
-                                        ? 'Mengunggah…'
-                                        : 'Unggah foto'}
+                                    {processing ? 'Mengunggah…' : 'Unggah foto'}
                                 </Button>
                             </>
                         )}
