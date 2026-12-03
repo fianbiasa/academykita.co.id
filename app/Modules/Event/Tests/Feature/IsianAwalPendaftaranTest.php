@@ -71,7 +71,13 @@ class IsianAwalPendaftaranTest extends TestCase
             ->assertInertia(fn ($page) => $page
                 ->where('pendaftar.name', 'Budi Santoso')
                 ->where('pendaftar.email', 'budi@contoh.id')
-                ->where('pendaftar.phone', '081234567890')
+                /*
+                 * Nomor tersimpan dalam bentuk baku `628…`, apa pun
+                 * bentuk yang diketik — lihat mutator phone pada
+                 * Shared\Models\User. Nomornya sama; satu bentuk itulah
+                 * yang membuat login WhatsApp dapat menemukannya.
+                 */
+                ->where('pendaftar.phone', '6281234567890')
                 ->where('pendaftar.company_name', 'PT Maju Bersama')
                 ->where('pendaftar.job_title', 'Supervisor K3'));
     }

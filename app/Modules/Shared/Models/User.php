@@ -13,6 +13,7 @@ use App\Modules\Platform\Contracts\AvatarResolver;
 use App\Modules\Platform\Contracts\OperationalMail;
 use App\Modules\Shared\Database\Factories\UserFactory;
 use App\Modules\Shared\Enums\UserRole;
+use App\Support\NomorWhatsApp;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -150,6 +151,33 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'role' => UserRole::class,
             'is_active' => 'boolean',
         ];
+    }
+
+    /**
+     * Nomor WhatsApp selalu tersimpan dalam bentuk baku `628…`.
+     *
+     * Di model, bukan di tiap formulir yang menuliskannya. Pendaftaran
+     * mandiri sudah membakukannya sejak awal, tetapi Manajemen Akun,
+     * pendaftaran manual, dan impor CSV menyimpan apa adanya — sehingga
+     * nomor yang sama hidup sebagai `08…` bagi akun yang dibuatkan staf
+     * dan `628…` bagi yang mendaftar sendiri.
+     *
+     * Akibatnya tidak terlihat sampai orangnya mencoba masuk: login
+     * WhatsApp mencari `628…`, tidak menemukan apa pun, dan — karena
+     * jawabannya sengaja sama bagi nomor terdaftar maupun tidak —
+     * menjawab "kodenya sudah dikirim" atas kode yang tidak pernah ada.
+     * Di produksi 3 Desember 2026 ada lima akun seperti itu.
+     *
+     * Yang tidak masuk akal sebagai nomor seluler Indonesia menjadi
+     * null. Menyimpannya apa adanya hanya menunda penemuannya sampai
+     * pesan pertama gagal terkirim; formulir yang memakai
+     * NomorWhatsAppSah menolaknya lebih dulu, dengan pesan.
+     */
+    protected function phone(): Attribute
+    {
+        return Attribute::set(
+            fn (?string $value): ?string => NomorWhatsApp::baku($value),
+        );
     }
 
     /**

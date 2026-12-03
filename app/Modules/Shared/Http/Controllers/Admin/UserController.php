@@ -12,6 +12,7 @@ namespace App\Modules\Shared\Http\Controllers\Admin;
 use App\Modules\Platform\Contracts\ActivityRecorder;
 use App\Modules\Shared\Enums\UserRole;
 use App\Modules\Shared\Models\User;
+use App\Rules\NomorWhatsAppSah;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -67,7 +68,14 @@ class UserController
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email:rfc', 'max:180', Rule::unique('users', 'email')],
-            'phone' => ['nullable', 'string', 'max:25'],
+            /*
+             * Ditolak di sini, bukan dibakukan diam-diam oleh model.
+             * Nomor yang tidak masuk akal sebagai seluler Indonesia
+             * tersimpan sebagai null, dan akun peserta tanpa nomor tidak
+             * akan pernah dapat masuk lewat WhatsApp — tanpa seorang pun
+             * tahu sebabnya.
+             */
+            'phone' => ['nullable', 'string', 'max:25', new NomorWhatsAppSah],
             'job_title' => ['nullable', 'string', 'max:120'],
             'role' => ['required', new Enum(UserRole::class)],
             'password' => ['required', Password::defaults()],
@@ -99,7 +107,7 @@ class UserController
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email:rfc', 'max:180', Rule::unique('users', 'email')->ignore($user->id)],
-            'phone' => ['nullable', 'string', 'max:25'],
+            'phone' => ['nullable', 'string', 'max:25', new NomorWhatsAppSah],
             'job_title' => ['nullable', 'string', 'max:120'],
             'role' => ['required', new Enum(UserRole::class)],
             'is_active' => ['boolean'],

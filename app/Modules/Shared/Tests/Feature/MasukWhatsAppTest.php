@@ -53,6 +53,45 @@ class MasukWhatsAppTest extends TestCase
 
     // --- Pengiriman kode ------------------------------------------------
 
+    /**
+     * Akun yang dibuatkan staf tetap dapat masuk.
+     *
+     * Manajemen Akun, pendaftaran manual, dan impor CSV dulu menyimpan
+     * nomor apa adanya, sehingga peserta yang dibuatkan staf hidup
+     * sebagai `08…` sementara pencarian ini mencari `628…`. Nomornya
+     * tidak pernah ketemu, dan — karena jawabannya sengaja sama bagi
+     * nomor terdaftar maupun tidak — layarnya tetap menyatakan kodenya
+     * sudah dikirim. Sekarang model yang membakukannya saat ditulis.
+     */
+    #[Test]
+    public function akun_yang_nomornya_diketik_staf_tetap_ditemukan(): void
+    {
+        $peserta = User::factory()->participant()->create(['phone' => self::NOMOR]);
+
+        $this->assertSame(self::BAKU, $peserta->refresh()->phone);
+
+        $this->mintaKode();
+
+        Queue::assertPushed(
+            SendWhatsApp::class,
+            fn (SendWhatsApp $job): bool => $job->to === self::BAKU,
+        );
+    }
+
+    /**
+     * Akun yang sudah dihapus tidak boleh tetap bisa masuk hanya karena
+     * nomornya masih hidup di ponsel pemiliknya.
+     */
+    #[Test]
+    public function akun_yang_dihapus_tidak_dikirimi_kode(): void
+    {
+        $this->peserta()->delete();
+
+        $this->mintaKode();
+
+        Queue::assertNothingPushed();
+    }
+
     #[Test]
     public function peserta_menerima_kode_di_nomornya(): void
     {

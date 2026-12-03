@@ -19,6 +19,7 @@ use App\Support\NomorWhatsApp;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Inertia\Response;
 
 /**
@@ -85,6 +86,26 @@ class MasukWhatsAppController
         if ($peserta !== null) {
             $request->session()->put(self::SESI, $peserta->getKey());
             $this->kirimKode($peserta);
+        } else {
+            /*
+             * Jawaban ke pengunjung tetap sama persis — membedakannya
+             * mengubah halaman ini menjadi alat memeriksa nomor siapa
+             * saja yang pernah ikut pelatihan di sini.
+             *
+             * Tetapi tanpa jejak di log, kegagalannya tidak terlihat
+             * dari mana pun: tidak ada baris whatsapp_messages yang
+             * lahir, tidak ada job yang gagal, dan layarnya menyatakan
+             * kodenya sudah dikirim. Pada 3 Desember 2026 tidak satu pun
+             * OTP masuk pernah terkirim — akun pesertanya sudah dihapus
+             * — dan tidak ada apa pun yang menunjukkannya.
+             *
+             * Nomornya disamarkan. Ini log operasional, bukan tempat
+             * menyimpan nomor orang yang bahkan tidak punya akun di sini.
+             */
+            Log::info('Masuk WhatsApp: nomor tidak cocok dengan akun peserta aktif.', [
+                'phone' => NomorWhatsApp::samar($data['phone']),
+                'ip' => $request->ip(),
+            ]);
         }
 
         return to_route('masuk.whatsapp')->with(

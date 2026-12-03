@@ -13,6 +13,7 @@ use App\Modules\Corporate\Models\Company;
 use App\Modules\Enrollment\Actions\EnrollParticipants;
 use App\Modules\Enrollment\Actions\ReadParticipantCsv;
 use App\Modules\Scheduling\Models\Batch;
+use App\Rules\NomorWhatsAppSah;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rules\File;
@@ -67,7 +68,13 @@ class ManualEnrollmentController
             'batch_id' => ['required', 'integer', 'exists:batches,id'],
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email:rfc', 'max:180'],
-            'phone' => ['nullable', 'string', 'max:25'],
+            /*
+             * Nomor yang tidak masuk akal sebagai seluler Indonesia
+             * tersimpan sebagai null, dan peserta yang didaftarkan staf
+             * tanpa nomor tidak akan pernah dapat masuk lewat WhatsApp.
+             * Ditolak di sini supaya stafnya tahu saat itu juga.
+             */
+            'phone' => ['nullable', 'string', 'max:25', new NomorWhatsAppSah],
             'company_id' => ['nullable', 'integer', 'exists:companies,id'],
             'company_name' => ['nullable', 'string', 'max:150'],
             'price' => ['nullable', 'numeric', 'min:0'],
