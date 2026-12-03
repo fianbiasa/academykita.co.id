@@ -36,6 +36,7 @@ interface SessionRow {
     description: string | null;
     hasMaterial: boolean;
     recorded: number;
+    qrExpired: boolean;
 }
 
 const STATUSES = [
@@ -184,19 +185,41 @@ export default function MentorBatchShow({
                                 <div
                                     className={`mt-4 flex flex-col items-center ${surface.inset} p-5`}
                                 >
-                                    <img
-                                        src={qr(session.id).url}
-                                        alt={`QR check-in ${session.title}`}
-                                        width={240}
-                                        height={240}
-                                    />
-                                    <p
-                                        className={`mt-3 text-center text-xs ${text.muted}`}
-                                    >
-                                        Peserta memindai QR ini untuk mencatat
-                                        kehadirannya sendiri. Berlaku sampai
-                                        penghujung hari sesi.
-                                    </p>
+                                    {/*
+                                     * QR sesi yang harinya sudah lewat tidak
+                                     * ditampilkan sama sekali. Gambarnya dulu
+                                     * tetap tampil lengkap atas tautan yang
+                                     * tanda tangannya sudah mati sejak tengah
+                                     * malam — peserta memindainya dan hanya
+                                     * mendapat 403.
+                                     */}
+                                    {session.qrExpired ? (
+                                        <p className={`text-center ${text.muted}`}>
+                                            QR presensi sesi ini sudah
+                                            kedaluwarsa — ia hanya berlaku
+                                            sampai penghujung hari sesinya (
+                                            {session.date}). Catat kehadiran
+                                            yang tertinggal lewat tombol
+                                            Presensi.
+                                        </p>
+                                    ) : (
+                                        <>
+                                            <img
+                                                src={qr(session.id).url}
+                                                alt={`QR check-in ${session.title}`}
+                                                width={240}
+                                                height={240}
+                                            />
+                                            <p
+                                                className={`mt-3 text-center text-xs ${text.muted}`}
+                                            >
+                                                Peserta memindai QR ini untuk
+                                                mencatat kehadirannya sendiri.
+                                                Berlaku sampai penghujung hari
+                                                sesi.
+                                            </p>
+                                        </>
+                                    )}
                                 </div>
                             )}
 

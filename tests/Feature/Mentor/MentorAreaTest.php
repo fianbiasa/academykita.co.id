@@ -189,6 +189,15 @@ class MentorAreaTest extends TestCase
         $this->assertSame(AttendanceMethod::Qr, $record->method);
     }
 
+    /**
+     * Tautan tanpa tanda tangan tetap tidak mencatat apa pun — tetapi
+     * jawabannya kini sebuah penjelasan, bukan halaman 403 polos.
+     *
+     * Peserta yang memindai QR sesi kemarin memegang tanda tangan yang
+     * memang sudah mati, dan yang ia lihat dulu hanyalah "403": tidak
+     * satu kata pun tentang apa yang salah. Yang sampai ke pengelola
+     * karenanya adalah laporan "scan absen error".
+     */
     #[Test]
     public function tautan_check_in_tanpa_tanda_tangan_ditolak(): void
     {
@@ -196,7 +205,68 @@ class MentorAreaTest extends TestCase
 
         $this->actingAs($enrollment->participant()->firstOrFail())
             ->get("/peserta/presensi/{$session->id}")
-            ->assertForbidden();
+            ->assertRedirect(route('peserta.enrollments.index'))
+            ->assertSessionHasErrors('checkin');
+
+        $this->assertDatabaseCount('attendances', 0);
+    }
+
+    #[Test]
+    public function tautan_check_in_yang_kedaluwarsa_menjelaskan_sebabnya(): void
+    {
+        [, , $session, $enrollment] = $this->assignedBatch();
+
+        $url = URL::temporarySignedRoute(
+            'peserta.sessions.checkin',
+            now()->subMinute(),
+            ['session' => $session->id],
+        );
+
+        $this->actingAs($enrollment->participant()->firstOrFail())
+            ->get($url)
+            ->assertRedirect(route('peserta.enrollments.index'))
+            ->assertSessionHasErrors('checkin');
+
+        $this->assertDatabaseCount('attendances', 0);
+    }
+
+    /**
+     * QR sesi yang harinya sudah lewat tidak boleh dirender sama sekali.
+     *
+     * Gambarnya dulu tetap tampil lengkap dan meyakinkan atas tautan
+     * yang tanda tangannya sudah mati sejak tengah malam: mentor
+     * menampilkannya, peserta memindainya, dan satu-satunya pihak yang
+     * tahu tautan itu kedaluwarsa adalah kode yang menolaknya.
+     */
+    #[Test]
+    public function qr_sesi_yang_sudah_lewat_tidak_dirender(): void
+    {
+        [$mentor, $batch] = $this->assignedBatch();
+
+        $kemarin = BatchSession::factory()->create([
+            'batch_id' => $batch->id,
+            'session_date' => now()->subDay(),
+        ]);
+
+        $this->actingAs($mentor)
+            ->get(route('mentor.sessions.qr', $kemarin))
+            ->assertGone();
+    }
+
+    #[Test]
+    public function qr_sesi_hari_ini_tetap_dirender(): void
+    {
+        [$mentor, $batch] = $this->assignedBatch();
+
+        $hariIni = BatchSession::factory()->create([
+            'batch_id' => $batch->id,
+            'session_date' => now(),
+        ]);
+
+        $this->actingAs($mentor)
+            ->get(route('mentor.sessions.qr', $hariIni))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/svg+xml');
     }
 
     /**

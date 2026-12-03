@@ -94,6 +94,21 @@ class SessionController
     {
         $this->authorizeSession($request, $session);
 
+        /*
+         * Sesi yang harinya sudah lewat tidak lagi punya QR yang sah.
+         *
+         * Sebelumnya gambarnya tetap dirender, lengkap dan meyakinkan,
+         * atas tautan yang tanda tangannya sudah mati sejak tengah
+         * malam. Mentor menampilkannya, peserta memindainya, dan yang
+         * mereka dapat adalah 403 — satu-satunya pihak yang tahu
+         * tautannya sudah kedaluwarsa adalah kode yang menolaknya.
+         */
+        abort_if(
+            $session->session_date->endOfDay()->isPast(),
+            410,
+            'QR presensi sesi ini sudah kedaluwarsa. QR hanya berlaku sampai penghujung hari sesinya.',
+        );
+
         $url = URL::temporarySignedRoute(
             'peserta.sessions.checkin',
             $session->session_date->endOfDay(),

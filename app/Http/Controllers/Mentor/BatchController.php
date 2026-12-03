@@ -115,6 +115,14 @@ class BatchController
                 'description' => $s->description,
                 'hasMaterial' => $s->material_path !== null,
                 'recorded' => ($attendance[$s->id] ?? collect())->count(),
+                /*
+                 * QR hanya berlaku sampai penghujung hari sesi.
+                 * Dihitung di sini, bukan di peramban: peramban dapat
+                 * berada di zona waktu mana pun, dan "sudah lewat" yang
+                 * dihitung di sana akan berbeda dari yang dipakai tanda
+                 * tangan tautannya.
+                 */
+                'qrExpired' => $s->session_date->endOfDay()->isPast(),
             ])->all(),
         ]);
     }

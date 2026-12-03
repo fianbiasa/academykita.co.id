@@ -20,6 +20,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Exceptions\InvalidSignatureException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -99,4 +100,31 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        /*
+         * QR presensi yang tanda tangannya sudah mati.
+         *
+         * Tautannya kedaluwarsa di penghujung hari sesi, dan itu memang
+         * disengaja — foto QR yang beredar tidak boleh mencatatkan
+         * kehadiran berminggu kemudian. Yang keliru adalah jawabannya:
+         * peserta yang memindai QR sesi kemarin menerima halaman 403
+         * polos, tanpa satu kata pun tentang apa yang salah, lalu
+         * melapor bahwa "scan absen error". Itu yang terjadi pada 3
+         * Desember 2026.
+         *
+         * Dibatasi pada route presensi. Tanda tangan yang gagal di
+         * tempat lain — tautan berkas, setel ulang sandi — tetap 403:
+         * di sana ia memang pertanda ada yang mengarang tautan.
+         */
+        $exceptions->render(function (InvalidSignatureException $e, Request $request) {
+            if (! $request->routeIs('peserta.sessions.checkin')) {
+                return null;
+            }
+
+            return to_route('peserta.enrollments.index')->withErrors([
+                'checkin' => 'Tautan QR ini sudah tidak berlaku. QR presensi hanya '
+                    .'berlaku sampai penghujung hari sesinya — mintalah QR hari ini '
+                    .'kepada pengajar Anda.',
+            ]);
+        });
     })->create();
