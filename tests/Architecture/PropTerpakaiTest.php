@@ -48,6 +48,15 @@ class PropTerpakaiTest extends TestCase
         'resources/js/pages/public/gallery/show.tsx' => ['path'],
         'resources/js/pages/admin/gallery/index.tsx' => ['coverPath'],
         'resources/js/pages/admin/gallery/photos.tsx' => ['path'],
+        /*
+         * `icon` bidang pelatihan pernah dikirim HomeController tetapi
+         * tidak pernah dibaca: beranda memilih ikonnya dari tabel slug
+         * yang ditulis keras, sehingga nama ikon yang diketik staf di
+         * halaman admin tidak berpengaruh sama sekali — tanpa galat,
+         * tanpa penjelasan. Dilaporkan 3 Desember 2026.
+         */
+        'resources/js/pages/public/home.tsx' => ['icon'],
+        'resources/js/pages/admin/fields/index.tsx' => ['icon'],
     ];
 
     #[Test]

@@ -6,7 +6,6 @@ import {
     BadgeCheck,
     CalendarDays,
     Check,
-    Construction,
     GraduationCap,
     HardHat,
     Handshake,
@@ -14,7 +13,6 @@ import {
     Play,
     ShieldCheck,
     Users,
-    Zap,
 } from 'lucide-react';
 import { BatchCard } from '@/components/public/batch-card';
 import {
@@ -101,14 +99,19 @@ interface HomeProps {
     stats: { schemes: number; fields: number; openBatches: number };
 }
 
-/** Ikon dan tint kartu kategori, dipetakan dari slug bidang. */
-const FIELD_STYLE: Record<
-    string,
-    { icon: typeof HardHat; tint: CategoryTint }
-> = {
-    'k3-umum-migas': { icon: HardHat, tint: 'mint' },
-    'k3-kelistrikan-pertambangan': { icon: Zap, tint: 'lemon' },
-    'alat-berat-lifting-scaffolding': { icon: Construction, tint: 'sky' },
+/*
+ * Tint kartu kategori, dipetakan dari slug bidang.
+ *
+ * IKONNYA TIDAK LAGI DI SINI. Dulu tabel ini menentukan keduanya, dan
+ * akibatnya kolom `icon` yang diisi staf di halaman admin tidak pernah
+ * terbaca: bidang yang slug-nya tidak tercantum selalu mendapat
+ * HardHat, berapa kali pun ikonnya diganti. Sekarang ikon datang dari
+ * basis data, dan yang tersisa di sini hanya warnanya.
+ */
+const FIELD_TINT: Record<string, CategoryTint> = {
+    'k3-umum-migas': 'mint',
+    'k3-kelistrikan-pertambangan': 'lemon',
+    'alat-berat-lifting-scaffolding': 'sky',
 };
 
 const FALLBACK_TINTS: CategoryTint[] = [
@@ -312,12 +315,14 @@ export default function Home({
 
                     <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         {fields.map((field, index) => {
-                            const style = FIELD_STYLE[field.slug];
+                            const tint =
+                                FIELD_TINT[field.slug] ??
+                                FALLBACK_TINTS[index % FALLBACK_TINTS.length];
 
                             return (
                                 <CategoryCard
                                     key={field.slug}
-                                    icon={style?.icon ?? HardHat}
+                                    iconName={field.icon}
                                     title={field.name}
                                     caption={t('home.field_caption', {
                                         count: field.schemesCount,
@@ -327,12 +332,7 @@ export default function Home({
                                             query: { bidang: field.slug },
                                         }).url
                                     }
-                                    tint={
-                                        style?.tint ??
-                                        FALLBACK_TINTS[
-                                            index % FALLBACK_TINTS.length
-                                        ]
-                                    }
+                                    tint={tint}
                                 />
                             );
                         })}

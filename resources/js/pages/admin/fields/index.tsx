@@ -8,11 +8,69 @@ import {
     TextAreaField,
     TextField,
 } from '@/components/admin/resource-field';
+import {
+    adalahNamaIkon,
+    IkonLucide,
+} from '@/components/public/ikon-lucide';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { destroy, store, update } from '@/routes/admin/fields';
 import { layout, text } from '@/lib/theme';
 import { hapus } from '@/lib/kirim';
+
+/**
+ * Kolom nama ikon, dengan pratinjau langsung.
+ *
+ * Tanpa pratinjau, satu-satunya cara mengetahui apakah nama yang
+ * diketik benar adalah menyimpannya lalu membuka beranda — dan ketika
+ * ikonnya tidak berubah, tidak ada apa pun yang memberi tahu apakah
+ * namanya salah, fiturnya rusak, atau keduanya. Itu persis keluhan
+ * yang masuk pada 3 Desember 2026.
+ *
+ * State lokal, dan komponennya ikut dipasang ulang bersama <Form>
+ * karena panelnya diberi key — sehingga berpindah baris tidak
+ * meninggalkan pratinjau milik baris sebelumnya.
+ */
+function KolomIkon({
+    nilaiAwal,
+    error,
+}: {
+    nilaiAwal: string | null | undefined;
+    error?: string;
+}) {
+    const [nama, setNama] = useState(nilaiAwal ?? '');
+    const dikenal = adalahNamaIkon(nama);
+
+    return (
+        <div>
+            <TextField
+                name="icon"
+                label="Ikon (nama Lucide)"
+                value={nama}
+                onChange={setNama}
+                error={error}
+            />
+            <div className="mt-2 flex items-center gap-2">
+                <IkonLucide nama={nama} className="size-5 text-ds-ink" />
+                <span
+                    className={
+                        nama === ''
+                            ? text.muted
+                            : dikenal
+                              ? 'text-[13px] text-emerald-600'
+                              : 'text-[13px] text-rose-600'
+                    }
+                >
+                    {nama === ''
+                        ? 'Kosongkan untuk memakai ikon bawaan.'
+                        : dikenal
+                          ? 'Nama ikon dikenali.'
+                          : `"${nama}" bukan nama ikon Lucide. Salin nama dari lucide.dev, contoh: hard-hat, zap, construction.`}
+                </span>
+            </div>
+        </div>
+    );
+}
 
 interface Field {
     id: number;
@@ -121,10 +179,8 @@ export default function FieldIndex({ fields }: { fields: Field[] }) {
                                             error={formErrors.slug}
                                             required
                                         />
-                                        <TextField
-                                            name="icon"
-                                            label="Ikon (nama Lucide)"
-                                            defaultValue={editing?.icon}
+                                        <KolomIkon
+                                            nilaiAwal={editing?.icon}
                                             error={formErrors.icon}
                                         />
                                         <TextField
@@ -179,6 +235,15 @@ export default function FieldIndex({ fields }: { fields: Field[] }) {
                     empty="Belum ada bidang pelatihan."
                     columns={[
                         { header: 'Urutan', cell: (row) => row.sort_order },
+                        {
+                            header: 'Ikon',
+                            cell: (row) => (
+                                <IkonLucide
+                                    nama={row.icon}
+                                    className="size-5 text-ds-ink"
+                                />
+                            ),
+                        },
                         {
                             header: 'Nama',
                             cell: (row) => (

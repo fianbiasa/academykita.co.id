@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { type LucideIcon } from 'lucide-react';
+import { IkonLucide } from '@/components/public/ikon-lucide';
 
 export type CategoryTint = 'mint' | 'lemon' | 'rose' | 'sky' | 'lilac' | 'sand';
 
@@ -16,13 +16,14 @@ const TINTS: Record<CategoryTint, { bg: string; icon: string }> = {
  * Kartu kategori: kotak bertint lembut, ikon berwarna, label dua baris.
  */
 export function CategoryCard({
-    icon: Icon,
+    iconName,
     title,
     caption,
     href,
     tint,
 }: {
-    icon: LucideIcon;
+    /** Nama ikon Lucide gaya kebab, dari kolom `icon` bidang pelatihan. */
+    iconName: string | null;
     title: string;
     caption?: string;
     href: string;
@@ -35,7 +36,7 @@ export function CategoryCard({
             href={href}
             className={`${style.bg} flex flex-col items-center gap-3 rounded-2xl px-4 py-7 text-center transition-transform hover:-translate-y-1`}
         >
-            <Icon className={`size-8 ${style.icon}`} aria-hidden />
+            <IkonLucide nama={iconName} className={`size-8 ${style.icon}`} />
             <span className="text-sm leading-tight font-bold text-kita-navy-900">
                 {title}
             </span>
