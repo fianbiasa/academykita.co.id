@@ -365,6 +365,78 @@ class GaleriPelatihanTest extends TestCase
                 ->etc());
     }
 
+    #[Test]
+    public function foto_yang_diunggah_ditulis_ulang_sebagai_webp(): void
+    {
+        /*
+         * Berkas dari kamera panitia kerap 4–5 MB untuk satu foto. Disimpan
+         * apa adanya, ia dikirim utuh ke setiap pengunjung halaman galeri.
+         * Penulisan ulang ini sekaligus membuang metadata EXIF — termasuk
+         * koordinat GPS yang disematkan ponsel.
+         */
+        $album = GalleryAlbum::factory()->create();
+
+        $this->actingAs(User::factory()->staff()->create())
+            ->post("/admin/galeri/{$album->id}/foto", [
+                'photos' => [UploadedFile::fake()->image('dari-kamera.jpg', 2400, 1600)],
+            ])
+            ->assertRedirect();
+
+        $foto = $album->photos()->sole();
+
+        $this->assertStringEndsWith('.webp', $foto->path);
+        Storage::disk('public')->assertExists($foto->path);
+    }
+
+    #[Test]
+    public function foto_yang_lebih_lebar_dari_batas_dikecilkan(): void
+    {
+        $album = GalleryAlbum::factory()->create();
+
+        $this->actingAs(User::factory()->staff()->create())
+            ->post("/admin/galeri/{$album->id}/foto", [
+                'photos' => [UploadedFile::fake()->image('besar.jpg', 3200, 2400)],
+            ])
+            ->assertRedirect();
+
+        [$lebar, $tinggi] = $this->ukuranTersimpan($album->photos()->sole()->path);
+
+        $this->assertSame(1600, $lebar);
+        $this->assertSame(1200, $tinggi, 'Rasio aslinya harus terjaga, bukan dipaksa ke kotak.');
+    }
+
+    #[Test]
+    public function foto_yang_sudah_lebih_sempit_tidak_diperbesar(): void
+    {
+        /*
+         * Memperbesar tidak menambah satu pun detail; ia hanya
+         * mengaburkannya sambil menggandakan berat berkasnya.
+         */
+        $album = GalleryAlbum::factory()->create();
+
+        $this->actingAs(User::factory()->staff()->create())
+            ->post("/admin/galeri/{$album->id}/foto", [
+                'photos' => [UploadedFile::fake()->image('kecil.jpg', 800, 600)],
+            ])
+            ->assertRedirect();
+
+        $this->assertSame([800, 600], $this->ukuranTersimpan($album->photos()->sole()->path));
+    }
+
+    /**
+     * Lebar dan tinggi berkas yang benar-benar mendarat di disk.
+     *
+     * @return array{int, int}
+     */
+    private function ukuranTersimpan(string $path): array
+    {
+        $ukuran = getimagesize(Storage::disk('public')->path($path));
+
+        $this->assertNotFalse($ukuran, "Berkas {$path} tidak terbaca sebagai gambar.");
+
+        return [$ukuran[0], $ukuran[1]];
+    }
+
     /**
      * Batas jumlah yang sebenarnya berlaku: yang terkecil antara angka
      * aplikasi dan `max_file_uploads` milik PHP yang menjalankan tes.
