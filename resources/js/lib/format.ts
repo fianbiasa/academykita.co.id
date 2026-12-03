@@ -115,6 +115,21 @@ export function seatLabel(seatsLeft: number, quota: number): string {
 }
 
 /**
+ * Ukuran berkas dalam megabita, mis. "12,5 MB".
+ *
+ * Selalu MB, tidak pernah KB atau GB: angkanya hanya dipakai untuk
+ * diadu dengan batas unggahan, yang juga ditulis dalam MB. Berpindah
+ * satuan di tengah perbandingan justru menyulitkan pembacanya.
+ */
+export function formatMb(bytes: number): string {
+    const mb = new Intl.NumberFormat(tag(), {
+        maximumFractionDigits: 1,
+    }).format(bytes / (1024 * 1024));
+
+    return `${mb} MB`;
+}
+
+/**
  * Nama bulan beserta tahunnya, mis. "Desember 2026" / "December 2026".
  */
 export function formatMonthYear(date: Date): string {

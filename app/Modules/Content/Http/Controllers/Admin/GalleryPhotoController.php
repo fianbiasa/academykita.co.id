@@ -40,7 +40,75 @@ class GalleryPhotoController
      */
     private const MAKSIMAL_SEKALI_UNGGAH = 20;
 
+    /**
+     * Batas ukuran tiap foto. Dikirim ke layar agar petunjuk di bawah
+     * kolom unggahan dan aturan validasi di `store()` tidak pernah
+     * menyebut dua angka yang berbeda.
+     */
+    private const MAKSIMAL_MB_PER_FOTO = 5;
+
     public function __construct(private readonly MediaStorage $uploader) {}
+
+    /**
+     * Berapa berkas yang benar-benar diterima satu permintaan.
+     *
+     * `max_file_uploads` memotong DIAM-DIAM. Berkas ke-21 dan
+     * seterusnya dibuang PHP sebelum Laravel melihatnya, dan dua puluh
+     * yang tersisa datang bersih — galatnya nol, tidak ada satu pun
+     * tanda bahwa ada yang hilang. Akibatnya aturan `max:` di
+     * `store()` tidak akan pernah menyala: jumlah yang sampai ke
+     * validator sudah dipangkas lebih dulu, dan staf yang memilih 26
+     * foto membaca "20 foto ditambahkan" lalu mengira semuanya masuk.
+     *
+     * Satu-satunya tempat jumlah sebenarnya masih terlihat adalah
+     * peramban, jadi angkanya dikirim ke sana untuk ditegakkan sebelum
+     * permintaannya berangkat.
+     */
+    private function batasJumlahSekaliUnggah(): int
+    {
+        $batasPhp = (int) ini_get('max_file_uploads');
+
+        return $batasPhp > 0
+            ? min(self::MAKSIMAL_SEKALI_UNGGAH, $batasPhp)
+            : self::MAKSIMAL_SEKALI_UNGGAH;
+    }
+
+    /**
+     * Anggaran ukuran seluruh badan permintaan.
+     *
+     * `post_max_size` memotong lebih keras lagi: badan yang
+     * melewatinya membuat PHP mengosongkan `$_POST` dan `$_FILES`
+     * sekaligus, sehingga token CSRF ikut lenyap dan staf mendapat 419
+     * — layar kedaluwarsa, yang tidak menyebut ukuran sama sekali.
+     *
+     * Satu megabita disisakan untuk batas multipart, nama berkas, dan
+     * token itu sendiri.
+     */
+    private function anggaranByteSekaliUnggah(): int
+    {
+        return max(0, $this->byteDariIni('post_max_size') - 1024 * 1024);
+    }
+
+    /**
+     * Membaca notasi singkat php.ini ("64M", "1G") menjadi byte.
+     */
+    private function byteDariIni(string $direktif): int
+    {
+        $nilai = trim((string) ini_get($direktif));
+
+        if ($nilai === '' || $nilai === '-1') {
+            return PHP_INT_MAX;
+        }
+
+        $angka = (int) $nilai;
+
+        return match (strtolower(substr($nilai, -1))) {
+            'g' => $angka * 1024 ** 3,
+            'm' => $angka * 1024 ** 2,
+            'k' => $angka * 1024,
+            default => $angka,
+        };
+    }
 
     public function index(GalleryAlbum $album): Response
     {
@@ -62,15 +130,23 @@ class GalleryPhotoController
                 'caption' => $photo->caption,
                 'sortOrder' => $photo->sort_order,
             ])->all(),
-            'maxPerUpload' => self::MAKSIMAL_SEKALI_UNGGAH,
+            'maxPerUpload' => $this->batasJumlahSekaliUnggah(),
+            'maxTotalBytes' => $this->anggaranByteSekaliUnggah(),
+            'maxPhotoMb' => self::MAKSIMAL_MB_PER_FOTO,
         ]);
     }
 
     public function store(Request $request, GalleryAlbum $album): RedirectResponse
     {
+        /*
+         * `File::image()` sudah menolak entri kosong — yang muncul
+         * ketika sebuah berkas gagal terkirim utuh — jadi `required`
+         * tidak perlu ditambahkan di `photos.*`. Perilakunya dikunci
+         * tesnya, bukan oleh aturan yang tidak mengerjakan apa-apa.
+         */
         $request->validate([
-            'photos' => ['required', 'array', 'max:'.self::MAKSIMAL_SEKALI_UNGGAH],
-            'photos.*' => [File::image()->max(5 * 1024)],
+            'photos' => ['required', 'array', 'max:'.$this->batasJumlahSekaliUnggah()],
+            'photos.*' => [File::image()->max(self::MAKSIMAL_MB_PER_FOTO * 1024)],
         ], [], [
             'photos' => 'foto',
             'photos.*' => 'foto',

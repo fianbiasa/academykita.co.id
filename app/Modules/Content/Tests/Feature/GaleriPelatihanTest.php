@@ -299,6 +299,84 @@ class GaleriPelatihanTest extends TestCase
     }
 
     #[Test]
+    public function entri_foto_yang_kosong_ditolak_alih_alih_meledak(): void
+    {
+        /*
+         * Entri kosong muncul ketika sebuah berkas gagal terkirim utuh.
+         * Ia harus berhenti di validasi dan muncul sebagai pesan di
+         * bawah kolomnya; kalau lolos, ia baru meledak di dalam
+         * perulangan penyimpanan sebagai 500 yang tidak menyebut berkas
+         * mana pun.
+         */
+        $album = GalleryAlbum::factory()->create();
+
+        $this->actingAs(User::factory()->staff()->create())
+            ->post("/admin/galeri/{$album->id}/foto", [
+                'photos' => [UploadedFile::fake()->image('ada.jpg'), null],
+            ])
+            ->assertSessionHasErrors('photos.1');
+
+        $this->assertSame(0, $album->photos()->count());
+    }
+
+    #[Test]
+    public function kiriman_melebihi_batas_sekali_unggah_ditolak_seluruhnya(): void
+    {
+        /*
+         * Peramban sudah menahan kiriman sebesar ini, tetapi penahannya
+         * ada di sisi yang dapat dilewati. Aturan di server yang
+         * menentukan, dan penolakannya harus utuh: menyimpan sebagian
+         * lalu menolak sisanya meninggalkan album setengah terisi tanpa
+         * ada yang tahu mana yang tertinggal.
+         */
+        $album = GalleryAlbum::factory()->create();
+
+        $terlaluBanyak = array_map(
+            fn (int $urutan): UploadedFile => UploadedFile::fake()->image("foto-{$urutan}.jpg"),
+            range(1, $this->batasSekaliUnggah() + 1),
+        );
+
+        $this->actingAs(User::factory()->staff()->create())
+            ->post("/admin/galeri/{$album->id}/foto", ['photos' => $terlaluBanyak])
+            ->assertSessionHasErrors('photos');
+
+        $this->assertSame(0, $album->photos()->count());
+    }
+
+    #[Test]
+    public function layar_foto_membawa_batas_unggahan_yang_benar_benar_berlaku(): void
+    {
+        /*
+         * Angka yang dipajang layar harus angka yang benar-benar
+         * ditegakkan PHP, bukan angka yang diinginkan aplikasi. Bila
+         * pool diatur lebih ketat daripada aplikasi, janji kepada staf
+         * harus ikut mengecil — kalau tidak, berkas kelebihannya dibuang
+         * tanpa satu pun pesan.
+         */
+        $album = GalleryAlbum::factory()->create();
+
+        $this->actingAs(User::factory()->staff()->create())
+            ->get("/admin/galeri/{$album->id}/foto")
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('maxPerUpload', $this->batasSekaliUnggah())
+                ->where('maxPhotoMb', 5)
+                ->where('maxTotalBytes', fn (int $byte): bool => $byte > 0)
+                ->etc());
+    }
+
+    /**
+     * Batas jumlah yang sebenarnya berlaku: yang terkecil antara angka
+     * aplikasi dan `max_file_uploads` milik PHP yang menjalankan tes.
+     */
+    private function batasSekaliUnggah(): int
+    {
+        $batasPhp = (int) ini_get('max_file_uploads');
+
+        return $batasPhp > 0 ? min(20, $batasPhp) : 20;
+    }
+
+    #[Test]
     public function foto_milik_album_lain_tidak_dapat_dihapus_lewat_alamat_album_ini(): void
     {
         $album = GalleryAlbum::factory()->create();

@@ -1,5 +1,6 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
+import { type ChangeEvent, useState } from 'react';
 import { Flash } from '@/components/admin/flash';
 import { ImageHint } from '@/components/admin/image-hint';
 import { MediaImage } from '@/components/public/media-image';
@@ -8,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import InputError from '@/components/input-error';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatMb } from '@/lib/format';
 import { hapus } from '@/lib/kirim';
 import { layout, surface, text } from '@/lib/theme';
 import { index as albumsIndex } from '@/routes/admin/gallery/albums';
@@ -35,11 +36,61 @@ export default function GalleryPhotos({
     album,
     photos,
     maxPerUpload,
+    maxTotalBytes,
+    maxPhotoMb,
 }: {
     album: Album;
     photos: Photo[];
     maxPerUpload: number;
+    maxTotalBytes: number;
+    maxPhotoMb: number;
 }) {
+    /*
+     * Pilihan yang tidak mungkin dikirim ditahan di sini, bukan di
+     * server — karena server tidak pernah mendapat kesempatan
+     * melihatnya.
+     *
+     * Dua batas memotong permintaan sebelum PHP sempat menjalankan satu
+     * baris pun kode aplikasi. `max_file_uploads` membuang berkas ke-21
+     * dan seterusnya tanpa menandainya, sehingga staf yang memilih 26
+     * foto membaca "20 foto ditambahkan" dan mengira semuanya masuk.
+     * `post_max_size` membuang seluruh badan permintaan, menghapus token
+     * CSRF bersamanya, dan staf mendapat layar kedaluwarsa yang tidak
+     * menyebut ukuran sama sekali.
+     *
+     * Peramban adalah satu-satunya tempat kedua angka itu masih utuh.
+     */
+    const [keluhan, setKeluhan] = useState<string | null>(null);
+
+    function periksaPilihan(peristiwa: ChangeEvent<HTMLInputElement>) {
+        const berkas = Array.from(peristiwa.target.files ?? []);
+
+        if (berkas.length === 0) {
+            setKeluhan(null);
+            return;
+        }
+
+        if (berkas.length > maxPerUpload) {
+            setKeluhan(
+                `${berkas.length} foto dipilih, padahal satu kali kirim hanya memuat ${maxPerUpload}. ` +
+                    `Pilih paling banyak ${maxPerUpload} foto, lalu ulangi untuk gelombang berikutnya.`,
+            );
+            return;
+        }
+
+        const total = berkas.reduce((jumlah, satu) => jumlah + satu.size, 0);
+
+        if (total > maxTotalBytes) {
+            setKeluhan(
+                `Totalnya ${formatMb(total)}, melewati batas ${formatMb(maxTotalBytes)} untuk satu kali kirim. ` +
+                    'Kurangi jumlah fotonya, lalu ulangi untuk sisanya.',
+            );
+            return;
+        }
+
+        setKeluhan(null);
+    }
+
     return (
         <>
             <Head title={`Foto: ${album.title}`} />
@@ -82,6 +133,15 @@ export default function GalleryPhotos({
                     <Form
                         {...store.form(album.id)}
                         resetOnSuccess
+                        onSuccess={() => setKeluhan(null)}
+                        /*
+                         * Tombolnya memang sudah mati selama ada
+                         * keluhan, tetapi formulir masih dapat
+                         * dikirim dengan Enter dari dalam kolom.
+                         * Mengembalikan false di sini membatalkan
+                         * kunjungannya sebelum satu bita pun berangkat.
+                         */
+                        onBefore={() => keluhan === null}
                         className="mt-4 space-y-4"
                     >
                         {({ processing, progress, errors }) => (
@@ -97,17 +157,22 @@ export default function GalleryPhotos({
                                         accept="image/*"
                                         multiple
                                         required
+                                        onChange={periksaPilihan}
                                     />
                                     <ImageHint
                                         lebar={1600}
                                         tinggi={1067}
-                                        maksMb={5}
+                                        maksMb={maxPhotoMb}
                                     />
                                     <p className={text.muted}>
-                                        Maksimal {maxPerUpload} foto sekali
-                                        unggah. Album boleh berisi lebih banyak
-                                        — unggah bergelombang.
+                                        Maksimal {maxPerUpload} foto atau{' '}
+                                        {formatMb(maxTotalBytes)} sekali unggah.
+                                        Album boleh berisi lebih banyak — unggah
+                                        bergelombang.
                                     </p>
+                                    <InputError
+                                        message={keluhan ?? undefined}
+                                    />
                                     <InputError message={errors.photos} />
                                     {/*
                                         Galat per berkas datang dengan kunci
@@ -139,7 +204,10 @@ export default function GalleryPhotos({
                                     </progress>
                                 )}
 
-                                <Button type="submit" disabled={processing}>
+                                <Button
+                                    type="submit"
+                                    disabled={processing || keluhan !== null}
+                                >
                                     {processing ? 'Mengunggah…' : 'Unggah foto'}
                                 </Button>
                             </>
