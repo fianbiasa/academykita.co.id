@@ -138,23 +138,33 @@ class ImageUploader implements MediaStorage
             return null;
         }
 
+        /*
+         * Tidak ada imagedestroy() di sepanjang berkas ini, dan itu
+         * disengaja. Sejak PHP 8.0 GdImage adalah objek biasa yang
+         * dilepas saat rujukan terakhirnya hilang; imagedestroy() tidak
+         * berefek apa pun, dan sejak PHP 8.5 memanggilnya menghasilkan
+         * peringatan deprecated pada setiap gambar yang diolah. CLI
+         * server sudah 8.5 sementara pool web-nya masih 8.4, jadi
+         * pemanggilannya tidak tampak di permintaan web dan hanya
+         * membanjiri log perintah terjadwal.
+         */
+        imagepalettetotruecolor($gambar);
+
+        $gambar = $this->tegakkan($gambar, $berkas, $ukuran[2]);
+        $gambar = $this->kecilkan($gambar);
+
+        imagealphablending($gambar, false);
+        imagesavealpha($gambar, true);
+
+        ob_start();
+
         try {
-            imagepalettetotruecolor($gambar);
-
-            $gambar = $this->tegakkan($gambar, $berkas, $ukuran[2]);
-            $gambar = $this->kecilkan($gambar);
-
-            imagealphablending($gambar, false);
-            imagesavealpha($gambar, true);
-
-            ob_start();
             $berhasil = imagewebp($gambar, null, self::KUALITAS_WEBP);
-            $keluaran = (string) ob_get_clean();
-
-            return $berhasil && $keluaran !== '' ? $keluaran : null;
         } finally {
-            imagedestroy($gambar);
+            $keluaran = (string) ob_get_clean();
         }
+
+        return $berhasil && $keluaran !== '' ? $keluaran : null;
     }
 
     /**
@@ -190,8 +200,6 @@ class ImageUploader implements MediaStorage
             return $gambar;
         }
 
-        imagedestroy($gambar);
-
         return $diputar;
     }
 
@@ -214,8 +222,6 @@ class ImageUploader implements MediaStorage
         if ($kecil === false) {
             return $gambar;
         }
-
-        imagedestroy($gambar);
 
         return $kecil;
     }
