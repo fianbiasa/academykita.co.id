@@ -13,6 +13,7 @@ import { Link, usePage } from '@inertiajs/react';
 import logoGelap from '../../images/logo-kita.png';
 import logoTerang from '../../images/logo-kita-light.png';
 import {
+    ChevronDown,
     Facebook,
     Instagram,
     Linkedin,
@@ -45,10 +46,25 @@ import type { CompanyInfo } from '@/types/public';
  * bahasa yang aktif, dan alamatnya sudah diselesaikan dari nama route,
  * halaman statis, atau alamat bebas yang diketik staf.
  */
-interface MenuItem {
+interface MenuLeaf {
     id: number;
     label: string;
     href: string;
+}
+
+/**
+ * Tautan tingkat atas, mungkin menaungi submenu.
+ *
+ * `href` boleh null, dan hanya pada satu keadaan: tautan yang tujuannya
+ * sudah tidak dapat dibuka tetapi masih menaungi submenu yang sehat.
+ * Server menahannya sebagai kepala kelompok alih-alih membuangnya,
+ * sebab membuangnya berarti menyembunyikan seluruh isi submenunya
+ * sekaligus. Yang tidak punya tujuan DAN tidak punya isi sudah dibuang
+ * di server dan tidak pernah sampai ke sini.
+ */
+interface MenuItem extends Omit<MenuLeaf, 'href'> {
+    href: string | null;
+    children: MenuLeaf[];
 }
 
 interface SiteMenu {
@@ -67,6 +83,130 @@ const FOOTER_COLUMNS = [
     { key: 'footer.quick_links', items: (menu: SiteMenu) => menu.footerQuick },
     { key: 'footer.information', items: (menu: SiteMenu) => menu.footerInfo },
 ] as const;
+
+const GAYA_TAUTAN_UTAMA =
+    'text-sm font-medium text-kita-navy-700 transition-colors hover:text-kita-green-600';
+
+/**
+ * Satu entri menu kepala halaman: tautan biasa, atau kelompok bersubmenu.
+ *
+ * Panelnya dibuka murni dengan CSS — `group-hover` untuk tetikus,
+ * `group-focus-within` untuk papan ketik. Padding atas panel itulah yang
+ * menjembatani jaraknya ke pemicu; tanpa padding, panel menutup di
+ * tengah perjalanan kursor dan isinya praktis tidak dapat diklik.
+ *
+ * Kelompok yang induknya kehilangan tujuan dipicu oleh <button>, bukan
+ * <span> ber-tabIndex: span yang dibuat dapat difokus tidak mengumumkan
+ * apa pun kepada pembaca layar, sehingga pengguna papan ketik mendarat
+ * di sesuatu yang tampak tidak melakukan apa-apa.
+ */
+function EntriMenu({ item }: { item: MenuItem }) {
+    if (item.children.length === 0) {
+        return item.href === null ? null : (
+            <Link href={item.href} prefetch className={GAYA_TAUTAN_UTAMA}>
+                {item.label}
+            </Link>
+        );
+    }
+
+    const isiPemicu = (
+        <>
+            {item.label}
+            <ChevronDown
+                className="size-3.5 transition-transform group-focus-within:rotate-180 group-hover:rotate-180"
+                aria-hidden
+            />
+        </>
+    );
+
+    return (
+        <div className="group relative">
+            {item.href === null ? (
+                <button
+                    type="button"
+                    aria-haspopup="true"
+                    className={`flex cursor-default items-center gap-1 ${GAYA_TAUTAN_UTAMA}`}
+                >
+                    {isiPemicu}
+                </button>
+            ) : (
+                <Link
+                    href={item.href}
+                    prefetch
+                    aria-haspopup="true"
+                    className={`flex items-center gap-1 ${GAYA_TAUTAN_UTAMA}`}
+                >
+                    {isiPemicu}
+                </Link>
+            )}
+
+            <div className="invisible absolute top-full left-1/2 z-50 -translate-x-1/2 pt-3 opacity-0 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                <ul className="min-w-52 rounded-xl border border-kita-navy-100 bg-white py-2 shadow-lg">
+                    {item.children.map((anak) => (
+                        <li key={anak.id}>
+                            <Link
+                                href={anak.href}
+                                prefetch
+                                className="block px-4 py-2 text-sm whitespace-nowrap text-kita-navy-700 transition-colors hover:bg-kita-navy-50 hover:text-kita-green-600"
+                            >
+                                {anak.label}
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </div>
+    );
+}
+
+/**
+ * Entri yang sama untuk panel ponsel.
+ *
+ * Submenunya dibentangkan, bukan dilipat. Panel ponsel memang sudah
+ * menggulung, dan melipat berarti menambah satu ketukan untuk setiap
+ * kelompok — biaya yang ditanggung pengunjung demi menghemat ruang yang
+ * tidak sedang diperebutkan.
+ */
+function EntriMenuPonsel({
+    item,
+    onPilih,
+}: {
+    item: MenuItem;
+    onPilih: () => void;
+}) {
+    return (
+        <>
+            {item.href === null ? (
+                <p className="pt-2.5 text-sm font-semibold text-kita-navy-900">
+                    {item.label}
+                </p>
+            ) : (
+                <Link
+                    href={item.href}
+                    onClick={onPilih}
+                    className="py-2.5 text-sm font-medium text-kita-navy-700 hover:text-kita-green-600"
+                >
+                    {item.label}
+                </Link>
+            )}
+
+            {item.children.length > 0 && (
+                <div className="flex flex-col border-l border-kita-navy-100 pl-3">
+                    {item.children.map((anak) => (
+                        <Link
+                            key={anak.id}
+                            href={anak.href}
+                            onClick={onPilih}
+                            className="py-2 text-sm text-kita-navy-600 hover:text-kita-green-600"
+                        >
+                            {anak.label}
+                        </Link>
+                    ))}
+                </div>
+            )}
+        </>
+    );
+}
 
 export default function PublicLayout({ children }: PropsWithChildren) {
     const { company, auth, menu } = usePage<{
@@ -187,14 +327,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
 
                     <nav className="hidden items-center gap-4 lg:flex xl:gap-5">
                         {menuUtama.map((item) => (
-                            <Link
-                                key={item.id}
-                                href={item.href}
-                                prefetch
-                                className="text-sm font-medium text-kita-navy-700 transition-colors hover:text-kita-green-600"
-                            >
-                                {item.label}
-                            </Link>
+                            <EntriMenu key={item.id} item={item} />
                         ))}
                     </nav>
 
@@ -255,14 +388,11 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                     <nav className="border-t border-kita-navy-100 lg:hidden">
                         <div className="mx-auto flex max-w-6xl flex-col px-4 py-2">
                             {menuUtama.map((item) => (
-                                <Link
+                                <EntriMenuPonsel
                                     key={item.id}
-                                    href={item.href}
-                                    onClick={() => setMenuOpen(false)}
-                                    className="py-2.5 text-sm font-medium text-kita-navy-700 hover:text-kita-green-600"
-                                >
-                                    {item.label}
-                                </Link>
+                                    item={item}
+                                    onPilih={() => setMenuOpen(false)}
+                                />
                             ))}
                             <Link
                                 href={corporateIndex()}
@@ -312,16 +442,22 @@ export default function PublicLayout({ children }: PropsWithChildren) {
                                 {t(group.key)}
                             </p>
                             <ul className="mt-4 space-y-2.5 text-sm">
-                                {(menu ? group.items(menu) : []).map((item) => (
-                                    <li key={item.id}>
-                                        <Link
-                                            href={item.href}
-                                            className="hover:text-kita-green-500"
-                                        >
-                                            {item.label}
-                                        </Link>
-                                    </li>
-                                ))}
+                                {/* Kaki halaman digambar rata, tanpa tingkat
+                                    kedua — MenuLocation::supportsNesting()
+                                    sudah menolak submenu di sini, sehingga
+                                    `href` null tidak akan pernah muncul. */}
+                                {(menu ? group.items(menu) : []).map((item) =>
+                                    item.href === null ? null : (
+                                        <li key={item.id}>
+                                            <Link
+                                                href={item.href}
+                                                className="hover:text-kita-green-500"
+                                            >
+                                                {item.label}
+                                            </Link>
+                                        </li>
+                                    ),
+                                )}
                             </ul>
                         </div>
                     ))}

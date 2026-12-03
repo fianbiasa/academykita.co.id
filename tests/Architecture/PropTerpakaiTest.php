@@ -65,6 +65,17 @@ class PropTerpakaiTest extends TestCase
          * belum mulai — jadi penggunaannya dijaga di sini.
          */
         'resources/js/pages/participant/enrollments/show.tsx' => ['canCancel', 'cancelNeedsStaff'],
+
+        /*
+         * Susunan bertingkat seluruhnya bersandar pada dua prop ini.
+         * `parentId` yang tidak dibaca membuat layarnya menggambar
+         * daftar rata — tautan yang sudah dikelompokkan staf berjajar
+         * seolah pengelompokannya tidak tersimpan, padahal situs
+         * publiknya menampilkannya sebagai submenu. Dan
+         * `supportsNesting` yang tidak dibaca menawarkan submenu di
+         * kaki halaman, tempat validasi server selalu menolaknya.
+         */
+        'resources/js/pages/admin/menu/index.tsx' => ['parentId', 'supportsNesting'],
     ];
 
     #[Test]

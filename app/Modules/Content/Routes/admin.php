@@ -76,6 +76,12 @@ Route::middleware(['web', 'auth', 'verified', 'role:owner,staff'])
 
         Route::get('menu', [MenuLinkController::class, 'index'])->name('menu.index');
         Route::post('menu', [MenuLinkController::class, 'store'])->name('menu.store');
+        /*
+         * Didaftarkan SEBELUM menu/{link:id}. Dibalik urutannya,
+         * "urutan" ikut dicoba sebagai id tautan dan permintaannya
+         * berakhir 404 — seretannya diam tanpa satu pun pesan.
+         */
+        Route::put('menu/urutan', [MenuLinkController::class, 'urutkan'])->name('menu.reorder');
         Route::put('menu/{link:id}', [MenuLinkController::class, 'update'])->name('menu.update');
         Route::delete('menu/{link:id}', [MenuLinkController::class, 'destroy'])->name('menu.destroy');
 

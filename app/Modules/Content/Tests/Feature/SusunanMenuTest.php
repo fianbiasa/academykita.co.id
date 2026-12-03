@@ -302,4 +302,384 @@ class SusunanMenuTest extends TestCase
                 ->has('links', 23)
                 ->has('locations', 3));
     }
+
+    /* ------------------------------------------------ MENU BERTINGKAT */
+
+    #[Test]
+    public function tautan_anak_muncul_sebagai_submenu_bukan_sebagai_item_baris_utama(): void
+    {
+        $tentang = $this->bawaanUtama('nav.about');
+
+        MenuLink::factory()->create([
+            'location' => MenuLocation::Primary,
+            'parent_id' => $tentang->id,
+            'label' => 'Fasilitas',
+            'url' => '/fasilitas',
+            'sort_order' => 10,
+        ]);
+
+        $utama = $this->menuUtama();
+
+        /*
+         * Sepuluh, bukan sebelas. Seluruh gunanya mengelompokkan adalah
+         * menambah tautan TANPA memanjangkan baris menu utama; bila
+         * anaknya tetap ikut berbaris di atas, tidak ada yang dihemat.
+         */
+        $this->assertCount(10, $utama);
+        $this->assertSame('Tentang', $utama[8]['label']);
+        $this->assertCount(1, $utama[8]['children']);
+        $this->assertSame('Fasilitas', $utama[8]['children'][0]['label']);
+        $this->assertSame('/fasilitas', $utama[8]['children'][0]['href']);
+    }
+
+    #[Test]
+    public function submenu_dari_induk_yang_disembunyikan_tidak_naik_ke_baris_menu_utama(): void
+    {
+        $tentang = $this->bawaanUtama('nav.about');
+
+        MenuLink::factory()->create([
+            'location' => MenuLocation::Primary,
+            'parent_id' => $tentang->id,
+            'label' => 'Fasilitas',
+            'url' => '/fasilitas',
+        ]);
+
+        $tentang->update(['is_published' => false]);
+
+        $utama = $this->menuUtama();
+
+        $this->assertCount(9, $utama);
+        $this->assertNotContains('Fasilitas', array_column($utama, 'label'));
+    }
+
+    #[Test]
+    public function induk_yang_tujuannya_lenyap_bertahan_sebagai_kepala_kelompok_bersama_isinya(): void
+    {
+        /*
+         * Dibuang utuh seperti tautan rusak tanpa anak, satu nama route
+         * yang dihapus dari kode akan menyembunyikan seluruh isi
+         * submenunya sekaligus — tanpa satu pun tanda di situs bahwa
+         * tautan-tautan itu pernah ada.
+         */
+        $induk = MenuLink::factory()->create([
+            'location' => MenuLocation::Primary,
+            'label' => 'Kelompok',
+            'route_name' => 'route.yang.sudah.tidak.ada',
+            'url' => null,
+            'sort_order' => 5,
+        ]);
+
+        MenuLink::factory()->create([
+            'location' => MenuLocation::Primary,
+            'parent_id' => $induk->id,
+            'label' => 'Masih Sehat',
+            'url' => '/sehat',
+        ]);
+
+        $utama = $this->menuUtama();
+
+        $this->assertCount(11, $utama);
+        $this->assertSame('Kelompok', $utama[0]['label']);
+        $this->assertNull($utama[0]['href']);
+        $this->assertCount(1, $utama[0]['children']);
+        $this->assertSame('/sehat', $utama[0]['children'][0]['href']);
+    }
+
+    #[Test]
+    public function induk_rusak_yang_isinya_ikut_rusak_dibuang_seluruhnya(): void
+    {
+        $induk = MenuLink::factory()->create([
+            'location' => MenuLocation::Primary,
+            'label' => 'Kelompok',
+            'route_name' => 'route.yang.sudah.tidak.ada',
+            'url' => null,
+            'sort_order' => 5,
+        ]);
+
+        MenuLink::factory()->create([
+            'location' => MenuLocation::Primary,
+            'parent_id' => $induk->id,
+            'label' => 'Ikut Rusak',
+            'route_name' => 'route.lain.yang.tidak.ada',
+            'url' => null,
+        ]);
+
+        $this->assertCount(10, $this->menuUtama());
+    }
+
+    #[Test]
+    public function tautan_bawaan_dapat_dikelompokkan_ke_dalam_submenu(): void
+    {
+        /*
+         * Justru inilah bentuk yang dicari: Pengajar, Mitra, dan Galeri
+         * ketiganya bawaan, dan mengelompokkan merekalah yang membuat
+         * baris menu utama berhenti memanjang.
+         */
+        $tentang = $this->bawaanUtama('nav.about');
+        $galeri = $this->bawaanUtama('nav.gallery');
+
+        $this->actingAs(User::factory()->staff()->create())
+            ->put("/admin/menu/{$galeri->id}", [
+                'location' => MenuLocation::Primary->value,
+                'parent_id' => $tentang->id,
+                'is_published' => true,
+                'sort_order' => 10,
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $galeri->refresh();
+
+        $this->assertSame($tentang->id, $galeri->parent_id);
+        /* Tujuan dan label bawaan tetap milik sistem. */
+        $this->assertSame('gallery.index', $galeri->route_name);
+        $this->assertNull($galeri->label);
+
+        $utama = $this->menuUtama();
+
+        $this->assertCount(9, $utama);
+        $this->assertSame('Galeri', $utama[7]['children'][0]['label']);
+    }
+
+    #[Test]
+    public function tempat_tautan_anak_mengikuti_induknya_meski_formulir_mengirim_yang_lain(): void
+    {
+        $tentang = $this->bawaanUtama('nav.about');
+
+        $this->actingAs(User::factory()->staff()->create())
+            ->post('/admin/menu', [
+                /* Sengaja berbeda dari tempat induknya. */
+                'location' => MenuLocation::FooterQuick->value,
+                'parent_id' => $tentang->id,
+                'label' => 'Fasilitas',
+                'url' => '/fasilitas',
+                'is_published' => true,
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $anak = MenuLink::where('label', 'Fasilitas')->sole();
+
+        /*
+         * MenuSitus hanya menempelkan anak pada induk yang sekolom
+         * dengannya. Tempat yang dibiarkan berbeda membuat tautan ini
+         * tersimpan rapi di basis data namun tidak pernah tergambar di
+         * satu pun halaman.
+         */
+        $this->assertSame(MenuLocation::Primary, $anak->location);
+    }
+
+    #[Test]
+    public function induk_yang_masih_berisi_submenu_tidak_dapat_dipindah_ke_kaki_halaman(): void
+    {
+        $tentang = $this->bawaanUtama('nav.about');
+
+        MenuLink::factory()->create([
+            'location' => MenuLocation::Primary,
+            'parent_id' => $tentang->id,
+            'label' => 'Fasilitas',
+            'url' => '/fasilitas',
+        ]);
+
+        $this->actingAs(User::factory()->staff()->create())
+            ->put("/admin/menu/{$tentang->id}", [
+                'location' => MenuLocation::FooterQuick->value,
+                'parent_id' => '',
+                'is_published' => true,
+                'sort_order' => 10,
+            ])
+            ->assertSessionHasErrors('location');
+
+        $this->assertSame(MenuLocation::Primary, $tentang->fresh()->location);
+    }
+
+    #[Test]
+    public function menu_dikunci_dua_tingkat(): void
+    {
+        $tentang = $this->bawaanUtama('nav.about');
+
+        $anak = MenuLink::factory()->create([
+            'location' => MenuLocation::Primary,
+            'parent_id' => $tentang->id,
+            'label' => 'Fasilitas',
+            'url' => '/fasilitas',
+        ]);
+
+        $this->actingAs(User::factory()->staff()->create())
+            ->post('/admin/menu', [
+                'location' => MenuLocation::Primary->value,
+                'parent_id' => $anak->id,
+                'label' => 'Cucu',
+                'url' => '/cucu',
+                'is_published' => true,
+            ])
+            ->assertSessionHasErrors('parent_id');
+
+        $this->assertDatabaseMissing('menu_links', ['label' => 'Cucu']);
+    }
+
+    #[Test]
+    public function tautan_tidak_dapat_menjadi_induk_dirinya_sendiri(): void
+    {
+        /*
+         * Tautan yang menjadi induk dirinya sendiri membuat penyusunan
+         * menu berputar tanpa ujung — dan menu itu dirakit di SETIAP
+         * halaman publik.
+         */
+        $tautan = MenuLink::factory()->create([
+            'location' => MenuLocation::Primary,
+            'label' => 'Berputar',
+            'url' => '/berputar',
+        ]);
+
+        $this->actingAs(User::factory()->staff()->create())
+            ->put("/admin/menu/{$tautan->id}", [
+                'location' => MenuLocation::Primary->value,
+                'parent_id' => $tautan->id,
+                'label' => 'Berputar',
+                'url' => '/berputar',
+                'is_published' => true,
+            ])
+            ->assertSessionHasErrors('parent_id');
+
+        $this->assertNull($tautan->fresh()->parent_id);
+    }
+
+    #[Test]
+    public function kaki_halaman_menolak_submenu(): void
+    {
+        $kaki = MenuLink::where('location', MenuLocation::FooterQuick)
+            ->orderBy('sort_order')
+            ->firstOrFail();
+
+        $this->actingAs(User::factory()->staff()->create())
+            ->post('/admin/menu', [
+                'location' => MenuLocation::FooterQuick->value,
+                'parent_id' => $kaki->id,
+                'label' => 'Tersembunyi',
+                'url' => '/tersembunyi',
+                'is_published' => true,
+            ])
+            ->assertSessionHasErrors('parent_id');
+
+        $this->assertDatabaseMissing('menu_links', ['label' => 'Tersembunyi']);
+    }
+
+    #[Test]
+    public function tautan_yang_menaungi_submenu_tidak_dapat_diselipkan_ke_submenu_lain(): void
+    {
+        $tentang = $this->bawaanUtama('nav.about');
+        $blog = $this->bawaanUtama('nav.blog');
+
+        MenuLink::factory()->create([
+            'location' => MenuLocation::Primary,
+            'parent_id' => $blog->id,
+            'label' => 'Arsip',
+            'url' => '/arsip',
+        ]);
+
+        $this->actingAs(User::factory()->staff()->create())
+            ->put("/admin/menu/{$blog->id}", [
+                'location' => MenuLocation::Primary->value,
+                'parent_id' => $tentang->id,
+                'is_published' => true,
+                'sort_order' => 70,
+            ])
+            ->assertSessionHasErrors('parent_id');
+
+        $this->assertNull($blog->fresh()->parent_id);
+    }
+
+    #[Test]
+    public function induk_yang_masih_berisi_submenu_tidak_dapat_dihapus(): void
+    {
+        $induk = MenuLink::factory()->create([
+            'location' => MenuLocation::Primary,
+            'label' => 'Kelompok',
+            'url' => '/kelompok',
+        ]);
+
+        $anak = MenuLink::factory()->create([
+            'location' => MenuLocation::Primary,
+            'parent_id' => $induk->id,
+            'label' => 'Isi',
+            'url' => '/isi',
+        ]);
+
+        $this->actingAs(User::factory()->staff()->create())
+            ->delete("/admin/menu/{$induk->id}")
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        $this->assertModelExists($induk);
+        $this->assertModelExists($anak);
+    }
+
+    /* ---------------------------------------------- SERET DAN URUTKAN */
+
+    #[Test]
+    public function menyusun_ulang_menyimpan_urutan_baru_dan_situs_langsung_mengikuti(): void
+    {
+        /* Menu masuk tembolok lebih dulu, persis seperti di produksi. */
+        $this->get('/')->assertOk();
+
+        $utama = MenuLink::where('location', MenuLocation::Primary)
+            ->whereNull('parent_id')
+            ->orderBy('sort_order')
+            ->pluck('id')
+            ->all();
+
+        /* Kontak, yang paling buncit, diseret ke paling depan. */
+        $urutanBaru = [array_pop($utama), ...$utama];
+
+        $this->actingAs(User::factory()->staff()->create())
+            ->put('/admin/menu/urutan', ['ids' => $urutanBaru])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(10, MenuLink::findOrFail($urutanBaru[0])->sort_order);
+        $this->assertSame(100, MenuLink::findOrFail($urutanBaru[9])->sort_order);
+
+        $this->assertSame('Kontak', $this->menuUtama()[0]['label']);
+    }
+
+    #[Test]
+    public function penyusunan_ulang_menolak_kiriman_yang_mencampur_dua_kelompok(): void
+    {
+        /*
+         * Antarmukanya memang tidak pernah mengirim yang seperti ini,
+         * tetapi permintaan yang disusun tangan bisa — dan kiriman
+         * campuran menomori ulang dua kelompok sekaligus dengan angka
+         * yang saling bertabrakan.
+         */
+        $utama = MenuLink::where('location', MenuLocation::Primary)->orderBy('sort_order')->firstOrFail();
+        $kaki = MenuLink::where('location', MenuLocation::FooterQuick)->orderBy('sort_order')->firstOrFail();
+
+        $this->actingAs(User::factory()->staff()->create())
+            ->put('/admin/menu/urutan', ['ids' => [$kaki->id, $utama->id]])
+            ->assertSessionHasErrors('ids');
+
+        $this->assertSame(10, $utama->fresh()->sort_order);
+        $this->assertSame(10, $kaki->fresh()->sort_order);
+    }
+
+    /**
+     * Satu tautan bawaan menu utama, dicari lewat kunci terjemahannya.
+     */
+    private function bawaanUtama(string $kunciTerjemahan): MenuLink
+    {
+        return MenuLink::where('location', MenuLocation::Primary)
+            ->where('translation_key', $kunciTerjemahan)
+            ->sole();
+    }
+
+    /**
+     * Isi menu utama yang benar-benar dikirim ke situs publik.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function menuUtama(): array
+    {
+        return $this->get('/')->assertOk()->viewData('page')['props']['menu']['primary'];
+    }
 }

@@ -18,18 +18,20 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Route as RouteFacade;
 
 /**
  * Satu tautan dalam menu situs publik.
  *
  * @property MenuLocation $location
+ * @property int|null $parent_id
  * @property string|null $translation_key
  * @property bool $is_system
  * @property bool $is_published
  */
 #[Fillable([
-    'location', 'translation_key', 'label', 'label_en',
+    'location', 'parent_id', 'translation_key', 'label', 'label_en',
     'route_name', 'page_id', 'url', 'is_published', 'sort_order',
 ])]
 class MenuLink extends Model
@@ -64,6 +66,30 @@ class MenuLink extends Model
     public function page(): BelongsTo
     {
         return $this->belongsTo(Page::class, 'page_id');
+    }
+
+    /**
+     * Tautan yang menaungi tautan ini, bila ia sebuah submenu.
+     *
+     * @return BelongsTo<self, $this>
+     */
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    /**
+     * Isi submenu di bawah tautan ini.
+     *
+     * Hanya tautan tingkat atas yang boleh punya anak — kedalamannya
+     * dikunci dua tingkat di request validation. Lihat migrasi
+     * 2026_12_03_160000 untuk alasannya.
+     *
+     * @return HasMany<self, $this>
+     */
+    public function children(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id')->orderBy('sort_order')->orderBy('id');
     }
 
     /**

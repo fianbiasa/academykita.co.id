@@ -14,9 +14,11 @@ use App\Modules\Content\Models\MenuLink;
 use App\Modules\Content\Models\Page;
 use App\Modules\Content\Services\MenuSitus;
 use App\Modules\Platform\Enums\SupportedLocale;
+use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Response;
 
 /**
@@ -40,6 +42,7 @@ class MenuLinkController
                     'value' => $tempat->value,
                     'label' => $tempat->label(),
                     'description' => $tempat->description(),
+                    'supportsNesting' => $tempat->supportsNesting(),
                 ],
                 MenuLocation::cases(),
             ),
@@ -52,6 +55,7 @@ class MenuLinkController
                 ->map(fn (MenuLink $link): array => [
                     'id' => $link->id,
                     'location' => $link->location->value,
+                    'parentId' => $link->parent_id,
                     'label' => $link->resolvedLabel(SupportedLocale::Indonesian),
                     'labelEn' => $link->label_en,
                     'customLabel' => $link->label,
@@ -103,10 +107,72 @@ class MenuLinkController
          */
         abort_if($link->is_system, 403, 'Tautan bawaan tidak dapat dihapus. Sembunyikan saja bila tidak ingin ditampilkan.');
 
+        /*
+         * Induk yang masih berisi submenu tidak dihapus begitu saja.
+         * Basis datanya memang menaikkan anak-anaknya ke tingkat atas
+         * (nullOnDelete), tetapi hasilnya adalah tiga atau empat tautan
+         * yang tiba-tiba menyeruak ke baris menu utama — persis yang
+         * ingin dihindari staf ketika ia mengelompokkannya.
+         */
+        $isi = $link->children()->count();
+
+        if ($isi > 0) {
+            return back()->with('error', "Tautan ini masih menaungi {$isi} submenu. Pindahkan atau hapus isinya lebih dulu.");
+        }
+
         $link->delete();
         $this->menu->kosongkanCache();
 
         return back()->with('success', 'Tautan menu dihapus.');
+    }
+
+    /**
+     * Menyimpan urutan baru hasil seret di layar admin.
+     *
+     * Yang dikirim adalah daftar id satu kelompok bersaudara, sudah
+     * dalam urutan barunya. Hanya bersaudara: memindahkan tautan masuk
+     * atau keluar submenu dikerjakan lewat formulir, karena seret antar
+     * tingkat pada daftar sedalam dua tingkat lebih sering salah sasaran
+     * daripada tepat.
+     */
+    public function urutkan(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            /*
+             * Sembilan puluh sembilan, bukan angka bulat sembarang:
+             * urutannya diberi jarak sepuluh dan kolomnya
+             * unsignedSmallInteger yang divalidasi maksimal 999.
+             */
+            'ids' => ['required', 'array', 'min:1', 'max:99'],
+            'ids.*' => ['integer', 'distinct', 'exists:menu_links,id'],
+        ], attributes: ['ids' => 'urutan tautan']);
+
+        $tautan = MenuLink::query()->findMany($data['ids']);
+
+        /*
+         * Seluruh id wajib satu kelompok: satu tempat, satu induk.
+         * Antarmukanya memang tidak pernah mengirim yang lain, tetapi
+         * permintaan yang disusun tangan bisa — dan kiriman campuran
+         * akan menomori ulang dua kelompok sekaligus dengan angka yang
+         * saling bertabrakan.
+         */
+        $seragam = $tautan->count() === count($data['ids'])
+            && $tautan->pluck('location')->unique()->count() === 1
+            && $tautan->pluck('parent_id')->unique()->count() === 1;
+
+        if (! $seragam) {
+            throw ValidationException::withMessages([
+                'ids' => 'Urutan hanya dapat disusun di antara tautan yang sederajat dan berada di tempat yang sama.',
+            ]);
+        }
+
+        foreach ($data['ids'] as $urutan => $id) {
+            MenuLink::query()->whereKey($id)->update(['sort_order' => ($urutan + 1) * 10]);
+        }
+
+        $this->menu->kosongkanCache();
+
+        return back()->with('success', 'Urutan menu disimpan.');
     }
 
     /**
@@ -117,7 +183,14 @@ class MenuLinkController
         $bawaan = $link?->is_system === true;
 
         $aturan = [
-            'location' => ['required', Rule::enum(MenuLocation::class)],
+            'location' => ['required', Rule::enum(MenuLocation::class), $this->tempatYangMuatIsinya($link)],
+            /*
+             * Induk boleh diatur untuk tautan bawaan juga. Justru
+             * itulah bentuk yang paling dicari: mengelompokkan Pengajar,
+             * Mitra, dan Galeri — ketiganya bawaan — ke bawah satu
+             * tautan supaya baris menu utama berhenti memanjang.
+             */
+            'parent_id' => ['nullable', 'integer', $this->indukYangSah($link)],
             'is_published' => ['boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
         ];
@@ -152,6 +225,7 @@ class MenuLinkController
             'url.required' => 'Pilih satu halaman statis, atau isi alamat tujuannya.',
         ], [
             'location' => 'tempat menu',
+            'parent_id' => 'induk',
             'label' => 'label',
             'label_en' => 'label bahasa Inggris',
             'page_id' => 'halaman statis',
@@ -159,19 +233,120 @@ class MenuLinkController
             'sort_order' => 'urutan',
         ]);
 
+        $data['parent_id'] = $data['parent_id'] ?? null;
+
         /*
-         * Item bawaan: hanya tempat, visibilitas, dan urutannya yang
-         * disimpan. Labelnya milik kamus antarmuka, dan menimpanya
+         * Tempat anak tidak dipercayakan kepada formulir, melainkan
+         * disalin dari induknya. Keduanya wajib sama — MenuSitus hanya
+         * menempelkan anak pada induk yang sekolom — dan satu-satunya
+         * cara memastikannya adalah tidak memberi kesempatan kepada
+         * keduanya untuk berbeda.
+         */
+        if ($data['parent_id'] !== null) {
+            $induk = MenuLink::query()->find((int) $data['parent_id']);
+
+            if ($induk !== null) {
+                $data['location'] = $induk->location->value;
+            }
+        }
+
+        /*
+         * Item bawaan: hanya tempat, induk, visibilitas, dan urutannya
+         * yang disimpan. Labelnya milik kamus antarmuka, dan menimpanya
          * dengan teks yang diketik staf membuat menu berbahasa Inggris
          * menampilkan kata Indonesia.
          */
         if ($bawaan) {
-            return array_intersect_key($data, array_flip(['location', 'is_published', 'sort_order']));
+            return array_intersect_key($data, array_flip(['location', 'parent_id', 'is_published', 'sort_order']));
         }
 
         $data['page_id'] = $data['page_id'] ?? null;
         $data['url'] = $data['page_id'] === null ? ($data['url'] ?? null) : null;
 
         return $data;
+    }
+
+    /**
+     * Aturan yang menolak memindahkan induk ke tempat tanpa submenu.
+     *
+     * Kaki halaman digambar rata. Dibiarkan pindah, induknya tetap
+     * tampil sementara seluruh isi submenunya lenyap dari layar tanpa
+     * satu pun pesan — hilang dari pandangan, padahal barisnya masih
+     * utuh di basis data.
+     *
+     * Aturan inilah yang juga menjaga satu janji lain tetap benar:
+     * tempat seorang anak selalu sama dengan tempat induknya. Yang baru
+     * disimpan menyalinnya dari induk, dan yang sudah tersimpan tidak
+     * pernah dapat ditinggalkan induknya pindah tempat.
+     */
+    private function tempatYangMuatIsinya(?MenuLink $link): Closure
+    {
+        return function (string $atribut, mixed $nilai, Closure $gagal) use ($link): void {
+            if ($link === null || ! $link->children()->exists()) {
+                return;
+            }
+
+            $tempat = MenuLocation::tryFrom(is_string($nilai) ? $nilai : '');
+
+            if ($tempat !== null && ! $tempat->supportsNesting()) {
+                $gagal($tempat->label().' digambar sebagai daftar rata, sehingga tidak dapat menampung tautan yang menaungi submenu. Pindahkan isinya lebih dulu.');
+            }
+        };
+    }
+
+    /**
+     * Aturan yang menjaga menu tetap dua tingkat dan tidak melingkar.
+     *
+     * Empat hal yang masing-masing merusak dengan caranya sendiri:
+     * tautan yang menjadi induk dirinya sendiri membuat penyusunan menu
+     * berputar tanpa henti; induk yang sudah berada di dalam submenu
+     * melahirkan tingkat ketiga yang tidak punya desain; kaki halaman
+     * digambar sebagai daftar rata sehingga submenu di sana tidak akan
+     * pernah terlihat; dan tautan yang sendirinya masih menaungi
+     * submenu, bila diselipkan ke dalam submenu lain, menyeret seluruh
+     * isinya ke tingkat ketiga.
+     */
+    private function indukYangSah(?MenuLink $link): Closure
+    {
+        return function (string $atribut, mixed $nilai, Closure $gagal) use ($link): void {
+            /*
+             * Yang bukan bilangan dilewatkan tanpa komentar: aturan
+             * `integer` di sebelahnya sudah melaporkannya, dan dua
+             * pesan untuk satu kesalahan hanya membingungkan.
+             */
+            if (! is_numeric($nilai)) {
+                return;
+            }
+
+            $induk = MenuLink::query()->find((int) $nilai);
+
+            if ($induk === null) {
+                $gagal('Tautan induk yang dipilih sudah tidak ada.');
+
+                return;
+            }
+
+            if ($link !== null && (int) $induk->getKey() === (int) $link->getKey()) {
+                $gagal('Sebuah tautan tidak dapat diletakkan di bawah dirinya sendiri.');
+
+                return;
+            }
+
+            if ($induk->parent_id !== null) {
+                $gagal('Tautan induk itu sendiri sudah berada di dalam submenu. Menu situs hanya dua tingkat.');
+
+                return;
+            }
+
+            if (! $induk->location->supportsNesting()) {
+                $gagal($induk->location->label().' digambar sebagai daftar rata, sehingga tidak menerima submenu.');
+
+                return;
+            }
+
+            if ($link !== null && $link->children()->exists()) {
+                $gagal('Tautan ini masih menaungi submenu, jadi ia tidak dapat dipindahkan ke dalam submenu lain. Pindahkan isinya lebih dulu.');
+            }
+        };
     }
 }

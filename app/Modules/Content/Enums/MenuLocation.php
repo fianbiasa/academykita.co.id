@@ -34,9 +34,24 @@ enum MenuLocation: string
     public function description(): string
     {
         return match ($this) {
-            self::Primary => 'Baris menu di kepala halaman. Tampil mulai lebar layar besar.',
-            self::FooterQuick => 'Kolom pertama di kaki halaman.',
-            self::FooterInfo => 'Kolom kedua di kaki halaman.',
+            self::Primary => 'Baris menu di kepala halaman. Tampil mulai lebar layar besar. Tautannya boleh menampung submenu.',
+            self::FooterQuick => 'Kolom pertama di kaki halaman. Daftar rata, tanpa submenu.',
+            self::FooterInfo => 'Kolom kedua di kaki halaman. Daftar rata, tanpa submenu.',
         };
+    }
+
+    /**
+     * Apakah tautan di tempat ini boleh menampung submenu.
+     *
+     * Hanya menu kepala halaman. Kaki halaman digambar sebagai dua
+     * kolom daftar rata — tidak ada desain untuk tingkat kedua di sana,
+     * dan mengizinkannya berarti menerbitkan susunan yang tidak pernah
+     * dirancang untuk digambar. Satu tempat saja yang menyimpan aturan
+     * ini, supaya layar admin dan validasi tidak pernah berbeda
+     * pendapat.
+     */
+    public function supportsNesting(): bool
+    {
+        return $this === self::Primary;
     }
 }
