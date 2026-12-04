@@ -111,7 +111,7 @@ class SusunanMenuTest extends TestCase
                  * "Meletakkan posisi" memang itu yang diminta.
                  */
                 ->where('menu.primary.2.label', 'Fasilitas')
-                ->where('menu.primary.2.href', route('pages.show', 'fasilitas-pelatihan'))
+                ->where('menu.primary.2.href', route('pages.show', 'fasilitas-pelatihan', absolute: false))
                 ->etc());
     }
 
@@ -691,6 +691,45 @@ class SusunanMenuTest extends TestCase
         $this->assertCount(10, $utama);
         $this->assertSame('Beranda', $utama[0]['label']);
         $this->assertArrayHasKey('children', $utama[0]);
+    }
+
+    #[Test]
+    public function alamat_menu_tidak_membawa_skema_maupun_nama_host(): void
+    {
+        /*
+         * Cache menu berlaku selamanya dan dipakai ulang untuk SELURUH
+         * pengunjung, sedangkan `route()` absolut memotret asal
+         * permintaan yang kebetulan mengisi cache itu. Permintaan di
+         * bawah ini datang lewat http dan dari nama host yang lain —
+         * persis perayap yang menyentuh http://www. di produksi pada 4
+         * Desember 2026, yang membekukan "http://..." di seluruh menu
+         * dan membuat peramban pengunjung berikutnya memblokir setiap
+         * klik sebagai mixed content.
+         */
+        $this->get('http://lain.invalid/')->assertOk();
+
+        $menu = $this->get('https://www.academykita.co.id/')
+            ->assertOk()
+            ->viewData('page')['props']['menu'];
+
+        $alamat = [];
+
+        foreach ($menu as $tempat) {
+            foreach ($tempat as $item) {
+                $alamat[] = $item['href'];
+
+                foreach ($item['children'] ?? [] as $anak) {
+                    $alamat[] = $anak['href'];
+                }
+            }
+        }
+
+        $this->assertNotEmpty($alamat);
+
+        foreach (array_filter($alamat) as $satu) {
+            $this->assertStringStartsWith('/', $satu);
+            $this->assertStringNotContainsString('://', $satu);
+        }
     }
 
     /**

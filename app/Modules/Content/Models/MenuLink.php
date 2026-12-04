@@ -125,15 +125,33 @@ class MenuLink extends Model
      * `route()` atas nama yang tidak terdaftar melempar pengecualian
      * dan merobohkan SELURUH halaman — menu ini ada di setiap halaman
      * publik.
+     *
+     * Alamatnya jalur relatif, TANPA skema dan nama host. Hasil fungsi
+     * ini masuk ke cache menu yang berlaku selamanya dan dipakai ulang
+     * untuk seluruh pengunjung, sedangkan `route()` absolut memotret
+     * asal permintaan yang kebetulan mengisi cache itu. Satu perayap
+     * yang menyentuh http:// — dan origin memang masih menjawabnya —
+     * sudah cukup untuk membekukan "http://..." di sana; peramban
+     * pengunjung berikutnya, yang membuka situs lewat https,
+     * memblokir setiap klik menu sebagai mixed content. Itu yang
+     * terjadi pada 4 Desember 2026: seluruh menu situs mati diklik
+     * sampai cache-nya dikosongkan dengan tangan.
+     *
+     * Jalur relatif juga menjaga kunjungan Inertia tetap seasal,
+     * sehingga menu bekerja apa pun nama host yang dipakai pengunjung.
      */
     public function target(): ?string
     {
         if ($this->route_name !== null) {
-            return RouteFacade::has($this->route_name) ? route($this->route_name) : null;
+            return RouteFacade::has($this->route_name)
+                ? route($this->route_name, absolute: false)
+                : null;
         }
 
         if ($this->page_id !== null) {
-            return $this->page === null ? null : route('pages.show', $this->page->slug);
+            return $this->page === null
+                ? null
+                : route('pages.show', $this->page->slug, absolute: false);
         }
 
         return $this->url === '' ? null : $this->url;
