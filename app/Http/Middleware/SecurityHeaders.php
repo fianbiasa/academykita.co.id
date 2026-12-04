@@ -33,7 +33,7 @@ class SecurityHeaders
          * privat, PDF sertifikat — menetapkan headernya sendiri, dan
          * menimpanya dapat merusak cara peramban menyajikannya.
          */
-        foreach ($this->headers() as $name => $value) {
+        foreach ($this->headers($request) as $name => $value) {
             if (! $response->headers->has($name)) {
                 $response->headers->set($name, $value);
             }
@@ -45,9 +45,9 @@ class SecurityHeaders
     /**
      * @return array<string, string>
      */
-    private function headers(): array
+    private function headers(Request $request): array
     {
-        return [
+        return array_filter([
             // Menolak seluruh penyematan ke dalam frame. KITA tidak pernah
             // menyematkan halamannya sendiri di mana pun.
             'X-Frame-Options' => 'DENY',
@@ -64,6 +64,34 @@ class SecurityHeaders
 
             // Tidak ada fitur perangkat yang dipakai situs ini.
             'Permissions-Policy' => 'camera=(), microphone=(), geolocation=(), payment=()',
-        ];
+
+            /*
+             * Setahun berkomitmen https, dan itulah yang menutup lubang
+             * 4 Desember 2026 dari sisi peramban.
+             *
+             * Peramban yang sudah menerima header ini menaikkan sendiri
+             * setiap alamat http:// situs ini menjadi https:// sebelum
+             * permintaannya berangkat. Alamat http yang terlanjur
+             * tersimpan di suatu cache karena itu tidak lagi menjadi
+             * mixed content yang diblokir diam-diam — ia hanya naik
+             * kelas. Pengunjung yang mengetik alamat tanpa skema pun
+             * tidak pernah lagi singgah di http, tempat origin ini
+             * masih menjawab dengan 200.
+             *
+             * Hanya dikirim pada permintaan yang memang https:
+             * mengirimnya lewat http dilarang spesifikasinya, dan
+             * pengembangan di atas http tidak boleh ikut terkunci —
+             * sekali terkirim, komitmennya tidak dapat ditarik kembali
+             * dari peramban yang sudah menyimpannya.
+             *
+             * Tanpa `preload` dan tanpa `includeSubDomains`: keduanya
+             * mengikat seluruh subdomain sekaligus, termasuk yang belum
+             * ada, dan itu keputusan yang harus diambil sadar — bukan
+             * ikut menumpang pada perbaikan ini.
+             */
+            'Strict-Transport-Security' => $request->isSecure()
+                ? 'max-age=31536000'
+                : null,
+        ]);
     }
 }

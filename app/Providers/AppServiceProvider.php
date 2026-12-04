@@ -13,6 +13,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -43,6 +44,27 @@ class AppServiceProvider extends ServiceProvider
         Date::use(CarbonImmutable::class);
 
         Vite::useBuildDirectory('assets');
+
+        /*
+         * Di produksi, setiap alamat yang dibuat aplikasi ini berskema
+         * https — tidak peduli lewat skema apa permintaannya datang.
+         *
+         * Pengunjung selalu membuka situs lewat https, tetapi origin
+         * masih menjawab http dengan 200, dan permintaan http itulah
+         * yang dipakai aplikasi sebagai cetakan saat membuat alamat
+         * absolut. Satu perayap yang menyentuh http sudah cukup untuk
+         * menanam "http://" di tempat yang dibaca ulang oleh orang
+         * lain: cache sitemap bertahan enam jam, dan sebelum 4 Desember
+         * 2026 cache menu bertahan selamanya — menu seluruh situs mati
+         * diklik karena peramban memblokirnya sebagai mixed content.
+         *
+         * Hanya di produksi. Pengembangan berjalan di atas http, dan
+         * memaksa https di sana membuat setiap tautan menunjuk ke
+         * alamat yang tidak mendengarkan.
+         */
+        if (app()->isProduction()) {
+            URL::forceScheme('https');
+        }
 
         DB::prohibitDestructiveCommands(
             app()->isProduction(),

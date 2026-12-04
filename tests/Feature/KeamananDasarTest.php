@@ -52,6 +52,34 @@ class KeamananDasarTest extends TestCase
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     }
 
+    /**
+     * HSTS membuat peramban menaikkan sendiri alamat http:// situs ini
+     * menjadi https:// sebelum permintaannya berangkat. Tanpa itu,
+     * alamat http yang terlanjur tersimpan di sebuah cache menjadi
+     * mixed content yang diblokir diam-diam — persis yang mematikan
+     * seluruh menu situs pada 4 Desember 2026.
+     */
+    #[Test]
+    public function permintaan_https_membawa_komitmen_https(): void
+    {
+        $this->get('https://www.academykita.co.id/')
+            ->assertOk()
+            ->assertHeader('Strict-Transport-Security', 'max-age=31536000');
+    }
+
+    /**
+     * Mengirimkannya lewat http dilarang spesifikasinya, dan
+     * pengembangan berjalan di atas http — sekali terkirim, komitmennya
+     * tidak dapat ditarik kembali dari peramban yang menyimpannya.
+     */
+    #[Test]
+    public function permintaan_http_tidak_membawanya(): void
+    {
+        $this->get('http://lain.invalid/')
+            ->assertOk()
+            ->assertHeaderMissing('Strict-Transport-Security');
+    }
+
     #[Test]
     public function halaman_area_kerja_juga_membawanya(): void
     {
