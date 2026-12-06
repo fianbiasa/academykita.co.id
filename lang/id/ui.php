@@ -724,6 +724,7 @@ return [
             'title' => 'Seminar & Event',
             'archive_title' => 'Arsip Seminar & Event',
             'description' => 'Seminar, workshop, webinar, dan gathering K3 yang diselenggarakan :company.',
+            'item_fallback_description' => ':type ":title" yang diselenggarakan :company pada :date.',
         ],
         'ticket' => [
             'title' => 'E-tiket :event',

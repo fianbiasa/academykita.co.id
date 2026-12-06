@@ -704,6 +704,7 @@ return [
             'title' => 'Seminars & Events',
             'archive_title' => 'Seminar & Event Archive',
             'description' => 'OHS seminars, workshops, webinars, and gatherings held by :company.',
+            'item_fallback_description' => ':type ":title" held by :company on :date.',
         ],
         'ticket' => [
             'title' => 'E-ticket :event',

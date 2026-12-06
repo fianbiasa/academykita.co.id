@@ -216,6 +216,74 @@ class EventTicketTest extends TestCase
                 ->where('seo.schema.0.startDate', '2026-12-21T09:00:00+07:00'));
     }
 
+    /**
+     * Search Console menandai setiap field anjuran yang hilang sebagai
+     * cacat. Keempatnya — performer, image, description, dan validFrom —
+     * pernah kosong sekaligus dan membuat seluruh halaman acara
+     * terlaporkan bermasalah.
+     */
+    #[Test]
+    public function the_event_schema_carries_every_field_google_asks_for(): void
+    {
+        $event = Event::factory()->create([
+            'cover_path' => 'events/sampul.webp',
+            'speakers' => [['name' => 'Dr. Siti Aminah', 'title' => 'Ahli K3 Umum', 'bio' => 'Dua puluh tahun di lapangan.']],
+        ]);
+
+        $this->get(route('events.show', $event))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('seo.schema.0.performer.0.@type', 'Person')
+                ->where('seo.schema.0.performer.0.name', 'Dr. Siti Aminah')
+                ->where('seo.schema.0.performer.0.jobTitle', 'Ahli K3 Umum')
+                ->where('seo.schema.0.image', url(media_url('events/sampul.webp')))
+                ->where('seo.schema.0.description', fn (string $value): bool => $value !== '')
+                ->where('seo.schema.0.offers.validFrom', $event->created_at->toIso8601String()));
+    }
+
+    /**
+     * Acara tanpa pembicara, tanpa sampul, dan tanpa uraian tetap harus
+     * terbit lengkap: penyelenggaranya menjadi pengisi acara, gambar
+     * bawaan situs menggantikan sampul, dan deskripsinya dirakit dari
+     * jadwalnya sendiri.
+     */
+    #[Test]
+    public function a_bare_event_still_fills_performer_and_description(): void
+    {
+        $event = Event::factory()->create([
+            'description' => null,
+            'meta_description' => null,
+            'cover_path' => null,
+            'speakers' => [],
+        ]);
+
+        $this->get(route('events.show', $event))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('seo.schema.0.performer.0.@type', 'Organization')
+                ->where('seo.schema.0.description', fn (string $value): bool => str_contains($value, $event->title)));
+    }
+
+    /**
+     * Acara lampau yang dimasukkan belakangan untuk keperluan arsip
+     * punya waktu pembuatan SETELAH pendaftarannya ditutup. Dibiarkan,
+     * penawarannya terbit dengan rentang terbalik.
+     */
+    #[Test]
+    public function the_offer_never_starts_after_it_ends(): void
+    {
+        $event = Event::factory()->create([
+            'starts_at' => now()->subMonths(2),
+            'ends_at' => now()->subMonths(2)->addHours(4),
+            'registration_closes_at' => now()->subMonths(2)->subDay(),
+        ]);
+
+        $this->get(route('events.show', $event))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('seo.schema.0.offers.validFrom', $event->registration_closes_at->toIso8601String()));
+    }
+
     #[Test]
     public function a_cancelled_registration_cannot_be_checked_in(): void
     {

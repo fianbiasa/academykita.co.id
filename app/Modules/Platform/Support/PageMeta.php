@@ -62,7 +62,7 @@ final class PageMeta
                 ? (self::setting('seo.title') ?? $siteName)
                 : "{$title} — {$siteName}",
             'description' => self::trim($description ?? self::setting('seo.description')),
-            'image' => self::absolute($image),
+            'image' => self::imageUrl($image),
             'type' => $type,
             // Canonical dibangun dari route, bukan dari window.location:
             // alamat peramban membawa query string, sehingga tautan
@@ -132,8 +132,13 @@ final class PageMeta
      * Gambar bawaannya dapat diganti lewat pengaturan `seo.og_image`
      * tanpa menyentuh kode, begitu aset 1200×630 resmi tersedia
      * (hambatan #6).
+     *
+     * Terbuka untuk umum karena structured data membutuhkan URL yang
+     * sama: schema.org/Event menuntut `image` mutlak, dan menyalin
+     * aturan cadangannya ke controller akan membuat og:image dan JSON-LD
+     * menyimpang begitu salah satunya berubah.
      */
-    private static function absolute(?string $image): ?string
+    public static function imageUrl(?string $image): ?string
     {
         $image = $image === null || $image === ''
             ? self::setting('seo.og_image')

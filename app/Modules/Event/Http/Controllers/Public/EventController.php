@@ -61,7 +61,7 @@ class EventController
             'seo' => PageMeta::make(
                 title: $event->meta_title ?? $event->title,
                 description: $event->meta_description ?? str($event->description ?? '')->stripTags()->limit(160)->value(),
-                image: $event->cover_path,
+                image: media_url($event->cover_path),
                 type: 'article',
                 breadcrumbs: [
                     __('ui.footer.events') => route('events.index'),
@@ -167,6 +167,7 @@ class EventController
     private function schema(Event $event): array
     {
         $isOnline = $event->delivery_mode->value === 'online';
+        $organizerName = (string) setting('company.name', 'Kompetensi Indonesia Training Academy');
 
         $schema = [
             '@context' => 'https://schema.org',
@@ -184,14 +185,26 @@ class EventController
             },
             'organizer' => [
                 '@type' => 'Organization',
-                'name' => (string) setting('company.name', 'Kompetensi Indonesia Training Academy'),
+                'name' => $organizerName,
                 'url' => route('home'),
             ],
+            'performer' => $this->performers($event, $organizerName),
             'url' => route('events.show', $event),
         ];
 
-        if ($event->description !== null) {
-            $schema['description'] = str($event->description)->stripTags()->limit(300)->value();
+        $schema['description'] = $this->schemaDescription($event);
+
+        /*
+         * Gambar tidak pernah dibiarkan kosong. Acara tanpa sampul tetap
+         * memakai gambar bawaan situs, sebab Search Console menghitung
+         * `image` yang hilang sebagai cacat pada SETIAP halaman acara —
+         * dan hasil pencarian tanpa gambar kalah mencolok dari yang
+         * memilikinya.
+         */
+        $image = PageMeta::imageUrl(media_url($event->cover_path));
+
+        if ($image !== null) {
+            $schema['image'] = $image;
         }
 
         /*
@@ -207,6 +220,8 @@ class EventController
                 'address' => $event->address ?? (string) setting('contact.address', ''),
             ];
 
+        $validThrough = $event->registration_closes_at ?? $event->starts_at;
+
         $schema['offers'] = [
             '@type' => 'Offer',
             'price' => $event->isFree() ? '0' : (string) (int) round((float) $event->price),
@@ -215,9 +230,82 @@ class EventController
                 ? 'https://schema.org/InStock'
                 : 'https://schema.org/SoldOut',
             'url' => route('events.show', $event),
-            'validThrough' => ($event->registration_closes_at ?? $event->starts_at)->toIso8601String(),
+            /*
+             * Pendaftaran dibuka sejak acaranya terbit; tidak ada kolom
+             * terpisah untuk itu, dan waktu pembuatan barisnya adalah
+             * satu-satunya penanda yang tersedia. Dijepit agar tidak
+             * pernah melewati validThrough — acara yang dimasukkan
+             * belakangan untuk mengarsipkan kegiatan lampau akan
+             * menghasilkan rentang terbalik yang ditolak Google.
+             */
+            'validFrom' => $validThrough->min($event->created_at ?? $validThrough)->toIso8601String(),
+            'validThrough' => $validThrough->toIso8601String(),
         ];
 
         return $schema;
+    }
+
+    /**
+     * Pengisi acara.
+     *
+     * Pembicara yang terdaftar menjadi Person. Tanpa pembicara — rapat
+     * terbuka, gathering, kunjungan industri — yang tampil adalah
+     * penyelenggaranya sendiri, sebab `performer` yang kosong dihitung
+     * Google sebagai field yang hilang, sedangkan nama orang tidak boleh
+     * dikarang.
+     *
+     * @return list<array<string, string>>
+     */
+    private function performers(Event $event, string $organizerName): array
+    {
+        $speakers = [];
+
+        foreach ($event->speakers ?? [] as $speaker) {
+            $name = trim((string) ($speaker['name'] ?? ''));
+
+            if ($name === '') {
+                continue;
+            }
+
+            $person = ['@type' => 'Person', 'name' => $name];
+            $jobTitle = trim((string) ($speaker['title'] ?? ''));
+
+            if ($jobTitle !== '') {
+                $person['jobTitle'] = $jobTitle;
+            }
+
+            $speakers[] = $person;
+        }
+
+        return $speakers === []
+            ? [['@type' => 'Organization', 'name' => $organizerName, 'url' => route('home')]]
+            : $speakers;
+    }
+
+    /**
+     * Deskripsi untuk structured data.
+     *
+     * Urutannya: uraian acara, lalu meta description yang ditulis staf,
+     * lalu kalimat yang dirakit dari jenis, tanggal, dan penyelenggara.
+     * Cadangan terakhir itu ada supaya acara yang dibuat terburu-buru —
+     * judul dan jadwal saja — tetap terbit dengan deskripsi, bukan
+     * menambah satu cacat lagi di Search Console.
+     */
+    private function schemaDescription(Event $event): string
+    {
+        foreach ([$event->description, $event->meta_description] as $candidate) {
+            $text = str((string) $candidate)->stripTags()->squish()->value();
+
+            if ($text !== '') {
+                return str($text)->limit(300)->value();
+            }
+        }
+
+        return __('ui.seo.events.item_fallback_description', [
+            'type' => $event->type->label(),
+            'title' => $event->title,
+            'company' => (string) setting('company.name', config('app.name')),
+            'date' => $event->starts_at->translatedFormat('d F Y'),
+        ]);
     }
 }
