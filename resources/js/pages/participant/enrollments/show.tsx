@@ -499,9 +499,8 @@ export default function EnrollmentShow({ enrollment, documentTypes }: Props) {
                                             Grup WhatsApp angkatan
                                         </p>
                                         <p className="mt-0.5 text-[13px] text-ds-ink-soft">
-                                            Informasi pelaksanaan dan
-                                            pengumuman panitia dibagikan di
-                                            sini.
+                                            Informasi pelaksanaan dan pengumuman
+                                            panitia dibagikan di sini.
                                         </p>
                                     </div>
                                     <Button asChild size="sm">
