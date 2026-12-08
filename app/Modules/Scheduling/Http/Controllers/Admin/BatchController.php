@@ -100,6 +100,7 @@ class BatchController
                 'address' => $batch->address,
                 'maps_url' => $batch->maps_url,
                 'online_meeting_url' => $batch->online_meeting_url,
+                'whatsapp_group_url' => $batch->whatsapp_group_url,
                 'start_date' => $batch->start_date->toDateString(),
                 'end_date' => $batch->end_date->toDateString(),
                 'registration_closes_at' => $batch->registration_closes_at?->toDateString(),
@@ -186,7 +187,15 @@ class BatchController
      */
     public function duplicate(Batch $batch): RedirectResponse
     {
-        $copy = $batch->replicate(['code', 'status']);
+        /*
+         * Tautan grup WhatsApp sengaja tidak ikut tersalin.
+         *
+         * Grupnya milik satu angkatan, bukan milik skemanya. Bila ikut,
+         * peserta batch baru dikirimi undangan ke grup angkatan lama —
+         * grup yang sudah selesai, atau yang sedang ramai membahas
+         * jadwal yang bukan jadwalnya.
+         */
+        $copy = $batch->replicate(['code', 'status', 'whatsapp_group_url']);
         $copy->code = $batch->code.'-SALINAN-'.now()->format('His');
         $copy->status = BatchStatus::Draft;
         $copy->save();

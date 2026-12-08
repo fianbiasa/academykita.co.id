@@ -25,7 +25,12 @@ interface PaymentFollowUp
     /**
      * Satu kalimat tentang langkah berikutnya, beserta alamat tujuannya.
      *
-     * @return array{instruction: string, url: string}
+     * `extra` menampung satu paragraf tambahan yang ditempatkan paling
+     * bawah, sesudah alamat tujuannya — misalnya undangan grup WhatsApp
+     * angkatan. Opsional dan sering kosong, sebab tidak setiap barang
+     * terbeli punya kelanjutan kedua.
+     *
+     * @return array{instruction: string, url: string, extra?: ?string}
      */
     public function paidFollowUp(): array;
 }

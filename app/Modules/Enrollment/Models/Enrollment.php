@@ -246,7 +246,7 @@ class Enrollment extends Model implements Invoiceable, PaymentFollowUp
     }
 
     /**
-     * @return array{instruction: string, url: string}
+     * @return array{instruction: string, url: string, extra: ?string}
      */
     public function paidFollowUp(): array
     {
@@ -254,6 +254,47 @@ class Enrollment extends Model implements Invoiceable, PaymentFollowUp
             'instruction' => 'Langkah berikutnya: lengkapi berkas persyaratan di dashboard '
                 .'peserta agar pendaftaran Anda dapat diverifikasi.',
             'url' => route('peserta.enrollments.show', $this),
+            /*
+             * Undangan grup angkatan dititipkan pada kabar lunas, sebab
+             * inilah satu-satunya pesan yang pasti dibaca peserta tepat
+             * setelah membayar. Sebelumnya tautannya dikirim staf satu
+             * per satu lewat percakapan pribadi, dan yang terlewat tidak
+             * pernah tahu grupnya ada.
+             */
+            'extra' => $this->undanganGrupWhatsApp(),
         ];
+    }
+
+    /**
+     * Bolehkah pendaftaran ini diberi tautan grup angkatannya?
+     *
+     * Hanya yang uangnya sudah masuk dan kursinya masih dipegang. Grup
+     * angkatan memuat tautan meeting, bahan ajar, dan pengumuman
+     * panitia — bukan tempat bagi pendaftar yang belum membayar,
+     * apalagi yang pendaftarannya sudah dibatalkan atau direfund.
+     *
+     * Tidak dipakai menyaring kabar lunas: pada saat kabar itu disusun,
+     * status pendaftarannya belum tentu sudah berpindah ke "Sudah
+     * Dibayar", dan menyaringnya di sana akan menelan undangan justru
+     * pada pesan yang paling dibaca peserta.
+     */
+    public function berhakTautanGrupWhatsApp(): bool
+    {
+        return ! $this->status->isUnpaid() && $this->status->occupiesSeat();
+    }
+
+    /**
+     * Ajakan bergabung ke grup WhatsApp angkatan, bila grupnya sudah ada.
+     */
+    private function undanganGrupWhatsApp(): ?string
+    {
+        $tautan = $this->batch->whatsapp_group_url;
+
+        if ($tautan === null || $tautan === '') {
+            return null;
+        }
+
+        return "Gabung grup WhatsApp batch {$this->batch->code} untuk informasi "
+            ."pelaksanaan dan pengumuman dari panitia:\n".$tautan;
     }
 }

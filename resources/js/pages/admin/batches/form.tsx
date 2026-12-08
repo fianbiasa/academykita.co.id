@@ -26,6 +26,7 @@ interface Batch {
     address: string | null;
     maps_url: string | null;
     online_meeting_url: string | null;
+    whatsapp_group_url: string | null;
     start_date: string;
     end_date: string;
     registration_closes_at: string | null;
@@ -537,6 +538,39 @@ export default function BatchForm({
                                         </p>
                                         <InputError
                                             message={errors.online_meeting_url}
+                                        />
+                                    </div>
+
+                                    {/*
+                                        Tautan undangan grup WhatsApp
+                                        angkatan ini. Dikirim otomatis
+                                        kepada peserta begitu
+                                        pembayarannya lunas, jadi isi
+                                        hanya bila grupnya memang sudah
+                                        dibuat.
+                                    */}
+                                    <div className="grid gap-1.5 sm:col-span-2">
+                                        <Label htmlFor="whatsapp_group_url">
+                                            Tautan grup WhatsApp
+                                        </Label>
+                                        <Input
+                                            id="whatsapp_group_url"
+                                            name="whatsapp_group_url"
+                                            type="url"
+                                            defaultValue={
+                                                batch?.whatsapp_group_url ?? ''
+                                            }
+                                            placeholder="https://chat.whatsapp.com/…"
+                                        />
+                                        <p className="text-xs text-muted-foreground">
+                                            Dikirim otomatis lewat WhatsApp
+                                            kepada peserta yang pembayarannya
+                                            sudah lunas, dan tampil di halaman
+                                            pendaftarannya. Kosongkan bila
+                                            grupnya belum dibuat.
+                                        </p>
+                                        <InputError
+                                            message={errors.whatsapp_group_url}
                                         />
                                     </div>
                                 </div>

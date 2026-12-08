@@ -87,6 +87,16 @@ class EnrollmentController
                     'locationName' => $enrollment->batch->location_name,
                     'address' => $enrollment->batch->address,
                     'deliveryMode' => $enrollment->batch->delivery_mode->label(),
+                    /*
+                     * Tautan grupnya hanya ikut terkirim bagi yang
+                     * sudah membayar. Mengirimnya ke seluruh peserta
+                     * lalu menyembunyikannya di React berarti tautannya
+                     * tetap terbaca siapa pun yang membuka respons
+                     * Inertia — termasuk pendaftar yang batal bayar.
+                     */
+                    'whatsappGroupUrl' => $enrollment->berhakTautanGrupWhatsApp()
+                        ? $enrollment->batch->whatsapp_group_url
+                        : null,
                 ],
                 /*
                  * Jadwal sesi beserta materi dan kehadiran. FITUR B6

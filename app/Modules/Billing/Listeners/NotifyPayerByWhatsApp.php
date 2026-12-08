@@ -58,13 +58,21 @@ class NotifyPayerByWhatsApp
                 'url' => route('peserta.payments.show', $payment),
             ];
 
+        /*
+         * Paragraf penutup opsional, ditempatkan sesudah tautannya.
+         * Untuk pendaftaran batch, di sinilah undangan grup WhatsApp
+         * angkatannya dititipkan.
+         */
+        $tambahan = $lanjutan['extra'] ?? null;
+
         SendWhatsApp::dispatch(
             to: $nomor,
             text: "Pembayaran Anda sudah kami terima. ✅\n\n"
                 ."Invoice: *{$payment->invoice_number}*\n"
                 ."Nominal: *{$nominal}*\n\n"
                 .$lanjutan['instruction']."\n\n"
-                .$lanjutan['url'],
+                .$lanjutan['url']
+                .($tambahan === null ? '' : "\n\n".$tambahan),
             purpose: 'payment.paid',
             /*
              * Kunci idempotensinya terikat pada tagihannya, bukan pada

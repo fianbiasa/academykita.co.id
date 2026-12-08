@@ -81,6 +81,7 @@ interface Props {
             locationName: string | null;
             address: string | null;
             deliveryMode: string;
+            whatsappGroupUrl: string | null;
         };
         sessions: SessionRow[];
         attendance: { present: number; counted: number; percent: number };
@@ -480,6 +481,47 @@ export default function EnrollmentShow({ enrollment, documentTypes }: Props) {
                                     </div>
                                 </div>
                             </dl>
+
+                            {/*
+                                Hanya muncul bagi peserta yang sudah
+                                membayar, dan hanya bila panitia sudah
+                                mengisi tautannya. Pesan WhatsApp kabar
+                                lunas memuat tautan yang sama — halaman
+                                ini jaringnya, untuk pesan yang terhapus
+                                atau tidak pernah terbaca.
+                            */}
+                            {enrollment.batch.whatsappGroupUrl && (
+                                <div
+                                    className={`${surface.highlight} mt-4 flex flex-wrap items-center justify-between gap-3 p-4`}
+                                >
+                                    <div>
+                                        <p className="text-sm font-semibold text-ds-ink">
+                                            Grup WhatsApp angkatan
+                                        </p>
+                                        <p className="mt-0.5 text-[13px] text-ds-ink-soft">
+                                            Informasi pelaksanaan dan
+                                            pengumuman panitia dibagikan di
+                                            sini.
+                                        </p>
+                                    </div>
+                                    <Button asChild size="sm">
+                                        <a
+                                            href={
+                                                enrollment.batch
+                                                    .whatsappGroupUrl
+                                            }
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
+                                            Gabung grup
+                                            <ExternalLink
+                                                className="size-4"
+                                                aria-hidden
+                                            />
+                                        </a>
+                                    </Button>
+                                </div>
+                            )}
                         </section>
                     </div>
 

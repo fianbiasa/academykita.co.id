@@ -34,6 +34,7 @@ use RuntimeException;
  * @property string $code
  * @property BatchStatus $status
  * @property DeliveryMode $delivery_mode
+ * @property string|null $whatsapp_group_url
  * @property Carbon $start_date
  * @property Carbon $end_date
  * @property Carbon|null $registration_opens_at
@@ -46,7 +47,7 @@ use RuntimeException;
  */
 #[Fillable([
     'training_scheme_id', 'company_id', 'code', 'title', 'delivery_mode', 'location_name',
-    'address', 'maps_url', 'online_meeting_url', 'start_date', 'end_date',
+    'address', 'maps_url', 'online_meeting_url', 'whatsapp_group_url', 'start_date', 'end_date',
     'registration_opens_at', 'registration_closes_at', 'quota', 'min_participants',
     'price', 'early_bird_price', 'early_bird_until', 'status', 'notes', 'created_by',
 ])]
