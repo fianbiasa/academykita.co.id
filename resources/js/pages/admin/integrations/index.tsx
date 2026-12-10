@@ -7,6 +7,7 @@ import {
     KeyRound,
     MailCheck,
     Plug,
+    QrCode,
     ShieldCheck,
     TrendingUp,
     Wallet,
@@ -22,6 +23,7 @@ import { formatRupiah } from '@/lib/format';
 import { layout, surface, text } from '@/lib/theme';
 import { test, testWhatsapp, update } from '@/routes/admin/integrations';
 import { channels as duitkuChannels } from '@/routes/admin/duitku';
+import { health as qrisHealth } from '@/routes/admin/qris';
 import { register, unregister } from '@/routes/admin/integrations/webhook';
 import { Input } from '@/components/ui/input';
 import { hapus } from '@/lib/kirim';
@@ -110,6 +112,7 @@ interface Props {
     emailWebhookUrl: string;
     duitkuCallbackUrl: string;
     duitkuChannels: string[];
+    qrisCallbackUrl: string;
     sendingDomains?: SendingDomain[];
     pushServiceWorkerInstalled: boolean;
     pushServiceWorkerUrl: string;
@@ -323,6 +326,135 @@ function PilihKanalDuitku({
     );
 }
 
+/**
+ * Nama tiap pemeriksaan kesehatan gateway QRIS dalam bahasa manusia.
+ *
+ * Jawaban gateway memakai kunci teknis — "gobiz", "scheduler" — yang
+ * tidak memberi tahu Owner apa yang harus ia perbaiki.
+ */
+const PEMERIKSAAN_QRIS: Record<string, string> = {
+    database: 'Basis data gateway',
+    scheduler: 'Penjadwal (cron) gateway',
+    gobiz: 'Sesi GoPay Merchant',
+    qris: 'QRIS statis merchant',
+};
+
+/**
+ * Uji kesiapan gateway QRIS.
+ *
+ * Menjawab pertanyaan yang sebenarnya ditanyakan Owner — "kalau peserta
+ * membayar sekarang, apakah akan tercatat?" — yang tidak terjawab oleh
+ * kunci API yang sekadar tersimpan. Penjadwal gateway yang mati atau
+ * sesi GoPay Merchant yang perlu login ulang membuat tagihan tetap
+ * terbit tetapi tidak pernah dicocokkan dengan uang yang masuk.
+ *
+ * Ditekan sendiri, bukan dimuat saat halaman terbuka: pemeriksaannya
+ * menyentuh layanan luar, dan Owner yang hanya ingin mengubah alamat
+ * email tidak perlu menunggunya.
+ */
+function KesehatanQris({ terpasang }: { terpasang: boolean }) {
+    const [memuat, setMemuat] = useState(false);
+    const [hasil, setHasil] = useState<{
+        ok: boolean;
+        message: string;
+        checks: Record<string, string>;
+    } | null>(null);
+
+    const periksa = useCallback(async () => {
+        setMemuat(true);
+        setHasil(null);
+
+        try {
+            const res = await fetch(qrisHealth().url, {
+                headers: { Accept: 'application/json' },
+            });
+
+            if (!res.ok) {
+                throw new Error(String(res.status));
+            }
+
+            setHasil(await res.json());
+        } catch {
+            setHasil({
+                ok: false,
+                message:
+                    'Gateway QRIS tidak dapat dihubungi dari server ini. Periksa alamat API di atas.',
+                checks: {},
+            });
+        } finally {
+            setMemuat(false);
+        }
+    }, []);
+
+    return (
+        <div className={`${surface.inset} p-4`}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <p className={text.label}>Kesiapan gateway</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                        Memeriksa basis data, penjadwal, sesi GoPay Merchant,
+                        dan QRIS statis milik gateway.
+                    </p>
+                </div>
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={memuat}
+                    onClick={() => void periksa()}
+                >
+                    {memuat ? 'Memeriksa…' : 'Periksa sekarang'}
+                </Button>
+            </div>
+
+            {!terpasang && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                    Pemeriksaan ini tidak memerlukan kunci API, jadi tetap dapat
+                    dijalankan sebelum kuncinya diisi.
+                </p>
+            )}
+
+            {hasil && (
+                <div className="mt-3 space-y-2">
+                    <p
+                        className={`text-sm font-medium ${hasil.ok ? 'text-emerald-700' : 'text-amber-700'}`}
+                    >
+                        {hasil.message}
+                    </p>
+
+                    {Object.entries(hasil.checks).length > 0 && (
+                        <ul className="space-y-1">
+                            {Object.entries(hasil.checks).map(
+                                ([nama, keadaan]) => (
+                                    <li
+                                        key={nama}
+                                        className="flex items-center justify-between gap-3 text-xs"
+                                    >
+                                        <span className="text-muted-foreground">
+                                            {PEMERIKSAAN_QRIS[nama] ?? nama}
+                                        </span>
+                                        <span
+                                            className={
+                                                keadaan === 'ok'
+                                                    ? 'font-medium text-emerald-700'
+                                                    : 'font-medium text-destructive'
+                                            }
+                                        >
+                                            {keadaan === 'ok'
+                                                ? 'siap'
+                                                : 'perlu diperiksa'}
+                                        </span>
+                                    </li>
+                                ),
+                            )}
+                        </ul>
+                    )}
+                </div>
+            )}
+        </div>
+    );
+}
+
 export default function Integrations({
     settings,
     secrets,
@@ -330,6 +462,7 @@ export default function Integrations({
     emailWebhookUrl,
     duitkuCallbackUrl,
     duitkuChannels,
+    qrisCallbackUrl,
     pushServiceWorkerInstalled,
     pushServiceWorkerUrl,
     emailWebhookRegistered,
@@ -341,6 +474,8 @@ export default function Integrations({
     const apiKeySet = secrets['integration.kirim.api_key'];
     const secretSet = secrets['integration.kirim.notif_webhook_secret'];
     const duitkuKeySet = secrets['integration.duitku.api_key'];
+    const qrisKeySet = secrets['integration.qris.api_key'];
+    const qrisWebhookSecretSet = secrets['integration.qris.webhook_secret'];
     const wasendKeySet = secrets['integration.wasend.api_key'];
     const turnstileSecretSet = secrets['integration.turnstile.secret_key'];
 
@@ -871,6 +1006,222 @@ export default function Integrations({
                                         pesanan.
                                     </p>
                                 </div>
+                            </section>
+
+                            <section
+                                className={`${surface.card} space-y-4 p-5`}
+                            >
+                                <div className="flex items-center gap-2">
+                                    <Wallet
+                                        className="size-4 text-muted-foreground"
+                                        aria-hidden
+                                    />
+                                    <h2 className={text.sectionTitle}>
+                                        Cara Pembayaran yang Ditawarkan
+                                    </h2>
+                                </div>
+
+                                <p className="text-xs text-muted-foreground">
+                                    Saklar ini menentukan apa yang dilihat
+                                    peserta saat mendaftar. Mematikan sebuah
+                                    cara pembayaran TIDAK menghapus
+                                    kredensialnya — pakai ini untuk menutup
+                                    jalur yang sedang bermasalah, lalu buka lagi
+                                    tanpa mengetik ulang apa pun. Tagihan yang
+                                    sudah terbit dengan cara itu tetap dapat
+                                    diselesaikan.
+                                </p>
+
+                                <div className="grid gap-4 sm:grid-cols-3">
+                                    <SelectField
+                                        name="integration[manual][enabled]"
+                                        label="Transfer manual"
+                                        defaultValue={
+                                            settings[
+                                                'integration.manual.enabled'
+                                            ]
+                                        }
+                                        options={[
+                                            { value: '1', label: 'Aktif' },
+                                            { value: '0', label: 'Mati' },
+                                        ]}
+                                        error={
+                                            formErrors[
+                                                'integration.manual.enabled'
+                                            ]
+                                        }
+                                    />
+                                    <SelectField
+                                        name="integration[duitku][enabled]"
+                                        label="Duitku"
+                                        defaultValue={
+                                            settings[
+                                                'integration.duitku.enabled'
+                                            ]
+                                        }
+                                        options={[
+                                            { value: '1', label: 'Aktif' },
+                                            { value: '0', label: 'Mati' },
+                                        ]}
+                                        error={
+                                            formErrors[
+                                                'integration.duitku.enabled'
+                                            ]
+                                        }
+                                    />
+                                    <SelectField
+                                        name="integration[qris][enabled]"
+                                        label="QRIS"
+                                        defaultValue={
+                                            settings['integration.qris.enabled']
+                                        }
+                                        options={[
+                                            { value: '1', label: 'Aktif' },
+                                            { value: '0', label: 'Mati' },
+                                        ]}
+                                        error={
+                                            formErrors[
+                                                'integration.qris.enabled'
+                                            ]
+                                        }
+                                    />
+                                </div>
+
+                                <p className="text-xs text-muted-foreground">
+                                    Sebuah cara pembayaran baru muncul di layar
+                                    peserta bila saklarnya aktif DAN
+                                    kredensialnya sudah diisi. Setidaknya satu
+                                    harus tetap aktif; bila tidak ada yang
+                                    tersisa, transfer manual tetap ditawarkan
+                                    agar pendaftaran tidak buntu.
+                                </p>
+                            </section>
+
+                            <section
+                                className={`${surface.card} space-y-4 p-5`}
+                            >
+                                <div className="flex items-center gap-2">
+                                    <QrCode
+                                        className="size-4 text-muted-foreground"
+                                        aria-hidden
+                                    />
+                                    <h2 className={text.sectionTitle}>
+                                        Pembayaran QRIS
+                                    </h2>
+                                </div>
+
+                                <p className="text-xs text-muted-foreground">
+                                    Gateway QRIS mandiri di atas akun GoPay
+                                    Merchant. Peserta memindai satu QR dengan
+                                    e-wallet atau m-banking apa pun, dan tagihan
+                                    lunas begitu uangnya cocok. Nominal yang
+                                    dibayar selalu ditambah kode unik Rp 1–999
+                                    dari gateway supaya tiap tagihan dapat
+                                    dibedakan.
+                                </p>
+
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                    <TextField
+                                        name="integration[qris][base_url]"
+                                        label="Alamat API"
+                                        defaultValue={
+                                            settings[
+                                                'integration.qris.base_url'
+                                            ]
+                                        }
+                                        error={
+                                            formErrors[
+                                                'integration.qris.base_url'
+                                            ]
+                                        }
+                                    />
+                                    <div className="grid gap-1.5">
+                                        <Label htmlFor="qris_api_key">
+                                            Kunci API
+                                            {qrisKeySet && (
+                                                <span className="ml-2 inline-flex items-center gap-1 text-xs text-emerald-700">
+                                                    <CheckCircle2
+                                                        className="size-3"
+                                                        aria-hidden
+                                                    />
+                                                    tersimpan
+                                                </span>
+                                            )}
+                                        </Label>
+                                        <Input
+                                            id="qris_api_key"
+                                            name="integration[qris][api_key]"
+                                            type="password"
+                                            autoComplete="off"
+                                            placeholder={
+                                                qrisKeySet
+                                                    ? 'Biarkan kosong untuk mempertahankan'
+                                                    : 'Kunci API dari Admin gateway QRIS'
+                                            }
+                                        />
+                                    </div>
+                                    <div className="grid gap-1.5 sm:col-span-2">
+                                        <Label htmlFor="qris_webhook_secret">
+                                            Webhook secret
+                                            {qrisWebhookSecretSet && (
+                                                <span className="ml-2 inline-flex items-center gap-1 text-xs text-emerald-700">
+                                                    <CheckCircle2
+                                                        className="size-3"
+                                                        aria-hidden
+                                                    />
+                                                    tersimpan
+                                                </span>
+                                            )}
+                                        </Label>
+                                        <Input
+                                            id="qris_webhook_secret"
+                                            name="integration[qris][webhook_secret]"
+                                            type="password"
+                                            autoComplete="off"
+                                            placeholder={
+                                                qrisWebhookSecretSet
+                                                    ? 'Biarkan kosong untuk mempertahankan'
+                                                    : 'Webhook secret dari Admin gateway → Pengaturan'
+                                            }
+                                        />
+                                        <p className="text-xs text-muted-foreground">
+                                            Berbeda dari kunci API dan tidak
+                                            boleh tertukar: kunci API dipakai
+                                            memanggil gateway, webhook secret
+                                            hanya untuk memeriksa keaslian
+                                            webhook yang masuk. Tanpa secret
+                                            ini, setiap webhook ditolak dan
+                                            pelunasan baru tercatat lewat
+                                            rekonsiliasi terjadwal.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className={`${surface.inset} p-4`}>
+                                    <p className={text.label}>URL webhook</p>
+                                    <code className="mt-1.5 block truncate text-sm">
+                                        {qrisCallbackUrl}
+                                    </code>
+                                    <p className="mt-2 text-xs text-muted-foreground">
+                                        Dikirim bersama setiap permintaan
+                                        pembayaran, jadi tidak perlu didaftarkan
+                                        di gateway. Keasliannya diperiksa dengan
+                                        HMAC-SHA256 atas stempel waktu dan badan
+                                        mentahnya; webhook yang tidak cocok,
+                                        atau yang lebih tua dari 5 menit,
+                                        ditolak dan tetap dicatat.
+                                    </p>
+                                    <p className="mt-2 text-xs text-muted-foreground">
+                                        Gateway hanya menerima alamat https yang
+                                        dapat dijangkau dari internet. Di
+                                        lingkungan lokal alamatnya http,
+                                        sehingga webhook sengaja tidak
+                                        didaftarkan dan pelunasan menunggu
+                                        rekonsiliasi terjadwal.
+                                    </p>
+                                </div>
+
+                                <KesehatanQris terpasang={qrisKeySet} />
                             </section>
 
                             <section

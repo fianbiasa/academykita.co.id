@@ -13,12 +13,14 @@ enum PaymentProvider: string
 {
     case Manual = 'manual';
     case Duitku = 'duitku';
+    case Qris = 'qris';
 
     public function label(): string
     {
         return match ($this) {
             self::Manual => 'Transfer Manual',
             self::Duitku => 'Pembayaran Online',
+            self::Qris => 'QRIS',
         };
     }
 
@@ -34,7 +36,21 @@ enum PaymentProvider: string
         return match ($this) {
             self::Manual => 'Transfer ke rekening KITA, lalu unggah buktinya. Diverifikasi staf dalam 1x24 jam kerja.',
             self::Duitku => 'Virtual account, QRIS, atau e-wallet. Pembayaran diakui seketika tanpa unggah bukti.',
+            self::Qris => 'Pindai satu QR dengan e-wallet atau m-banking apa pun. Pembayaran diakui seketika tanpa unggah bukti.',
         };
+    }
+
+    /**
+     * Kunci pengaturan saklar aktif/nonaktif penyedia ini.
+     *
+     * Admin dapat menutup satu cara pembayaran tanpa menghapus
+     * kredensialnya — misalnya mematikan QRIS selama akun GoPay
+     * Merchant-nya sedang perlu login ulang, lalu menyalakannya kembali
+     * tanpa mengetik ulang apa pun.
+     */
+    public function enabledSetting(): string
+    {
+        return "integration.{$this->value}.enabled";
     }
 
     /**

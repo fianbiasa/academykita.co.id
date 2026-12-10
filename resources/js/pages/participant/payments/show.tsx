@@ -54,6 +54,14 @@ interface Props {
         details: Record<string, string>;
         redirectUrl: string | null;
         qrisPayload: string | null;
+        /**
+         * QR siap tampil, digambar di server sebagai data URI.
+         *
+         * Null bila tagihannya bukan QRIS, atau QR-nya gagal digambar —
+         * halaman tetap lengkap tanpanya, karena nominal, kode bayar, dan
+         * tautan halaman pembayaran gateway tetap ada.
+         */
+        qrisImage: string | null;
         note: string | null;
     };
     providers: { value: string; label: string; description: string }[];
@@ -338,6 +346,30 @@ export default function PaymentShow({
                                 tugas itu seperempat halaman membuatnya
                                 tampak jauh lebih rumit daripada nyatanya.
                             */}
+                            {/*
+                                QR lebih dulu, sebelum rincian nominalnya.
+                                Peserta yang membuka halaman ini sudah
+                                memegang ponselnya dan tinggal memindai;
+                                menaruhnya di bawah daftar label berarti ia
+                                harus menggulir untuk menemukan satu-satunya
+                                hal yang perlu ia lakukan.
+                            */}
+                            {instruction.qrisImage && (
+                                <div className="flex flex-col items-center gap-2 px-4 pt-4">
+                                    <img
+                                        src={instruction.qrisImage}
+                                        alt="Kode QRIS untuk pembayaran ini"
+                                        className="size-56 rounded-xl border border-ds-line bg-white p-2"
+                                        width={224}
+                                        height={224}
+                                    />
+                                    <p className="text-center text-xs text-ds-ink-faint">
+                                        Pindai dengan GoPay, OVO, DANA,
+                                        ShopeePay, atau m-banking apa pun.
+                                    </p>
+                                </div>
+                            )}
+
                             <dl className="divide-y divide-ds-line">
                                 {Object.entries(instruction.details).map(
                                     ([label, value]) => (
@@ -377,13 +409,31 @@ export default function PaymentShow({
                             */}
                             {instruction.redirectUrl && (
                                 <div className="px-4 pt-3">
-                                    <Button asChild className="w-full">
+                                    <Button
+                                        asChild
+                                        className="w-full"
+                                        /*
+                                            Pada QRIS, QR-nya sudah ada di
+                                            halaman ini — tautannya hanya
+                                            jalan cadangan bagi peserta yang
+                                            tidak bisa memindai dari layar
+                                            yang sama, jadi tidak pantas
+                                            menjadi tombol utama.
+                                        */
+                                        variant={
+                                            instruction.qrisImage
+                                                ? 'outline'
+                                                : 'default'
+                                        }
+                                    >
                                         <a
                                             href={instruction.redirectUrl}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                         >
-                                            Bayar Sekarang
+                                            {instruction.qrisImage
+                                                ? 'Buka Halaman Pembayaran'
+                                                : 'Bayar Sekarang'}
                                             <ExternalLink
                                                 className="size-4"
                                                 aria-hidden

@@ -12,10 +12,11 @@ namespace App\Modules\Billing\Http\Controllers\Participant;
 use App\Modules\Billing\Actions\SubmitPaymentProof;
 use App\Modules\Billing\Enums\PaymentProvider;
 use App\Modules\Billing\Enums\PaymentStatus;
-use App\Modules\Billing\Exceptions\DuitkuRequestFailed;
+use App\Modules\Billing\Exceptions\GatewayRequestFailed;
 use App\Modules\Billing\Models\Payment;
 use App\Modules\Billing\Services\Duitku\KanalDuitku;
 use App\Modules\Billing\Services\PaymentGatewayManager;
+use App\Modules\Billing\Services\Qris\QrisQrCode;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
@@ -30,6 +31,7 @@ class PaymentController
         private readonly PaymentGatewayManager $gateways,
         private readonly SubmitPaymentProof $submitProof,
         private readonly KanalDuitku $channels,
+        private readonly QrisQrCode $qrCode,
     ) {}
 
     public function index(Request $request): Response
@@ -133,15 +135,26 @@ class PaymentController
 
         if ($provider !== $payment->provider) {
             /*
-             * Tautan pembayaran lama ikut dibuang. Tautan Duitku terikat
-             * pada tagihan yang diterbitkannya; menyimpannya setelah
-             * peserta kembali ke transfer manual berarti dua jalan
-             * pembayaran hidup sekaligus untuk satu tagihan.
+             * Seluruh jejak penyedia lama ikut dibuang. Tautan Duitku
+             * maupun QR gateway QRIS terikat pada tagihan yang
+             * diterbitkannya; menyimpannya setelah peserta kembali ke
+             * transfer manual berarti dua jalan pembayaran hidup
+             * sekaligus untuk satu tagihan.
+             *
+             * Kunci idempotensinya ikut dikosongkan. Dipertahankan, ia
+             * akan dipakai lagi saat peserta kembali ke penyedia yang
+             * sama — dan gateway menjawabnya dengan tagihan lama yang
+             * sudah kedaluwarsa, bukan QR yang baru.
              */
             $payment->update([
                 'provider' => $provider,
                 'payment_url' => null,
                 'gateway_reference' => null,
+                'gateway_idempotency_key' => null,
+                'qris_payload' => null,
+                'raw_response' => null,
+                'method' => null,
+                'method_label' => null,
             ]);
         }
 
@@ -278,7 +291,7 @@ class PaymentController
     {
         try {
             $instruction = $this->gateways->for($payment->provider)->createPayment($payment);
-        } catch (DuitkuRequestFailed|InvalidArgumentException $e) {
+        } catch (GatewayRequestFailed|InvalidArgumentException $e) {
             /*
              * Gateway yang sedang bermasalah tidak boleh ikut menjatuhkan
              * halaman tagihan. Tanpa penangkapan ini, peserta yang
@@ -293,6 +306,7 @@ class PaymentController
                 'details' => [],
                 'redirectUrl' => null,
                 'qrisPayload' => null,
+                'qrisImage' => null,
                 'note' => 'Pembayaran online sedang tidak dapat dihubungi. '
                     .'Coba beberapa saat lagi, atau pilih transfer manual di atas.',
             ];
@@ -303,6 +317,12 @@ class PaymentController
             'details' => $instruction->details,
             'redirectUrl' => $instruction->redirectUrl,
             'qrisPayload' => $instruction->qrisPayload,
+            /*
+             * QR digambar di server. Tidak ada pustaka QR di sisi
+             * peramban, dan menambahkannya hanya demi satu gambar
+             * membebani setiap halaman lain yang tidak memerlukannya.
+             */
+            'qrisImage' => $this->qrCode->dataUri($instruction->qrisPayload),
             'note' => $instruction->note,
         ];
     }

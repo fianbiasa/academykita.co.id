@@ -13,6 +13,7 @@ use App\Modules\Billing\Contracts\PaymentCreator;
 use App\Modules\Billing\Contracts\PaymentInstruction;
 use App\Modules\Billing\Enums\PaymentProvider;
 use App\Modules\Billing\Enums\PaymentStatus;
+use App\Modules\Billing\Exceptions\GatewayRequestFailed;
 use App\Modules\Billing\Jobs\IssueExternalInvoice;
 use App\Modules\Billing\Models\Payment;
 use App\Modules\Billing\Services\PaymentGatewayManager;
@@ -91,8 +92,40 @@ class CreatePayment implements PaymentCreator
 
         return [
             'payment' => $payment,
-            'instruction' => $this->gateways->for($payment->provider)->createPayment($payment),
+            'instruction' => $this->instructionFor($payment),
         ];
+    }
+
+    /**
+     * Cara membayar tagihan yang baru dibuat.
+     *
+     * Penyedia yang sedang bermasalah TIDAK ikut menggagalkan
+     * pendaftaran. Tagihannya sudah tersimpan pada titik ini, jadi
+     * melempar galat ke atas berarti pendaftar menerima layar galat
+     * sementara kursinya sudah terpakai dan invoicenya sudah terbit —
+     * padahal halaman tagihan sanggup menerangkan keadaannya dan
+     * menawarkan transfer manual.
+     *
+     * Berlaku hanya untuk gangguan sesaat, misalnya 503 dari QRIS ketika
+     * seluruh kode unik untuk nominal itu sedang terpakai. Penyedia yang
+     * kredensialnya belum diisi melempar InvalidArgumentException dan
+     * tetap dibiarkan naik: itu salah konfigurasi, bukan gangguan, dan
+     * sudah disaring lebih dulu oleh PaymentGatewayManager::available().
+     */
+    private function instructionFor(Payment $payment): PaymentInstruction
+    {
+        try {
+            return $this->gateways->for($payment->provider)->createPayment($payment);
+        } catch (GatewayRequestFailed $exception) {
+            report($exception);
+
+            return new PaymentInstruction(
+                kind: 'unavailable',
+                note: 'Pembayaran online sedang tidak dapat dihubungi. '
+                    .'Coba muat ulang halaman ini beberapa saat lagi, '
+                    .'atau pilih transfer manual.',
+            );
+        }
     }
 
     private function nextInvoiceNumber(): string

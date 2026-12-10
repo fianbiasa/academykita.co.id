@@ -39,6 +39,8 @@ class IntegrationController
         'integration.kirim.api_key',
         'integration.kirim.notif_webhook_secret',
         'integration.duitku.api_key',
+        'integration.qris.api_key',
+        'integration.qris.webhook_secret',
         'integration.wasend.api_key',
         'integration.turnstile.secret_key',
     ];
@@ -61,10 +63,31 @@ class IntegrationController
         'integration.kirim.tracking_domain',
         'integration.duitku.merchant_code',
         'integration.duitku.sandbox',
+        'integration.qris.base_url',
         'integration.wasend.session',
         'integration.wasend.enabled',
         'integration.turnstile.site_key',
         'integration.turnstile.enabled',
+    ];
+
+    /**
+     * Saklar tiap cara pembayaran, dibaca bersama PLAIN_FIELDS tetapi
+     * DITULIS tersendiri.
+     *
+     * Terpisah karena artinya saat tidak dikirim berbeda. Kolom biasa
+     * yang absen boleh ditulis kosong; saklar pembayaran yang absen
+     * berarti "jangan diubah". Ikut PLAIN_FIELDS, sebuah permintaan yang
+     * hanya membawa kolom kirim.id — seperti yang dilakukan sebagian
+     * formulir dan tes — akan mematikan SELURUH cara pembayaran
+     * sekaligus, dan tidak ada seorang pun yang dapat menyelesaikan
+     * pendaftarannya sampai ada yang menyadari sebabnya.
+     *
+     * @var list<string>
+     */
+    private const PAYMENT_METHOD_FIELDS = [
+        'integration.manual.enabled',
+        'integration.duitku.enabled',
+        'integration.qris.enabled',
     ];
 
     /**
@@ -91,7 +114,7 @@ class IntegrationController
     public function index(): Response
     {
         return inertia('admin/integrations/index', [
-            'settings' => collect(self::PLAIN_FIELDS)
+            'settings' => collect([...self::PLAIN_FIELDS, ...self::PAYMENT_METHOD_FIELDS])
                 ->mapWithKeys(fn (string $key): array => [$key => $this->asString($this->settings->get($key, ''))])
                 ->all(),
             'secrets' => collect(self::SECRET_FIELDS)
@@ -100,6 +123,7 @@ class IntegrationController
             'webhookUrl' => route('webhook.kirim.notif'),
             'emailWebhookUrl' => route('webhook.kirim.email'),
             'duitkuCallbackUrl' => route('webhook.duitku'),
+            'qrisCallbackUrl' => route('webhook.qris'),
             /*
              * Kanal mana saja yang ditawarkan. Daftar yang TERSEDIA
              * dibaca terpisah lewat admin.duitku.channels — memanggil
@@ -158,6 +182,24 @@ class IntegrationController
             'integration.duitku.api_key' => ['nullable', 'string', 'max:100'],
             'integration.duitku.merchant_code' => ['nullable', 'string', 'regex:/^[A-Za-z0-9]{3,20}$/'],
             'integration.duitku.sandbox' => ['nullable', 'in:0,1'],
+            /*
+             * Kunci API dan webhook secret QRIS adalah teks buram tanpa
+             * awalan yang didokumentasikan, jadi yang bisa diperiksa
+             * hanyalah panjangnya. Keduanya berbeda peran dan TIDAK
+             * boleh tertukar: kunci API memanggil gateway, webhook
+             * secret hanya memverifikasi webhook yang masuk.
+             */
+            'integration.qris.api_key' => ['nullable', 'string', 'max:255'],
+            'integration.qris.webhook_secret' => ['nullable', 'string', 'max:255'],
+            /*
+             * http ikut diterima agar gateway yang dipasang sendiri
+             * dapat diuji dari lingkungan lokal. Produksi tetap https —
+             * kunci API ikut di setiap permintaan.
+             */
+            'integration.qris.base_url' => ['nullable', 'string', 'url:http,https', 'max:255'],
+            'integration.manual.enabled' => ['nullable', 'in:0,1'],
+            'integration.duitku.enabled' => ['nullable', 'in:0,1'],
+            'integration.qris.enabled' => ['nullable', 'in:0,1'],
             'integration.duitku.channels' => ['nullable', 'array'],
             'integration.duitku.channels.*' => ['string', 'max:10'],
             /*
@@ -188,6 +230,7 @@ class IntegrationController
             'integration.kirim.tracking_key.regex' => 'Kode pelacakan harus berformat kt_ diikuti huruf atau angka. Salin dari kirim.id → Pengaturan → Pelacakan Konversi.',
             'integration.kirim.tracking_domain.regex' => 'Domain pelacakan hanya boleh berisi nama domain, misalnya .academykita.co.id.',
             'integration.duitku.merchant_code.regex' => 'Kode merchant Duitku hanya berisi huruf dan angka, 3 sampai 20 karakter.',
+            'integration.qris.base_url.url' => 'Alamat API QRIS harus berupa URL lengkap, misalnya https://qris.academykita.co.id/api/v1.',
             'integration.kirim.notif_site.regex' => 'Isi kode situsnya saja, bukan seluruh tag <script>. Salin dari kirim.id → Notifikasi → Situs.',
             'integration.wasend.api_key.regex' => 'Kunci API WaSend berformat ws_ diikuti huruf atau angka. Salin dari wasend.web.id → API Keys.',
             'integration.wasend.session.regex' => 'Nama session hanya boleh huruf, angka, garis bawah, dan tanda hubung. Salin dari wasend.web.id → Sessions.',
@@ -201,7 +244,40 @@ class IntegrationController
             'integration.kirim.tracking_domain' => 'domain pelacakan',
             'integration.duitku.merchant_code' => 'kode merchant Duitku',
             'integration.duitku.sandbox' => 'mode Duitku',
+            'integration.qris.api_key' => 'kunci API QRIS',
+            'integration.qris.webhook_secret' => 'webhook secret QRIS',
+            'integration.qris.base_url' => 'alamat API QRIS',
         ]);
+
+        /*
+         * Saklar pembayaran: yang TIDAK dikirim berarti tidak diubah.
+         *
+         * Keadaan sesudah penyimpanan dihitung lebih dulu, lalu dijaga
+         * agar paling tidak satu cara pembayaran tetap menyala.
+         * Mematikan semuanya membuat setiap pendaftaran berakhir pada
+         * halaman tanpa satu pun tombol bayar — dan Owner harus melihat
+         * sebabnya di sini, bukan nanti lewat laporan peserta yang tidak
+         * bisa menyelesaikan pendaftarannya.
+         */
+        $saklar = [];
+
+        foreach (self::PAYMENT_METHOD_FIELDS as $key) {
+            $dikirim = data_get($validated, $key);
+
+            $saklar[$key] = $dikirim === null
+                ? (bool) $this->settings->get($key, true)
+                : $dikirim === '1';
+        }
+
+        if (! in_array(true, $saklar, true)) {
+            return back()->withErrors([
+                'integration.manual.enabled' => 'Setidaknya satu cara pembayaran harus tetap aktif.',
+            ]);
+        }
+
+        foreach ($saklar as $key => $aktif) {
+            $this->settings->set($key, $aktif ? '1' : '0');
+        }
 
         foreach (self::PLAIN_FIELDS as $key) {
             $this->settings->set($key, data_get($validated, $key) ?? '');

@@ -31,6 +31,8 @@ class SettingSeeder extends Seeder
         'integration.kirim.notif_webhook_secret',
         'integration.kirim.email_webhook_secret',
         'integration.duitku.api_key',
+        'integration.qris.api_key',
+        'integration.qris.webhook_secret',
         'integration.wasend.api_key',
         'integration.turnstile.secret_key',
     ];
@@ -160,6 +162,26 @@ class SettingSeeder extends Seeder
             ['integration', 'integration.wasend.enabled', '0', 'string', 'Notifikasi WhatsApp aktif'],
             ['integration', 'integration.duitku.sandbox', '1', 'boolean', 'Duitku mode sandbox'],
             ['integration', 'integration.duitku.channels', '[]', 'json', 'Metode pembayaran Duitku yang ditawarkan'],
+
+            /*
+             * QRIS Gateway — https://qris.academykita.co.id/docs.
+             *
+             * Alamat dasarnya ikut disimpan, bukan ditulis keras: gateway
+             * ini dapat dipasang sendiri di tempat lain, dan memindahkannya
+             * tidak boleh menuntut deploy.
+             */
+            ['integration', 'integration.qris.base_url', 'https://qris.academykita.co.id/api/v1', 'string', 'Alamat API QRIS Gateway'],
+            ['integration', 'integration.qris.api_key', '', 'string', 'Kunci API QRIS Gateway'],
+            ['integration', 'integration.qris.webhook_secret', '', 'string', 'Webhook secret QRIS Gateway'],
+
+            /*
+             * Saklar tiap cara pembayaran. Bawaannya menyala, supaya
+             * menjalankan seeder ini pada pemasangan yang sudah hidup
+             * tidak mematikan pembayaran yang selama ini berjalan.
+             */
+            ['integration', 'integration.manual.enabled', '1', 'boolean', 'Tawarkan transfer manual'],
+            ['integration', 'integration.duitku.enabled', '1', 'boolean', 'Tawarkan pembayaran Duitku'],
+            ['integration', 'integration.qris.enabled', '1', 'boolean', 'Tawarkan pembayaran QRIS'],
 
             ['certificate', 'certificate.signed_place', 'Yogyakarta', 'string', 'Kota penerbitan sertifikat'],
             ['certificate', 'certificate.signatory_name', '', 'string', 'Nama penanda tangan sertifikat'],

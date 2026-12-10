@@ -10,6 +10,7 @@
 use App\Http\Controllers\Admin\BatchSessionController;
 use App\Http\Controllers\Admin\EditorImageController;
 use App\Http\Controllers\Admin\KanalDuitkuController;
+use App\Http\Controllers\Admin\KesehatanQrisController;
 use App\Http\Controllers\Admin\KontenHalamanController;
 use App\Http\Controllers\Admin\KopSertifikatController;
 use App\Http\Controllers\Admin\ReportController;
@@ -290,6 +291,17 @@ Route::post('register/kode', [DaftarAkunController::class, 'kode'])
 Route::middleware(['auth', 'verified', 'role:owner'])
     ->get('admin/integrasi/kanal-duitku', KanalDuitkuController::class)
     ->name('admin.duitku.channels');
+
+/*
+ * Kesiapan gateway QRIS untuk halaman Pengaturan Integrasi.
+ *
+ * Di composition root dengan alasan yang sama: gateway-nya milik
+ * Billing, halamannya milik Platform, dan keduanya tidak boleh saling
+ * bergantung.
+ */
+Route::middleware(['auth', 'verified', 'role:owner'])
+    ->get('admin/integrasi/kesehatan-qris', KesehatanQrisController::class)
+    ->name('admin.qris.health');
 
 /*
  * Stempel dan tanda tangan sertifikat.

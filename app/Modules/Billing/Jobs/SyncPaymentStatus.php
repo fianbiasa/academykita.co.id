@@ -12,7 +12,7 @@ namespace App\Modules\Billing\Jobs;
 use App\Modules\Billing\Enums\PaymentProvider;
 use App\Modules\Billing\Enums\PaymentStatus;
 use App\Modules\Billing\Events\PaymentSucceeded;
-use App\Modules\Billing\Exceptions\DuitkuRequestFailed;
+use App\Modules\Billing\Exceptions\GatewayRequestFailed;
 use App\Modules\Billing\Models\Payment;
 use App\Modules\Billing\Services\PaymentGatewayManager;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -38,7 +38,9 @@ class SyncPaymentStatus implements ShouldQueue
 
     /**
      * Tagihan yang baru dibuat dilewati. Peserta biasanya masih berada di
-     * halaman Duitku, dan menanyakannya hanya menghabiskan kuota.
+     * halaman pembayaran penyedianya, dan menanyakannya hanya
+     * menghabiskan kuota — yang pada QRIS dibagi seluruh peserta
+     * sekaligus, karena batasnya dihitung per alamat IP server kita.
      */
     public const MIN_AGE_MINUTES = 15;
 
@@ -50,7 +52,7 @@ class SyncPaymentStatus implements ShouldQueue
     public function handle(PaymentGatewayManager $gateways): void
     {
         $payments = Payment::query()
-            ->where('provider', PaymentProvider::Duitku)
+            ->whereIn('provider', [PaymentProvider::Duitku, PaymentProvider::Qris])
             ->open()
             ->where('created_at', '<=', now()->subMinutes(self::MIN_AGE_MINUTES))
             ->orderBy('id')
@@ -66,7 +68,7 @@ class SyncPaymentStatus implements ShouldQueue
     {
         try {
             $status = $gateways->for($payment->provider)->checkStatus($payment);
-        } catch (DuitkuRequestFailed $exception) {
+        } catch (GatewayRequestFailed $exception) {
             // Satu tagihan yang bermasalah tidak boleh menghentikan
             // rekonsiliasi tagihan lain pada detak yang sama.
             Log::warning('Rekonsiliasi status pembayaran gagal.', [

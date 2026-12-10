@@ -37,11 +37,18 @@ use Illuminate\Support\Carbon;
  * @property int|null $external_invoice_id
  * @property string|null $external_invoice_url
  * @property string|null $external_invoice_pdf_url
+ * @property string|null $gateway_reference
+ * @property string|null $gateway_idempotency_key
+ * @property string|null $payment_url
+ * @property string|null $qris_payload
+ * @property array<string, mixed>|null $raw_response
+ * @property int|null $unique_code
  */
 #[Fillable([
     'invoice_number', 'payable_type', 'payable_id', 'user_id', 'provider', 'method',
     'method_label', 'amount', 'fee_amount', 'total_amount', 'unique_code', 'status', 'merchant_order_id',
-    'gateway_reference', 'payment_url', 'va_number', 'qris_payload', 'expires_at',
+    'gateway_reference', 'gateway_idempotency_key', 'payment_url', 'va_number',
+    'qris_payload', 'expires_at',
     'paid_at', 'refunded_at', 'verified_by', 'raw_response',
     'external_invoice_id', 'external_invoice_url', 'external_invoice_pdf_url',
 ])]

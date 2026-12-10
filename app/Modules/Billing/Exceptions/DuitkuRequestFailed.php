@@ -9,15 +9,4 @@
 
 namespace App\Modules\Billing\Exceptions;
 
-use RuntimeException;
-
-class DuitkuRequestFailed extends RuntimeException
-{
-    public function __construct(
-        string $message,
-        public readonly int $statusCode = 0,
-        public readonly ?string $providerCode = null,
-    ) {
-        parent::__construct($message);
-    }
-}
+class DuitkuRequestFailed extends GatewayRequestFailed {}
