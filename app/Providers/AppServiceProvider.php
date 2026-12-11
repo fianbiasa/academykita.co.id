@@ -9,6 +9,7 @@
 
 namespace App\Providers;
 
+use App\Support\AlamatSitus;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Date;
@@ -64,6 +65,34 @@ class AppServiceProvider extends ServiceProvider
          */
         if (app()->isProduction()) {
             URL::forceScheme('https');
+
+            /*
+             * Dan setiap alamat itu lahir dari host kanonis, bukan dari
+             * host yang kebetulan dipakai permintaannya.
+             *
+             * `route()` tanpa ini memotret host permintaan yang sedang
+             * berjalan. Selama apex dan `www.` sama-sama menjawab, yang
+             * terbentuk adalah alamat yang bergantung pada pintu mana
+             * yang kebetulan dibuka — dan sebagian alamat itu tidak
+             * dipakai sekali lalu habis, melainkan DISIMPAN di tempat
+             * yang membacanya kembali berhari-hari kemudian: URL webhook
+             * yang terdaftar di kirim.id, callback_url yang dikirim ke
+             * gateway pembayaran, tautan di dalam email.
+             *
+             * Sejak Cloudflare mengalihkan apex ke `www.` pada 4
+             * Desember 2026, alamat apex yang tersimpan itu dijawab 301
+             * sebelum menyentuh origin. Peramban mengikutinya tanpa
+             * mengeluh, sehingga tidak ada gejala di sisi manusia;
+             * pengirim webhook tidak mengikutinya sama sekali. Delapan
+             * webhook kirim.id gagal antara 4–11 Desember 2026 — bukan
+             * karena rutenya patah, melainkan karena URL yang terdaftar
+             * di sana lahir dari permintaan apex.
+             *
+             * Hanya di produksi, sama seperti skemanya: pengembangan
+             * berjalan di host lain, dan memaku asalnya di sana membuat
+             * setiap tautan menunjuk ke tempat yang tidak mendengarkan.
+             */
+            URL::useOrigin(AlamatSitus::asal());
         }
 
         DB::prohibitDestructiveCommands(

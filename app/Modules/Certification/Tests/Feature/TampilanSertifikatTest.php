@@ -227,6 +227,26 @@ class TampilanSertifikatTest extends TestCase
     }
 
     /**
+     * Alamat verifikasi yang tercetak adalah domain terdaftarnya.
+     *
+     * Lembar yang sudah beredar menyebut `academykita.co.id`. Host
+     * penyaji situs boleh berpindah ke `www.` mengikuti pengalihan di
+     * Cloudflare, tetapi yang tercetak di kertas tidak dapat ditarik
+     * kembali — dan dua lembar dari lembaga yang sama tidak boleh
+     * menyebut dua alamat verifikasi yang berbeda.
+     */
+    #[Test]
+    public function alamat_verifikasi_yang_tercetak_tidak_ikut_berpindah_ke_www(): void
+    {
+        config(['app.url' => 'https://www.academykita.co.id']);
+
+        $html = $this->renderHtml($this->sertifikatDariPelatihan($this->skema()));
+
+        $this->assertStringContainsString('ACADEMYKITA.CO.ID', $html);
+        $this->assertStringNotContainsString('WWW.ACADEMYKITA.CO.ID', $html);
+    }
+
+    /**
      * HTML yang dicetak, bukan PDF-nya.
      *
      * Isi PDF terkompresi dan tidak terbaca tes; tanpa ini satu-satunya

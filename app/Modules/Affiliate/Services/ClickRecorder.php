@@ -11,6 +11,7 @@ namespace App\Modules\Affiliate\Services;
 
 use App\Modules\Affiliate\Models\Affiliate;
 use App\Modules\Affiliate\Models\AffiliateClick;
+use App\Support\AlamatSitus;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -129,7 +130,13 @@ class ClickRecorder
 
         $host = Str::lower((string) parse_url($referer, PHP_URL_HOST));
 
-        if ($host === '' || $host === Str::lower((string) parse_url(config('app.url'), PHP_URL_HOST))) {
+        /*
+         * Dibandingkan pada domain terdaftarnya, bukan host penyajinya.
+         * Apex dan `www.` adalah situs yang sama bagi kita — rujukan
+         * dari salah satunya tetap 'langsung', berapa kali pun host
+         * kanonis di APP_URL berpindah di antara keduanya.
+         */
+        if ($host === '' || Str::replaceFirst('www.', '', $host) === AlamatSitus::domain()) {
             return 'langsung';
         }
 

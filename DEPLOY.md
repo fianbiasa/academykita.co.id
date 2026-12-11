@@ -159,11 +159,22 @@ mana perginya gambar ini" selalu ada jawabannya.
 ## 5. Pemeriksaan setelah pemasangan
 
 ```bash
-curl -I https://academykita.co.id                            # 200
-curl -I https://academykita.co.id/.env                       # 403 atau 404 — JANGAN 200
-curl -I https://academykita.co.id/storage/logs/laravel.log   # 404
-curl -I https://academykita.co.id/vendor/autoload.php        # 404
+curl -I https://www.academykita.co.id                            # 200
+curl -I https://www.academykita.co.id/.env                       # 403 atau 404 — JANGAN 200
+curl -I https://www.academykita.co.id/storage/logs/laravel.log   # 404
+curl -I https://www.academykita.co.id/vendor/autoload.php        # 404
 ```
+
+Lalu pastikan `APP_URL` menunjuk host yang dijawab origin **tanpa pengalihan**:
+
+```bash
+curl -sI -X POST https://www.academykita.co.id/webhook/kirim/email | head -1   # 401, BUKAN 301
+```
+
+`301` di sini berarti host di `APP_URL` bukan host kanonisnya. Peramban
+mengikuti pengalihan itu tanpa gejala, tetapi pengirim webhook tidak:
+URL yang terdaftar di kirim.id dan `callback_url` yang dikirim ke gateway
+pembayaran lahir dari `APP_URL`, dan keduanya akan gagal diam-diam.
 
 Bila `/.env` menjawab `200`, **hentikan dan perbaiki document root lebih dulu**. Seluruh kredensial basis data sedang dapat diunduh siapa pun.
 
@@ -192,6 +203,8 @@ Domain pengirim harus berstatus `active` di kirim.id, yang menuntut penyiapan DN
 Snippet notifikasi dorong dipasang otomatis oleh aplikasi begitu Kode situs terisi, tetapi ia tidak berguna tanpa `kirim-push-sw.js` di akar situs. Isi berkas itu tidak didokumentasikan kirim.id — wajib diunduh dari dasbor, tidak boleh dikarang. Halaman integrasi menunjukkan apakah berkasnya sudah ada.
 
 Satu jebakan yang disebut panduan kirim.id sebagai penyebab tersering: alamat situs di kirim.id harus sama persis dengan yang dibuka pengunjung. Peramban menganggap `www.academykita.co.id` dan `academykita.co.id` sebagai dua situs berbeda, dan snippet di salah satunya tidak terhitung di yang lain.
+
+Jebakan yang sama berlaku pada webhook, dan di sana akibatnya lebih sunyi. URL webhook yang terdaftar di kirim.id dibuat dari `APP_URL`; bila host kanonis situs berpindah — apex ke `www.` atau sebaliknya — URL lama mulai dijawab `301`, dan kirim.id tidak mengikuti pengalihan. Tidak ada galat di log aplikasi karena permintaannya memang tidak pernah sampai. **Setiap kali host kanonis berubah, daftarkan ulang webhook email dari halaman Integrasi dan perbarui URL webhook notifikasi dorong di dasbor kirim.id.**
 
 URL callback Duitku ditampilkan di halaman yang sama. URL itu ikut dikirim pada setiap permintaan pembayaran, jadi biasanya tidak perlu didaftarkan terpisah di dashboard Duitku — tetapi pastikan domainnya sudah bisa diakses dari internet, karena callback datang dari server Duitku, bukan dari peramban peserta.
 

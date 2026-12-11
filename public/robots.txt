@@ -11,4 +11,4 @@ Disallow: /register
 Disallow: /dashboard
 Disallow: /berkas
 
-Sitemap: https://academykita.co.id/sitemap.xml
+Sitemap: https://www.academykita.co.id/sitemap.xml

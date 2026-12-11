@@ -176,6 +176,25 @@ class AffiliateStatisticsTest extends TestCase
     }
 
     /**
+     * Apex dan `www.` adalah situs yang sama bagi kita.
+     *
+     * Host kanonis di APP_URL berpindah mengikuti pengalihan Cloudflare;
+     * membandingkan perujuk dengan host mentahnya membuat perpindahan
+     * itu mengubah laporan afiliat — kunjungan dari halaman kita sendiri
+     * tiba-tiba terhitung sebagai sumber luar.
+     */
+    #[Test]
+    public function rujukan_dari_situs_sendiri_tetap_langsung_di_apex_maupun_www(): void
+    {
+        config(['app.url' => 'https://www.academykita.co.id']);
+
+        $affiliate = Affiliate::factory()->create();
+
+        $this->klik($affiliate, '/', ['referer' => 'https://academykita.co.id/pelatihan']);
+        $this->assertSame('langsung', AffiliateClick::sole()->source);
+    }
+
+    /**
      * Satu kali membuka tautan = satu klik, berapa pun permintaan yang
      * menyusul di baliknya.
      *

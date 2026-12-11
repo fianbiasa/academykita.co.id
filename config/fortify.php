@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\AlamatSitus;
 use Laravel\Fortify\Features;
 
 return [
@@ -143,8 +144,23 @@ return [
     */
 
     'passkeys' => [
-        'relying_party_id' => parse_url(config('app.url'), PHP_URL_HOST),
-        'allowed_origins' => [config('app.url')],
+        /*
+         * Domain terdaftarnya, BUKAN host penyajinya.
+         *
+         * Passkey terikat pada Relying Party ID yang dipakai saat ia
+         * didaftarkan. Seluruh passkey yang ada lahir dengan RP ID
+         * `academykita.co.id`; begitu APP_URL berpindah ke `www.`,
+         * membaca host mentah dari sana akan mengganti RP ID menjadi
+         * `www.academykita.co.id` dan peramban menolak setiap passkey
+         * lama — tanpa cara memulihkannya selain mendaftar ulang satu
+         * per satu. Apex tetap sah untuk ceremony yang berjalan di
+         * `www.` karena ia akhiran terdaftar dari host itu.
+         *
+         * Asalnya didaftarkan keduanya: apex dan `www.` sama-sama milik
+         * kita, dan keduanya dapat menjadi tempat ceremony berjalan.
+         */
+        'relying_party_id' => AlamatSitus::domain(),
+        'allowed_origins' => AlamatSitus::asalDiizinkan(),
         'user_handle_secret' => env('PASSKEYS_USER_HANDLE_SECRET', config('app.key')),
         'timeout' => 60000,
     ],

@@ -37,6 +37,47 @@ class AlamatHttpsProduksiTest extends TestCase
         });
     }
 
+    /**
+     * Alamat yang dibuat aplikasi tidak boleh bergantung pada pintu mana
+     * yang kebetulan dipakai permintaannya.
+     *
+     * Sebagian alamat itu tidak dipakai sekali lalu habis: URL webhook
+     * tersimpan di kirim.id, `callback_url` dikirim ke gateway
+     * pembayaran, dan keduanya dibaca kembali berhari-hari kemudian oleh
+     * pengirim yang TIDAK mengikuti pengalihan. Sejak Cloudflare
+     * mengalihkan apex ke `www.`, alamat apex yang terlanjur tersimpan
+     * dijawab 301 sebelum menyentuh origin — delapan webhook kirim.id
+     * gagal antara 4–11 Desember 2026 karena itu.
+     */
+    #[Test]
+    public function alamat_di_produksi_memakai_host_kanonis_bukan_host_permintaannya(): void
+    {
+        config(['app.url' => 'https://www.academykita.co.id']);
+
+        $this->jalankanSebagaiProduksi(function (): void {
+            // Permintaan tes berjalan di host lain; yang menang APP_URL.
+            $this->assertSame(
+                'https://www.academykita.co.id/webhook/kirim/email',
+                route('webhook.kirim.email'),
+            );
+            $this->assertSame(
+                'https://www.academykita.co.id/webhook/kirim/notif',
+                route('webhook.kirim.notif'),
+            );
+            $this->assertSame(
+                'https://www.academykita.co.id/webhook/duitku',
+                route('webhook.duitku'),
+            );
+            $this->assertSame(
+                'https://www.academykita.co.id/webhook/qris',
+                route('webhook.qris'),
+            );
+
+            $this->assertSame('https://www.academykita.co.id', route('home'));
+            $this->assertStringStartsWith('https://www.academykita.co.id?', URL::signedRoute('home'));
+        });
+    }
+
     #[Test]
     public function di_luar_produksi_skemanya_dibiarkan_apa_adanya(): void
     {
@@ -49,6 +90,19 @@ class AlamatHttpsProduksiTest extends TestCase
     }
 
     /**
+     * Asalnya pun dibiarkan: pengembangan berjalan di host lain, dan
+     * memakunya ke host produksi membuat setiap tautan menunjuk ke
+     * tempat yang tidak mendengarkan.
+     */
+    #[Test]
+    public function di_luar_produksi_asalnya_dibiarkan_apa_adanya(): void
+    {
+        config(['app.url' => 'https://www.academykita.co.id']);
+
+        $this->assertStringNotContainsString('academykita.co.id', route('home'));
+    }
+
+    /**
      * Menjalankan pemeriksaan seolah aplikasi sedang berjalan di produksi.
      *
      * AppServiceProvider dijalankan ulang karena skema itu dipasang di
@@ -56,8 +110,9 @@ class AlamatHttpsProduksiTest extends TestCase
      * yang berumur sepanjang proses — larangan perintah perusak basis
      * data, relasi malas yang dibiarkan lewat, syarat sandi yang lebih
      * ketat — sehingga provider dijalankan ulang sekali lagi sebagai
-     * `testing` di `finally`. Skema paksanya sendiri tidak punya
-     * pasangan yang mencabut, jadi ia dilepas dengan tangan.
+     * `testing` di `finally`. Skema dan asal paksanya sendiri tidak
+     * punya pasangan yang mencabut, jadi keduanya dilepas dengan
+     * tangan.
      *
      * Dibiarkan menempel, tes lain dalam proses yang sama ikut terkena
      * tanpa pernah memintanya.
@@ -76,6 +131,7 @@ class AlamatHttpsProduksiTest extends TestCase
             (new AppServiceProvider($this->app))->boot();
 
             URL::forceScheme(null);
+            URL::useOrigin(null);
         }
     }
 }

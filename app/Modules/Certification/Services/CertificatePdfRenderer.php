@@ -15,6 +15,7 @@ use App\Modules\Enrollment\Models\Enrollment;
 use App\Modules\Platform\Contracts\PrivateFileStorage;
 use App\Modules\Platform\Enums\SupportedLocale;
 use App\Modules\Shared\Services\QrCodeRenderer;
+use App\Support\AlamatSitus;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\CarbonInterface;
 
@@ -130,7 +131,13 @@ class CertificatePdfRenderer
         return [
             'certificate' => $certificate,
             'verificationUrl' => $url,
-            'verificationHost' => (string) parse_url(config('app.url'), PHP_URL_HOST),
+            /*
+             * Domain terdaftarnya, bukan host penyajinya: lembar yang
+             * sudah dicetak menyebut `academykita.co.id`, dan lembar
+             * berikutnya tidak boleh menyebut yang lain hanya karena
+             * APP_URL berpindah ke `www.`.
+             */
+            'verificationHost' => AlamatSitus::domain(),
             'qr' => $this->qr->pngDataUri($url),
             'company' => [
                 'name' => (string) setting('company.name', 'Kompetensi Indonesia Training Academy'),
